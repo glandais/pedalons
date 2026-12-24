@@ -291,7 +291,8 @@ public class NotificationRecipientResolver {
           type,
           subject.getSlug(),
           subject.getName(),
-          subject.getDateTime(),
+          // A ride is announced by its first departure (docs/LEDGER_*.md API-343).
+          subject instanceof Ride ride ? ride.firstStart() : subject.getDateTime(),
           // The stored zone, else the team's for a row an older backend wrote without one.
           subject.getDateTime() != null ? subject.zone().getId() : null,
           excerpt,
@@ -309,14 +310,15 @@ public class NotificationRecipientResolver {
     Instant now = Instant.now();
     return switch (event) {
       case RidePublished e ->
-          live(rideRepository.findById(e.rideId()), Status.PUBLISHED, now)
+          visible(rideRepository.findById(e.rideId()), Status.PUBLISHED)
+              .filter(ride -> ride.firstStart().isAfter(now))
               .map(ride ->
                   toTeam(ride, NotificationSubjectType.RIDE)
                       .withWebhookDetails(groupNames(ride), null));
       case RideCancelled e ->
           e.withdrawal() == null
-              ? live(rideRepository.findById(e.rideId()), Status.CANCELLED, now)
-                  .map(this::toRegistered)
+              ? visible(rideRepository.findById(e.rideId()), Status.CANCELLED)
+                  .flatMap(ride -> resolveCancellation(ride, now))
               : resolveWithdrawal(e, createdAt, now);
       case TripPublished e ->
           live(tripRepository.findById(e.tripId()), Status.PUBLISHED, now)
@@ -337,24 +339,27 @@ public class NotificationRecipientResolver {
               .filter(post -> !post.isDeleted() && post.getStatus() == Status.PUBLISHED)
               .map(post -> toTeam(post, NotificationSubjectType.POST));
       case CommentReplied e -> resolveReply(commentRepository.findById(e.commentId()));
-      // A ride moved since the reminder was queued has another reminder of its own coming.
+      // A group moved since the reminder was queued has another reminder of its own coming.
       case RideReminder e ->
-          live(rideRepository.findById(e.rideId()), Status.PUBLISHED, now)
-              .filter(ride -> ride.getDateTime().equals(e.dateTime()))
-              .map(this::toRegistered);
+          visible(rideRepository.findById(e.rideId()), Status.PUBLISHED)
+              .flatMap(ride -> resolveReminder(ride, e, now));
       case RideUpdated e ->
-          live(rideRepository.findById(e.rideId()), Status.PUBLISHED, now)
+          visible(rideRepository.findById(e.rideId()), Status.PUBLISHED)
               .flatMap(ride -> {
                 if (Boolean.TRUE.equals(e.reinstated())) {
-                  return resolveReinstated(ride);
+                  return resolveReinstated(ride, now);
                 }
                 List<FoldedEdit> edits = new ArrayList<>();
                 edits.add(new FoldedEdit(actorId, createdAt, e));
                 edits.addAll(folded);
-                return resolveUpdate(ride, edits);
+                return resolveUpdate(ride, edits, now);
               });
       case RideGroupRemoved e ->
-          live(rideRepository.findById(e.rideId()), Status.PUBLISHED, now)
+          visible(rideRepository.findById(e.rideId()), Status.PUBLISHED)
+              .filter(ride -> {
+                Instant start = e.groupStartAt();
+                return (start != null ? start : ride.firstStart()).isAfter(now);
+              })
               .map(ride -> resolveGroupRemoved(ride, e));
       case RideJoined e ->
           resolveJoin(rideParticipationRepository.findById(e.participationId()), now);
@@ -387,20 +392,70 @@ public class NotificationRecipientResolver {
         .orElse(null);
   }
 
+  /** The ride if it can be opened in {@code status}; whether it has left is each event's rule. */
+  private static Optional<Ride> visible(@Nullable Ride ride, Status status) {
+    return Optional.ofNullable(ride).filter(r -> !r.isDeleted() && r.getStatus() == status);
+  }
+
+  /** The registered riders whose own group has not left yet (docs/LEDGER_*.md API-343). */
+  private List<RegisteredStart> ridersAhead(Ride ride, Instant now) {
+    return rideParticipationRepository.findRegisteredMemberStarts(ride.getId()).stream()
+        .filter(rider -> rider.startAt().isAfter(now))
+        .toList();
+  }
+
+  /**
+   * A cancellation, for the riders whose group has not left. The team's webhook hears of it only
+   * while no group has.
+   */
+  private Optional<Resolution> resolveCancellation(Ride ride, Instant now) {
+    boolean unstarted = ride.firstStart().isAfter(now);
+    List<RegisteredStart> ahead = ridersAhead(ride, now);
+    if (!unstarted && ahead.isEmpty()) {
+      return Optional.empty();
+    }
+    Resolution base = toRegistered(ride, ahead);
+    return Optional.of(
+        new Resolution(
+            base.team(),
+            base.subjectType(),
+            base.subjectSlug(),
+            base.subjectName(),
+            base.subjectDateTime(),
+            base.subjectTimezone(),
+            base.excerpt(),
+            base.changes(),
+            base.recipients(),
+            base.recipientDateTimes(),
+            unstarted,
+            Map.of(),
+            null,
+            List.of(),
+            null,
+            null));
+  }
+
+  /** The reminder of one departure: the riders whose group leaves then, if it still does. */
+  private Optional<Resolution> resolveReminder(Ride ride, RideReminder event, Instant now) {
+    List<RegisteredStart> riders =
+        ridersAhead(ride, now).stream()
+            .filter(rider -> rider.startAt().equals(event.dateTime()))
+            .toList();
+    return riders.isEmpty()
+        ? Optional.empty()
+        : Optional.of(toRegistered(ride, riders).withSubjectDateTime(event.dateTime()));
+  }
+
   private Resolution toTeam(TeamEntity subject, NotificationSubjectType type) {
     return Resolution.of(
         subject, type, null, userTeamRepository.findActiveMemberUsers(subject.getTeam().getId()));
   }
 
   /**
-   * The ride's registered riders, each told the start of their own group: the reminder, the
-   * cancellation (docs/LEDGER_*.md NOTIF-13). The event keeps the ride's date — the team's webhook
-   * reads it, and so does a rider whose group leaves with the ride.
+   * The given riders, each told the start of their own group (docs/LEDGER_*.md NOTIF-13). The event
+   * keeps the ride's first departure — the team's webhook reads it, and so does a rider whose group
+   * leaves then.
    */
-  private Resolution toRegistered(Ride ride) {
-    return toRegistered(ride, rideParticipationRepository.findRegisteredMemberStarts(ride.getId()));
-  }
-
   private static Resolution toRegistered(Ride ride, List<RegisteredStart> registered) {
     Resolution base =
         Resolution.of(
@@ -427,11 +482,12 @@ public class NotificationRecipientResolver {
         null);
   }
 
-  /** Rider id → their group's start, for those whose group does not leave with the ride. */
+  /** Rider id → their group's start, for those whose group does not leave first. */
   private static Map<Long, Instant> ownStarts(Ride ride, List<RegisteredStart> registered) {
     Map<Long, Instant> starts = new HashMap<>();
+    Instant first = ride.firstStart();
     for (RegisteredStart rider : registered) {
-      if (!rider.startAt().equals(ride.getDateTime())) {
+      if (!rider.startAt().equals(first)) {
         starts.put(rider.user().getId(), rider.startAt());
       }
     }
@@ -453,7 +509,7 @@ public class NotificationRecipientResolver {
   private Optional<Resolution> resolveWithdrawal(
       RideCancelled event, Instant createdAt, Instant now) {
     Ride ride = rideRepository.findById(event.rideId());
-    if (ride == null || !ride.getDateTime().isAfter(now)) {
+    if (ride == null) {
       return Optional.empty();
     }
     boolean overtaken =
@@ -466,7 +522,11 @@ public class NotificationRecipientResolver {
         && (event.withdrawal() == RideCancelled.Withdrawal.UNPUBLISHED || !ride.isDeleted())) {
       return Optional.empty();
     }
-    Resolution base = toRegistered(ride);
+    List<RegisteredStart> ahead = ridersAhead(ride, now);
+    if (ahead.isEmpty()) {
+      return Optional.empty();
+    }
+    Resolution base = toRegistered(ride, ahead);
     return Optional.of(
         new Resolution(
             base.team(),
@@ -492,7 +552,7 @@ public class NotificationRecipientResolver {
    * riders who were told it was off and not yet that it is back, each with their group's start.
    * Nobody else, and not relayed to the team webhook.
    */
-  private Optional<Resolution> resolveReinstated(Ride ride) {
+  private Optional<Resolution> resolveReinstated(Ride ride, Instant now) {
     Set<Long> owed =
         notificationRepository.findRecipientsOwedReinstatement(
             ride.getTeam().getId(), ride.getId());
@@ -500,7 +560,7 @@ public class NotificationRecipientResolver {
       return Optional.empty();
     }
     List<RegisteredStart> told =
-        rideParticipationRepository.findRegisteredMemberStarts(ride.getId()).stream()
+        ridersAhead(ride, now).stream()
             .filter(rider -> owed.contains(rider.user().getId()))
             .toList();
     if (told.isEmpty()) {
@@ -552,12 +612,11 @@ public class NotificationRecipientResolver {
    * of a change of the ride itself only — its date or its meeting point, against the state before
    * the first edit.
    */
-  private Optional<Resolution> resolveUpdate(Ride ride, List<FoldedEdit> edits) {
+  private Optional<Resolution> resolveUpdate(Ride ride, List<FoldedEdit> edits, Instant now) {
     RideUpdated first = edits.getFirst().before();
     boolean rideMoved = rideMoved(ride, first);
     boolean placeMoved = placeMoved(ride, first);
-    List<RegisteredStart> registered =
-        rideParticipationRepository.findRegisteredMemberStarts(ride.getId());
+    List<RegisteredStart> registered = ridersAhead(ride, now);
     Map<Long, Long> routes = groupRoutes(ride);
     // EnumSet keeps the declaration order: date, place, route.
     Set<NotificationChange> changes = EnumSet.noneOf(NotificationChange.class);
@@ -580,7 +639,9 @@ public class NotificationRecipientResolver {
         recipientChanges.put(rider.user().getId(), List.copyOf(own));
       }
     }
-    if (changes.isEmpty()) {
+    boolean relayed = (rideMoved || placeMoved) && ride.firstStart().isAfter(now);
+    // Nobody to tell and nothing for the team channel: no event is kept for an empty audience.
+    if (changes.isEmpty() || (told.isEmpty() && !relayed)) {
       return Optional.empty();
     }
     Resolution base = toRegistered(ride, told);
@@ -596,7 +657,7 @@ public class NotificationRecipientResolver {
             List.copyOf(changes),
             base.recipients(),
             base.recipientDateTimes(),
-            rideMoved || placeMoved,
+            relayed,
             recipientChanges,
             null,
             List.of(),
@@ -710,7 +771,7 @@ public class NotificationRecipientResolver {
             NotificationSubjectType.RIDE,
             excerpt(event.groupName()),
             stillMembers(removed, ride.getTeam()))
-        .withSubjectDateTime(groupStart != null ? groupStart : ride.getDateTime());
+        .withSubjectDateTime(groupStart != null ? groupStart : ride.firstStart());
   }
 
   /**
@@ -723,7 +784,8 @@ public class NotificationRecipientResolver {
       return Optional.empty();
     }
     RideGroup group = participation.getRideGroup();
-    return live(group.getRide(), Status.PUBLISHED, now)
+    return visible(group.getRide(), Status.PUBLISHED)
+        .filter(ride -> group.getStartAt().isAfter(now))
         .map(ride -> {
           List<User> organisers = new ArrayList<>();
           organisers.add(ride.getCreatedBy());

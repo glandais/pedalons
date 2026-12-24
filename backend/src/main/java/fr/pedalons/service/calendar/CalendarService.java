@@ -27,6 +27,7 @@ import fr.pedalons.repository.common.AllPublicationRepository;
 import fr.pedalons.repository.common.PublicationQuery;
 import fr.pedalons.repository.ride.RideGroupRepository;
 import fr.pedalons.repository.ride.RideGroupRepository.NameAndStart;
+import fr.pedalons.repository.ride.RideGroupRepository.RideGroups;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.service.asset.ThumbnailLookup;
 import fr.pedalons.service.asset.ThumbnailLookup.ThemedThumbnail;
@@ -292,18 +293,13 @@ public class CalendarService {
         thumbnailLookup.forTeamEntities(thumbnailIds(rides, trips, stages));
     // The groups' own routes, for the figures each card shows its reader: one statement for the
     // window (docs/LEDGER_*.md API-178).
-    Map<Long, List<RideDisplayFigures.GroupRoute>> groupRoutes =
-        rideGroupRepository.findGroupRoutesByRideIds(ids(rides));
+    Map<Long, RideGroups> groupRoutes = rideGroupRepository.findGroupRoutesByRideIds(ids(rides));
 
     List<CalendarEventDto> events = new ArrayList<>(rides.size() + trips.size() + stages.size());
     for (Ride ride : rides) {
       events.add(
           toCalendarEvent(
-              ride,
-              participations,
-              joinedGroups,
-              thumbnails,
-              groupRoutes.getOrDefault(ride.getId(), List.of())));
+              ride, participations, joinedGroups, thumbnails, groupRoutes.get(ride.getId())));
     }
     for (Trip trip : trips) {
       events.add(toCalendarEvent(trip, participations, thumbnails));
@@ -406,20 +402,25 @@ public class CalendarService {
   }
 
   /**
-   * A ride as an agenda row. For a registered caller it starts when their group leaves, the ride's
-   * start otherwise (docs/LEDGER_*.md API-157) — what the web and the app show them elsewhere.
+   * A ride as an agenda row. For a registered caller it starts when their group leaves, else at the
+   * first departure — the ride's time without a group (docs/LEDGER_*.md API-157, API-343) —, what
+   * the web and the app show them elsewhere.
    */
   private CalendarEventDto toCalendarEvent(
       Ride ride,
       UserParticipations participations,
       Map<Long, NameAndStart> joinedGroups,
       Map<Long, ThemedThumbnail> thumbnails,
-      List<RideDisplayFigures.GroupRoute> groupRoutes) {
+      @Nullable RideGroups groups) {
+    List<RideDisplayFigures.GroupRoute> groupRoutes = groups != null ? groups.routes() : List.of();
     Team team = ride.getTeam();
     Place start = ride.getStart();
     Long registeredGroupId = participations.registeredGroupId(ride.getId());
     NameAndStart joined = registeredGroupId != null ? joinedGroups.get(registeredGroupId) : null;
-    Instant startAt = joined != null ? joined.startAt() : ride.getDateTime();
+    Instant startAt =
+        joined != null
+            ? joined.startAt()
+            : groups != null ? groups.firstStart() : ride.getDateTime();
     ThemedThumbnail rideThumbnails = thumbnails(thumbnails, ride.getId(), null);
     // The route of the first group (in sort order) that has a live one: a ride has none of its own.
     RideDisplayFigures.RouteFigures route =

@@ -18,7 +18,8 @@ mixin _$GroupRequest {
 
 /// Group name
  String get name;/// id
- String? get id; LocalTime? get time;/// Average speed in km/h
+ String? get id;/// When the group leaves, as a wall time of the ride's zone. Null: it leaves with the ride. A time more than 12 h before the ride's is the next day (00:30 for a ride at 23:00).
+ String? get time;/// Average speed in km/h
  double? get averageSpeed;/// Maximum participants. Ignored when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity): the stored value is kept.
  int? get maxParticipants;/// Route slug for this group
  String? get routeSlug;/// ID (TSID) of the member who leads this group. Must belong to the team owning the ride. Omit or send null for no designated leader — clients then show no leader at all rather than falling back on the ride's creator. Ignored when the team has no capitaines (TeamDetailDto.enableGroupLeader): the stored one is kept.
@@ -61,7 +62,7 @@ abstract mixin class $GroupRequestCopyWith<$Res>  {
   factory $GroupRequestCopyWith(GroupRequest value, $Res Function(GroupRequest) _then) = _$GroupRequestCopyWithImpl;
 @useResult
 $Res call({
- String name, String? id, LocalTime? time, double? averageSpeed, int? maxParticipants, String? routeSlug, String? leaderId, String? practice
+ String name, String? id, String? time, double? averageSpeed, int? maxParticipants, String? routeSlug, String? leaderId, String? practice
 });
 
 
@@ -83,7 +84,7 @@ class _$GroupRequestCopyWithImpl<$Res>
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,time: freezed == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
-as LocalTime?,averageSpeed: freezed == averageSpeed ? _self.averageSpeed : averageSpeed // ignore: cast_nullable_to_non_nullable
+as String?,averageSpeed: freezed == averageSpeed ? _self.averageSpeed : averageSpeed // ignore: cast_nullable_to_non_nullable
 as double?,maxParticipants: freezed == maxParticipants ? _self.maxParticipants : maxParticipants // ignore: cast_nullable_to_non_nullable
 as int?,routeSlug: freezed == routeSlug ? _self.routeSlug : routeSlug // ignore: cast_nullable_to_non_nullable
 as String?,leaderId: freezed == leaderId ? _self.leaderId : leaderId // ignore: cast_nullable_to_non_nullable
@@ -173,7 +174,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String? id,  LocalTime? time,  double? averageSpeed,  int? maxParticipants,  String? routeSlug,  String? leaderId,  String? practice)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String? id,  String? time,  double? averageSpeed,  int? maxParticipants,  String? routeSlug,  String? leaderId,  String? practice)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GroupRequest() when $default != null:
 return $default(_that.name,_that.id,_that.time,_that.averageSpeed,_that.maxParticipants,_that.routeSlug,_that.leaderId,_that.practice);case _:
@@ -194,7 +195,7 @@ return $default(_that.name,_that.id,_that.time,_that.averageSpeed,_that.maxParti
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String? id,  LocalTime? time,  double? averageSpeed,  int? maxParticipants,  String? routeSlug,  String? leaderId,  String? practice)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String? id,  String? time,  double? averageSpeed,  int? maxParticipants,  String? routeSlug,  String? leaderId,  String? practice)  $default,) {final _that = this;
 switch (_that) {
 case _GroupRequest():
 return $default(_that.name,_that.id,_that.time,_that.averageSpeed,_that.maxParticipants,_that.routeSlug,_that.leaderId,_that.practice);case _:
@@ -214,7 +215,7 @@ return $default(_that.name,_that.id,_that.time,_that.averageSpeed,_that.maxParti
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String? id,  LocalTime? time,  double? averageSpeed,  int? maxParticipants,  String? routeSlug,  String? leaderId,  String? practice)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String? id,  String? time,  double? averageSpeed,  int? maxParticipants,  String? routeSlug,  String? leaderId,  String? practice)?  $default,) {final _that = this;
 switch (_that) {
 case _GroupRequest() when $default != null:
 return $default(_that.name,_that.id,_that.time,_that.averageSpeed,_that.maxParticipants,_that.routeSlug,_that.leaderId,_that.practice);case _:
@@ -236,7 +237,8 @@ class _GroupRequest implements GroupRequest {
 @override final  String name;
 /// id
 @override final  String? id;
-@override final  LocalTime? time;
+/// When the group leaves, as a wall time of the ride's zone. Null: it leaves with the ride. A time more than 12 h before the ride's is the next day (00:30 for a ride at 23:00).
+@override final  String? time;
 /// Average speed in km/h
 @override final  double? averageSpeed;
 /// Maximum participants. Ignored when the team does not manage group sizes (TeamDetailDto.enableGroupCapacity): the stored value is kept.
@@ -283,7 +285,7 @@ abstract mixin class _$GroupRequestCopyWith<$Res> implements $GroupRequestCopyWi
   factory _$GroupRequestCopyWith(_GroupRequest value, $Res Function(_GroupRequest) _then) = __$GroupRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String name, String? id, LocalTime? time, double? averageSpeed, int? maxParticipants, String? routeSlug, String? leaderId, String? practice
+ String name, String? id, String? time, double? averageSpeed, int? maxParticipants, String? routeSlug, String? leaderId, String? practice
 });
 
 
@@ -305,7 +307,7 @@ class __$GroupRequestCopyWithImpl<$Res>
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,time: freezed == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
-as LocalTime?,averageSpeed: freezed == averageSpeed ? _self.averageSpeed : averageSpeed // ignore: cast_nullable_to_non_nullable
+as String?,averageSpeed: freezed == averageSpeed ? _self.averageSpeed : averageSpeed // ignore: cast_nullable_to_non_nullable
 as double?,maxParticipants: freezed == maxParticipants ? _self.maxParticipants : maxParticipants // ignore: cast_nullable_to_non_nullable
 as int?,routeSlug: freezed == routeSlug ? _self.routeSlug : routeSlug // ignore: cast_nullable_to_non_nullable
 as String?,leaderId: freezed == leaderId ? _self.leaderId : leaderId // ignore: cast_nullable_to_non_nullable

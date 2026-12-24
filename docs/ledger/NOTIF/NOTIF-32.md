@@ -22,7 +22,7 @@ Pour une sortie publiée, à venir, avec des personnes inscrites (API `22.9.0`) 
 Décisions à ne pas défaire :
 
 - pas de nouveau `NotificationType` : la version en service pendant un déploiement ne saurait pas le lire en base, alors qu'elle ignore un `NotificationChange` inconnu ;
-- « à venir » se lit sur `ride.dateTime` des deux côtés, clients et serveur (le changer va avec `API-343`) ;
+- « à venir » se lit sur le départ de chaque groupe, des deux côtés, clients et serveur (`API-343`) ;
 - la clé d'un retrait (`RIDE_CANCELLED:id:DELETED`, `:UNPUBLISHED`) porte un second deux-points : la purge d'une sortie s'en sert pour garder ces notifications ;
 - `NotificationPublisher.waitForFanOuts` : sans ce verrou, un retour publié pendant l'envoi de l'annulation ne trouve personne à prévenir ;
 - ni le retrait ni le retour ne vont dans la messagerie de l'équipe ; l'annonce à toute l'équipe reste unique ; les voyages sont inchangés.

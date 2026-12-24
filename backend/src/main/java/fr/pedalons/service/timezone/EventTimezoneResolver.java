@@ -10,6 +10,7 @@ import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.infrastructure.timezone.TimezoneService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -166,14 +167,30 @@ public class EventTimezoneResolver {
 
   // ─── Instants ─────────────────────────────────────────────────────────────
 
+  /** How long before its ride a group may leave the same day (docs/LEDGER_*.md API-343). */
+  private static final Duration MAX_EARLY = Duration.ofHours(12);
+
   /**
-   * Sets when a group leaves from the wall time a request gives it: {@code time} on the ride's
-   * local date in {@code zone}, the ride's start when it has none. Run on every save of the ride,
-   * once its date and zone are final, so that a date change moves every group.
+   * Sets when a group leaves from the wall time a request gives it: {@code time} in {@code zone} on
+   * the day {@link #enteredDayOffset} puts it, the ride's start when it has none. Run on every save
+   * of the ride, once its date and zone are final, so that a date change moves every group.
    */
   public static void setStart(
       RideGroup group, Instant rideDateTime, @Nullable LocalTime time, ZoneId zone) {
-    setStart(group, rideDateTime, time, zone, 0);
+    setStart(group, rideDateTime, time, zone, enteredDayOffset(rideDateTime, time, zone));
+  }
+
+  /**
+   * The day of a wall time as it is entered: the next one (1) when it is more than 12 h before the
+   * ride's wall time — 00:30 for a ride at 23:00 —, else the ride's (0). One way only: a time long
+   * after the ride's stays on its day.
+   */
+  public static long enteredDayOffset(Instant rideDateTime, @Nullable LocalTime time, ZoneId zone) {
+    if (time == null) {
+      return 0;
+    }
+    LocalTime rideTime = rideDateTime.atZone(zone).toLocalTime();
+    return Duration.between(time, rideTime).compareTo(MAX_EARLY) > 0 ? 1 : 0;
   }
 
   /**
@@ -190,18 +207,16 @@ public class EventTimezoneResolver {
   }
 
   /**
-   * A group's departure from its wall time: {@code time} on the ride's local date in {@code zone},
-   * the ride's own instant when the group has none. A time in the spring gap moves forward by the
-   * gap, one in the autumn overlap takes the earlier offset ({@link java.time.ZonedDateTime}).
+   * A group's departure from the wall time entered for it: {@code time} in {@code zone} on the day
+   * {@link #enteredDayOffset} gives, the ride's own instant when the group has none. A time in the
+   * spring gap moves forward by the gap, one in the autumn overlap takes the earlier offset ({@link
+   * java.time.ZonedDateTime}).
    */
   public static Instant groupStart(Instant rideDateTime, @Nullable LocalTime time, ZoneId zone) {
-    return groupStart(rideDateTime, time, zone, 0);
+    return groupStart(rideDateTime, time, zone, enteredDayOffset(rideDateTime, time, zone));
   }
 
-  /**
-   * {@link #groupStart(Instant, LocalTime, ZoneId)}, {@code dayOffset} days after the ride's local
-   * date.
-   */
+  /** {@code time} in {@code zone}, {@code dayOffset} days after the ride's local date. */
   public static Instant groupStart(
       Instant rideDateTime, @Nullable LocalTime time, ZoneId zone, long dayOffset) {
     if (time == null) {
@@ -219,7 +234,7 @@ public class EventTimezoneResolver {
   /**
    * The group's own wall time, read back from its stored start: null when it leaves with the ride,
    * else its start in the ride's zone — what a client edits and sends back as {@code
-   * GroupRequest.time}, which {@link #groupStart} turns into the same instant once given the
+   * GroupRequest.time}, which {@code groupStart} turns into the same instant once given the
    * group's {@link #dayOffset}.
    */
   public static @Nullable LocalTime ownTime(Instant rideDateTime, Instant startAt, ZoneId zone) {
@@ -227,12 +242,11 @@ public class EventTimezoneResolver {
   }
 
   /**
-   * How many days after its ride's local date a group leaves, in the ride's zone: 0 for a group
-   * entered through {@link #groupStart}, which always lands on the ride's date. Only a past ride
-   * relabelled at constant instant by a change of the team's zone leaves a group on another date
-   * (−1 or +1): {@link #ownTime} drops the date, so a save of the ride must put the time back on
-   * this date, not on the ride's, or an unchanged save moves the group by 24 h
-   * (docs/LEDGER_*.md API-101).
+   * How many days after its ride's local date a group leaves, in the ride's zone: 0 for most, 1 for
+   * one entered more than 12 h before its ride ({@link #enteredDayOffset}). A past ride relabelled
+   * at constant instant by a change of the team's zone may also leave a group on another date (−1 or
+   * +1): {@link #ownTime} drops the date, so a save of the ride must put the time back on this date,
+   * not on the ride's, or an unchanged save moves the group by 24 h (docs/LEDGER_*.md API-101).
    */
   public static long dayOffset(Instant rideDateTime, Instant startAt, ZoneId zone) {
     return ChronoUnit.DAYS.between(

@@ -189,7 +189,7 @@ class WeatherCacheTest extends AbstractResourceTest {
         QuarkusTransaction.requiringNew()
             .call(() -> {
               List<Ride> rides = List.of(rideRepository.findById(ride.getId()));
-              return rideWeatherLookup.forRides(rides);
+              return rideWeatherLookup.forRides(rides, Ride::getDateTime);
             });
     RideWeatherSummary summary = summaries.forRide(ride.getId());
     assertNotNull(summary);
@@ -207,7 +207,8 @@ class WeatherCacheTest extends AbstractResourceTest {
             .call(() -> {
               List<Ride> rides = List.of(rideRepository.findById(ride.getId()));
               return queryStats.measure(
-                  "weather summaries [1 ride]", () -> rideWeatherLookup.forRides(rides));
+                  "weather summaries [1 ride]",
+                  () -> rideWeatherLookup.forRides(rides, Ride::getDateTime));
             });
 
     assertEquals(1, statements);
@@ -292,7 +293,7 @@ class WeatherCacheTest extends AbstractResourceTest {
               statements[0] =
                   queryStats.measure(
                       "weather summaries [far ride]",
-                      () -> out[0] = rideWeatherLookup.forRides(rides));
+                      () -> out[0] = rideWeatherLookup.forRides(rides, Ride::getDateTime));
               return out[0];
             });
 

@@ -18,7 +18,7 @@ mixin _$RideGroupDto {
 
 /// Group ID (TSID)
  String get id;/// Group name
- String get name;/// When the group leaves: its time on the ride's local date in the ride's zone, the ride's dateTime when it has no time of its own.
+ String get name;/// When the group leaves: its time on the ride's local date in the ride's zone — the next day when that time is more than 12 h before the ride's —, the ride's dateTime when it has no time of its own.
  String get startAt;/// Current number of participants
  int get countParticipants;/// The first participants of the group (at most 8), earliest registrations first — enough to draw avatars. countParticipants is the total; the whole list is paginated and searched by GET …/rides/{rideSlug}/participants?groupId=. Always empty for a caller who is not a member of the team (member names are never sent to anyone else): the count stays.
  List<PublicUserDto> get participants;/// Sort order
@@ -291,7 +291,7 @@ class _RideGroupDto implements RideGroupDto {
 @override final  String id;
 /// Group name
 @override final  String name;
-/// When the group leaves: its time on the ride's local date in the ride's zone, the ride's dateTime when it has no time of its own.
+/// When the group leaves: its time on the ride's local date in the ride's zone — the next day when that time is more than 12 h before the ride's —, the ride's dateTime when it has no time of its own.
 @override final  String startAt;
 /// Current number of participants
 @override final  int countParticipants;

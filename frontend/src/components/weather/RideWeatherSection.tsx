@@ -8,6 +8,7 @@ import { WeatherAttribution } from './WeatherAttribution'
 import { WeatherStaleBadge } from './WeatherStaleBadge'
 import { WeatherStatusNotice } from './WeatherStatusNotice'
 import { hasForecast, showsDetailBlock } from './weatherDisplay'
+import { firstDeparture } from '@/utils/groupStart'
 import { ownLeg } from '@/utils/soloGroup'
 
 interface RideWeatherSectionProps {
@@ -22,7 +23,7 @@ interface RideWeatherSectionProps {
 }
 
 /**
- * The weather block of the ride page: « Météo au départ », the meeting point at the ride's
+ * The weather block of the ride page: « Météo au départ », the meeting point at the ride's first
  * departure — sky, temperature and felt temperature, rain, wind and gusts, daylight —, then the
  * provider and the time of the forecast. Each group's route is shown for the group chosen in
  * the bar (`GroupWeatherSection`, ledger WEB-310), its card carrying a one-line summary.
@@ -78,7 +79,7 @@ export function RideWeatherSection({
         {weather && hasForecast(status) && (
           <DepartureWeather
             departure={weather.departure}
-            time={ride.dateTime}
+            time={firstDeparture(ride)}
             timezone={ride.timezone}
           />
         )}

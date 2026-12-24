@@ -1770,7 +1770,7 @@
             "description" : "Event title"
           },
           "start" : {
-            "description" : "Event start date/time. For a ride the caller is registered to, the start of their group (RideGroupDto.startAt), which may differ from the ride's own when the group leaves at its own time; the ride's start (RideDto.dateTime) otherwise. For a trip, TripDto.dateTime. Same value as DTSTART in the iCalendar feeds.",
+            "description" : "Event start date/time. For a ride the caller is registered to, the start of their group (RideGroupDto.startAt); otherwise the first departure, the earliest startAt of the groups, or RideDto.dateTime without a group. For a trip, TripDto.dateTime. Same value as DTSTART in the iCalendar feeds.",
             "type" : "string",
             "$ref" : "#/components/schemas/Instant"
           },
@@ -4080,6 +4080,8 @@
             "maxLength" : 200
           },
           "time" : {
+            "description" : "When the group leaves, as a wall time of the ride's zone. Null: it leaves with the ride. A time more than 12 h before the ride's is the next day (00:30 for a ride at 23:00).",
+            "type" : "string",
             "$ref" : "#/components/schemas/LocalTime"
           },
           "averageSpeed" : {
@@ -6762,7 +6764,7 @@
             "description" : "Plain-text opening of the markdown body, flattened (links become their label) and cut on a word boundary at about 200 characters. Null when the body holds no text. Lets a list row render its two lines without the body being sent at all — see the 'view' parameter."
           },
           "dateTime" : {
-            "description" : "When the ride starts: its own departure, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). Not the publication date — that is publishAt for a scheduled one.",
+            "description" : "The ride's own time, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). The first departure may be another: a group can leave before or after. Not the publication date — that is publishAt for a scheduled one.",
             "type" : "string",
             "$ref" : "#/components/schemas/Instant"
           },
@@ -6788,7 +6790,7 @@
           },
           "finished" : {
             "type" : "boolean",
-            "description" : "Whether the ride is over, computed by the server when the response is built: its start time has passed. Independent of status — a past cancelled ride is both CANCELLED and finished."
+            "description" : "Whether the ride has left, computed by the server when the response is built: the departure that concerns the caller has passed — their group's startAt when they are registered, else the earliest startAt of the groups, else dateTime. Says nothing of the arrival. Independent of status — a past cancelled ride is both CANCELLED and finished."
           },
           "visibility" : {
             "description" : "Visibility level",
@@ -6966,7 +6968,7 @@
             "$ref" : "#/components/schemas/LocalTime"
           },
           "startAt" : {
-            "description" : "When the group leaves: its time on the ride's local date in the ride's zone, the ride's dateTime when it has no time of its own.",
+            "description" : "When the group leaves: its time on the ride's local date in the ride's zone — the next day when that time is more than 12 h before the ride's —, the ride's dateTime when it has no time of its own.",
             "type" : "string",
             "$ref" : "#/components/schemas/Instant"
           },
@@ -7528,7 +7530,7 @@
             "$ref" : "#/components/schemas/Instant"
           },
           "departure" : {
-            "description" : "The meeting point when the ride leaves (its dateTime). Each leg carries its own, at the group's start.",
+            "description" : "The meeting point when the ride leaves: the earliest startAt of its groups, its dateTime without one. Each leg carries its own, at the group's start.",
             "type" : "object",
             "$ref" : "#/components/schemas/DepartureWeatherDto"
           },
@@ -33950,7 +33952,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "22.9.0",
+    "version" : "22.9.1",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

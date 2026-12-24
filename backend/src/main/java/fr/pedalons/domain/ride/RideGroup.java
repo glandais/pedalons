@@ -20,6 +20,7 @@ import org.jspecify.annotations.Nullable;
     name = "ride_groups",
     indexes = {
       @Index(columnList = "ride_id"),
+      @Index(name = "idx_ride_groups_ride_start", columnList = "ride_id, start_at"),
     })
 @NoArgsConstructor
 public class RideGroup extends BaseEntity {
@@ -32,8 +33,9 @@ public class RideGroup extends BaseEntity {
   private String name;
 
   /**
-   * When the group leaves: the time the request gives it on the ride's local date, in the ride's
-   * zone; the ride's own start when it gives none. Written on every save of the ride, so a date
+   * When the group leaves: the time the request gives it, in the ride's zone, on the ride's local
+   * date (the next day for a time more than 12 h before the ride's, docs/LEDGER_*.md API-343);
+   * the ride's own start when it gives none. Written on every save of the ride, so a date
    * change moves every group. The one value every reader takes (docs/LEDGER_*.md API-60): the time
    * a client edits is read back from it ({@code EventTimezoneResolver.ownTime}).
    */

@@ -202,6 +202,58 @@ class NotificationPhase5Test extends AbstractResourceTest {
     assertFalse(notifications.notificationTypesFor(user3).contains(NotificationType.RIDE_REMINDER));
   }
 
+  /** A second group of {@code ride}, leaving at {@code startAt}, {@code rider} registered. */
+  private void laterGroup(Ride ride, Instant startAt, User rider) {
+    RideGroup group = dataService.createRideGroup(user1, ride, "G2", 1);
+    dataService.setRideGroupStart(group, startAt);
+    dataService.createParticipation(group, rider);
+  }
+
+  /** docs/LEDGER_*.md API-343: each departure has its reminder, with its own riders. */
+  @Test
+  void reminder_isPerDeparture_whenItsGroupIsDue() {
+    Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+    RegisteredRide registered = registeredRide(now.plus(22, ChronoUnit.HOURS));
+    laterGroup(registered.ride(), now.plus(26, ChronoUnit.HOURS), user2);
+
+    assertEquals(1, reminderScheduler.queueReminders(now));
+    drain();
+    assertEquals(
+        List.of(NotificationType.RIDE_REMINDER), notifications.notificationTypesFor(user3));
+    assertTrue(notifications.notificationTypesFor(user2).isEmpty(), "not due yet");
+
+    assertEquals(1, reminderScheduler.queueReminders(now.plus(4, ChronoUnit.HOURS)));
+    drain();
+    assertEquals(
+        List.of(NotificationType.RIDE_REMINDER), notifications.notificationTypesFor(user2));
+    assertEquals(1, notifications.notificationTypesFor(user3).size(), "told once");
+    assertEquals(List.of(now.plus(26, ChronoUnit.HOURS)), notifications.subjectDateTimesFor(user2));
+  }
+
+  /** docs/LEDGER_*.md API-343: once a group has left, only the others hear the ride is off. */
+  @Test
+  void cancellation_afterAGroupLeft_tellsTheOthersOnly() {
+    Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+    RegisteredRide registered = registeredRide(now.minus(1, ChronoUnit.HOURS));
+    laterGroup(registered.ride(), now.plus(2, ChronoUnit.HOURS), user2);
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType("application/json")
+        .body(Map.of("status", Status.CANCELLED.name()))
+        .when()
+        .patch("/api/teams/" + team1Slug + "/rides/sortie/status")
+        .then()
+        .statusCode(200);
+    notifications.makeEventsDue();
+    drain();
+
+    assertEquals(
+        List.of(NotificationType.RIDE_CANCELLED), notifications.notificationTypesFor(user2));
+    assertTrue(notifications.notificationTypesFor(user3).isEmpty(), "their group has left");
+  }
+
   /** The ride answers 404 once its team has turned rides or routes off (API-286). */
   @Test
   void reminder_ofATeamWithoutRidesOrRoutes_isNotQueued() {
@@ -471,8 +523,12 @@ class NotificationPhase5Test extends AbstractResourceTest {
         List.of(NotificationType.RIDE_REMINDER), notifications.notificationTypesFor(user2));
     assertEquals(List.of(groupB), notifications.subjectDateTimesFor(user2));
     assertEquals(List.of(rideStart), notifications.subjectDateTimesFor(user3));
-    // The event itself keeps the ride's date: what a rider of a group leaving with it reads.
-    assertEquals(rideStart, notifications.eventEntries().getFirst().getSubjectDateTime());
+    // One event per departure, each about its own (API-343).
+    assertEquals(
+        Set.of(rideStart, groupB),
+        notifications.eventEntries().stream()
+            .map(e -> Objects.requireNonNull(e.getSubjectDateTime()))
+            .collect(java.util.stream.Collectors.toSet()));
     given()
         .auth()
         .oauth2(getAccessToken(USER2))

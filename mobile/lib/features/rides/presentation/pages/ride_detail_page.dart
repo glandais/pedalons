@@ -40,6 +40,7 @@ import '../../../routes/domain/track_surfaces.dart';
 import '../../../routes/presentation/widgets/climb_detail_sheet.dart';
 import '../../../tags/presentation/content_tags.dart';
 import '../../../teams/domain/publication_timing.dart';
+import '../../domain/group_start.dart';
 import '../../domain/group_title.dart';
 import '../../domain/ride_climb_columns.dart';
 import '../../domain/ride_weather_display.dart';
@@ -946,7 +947,10 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
         ),
         timezone: ride.timezone,
         departure: dto.departure,
-        departureAt: ride.dateTime,
+        departureAt: rideFirstDeparture(
+          ride.dateTime,
+          rideGroupStarts(ride.groups, ride.groupSummaries),
+        ),
         groupStartAt: group?.startAt,
         leg: leg,
         departureOnly: departureOnly,

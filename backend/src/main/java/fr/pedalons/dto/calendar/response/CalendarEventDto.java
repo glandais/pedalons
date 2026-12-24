@@ -34,10 +34,9 @@ public record CalendarEventDto(
     @Schema(
             description =
                 "Event start date/time. For a ride the caller is registered to, the start of"
-                    + " their group (RideGroupDto.startAt), which may differ from the ride's own"
-                    + " when the group leaves at its own time; the ride's start (RideDto.dateTime)"
-                    + " otherwise. For a trip, TripDto.dateTime. Same value as DTSTART in the"
-                    + " iCalendar feeds.",
+                    + " their group (RideGroupDto.startAt); otherwise the first departure, the"
+                    + " earliest startAt of the groups, or RideDto.dateTime without a group. For a"
+                    + " trip, TripDto.dateTime. Same value as DTSTART in the iCalendar feeds.",
             required = true)
         Instant start,
     @Nullable

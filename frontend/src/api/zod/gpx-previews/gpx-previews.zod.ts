@@ -3655,7 +3655,7 @@ export const GetPreviewWeatherResponse = zod
           .describe('When the forecast of the meeting point was last fetched'),
       })
       .describe(
-        "The meeting point when the ride leaves (its dateTime). Each leg carries its own, at the group's start."
+        "The meeting point when the ride leaves: the earliest startAt of its groups, its dateTime without one. Each leg carries its own, at the group's start."
       ),
     legs: zod
       .array(

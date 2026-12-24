@@ -233,6 +233,14 @@ public interface TeamEntityRepository<T extends TeamEntity, Q extends TeamEntity
     return entityVisibility == Visibility.PUBLIC && teamVisibility == Visibility.PUBLIC;
   }
 
+  /**
+   * The HQL a list dates its rows by: its default order and its {@code from} and {@code to} bounds.
+   * Must bind no parameter of its own: {@link #countMatching} drops the order.
+   */
+  default String startKey(Q query) {
+    return "te.dateTime";
+  }
+
   default PedalonsQuery getPedalonsQuery(Q query, boolean list, QueryShape shape) {
     // Build base query
     PedalonsQuery pedalonsQuery;
@@ -394,7 +402,7 @@ public interface TeamEntityRepository<T extends TeamEntity, Q extends TeamEntity
     if (shape.ordered()) {
       // The id ends the key, in the same direction: rides imported together share a date, and
       // offset pagination over a tie repeats one row and skips another (as in TeamRepository).
-      pedalonsQuery = pedalonsQuery.order("te.dateTime desc, te.id desc");
+      pedalonsQuery = pedalonsQuery.order(startKey(query) + " desc, te.id desc");
     }
 
     Set<Long> teamIds = query.teamIds();
@@ -415,11 +423,11 @@ public interface TeamEntityRepository<T extends TeamEntity, Q extends TeamEntity
     // Add date range filters
     Instant from = query.from();
     if (from != null) {
-      pedalonsQuery = pedalonsQuery.and("te.dateTime >= :from", Map.of("from", from));
+      pedalonsQuery = pedalonsQuery.and(startKey(query) + " >= :from", Map.of("from", from));
     }
     Instant to = query.to();
     if (to != null) {
-      pedalonsQuery = pedalonsQuery.and("te.dateTime <= :to", Map.of("to", to));
+      pedalonsQuery = pedalonsQuery.and(startKey(query) + " <= :to", Map.of("to", to));
     }
     Instant updatedSince = query.updatedSince();
     if (updatedSince != null) {

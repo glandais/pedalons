@@ -144,8 +144,8 @@ String defaultDepartureFor(
   return time == null ? sunday : '${sunday.substring(0, 11)}$time:00';
 }
 
-/// Au-delà de cet écart, l'heure du groupe est sans doute passée minuit plutôt
-/// qu'une sortie à avancer.
+/// Au-delà de cet écart avant la sortie, l'heure d'un groupe est celle du
+/// lendemain (règle du serveur, ledger `API-343`).
 const int _kMaxEarlyGapMinutes = 12 * 60;
 
 /// Des groupes partent avant l'heure de la sortie (docs/LEDGER_*.md MOB-306,
@@ -154,6 +154,7 @@ const int _kMaxEarlyGapMinutes = 12 * 60;
 class EarlyGroups {
   const EarlyGroups({
     required this.early,
+    required this.nextDay,
     required this.following,
     required this.rideTime,
   });
@@ -161,18 +162,17 @@ class EarlyGroups {
   /// Les groupes en avance, du plus tôt au plus tard : index et « HH:mm ».
   final List<({int index, String time})> early;
 
+  /// Les groupes plus de 12 h avant la sortie : ils partent le lendemain.
+  final List<({int index, String time})> nextDay;
+
   /// Les index des groupes sans heure propre, qui suivent la sortie.
   final List<int> following;
 
   /// L'heure de la sortie, « HH:mm ».
   final String rideTime;
 
-  /// L'heure proposée à la sortie, `null` quand l'écart dépasse 12 h.
-  String? get proposedTime =>
-      _minutesOf(rideTime) - _minutesOf(early.first.time) <=
-          _kMaxEarlyGapMinutes
-      ? early.first.time
-      : null;
+  /// L'heure proposée à la sortie, `null` quand aucun groupe n'est en avance.
+  String? get proposedTime => early.isEmpty ? null : early.first.time;
 }
 
 /// La pratique d'un groupe telle que le contrat la donne (une chaîne), en
@@ -493,13 +493,14 @@ class RideForm {
 
   bool get tagsValid => tagIds.length <= kRideMaxTags;
 
-  /// Les groupes qui partent avant la sortie, `null` s'il n'y en a pas. Une
-  /// heure de groupe se compte le jour de la sortie : les heures murales
-  /// suffisent.
+  /// Les groupes dont l'heure murale précède celle de la sortie, `null` s'il n'y
+  /// en a pas : en avance jusqu'à 12 h, le lendemain au-delà.
   EarlyGroups? get earlyGroups {
     if (parseWallTime(dateTime) == null || dateTime.length < 16) return null;
     final String rideTime = dateTime.substring(11, 16);
     final List<({int index, String time})> early =
+        <({int index, String time})>[];
+    final List<({int index, String time})> nextDay =
         <({int index, String time})>[];
     final List<int> following = <int>[];
     for (int i = 0; i < groups.length; i++) {
@@ -507,12 +508,21 @@ class RideForm {
       if (time == null || time.length < 5) {
         following.add(i);
       } else if (time.substring(0, 5).compareTo(rideTime) < 0) {
-        early.add((index: i, time: time.substring(0, 5)));
+        final String hhmm = time.substring(0, 5);
+        final bool tomorrow =
+            _minutesOf(rideTime) - _minutesOf(hhmm) > _kMaxEarlyGapMinutes;
+        (tomorrow ? nextDay : early).add((index: i, time: hhmm));
       }
     }
-    if (early.isEmpty) return null;
+    if (early.isEmpty && nextDay.isEmpty) return null;
     early.sort((a, b) => a.time.compareTo(b.time));
-    return EarlyGroups(early: early, following: following, rideTime: rideTime);
+    nextDay.sort((a, b) => a.time.compareTo(b.time));
+    return EarlyGroups(
+      early: early,
+      nextDay: nextDay,
+      following: following,
+      rideTime: rideTime,
+    );
   }
 
   /// En brouillon, une publication programmée doit être à venir — comparée

@@ -91,23 +91,35 @@ public class RideRepository implements TeamEntityRepository<Ride, TeamEntityQuer
     return findAll(pedalonsQuery);
   }
 
+  /** A departure of a ride to remind: the groups leaving at {@code startAt}. */
+  public record DueReminder(Ride ride, Instant startAt) {}
+
   /**
-   * Published rides starting in {@code [from, to)} that someone registered to, on every domain —
-   * what {@code RideReminderScheduler} reminds. Riderless rides are left out: their reminder would
-   * reach nobody. So are those of a team that turned its rides or its routes off: the ride answers
+   * The departures in {@code [from, to)} of published rides — those of the groups someone registered
+   * to, one per distinct ride and instant (docs/LEDGER_*.md API-343) —, on every domain: what {@code
+   * RideReminderScheduler} reminds. Riderless groups are left out: their reminder would reach
+   * nobody. So are the rides of a team that turned its rides or its routes off: the ride answers
    * 404 then, by the same rule as {@code TeamEntityRepository} (docs/LEDGER_*.md API-286). And
    * those of a deactivated domain, whose site is down (docs/LEDGER_*.md API-313).
    */
-  public List<Ride> findToRemind(Instant from, Instant to) {
-    return list(
-        "from Ride r where r.status = ?1 and r.deleted = false and r.team.deleted = false"
-            + " and r.team.enableRides = true and r.team.enableRoutes = true"
-            + " and r.team.domain.active = true and r.team.domain.deleted = false"
-            + " and r.dateTime >= ?2 and r.dateTime < ?3 and exists (select 1 from"
-            + " RideParticipation p where p.rideGroup.ride = r)",
-        Status.PUBLISHED,
-        from,
-        to);
+  public List<DueReminder> findToRemind(Instant from, Instant to) {
+    return getEntityManager()
+        .createQuery(
+            "select r, g.startAt from RideGroup g join g.ride r where r.status = :status"
+                + " and r.deleted = false and r.team.deleted = false"
+                + " and r.team.enableRides = true and r.team.enableRoutes = true"
+                + " and r.team.domain.active = true and r.team.domain.deleted = false"
+                + " and g.startAt >= :from and g.startAt < :to and exists (select 1 from"
+                + " RideParticipation p where p.rideGroup = g)"
+                + " order by g.startAt, g.id",
+            Object[].class)
+        .setParameter("status", Status.PUBLISHED)
+        .setParameter("from", from)
+        .setParameter("to", to)
+        .getResultStream()
+        .map(row -> new DueReminder((Ride) row[0], (Instant) row[1]))
+        .distinct()
+        .toList();
   }
 
   /**
@@ -126,7 +138,9 @@ public class RideRepository implements TeamEntityRepository<Ride, TeamEntityQuer
         "from Ride r where r.status = ?1 and r.deleted = false and r.team.deleted = false"
             + " and r.team.enableRides = true and r.team.enableRoutes = true"
             + " and r.team.domain.active = true and r.team.domain.deleted = false"
-            + " and coalesce(r.endDateTime, r.dateTime) >= ?2 and r.dateTime <= ?3",
+            + " and coalesce(r.endDateTime, r.dateTime) >= ?2 and "
+            + RideFirstStart.jpql("r")
+            + " <= ?3",
         Status.PUBLISHED,
         from,
         to);
@@ -142,7 +156,9 @@ public class RideRepository implements TeamEntityRepository<Ride, TeamEntityQuer
                 + " and r.team.deleted = false"
                 + " and r.team.enableRides = true and r.team.enableRoutes = true"
                 + " and r.team.domain.active = true and r.team.domain.deleted = false"
-                + " and coalesce(r.endDateTime, r.dateTime) >= ?3 and r.dateTime <= ?4",
+                + " and coalesce(r.endDateTime, r.dateTime) >= ?3 and "
+                + RideFirstStart.jpql("r")
+                + " <= ?4",
             rideId,
             Status.PUBLISHED,
             from,

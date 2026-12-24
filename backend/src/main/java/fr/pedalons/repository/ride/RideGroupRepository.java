@@ -60,24 +60,27 @@ public class RideGroupRepository implements BaseRepository<RideGroup> {
     return groups;
   }
 
+  /** What the calendar needs of a ride's groups. */
+  public record RideGroups(Instant firstStart, List<RideDisplayFigures.GroupRoute> routes) {}
+
   /**
    * Every group of a set of rides with its own route's figures, in one query — what {@link
    * RideDisplayFigures} needs where the groups are not loaded otherwise, the calendar
-   * (docs/LEDGER_*.md API-178). Scalars only: no group nor route enters the persistence context.
+   * (docs/LEDGER_*.md API-178) —, with the ride's first departure (API-343). Scalars only: no group nor route enters the persistence context.
    *
    * <p>The ride ids come from a {@code PedalonsQuery} the caller already ran: this widens nothing.
    *
-   * @return ride id → its groups in sort order; a ride with no group is absent
+   * @return ride id → its first departure and its groups in sort order; a ride with no group is
+   *     absent
    */
-  public Map<Long, List<RideDisplayFigures.GroupRoute>> findGroupRoutesByRideIds(
-      Collection<Long> rideIds) {
+  public Map<Long, RideGroups> findGroupRoutesByRideIds(Collection<Long> rideIds) {
     if (rideIds.isEmpty()) {
       return Map.of();
     }
     List<Object[]> rows =
         getEntityManager()
             .createQuery(
-                "select g.ride.id, g.id, r.id, r.distance, r.elevationGain, r.deleted"
+                "select g.ride.id, g.id, r.id, r.distance, r.elevationGain, r.deleted, g.startAt"
                     + " from RideGroup g left join g.route r"
                     + " where g.ride.id in (:rideIds)"
                     + " order by g.ride.id, g.sortOrder, g.id",
@@ -85,7 +88,10 @@ public class RideGroupRepository implements BaseRepository<RideGroup> {
             .setParameter("rideIds", rideIds)
             .getResultList();
     Map<Long, List<RideDisplayFigures.GroupRoute>> byRide = new HashMap<>();
+    Map<Long, Instant> firstStarts = new HashMap<>();
     for (Object[] row : rows) {
+      firstStarts.merge(
+          (Long) row[0], (Instant) row[6], (one, other) -> one.isBefore(other) ? one : other);
       Long routeId = (Long) row[2];
       byRide
           .computeIfAbsent((Long) row[0], k -> new ArrayList<>())
@@ -96,7 +102,10 @@ public class RideGroupRepository implements BaseRepository<RideGroup> {
                       ? new RideDisplayFigures.RouteFigures(routeId, (Float) row[3], (Float) row[4])
                       : null));
     }
-    return byRide;
+    Map<Long, RideGroups> groups = new HashMap<>();
+    byRide.forEach(
+        (rideId, routes) -> groups.put(rideId, new RideGroups(firstStarts.get(rideId), routes)));
+    return groups;
   }
 
   /**

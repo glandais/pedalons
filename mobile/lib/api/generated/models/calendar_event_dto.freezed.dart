@@ -18,7 +18,7 @@ mixin _$CalendarEventDto {
 
 /// Event ID (TSID)
  String get id;/// Event title
- String get title;/// Event start date/time. For a ride the caller is registered to, the start of their group (RideGroupDto.startAt), which may differ from the ride's own when the group leaves at its own time; the ride's start (RideDto.dateTime) otherwise. For a trip, TripDto.dateTime. Same value as DTSTART in the iCalendar feeds.
+ String get title;/// Event start date/time. For a ride the caller is registered to, the start of their group (RideGroupDto.startAt); otherwise the first departure, the earliest startAt of the groups, or RideDto.dateTime without a group. For a trip, TripDto.dateTime. Same value as DTSTART in the iCalendar feeds.
  String get start;/// Is all-day event
  bool get allDay;/// Event type. A trip gives one TRIP event over all its days, with or without stages, plus one TRIP_STAGE event per stage.
  String get type;/// Team slug
@@ -281,7 +281,7 @@ class _CalendarEventDto implements CalendarEventDto {
 @override final  String id;
 /// Event title
 @override final  String title;
-/// Event start date/time. For a ride the caller is registered to, the start of their group (RideGroupDto.startAt), which may differ from the ride's own when the group leaves at its own time; the ride's start (RideDto.dateTime) otherwise. For a trip, TripDto.dateTime. Same value as DTSTART in the iCalendar feeds.
+/// Event start date/time. For a ride the caller is registered to, the start of their group (RideGroupDto.startAt); otherwise the first departure, the earliest startAt of the groups, or RideDto.dateTime without a group. For a trip, TripDto.dateTime. Same value as DTSTART in the iCalendar feeds.
 @override final  String start;
 /// Is all-day event
 @override final  bool allDay;

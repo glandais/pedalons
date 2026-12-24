@@ -610,8 +610,17 @@ void main() {
       expect(early('09:00', <String?>['09:00', '10:00', null]), isNull);
     });
 
-    test('au-delà de 12 h, rien à avancer', () {
-      expect(early('22:00', <String?>['00:30'])!.proposedTime, isNull);
+    test('au-delà de 12 h, le lendemain : rien à avancer', () {
+      final EarlyGroups e = early('23:00', <String?>['00:30'])!;
+      expect(e.early, isEmpty);
+      expect(e.nextDay.map((g) => g.index), <int>[0]);
+      expect(e.proposedTime, isNull);
+    });
+
+    test('un en avance et un le lendemain', () {
+      final EarlyGroups e = early('23:00', <String?>['22:30', '00:30'])!;
+      expect(e.proposedTime, '22:30');
+      expect(e.nextDay.map((g) => g.index), <int>[1]);
     });
   });
 }

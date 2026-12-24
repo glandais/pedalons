@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * The weather line of a page of ride cards, in bulk — as {@code CommentCountLookup} is for comment
@@ -40,23 +41,28 @@ public class RideWeatherLookup {
 
   @Inject WeatherHourlyRepository hourlyRepository;
 
-  public RideWeatherSummaries forRides(Collection<Ride> rides) {
-    return forRides(rides, Instant.now());
+  /**
+   * @param firstStart when a ride leaves ({@code Ride.firstStart()}), from what the caller holds: a
+   *     list page reads it from its summaries, never from the groups
+   */
+  public RideWeatherSummaries forRides(Collection<Ride> rides, Function<Ride, Instant> firstStart) {
+    return forRides(rides, firstStart, Instant.now());
   }
 
-  RideWeatherSummaries forRides(Collection<Ride> rides, Instant now) {
+  RideWeatherSummaries forRides(
+      Collection<Ride> rides, Function<Ride, Instant> firstStart, Instant now) {
     Map<Long, RideWeatherSummary> summaries = new HashMap<>();
     List<Long> inRange = new ArrayList<>();
     for (Ride ride : rides) {
       if (RideWeatherService.isOutOfRange(ride, now)) {
         continue;
       }
-      if (RideWeatherCalculator.isBeyondHorizon(ride.getDateTime(), now)) {
+      Instant start = firstStart.apply(ride);
+      if (RideWeatherCalculator.isBeyondHorizon(start, now)) {
         if (RideWeatherPlans.departureWithoutGroups(ride) != null) {
           summaries.put(
               ride.getId(),
-              RideWeatherSummary.notYetAvailable(
-                  RideWeatherCalculator.availableFrom(ride.getDateTime())));
+              RideWeatherSummary.notYetAvailable(RideWeatherCalculator.availableFrom(start)));
         }
         continue;
       }

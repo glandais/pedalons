@@ -192,8 +192,8 @@ public class NotificationPublisher {
 
   /**
    * A published ride leaves members' sight — deleted, or back to draft: its registered riders are
-   * told it is off (docs/LEDGER_*.md NOTIF-32). Nothing for a ride already started, or with nobody
-   * registered. A deletion goes at once, an unpublish after the delay of a ride edit.
+   * told it is off (docs/LEDGER_*.md NOTIF-32). Nothing when every group with someone registered
+   * has left, or with nobody registered. A deletion goes at once, an unpublish after the delay of a ride edit.
    */
   @Transactional(Transactional.TxType.MANDATORY)
   public void rideWithdrawn(Ride ride, RideCancelled.Withdrawal withdrawal, @Nullable User actor) {
@@ -231,8 +231,10 @@ public class NotificationPublisher {
   }
 
   private static boolean hasRidersToTell(Ride ride) {
-    return ride.getDateTime().isAfter(Instant.now())
-        && ride.getGroups().stream().anyMatch(group -> !group.getParticipations().isEmpty());
+    Instant now = Instant.now();
+    // A group still to leave with someone in it (docs/LEDGER_*.md API-343).
+    return ride.getGroups().stream()
+        .anyMatch(group -> group.getStartAt().isAfter(now) && !group.getParticipations().isEmpty());
   }
 
   /**

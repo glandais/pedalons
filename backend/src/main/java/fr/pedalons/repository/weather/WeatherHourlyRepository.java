@@ -1,6 +1,7 @@
 package fr.pedalons.repository.weather;
 
 import fr.pedalons.domain.weather.WeatherHourly;
+import fr.pedalons.repository.ride.RideFirstStart;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.Statement;
@@ -240,7 +241,7 @@ public class WeatherHourlyRepository
     String sql =
         """
         with r as (
-          select te.id as ride_id, te.date_time as departure,
+          select te.id as ride_id, %7$s as departure,
                  coalesce(p.geometry,
                    (select gr."start" from ride_groups g
                       join team_entities gr on gr.id = g.route_id and gr.deleted = false
@@ -289,7 +290,8 @@ public class WeatherHourlyRepository
                 CHOSEN_HOURS.formatted(
                     "w.cell_id",
                     "e.time >= w.departure - make_interval(secs => :slack)"
-                        + " and e.time <= w.last_arrival + make_interval(secs => :slack)"));
+                        + " and e.time <= w.last_arrival + make_interval(secs => :slack)"),
+                RideFirstStart.sql("te"));
     List<Object[]> rows =
         getEntityManager()
             .createNativeQuery(sql, Object[].class)

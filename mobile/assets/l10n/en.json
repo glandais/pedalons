@@ -1042,7 +1042,7 @@
       "templateEmpty": "No templates",
       "earlyGroup": {
         "leaves": "{name} leaves at {time}, before the ride's time ({rideTime}).",
-        "sameDay": "A group's time is always on the day of the ride.",
+        "nextDay": "{name} leaves at {time}, the day after the ride.",
         "following": "Groups without a time of their own leave with the ride: moving it earlier moves them too ({names}).",
         "move": "Move the ride to {time}"
       },
@@ -1210,9 +1210,9 @@
       "deleted": "Ride deleted",
       "restored": "Ride restored",
       "registeredWarning": {
-        "zero": "{} people are registered for this ride: they will be told as for a cancellation.",
-        "one": "{} person is registered for this ride: they will be told as for a cancellation.",
-        "other": "{} people are registered for this ride: they will be told as for a cancellation."
+        "zero": "{} registered people will be told, as for a cancellation.",
+        "one": "{} registered person will be told, as for a cancellation.",
+        "other": "{} registered people will be told, as for a cancellation."
       },
       "cancelInstead": "You can cancel it instead: it will stay visible, marked as cancelled.",
       "unpublishTitle": "Unpublish the ride?",

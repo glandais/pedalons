@@ -214,14 +214,15 @@ class StatusAndIcsResourceTest extends AbstractResourceTest {
 
   /**
    * A registered member's file starts when their group leaves; an anonymous visitor's at the
-   * ride's start. Both name the meeting place (docs/LEDGER_*.md API-157).
+   * first departure (API-343). Both name the meeting place (docs/LEDGER_*.md API-157).
    */
   @Test
   void rideIcs_startsAtTheCallersGroup_andNamesTheStartPlace() {
     Instant rideStart = Instant.now().plus(3, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS);
     Instant groupStart = rideStart.plus(90, ChronoUnit.MINUTES);
     Ride ride = dataService.createRide(team1, user1, "Grouped Ics", "grouped-ics", rideStart);
-    RideGroup group = dataService.createRideGroup(user1, ride, "Later");
+    dataService.createRideGroup(user1, ride, "With the ride", 0);
+    RideGroup group = dataService.createRideGroup(user1, ride, "Later", 1);
     dataService.setRideGroupStart(group, groupStart);
     dataService.createParticipation(group, user3);
     dataService.setRidePlaces(ride, dataService.createPlace(team1, user1, "Église; parvis"), null);

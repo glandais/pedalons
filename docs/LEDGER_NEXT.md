@@ -121,10 +121,10 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] **P1** [`API-320`](ledger/API/API-320.md) Garmin : rouvrir l'app après dix minutes redemande l'appairage, et une session finie laisse « erreur de connexion » (S) · *recette*
-- [ ] **P2** [`API-343`](ledger/API/API-343.md) Sortie dont un groupe part avant son heure : le serveur ne lit que l'heure de la sortie (M)
 - [ ] **P2** [`API-323`](ledger/API/API-323.md) Publier un brouillon de publication depuis sa page le date du jour où le brouillon a été ouvert (S)
 - [ ] **P2** [`API-322`](ledger/API/API-322.md) Une sortie ou un voyage dont on retire tous les parcours garde la carte de l'ancien tracé (XS) · *externe*
 - [ ] **P2** [`API-321`](ledger/API/API-321.md) Un nom sans lettre latine ni chiffre donne une adresse vide : contenu inaccessible, et la feuille du site le crée deux fois (S) · *externe*
+- [ ] **P3** [`API-345`](ledger/API/API-345.md) Listes des appareils et usages d'un parcours : l'heure de la sortie, pas le premier départ (S)
 - [ ] **P3** [`API-335`](ledger/API/API-335.md) Une montée prend le nom d'un point d'eau ou d'un danger posé près de son sommet (XS) · *decision*
 - [ ] **P3** [`API-334`](ledger/API/API-334.md) Un tracé prolongé sans liste de points par une ancienne app déplace ses points de parcours (S)
 - [ ] **P3** [`API-331`](ledger/API/API-331.md) Contrat : le 400 SESSION_EXPIRED de POST /api/auth/refresh n'est pas déclaré (XS)

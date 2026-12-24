@@ -143,7 +143,7 @@ class WeatherSection extends ConsumerWidget {
   /// (`RideWeatherDto.departure`, `TripStageWeatherDto.departure`).
   final DepartureWeatherDto? departure;
 
-  /// L'instant que [departure] décrit (`RideDto.dateTime`, ou le départ de
+  /// L'instant que [departure] décrit (le premier départ de la sortie, ou celui de
   /// l'étape).
   final String? departureAt;
 

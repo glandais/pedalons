@@ -11,7 +11,7 @@ export interface CalendarEventDto {
   id: string
   /** Event title */
   title: string
-  /** Event start date/time. For a ride the caller is registered to, the start of their group (RideGroupDto.startAt), which may differ from the ride's own when the group leaves at its own time; the ride's start (RideDto.dateTime) otherwise. For a trip, TripDto.dateTime. Same value as DTSTART in the iCalendar feeds. */
+  /** Event start date/time. For a ride the caller is registered to, the start of their group (RideGroupDto.startAt); otherwise the first departure, the earliest startAt of the groups, or RideDto.dateTime without a group. For a trip, TripDto.dateTime. Same value as DTSTART in the iCalendar feeds. */
   start: Instant
   /** Event end date/time: the end the server computes for a ride (its latest group at its pace, 3 hours when nothing tells) or for a trip stage (its route at its pace, likewise) — the same as RideDto.endDateTime — and for a trip TripDto.endDateTime, the end of its latest stage. On an all-day trip or stage it is still that instant: it occupies every day up to it. Always after start: 3 hours after it when the computed end is not. */
   end?: Instant

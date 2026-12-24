@@ -48,7 +48,7 @@ mixin _$PublicationDto {
  String get id;/// Publication URL slug
  String get slug;/// Publication name
  String get name;/// Publication media
- MediaDto get media;/// When the ride starts: its own departure, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). Not the publication date — that is publishAt for a scheduled one.
+ MediaDto get media;/// The ride's own time, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). The first departure may be another: a group can leave before or after. Not the publication date — that is publishAt for a scheduled one.
  String get dateTime;/// IANA zone the ride's times were entered in and read in: its start place's, else the start of the route of its first group (in sort order) that has one, else the team's. dateTime, publishAt, endDateTime and the groups' startAt are rendezvous in this zone.
  String get timezone;/// Publication status
  String get status;/// Visibility level
@@ -330,7 +330,7 @@ class PublicationDtoRide implements PublicationDto {
 @override final  String name;
 /// Publication media
 @override final  MediaDto media;
-/// When the ride starts: its own departure, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). Not the publication date — that is publishAt for a scheduled one.
+/// The ride's own time, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). The first departure may be another: a group can leave before or after. Not the publication date — that is publishAt for a scheduled one.
 @override final  String dateTime;
 /// IANA zone the ride's times were entered in and read in: its start place's, else the start of the route of its first group (in sort order) that has one, else the team's. dateTime, publishAt, endDateTime and the groups' startAt are rendezvous in this zone.
 @override final  String timezone;
@@ -340,7 +340,7 @@ class PublicationDtoRide implements PublicationDto {
 @override final  String status;
 /// Revision counter of the ride, raised by every save of the ride or of its groups and by a scheduled publication. Sent back as RideRequest.expectedVersion, it makes a stale save fail with 409 RIDE_VERSION_CONFLICT instead of overwriting.
  final  int version;
-/// Whether the ride is over, computed by the server when the response is built: its start time has passed. Independent of status — a past cancelled ride is both CANCELLED and finished.
+/// Whether the ride has left, computed by the server when the response is built: the departure that concerns the caller has passed — their group's startAt when they are registered, else the earliest startAt of the groups, else dateTime. Says nothing of the arrival. Independent of status — a past cancelled ride is both CANCELLED and finished.
  final  bool finished;
 /// Visibility level
 @override final  String visibility;

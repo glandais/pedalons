@@ -1995,7 +1995,12 @@ void main() {
           dateTime: '2036-07-29T19:30:00Z',
           groups: <RideGroupDto>[
             fixtureGroup(id: 'g1', startAt: '2036-07-29T20:00:00Z'),
-            fixtureGroup(id: 'g2', name: 'Cool', sortOrder: 1),
+            fixtureGroup(
+              id: 'g2',
+              name: 'Cool',
+              sortOrder: 1,
+              startAt: '2036-07-29T19:30:00Z',
+            ),
           ],
         ),
       );
@@ -2022,7 +2027,12 @@ void main() {
           dateTime: '2036-07-29T19:30:00Z',
           groups: <RideGroupDto>[
             fixtureGroup(id: 'g1', startAt: '2036-07-29T19:30:00Z'),
-            fixtureGroup(id: 'g2', name: 'Cool', sortOrder: 1),
+            fixtureGroup(
+              id: 'g2',
+              name: 'Cool',
+              sortOrder: 1,
+              startAt: '2036-07-29T19:30:00Z',
+            ),
           ],
         ),
       );

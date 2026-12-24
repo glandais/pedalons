@@ -281,6 +281,28 @@ class EventTimezoneResolverTest {
         EventTimezoneResolver.groupStart(ride, LocalTime.of(10, 0), TOKYO));
   }
 
+  /** docs/LEDGER_*.md API-343: 00:30 for a ride at 23:00 is the next day, and reads back. */
+  @Test
+  void groupStart_moreThan12hBeforeTheRide_isTheNextDay() {
+    Instant ride = Instant.parse("2030-06-01T14:00:00Z"); // 23:00 in Tokyo
+    Instant start = EventTimezoneResolver.groupStart(ride, LocalTime.of(0, 30), TOKYO);
+    assertEquals(Instant.parse("2030-06-01T15:30:00Z"), start);
+    assertEquals(
+        start,
+        EventTimezoneResolver.groupStart(
+            ride, EventTimezoneResolver.ownTime(ride, start, TOKYO), TOKYO));
+  }
+
+  @Test
+  void enteredDayOffset_startsBeyond12h_andGoesOneWay() {
+    Instant evening = Instant.parse("2030-06-01T11:00:00Z"); // 20:00 in Tokyo
+    assertEquals(0, EventTimezoneResolver.enteredDayOffset(evening, LocalTime.of(8, 0), TOKYO));
+    assertEquals(1, EventTimezoneResolver.enteredDayOffset(evening, LocalTime.of(7, 59), TOKYO));
+    Instant night = Instant.parse("2030-06-01T15:30:00Z"); // 00:30 in Tokyo
+    assertEquals(0, EventTimezoneResolver.enteredDayOffset(night, LocalTime.of(23, 30), TOKYO));
+    assertEquals(0, EventTimezoneResolver.enteredDayOffset(evening, null, TOKYO));
+  }
+
   @Test
   void groupStart_withoutTime_isTheRidesStart() {
     Instant ride = Instant.parse("2030-06-02T07:00:00Z");

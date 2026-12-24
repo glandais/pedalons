@@ -284,7 +284,7 @@ describe('usePublicationStatusActions with people registered (NOTIF-32)', () => 
         media: { assets: {}, attachments: [], gallery: [] },
         tags: [],
         groups: [],
-        groupSummaries: [{ countParticipants: count }],
+        groupSummaries: [{ countParticipants: count, startAt: '2099-01-01T09:00:00Z' }],
       },
     }) as unknown as ManagedPublication
 
@@ -308,7 +308,7 @@ describe('usePublicationStatusActions with people registered (NOTIF-32)', () => 
     'counts them and offers to cancel instead, on %s',
     async (what) => {
       const dialog = await open(what, 3)
-      expect(dialog).toHaveTextContent('3 personnes sont inscrites à cette sortie')
+      expect(dialog).toHaveTextContent('3 personnes inscrites seront prévenues')
       expect(within(dialog).getByRole('button', { name: 'Garder la sortie' })).toBeTruthy()
       act(() => within(dialog).getByRole('button', { name: 'Annuler la sortie' }).click())
       expect(m.deleteRide).not.toHaveBeenCalled()

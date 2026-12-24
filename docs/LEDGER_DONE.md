@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1168 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
+Index des **1169 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -688,6 +688,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 ## API — Contrat d'API et backend
 
 - [x] [`API-344`](ledger/API/API-344.md) Météo d'une sortie : deux modèles de prévision mélangés, 9 °C au départ dans le résumé et 6 °C dans le tableau — 2026-12-24
+- [x] [`API-343`](ledger/API/API-343.md) Sortie dont un groupe part avant son heure : le serveur ne lit que l'heure de la sortie — 2026-12-24
 - [x] [`API-338`](ledger/API/API-338.md) Catégories de montées : une bosse de 10 m est en 4e catégorie, 263 m à 7,5 % aussi — 2026-12-24
 - [x] [`API-337`](ledger/API/API-337.md) Trafic à attendre sur l'asphalte : stocker la classe de route, la servir, rattraper les parcours — 2026-12-23
 - [x] [`API-333`](ledger/API/API-333.md) Images d'équipe refusées pendant le renouvellement de la session : vignettes vides après le survol d'un lien — 2026-12-23

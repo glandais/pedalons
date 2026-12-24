@@ -50,7 +50,13 @@ class EarlyGroupNotice extends StatelessWidget {
               'rideTime': _time(groups.rideTime),
             },
           ),
-        'rides.editor.earlyGroup.sameDay'.tr(),
+        for (final ({int index, String time}) g in groups.nextDay)
+          'rides.editor.earlyGroup.nextDay'.tr(
+            namedArgs: <String, String>{
+              'name': names[g.index],
+              'time': _time(g.time),
+            },
+          ),
         if (proposed != null && groups.following.isNotEmpty)
           'rides.editor.earlyGroup.following'.tr(
             namedArgs: <String, String>{

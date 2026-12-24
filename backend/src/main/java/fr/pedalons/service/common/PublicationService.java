@@ -15,6 +15,7 @@ import fr.pedalons.dto.publications.response.PublicationListResponse;
 import fr.pedalons.dto.publications.response.PublicationListSummaries;
 import fr.pedalons.dto.publications.response.PublicationType;
 import fr.pedalons.dto.publications.response.UserParticipations;
+import fr.pedalons.dto.rides.response.RideGroupSummaryDto;
 import fr.pedalons.dto.tags.response.ContentTags;
 import fr.pedalons.enums.ActionType;
 import fr.pedalons.enums.EntityType;
@@ -967,7 +968,12 @@ public class PublicationService {
     // At most one more for the weather line of every ride on the page, none when no ride of the
     // page leaves within the forecast horizon. Read from the cache only, never the provider.
     RideWeatherSummaries rideWeather =
-        rideWeatherLookup.forRides(itemsOfType(publications.items(), Ride.class));
+        rideWeatherLookup.forRides(
+            itemsOfType(publications.items(), Ride.class),
+            r ->
+                Ride.firstStart(
+                    r.getDateTime(),
+                    summaries.ride(r.getId()).groups().stream().map(RideGroupSummaryDto::startAt)));
     // At most one more for the trips: the line of each trip's current leg, none when no trip of
     // the page can have one left (docs/LEDGER_*.md API-82, API-173).
     RideWeatherSummaries tripWeather =

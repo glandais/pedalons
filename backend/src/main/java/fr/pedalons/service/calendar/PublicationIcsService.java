@@ -1,6 +1,7 @@
 package fr.pedalons.service.calendar;
 
 import fr.pedalons.common.TsidUtils;
+import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.dto.calendar.response.CalendarEventDto;
 import fr.pedalons.dto.calendar.response.CalendarEventType;
 import fr.pedalons.dto.publications.response.TeamPublicationDto;
@@ -49,7 +50,12 @@ public class PublicationIcsService {
   public String rideIcs(String teamSlug, String rideSlug) {
     RideDto ride = rideService.getDto(teamSlug, rideSlug);
     RideGroupDto joined = ride.getRegisteredGroup();
-    Instant start = joined != null ? joined.startAt() : ride.getDateTime();
+    // As the calendar: the caller's group, else the first departure (docs/LEDGER_*.md API-343).
+    Instant start =
+        joined != null
+            ? joined.startAt()
+            : Ride.firstStart(
+                ride.getDateTime(), ride.getGroups().stream().map(RideGroupDto::startAt));
     Instant end = ride.getEndDateTime();
     CalendarEventDto event =
         event(

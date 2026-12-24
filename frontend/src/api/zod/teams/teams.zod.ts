@@ -4552,7 +4552,7 @@ export const GetTeamDashboardResponse = zod
                     dateTime: zod.iso
                       .datetime({ offset: true })
                       .describe(
-                        "When the ride starts: its own departure, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). Not the publication date — that is publishAt for a scheduled one."
+                        "The ride's own time, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). The first departure may be another: a group can leave before or after. Not the publication date — that is publishAt for a scheduled one."
                       ),
                     timezone: zod
                       .string()
@@ -4575,7 +4575,7 @@ export const GetTeamDashboardResponse = zod
                     finished: zod
                       .boolean()
                       .describe(
-                        'Whether the ride is over, computed by the server when the response is built: its start time has passed. Independent of status — a past cancelled ride is both CANCELLED and finished.'
+                        "Whether the ride has left, computed by the server when the response is built: the departure that concerns the caller has passed — their group's startAt when they are registered, else the earliest startAt of the groups, else dateTime. Says nothing of the arrival. Independent of status — a past cancelled ride is both CANCELLED and finished."
                       ),
                     visibility: zod
                       .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
@@ -4610,7 +4610,7 @@ export const GetTeamDashboardResponse = zod
                             startAt: zod.iso
                               .datetime({ offset: true })
                               .describe(
-                                "When the group leaves: its time on the ride's local date in the ride's zone, the ride's dateTime when it has no time of its own."
+                                "When the group leaves: its time on the ride's local date in the ride's zone — the next day when that time is more than 12 h before the ride's —, the ride's dateTime when it has no time of its own."
                               ),
                             routeSlug: zod.string().optional().describe('Route slug'),
                             averageSpeed: zod.number().optional().describe('Average speed in km/h'),
@@ -4933,7 +4933,7 @@ export const GetTeamDashboardResponse = zod
                         startAt: zod.iso
                           .datetime({ offset: true })
                           .describe(
-                            "When the group leaves: its time on the ride's local date in the ride's zone, the ride's dateTime when it has no time of its own."
+                            "When the group leaves: its time on the ride's local date in the ride's zone — the next day when that time is more than 12 h before the ride's —, the ride's dateTime when it has no time of its own."
                           ),
                         routeSlug: zod.string().optional().describe('Route slug'),
                         averageSpeed: zod.number().optional().describe('Average speed in km/h'),
@@ -8157,7 +8157,7 @@ export const GetTeamDashboardResponse = zod
                     dateTime: zod.iso
                       .datetime({ offset: true })
                       .describe(
-                        "When the ride starts: its own departure, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). Not the publication date — that is publishAt for a scheduled one."
+                        "The ride's own time, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). The first departure may be another: a group can leave before or after. Not the publication date — that is publishAt for a scheduled one."
                       ),
                     timezone: zod
                       .string()
@@ -8180,7 +8180,7 @@ export const GetTeamDashboardResponse = zod
                     finished: zod
                       .boolean()
                       .describe(
-                        'Whether the ride is over, computed by the server when the response is built: its start time has passed. Independent of status — a past cancelled ride is both CANCELLED and finished.'
+                        "Whether the ride has left, computed by the server when the response is built: the departure that concerns the caller has passed — their group's startAt when they are registered, else the earliest startAt of the groups, else dateTime. Says nothing of the arrival. Independent of status — a past cancelled ride is both CANCELLED and finished."
                       ),
                     visibility: zod
                       .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
@@ -8215,7 +8215,7 @@ export const GetTeamDashboardResponse = zod
                             startAt: zod.iso
                               .datetime({ offset: true })
                               .describe(
-                                "When the group leaves: its time on the ride's local date in the ride's zone, the ride's dateTime when it has no time of its own."
+                                "When the group leaves: its time on the ride's local date in the ride's zone — the next day when that time is more than 12 h before the ride's —, the ride's dateTime when it has no time of its own."
                               ),
                             routeSlug: zod.string().optional().describe('Route slug'),
                             averageSpeed: zod.number().optional().describe('Average speed in km/h'),
@@ -8538,7 +8538,7 @@ export const GetTeamDashboardResponse = zod
                         startAt: zod.iso
                           .datetime({ offset: true })
                           .describe(
-                            "When the group leaves: its time on the ride's local date in the ride's zone, the ride's dateTime when it has no time of its own."
+                            "When the group leaves: its time on the ride's local date in the ride's zone — the next day when that time is more than 12 h before the ride's —, the ride's dateTime when it has no time of its own."
                           ),
                         routeSlug: zod.string().optional().describe('Route slug'),
                         averageSpeed: zod.number().optional().describe('Average speed in km/h'),
@@ -11762,7 +11762,7 @@ export const GetTeamDashboardResponse = zod
                     dateTime: zod.iso
                       .datetime({ offset: true })
                       .describe(
-                        "When the ride starts: its own departure, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). Not the publication date — that is publishAt for a scheduled one."
+                        "The ride's own time, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). The first departure may be another: a group can leave before or after. Not the publication date — that is publishAt for a scheduled one."
                       ),
                     timezone: zod
                       .string()
@@ -11785,7 +11785,7 @@ export const GetTeamDashboardResponse = zod
                     finished: zod
                       .boolean()
                       .describe(
-                        'Whether the ride is over, computed by the server when the response is built: its start time has passed. Independent of status — a past cancelled ride is both CANCELLED and finished.'
+                        "Whether the ride has left, computed by the server when the response is built: the departure that concerns the caller has passed — their group's startAt when they are registered, else the earliest startAt of the groups, else dateTime. Says nothing of the arrival. Independent of status — a past cancelled ride is both CANCELLED and finished."
                       ),
                     visibility: zod
                       .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
@@ -11820,7 +11820,7 @@ export const GetTeamDashboardResponse = zod
                             startAt: zod.iso
                               .datetime({ offset: true })
                               .describe(
-                                "When the group leaves: its time on the ride's local date in the ride's zone, the ride's dateTime when it has no time of its own."
+                                "When the group leaves: its time on the ride's local date in the ride's zone — the next day when that time is more than 12 h before the ride's —, the ride's dateTime when it has no time of its own."
                               ),
                             routeSlug: zod.string().optional().describe('Route slug'),
                             averageSpeed: zod.number().optional().describe('Average speed in km/h'),
@@ -12143,7 +12143,7 @@ export const GetTeamDashboardResponse = zod
                         startAt: zod.iso
                           .datetime({ offset: true })
                           .describe(
-                            "When the group leaves: its time on the ride's local date in the ride's zone, the ride's dateTime when it has no time of its own."
+                            "When the group leaves: its time on the ride's local date in the ride's zone — the next day when that time is more than 12 h before the ride's —, the ride's dateTime when it has no time of its own."
                           ),
                         routeSlug: zod.string().optional().describe('Route slug'),
                         averageSpeed: zod.number().optional().describe('Average speed in km/h'),
@@ -16504,7 +16504,7 @@ export const GetTeamDashboardResponse = zod
                         dateTime: zod.iso
                           .datetime({ offset: true })
                           .describe(
-                            "When the ride starts: its own departure, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). Not the publication date — that is publishAt for a scheduled one."
+                            "The ride's own time, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). The first departure may be another: a group can leave before or after. Not the publication date — that is publishAt for a scheduled one."
                           ),
                         timezone: zod
                           .string()
@@ -16527,7 +16527,7 @@ export const GetTeamDashboardResponse = zod
                         finished: zod
                           .boolean()
                           .describe(
-                            'Whether the ride is over, computed by the server when the response is built: its start time has passed. Independent of status — a past cancelled ride is both CANCELLED and finished.'
+                            "Whether the ride has left, computed by the server when the response is built: the departure that concerns the caller has passed — their group's startAt when they are registered, else the earliest startAt of the groups, else dateTime. Says nothing of the arrival. Independent of status — a past cancelled ride is both CANCELLED and finished."
                           ),
                         visibility: zod
                           .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
@@ -16562,7 +16562,7 @@ export const GetTeamDashboardResponse = zod
                                 startAt: zod.iso
                                   .datetime({ offset: true })
                                   .describe(
-                                    "When the group leaves: its time on the ride's local date in the ride's zone, the ride's dateTime when it has no time of its own."
+                                    "When the group leaves: its time on the ride's local date in the ride's zone — the next day when that time is more than 12 h before the ride's —, the ride's dateTime when it has no time of its own."
                                   ),
                                 routeSlug: zod.string().optional().describe('Route slug'),
                                 averageSpeed: zod
@@ -16902,7 +16902,7 @@ export const GetTeamDashboardResponse = zod
                             startAt: zod.iso
                               .datetime({ offset: true })
                               .describe(
-                                "When the group leaves: its time on the ride's local date in the ride's zone, the ride's dateTime when it has no time of its own."
+                                "When the group leaves: its time on the ride's local date in the ride's zone — the next day when that time is more than 12 h before the ride's —, the ride's dateTime when it has no time of its own."
                               ),
                             routeSlug: zod.string().optional().describe('Route slug'),
                             averageSpeed: zod.number().optional().describe('Average speed in km/h'),
@@ -20182,7 +20182,7 @@ export const GetTeamDashboardResponse = zod
                         dateTime: zod.iso
                           .datetime({ offset: true })
                           .describe(
-                            "When the ride starts: its own departure, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). Not the publication date — that is publishAt for a scheduled one."
+                            "The ride's own time, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). The first departure may be another: a group can leave before or after. Not the publication date — that is publishAt for a scheduled one."
                           ),
                         timezone: zod
                           .string()
@@ -20205,7 +20205,7 @@ export const GetTeamDashboardResponse = zod
                         finished: zod
                           .boolean()
                           .describe(
-                            'Whether the ride is over, computed by the server when the response is built: its start time has passed. Independent of status — a past cancelled ride is both CANCELLED and finished.'
+                            "Whether the ride has left, computed by the server when the response is built: the departure that concerns the caller has passed — their group's startAt when they are registered, else the earliest startAt of the groups, else dateTime. Says nothing of the arrival. Independent of status — a past cancelled ride is both CANCELLED and finished."
                           ),
                         visibility: zod
                           .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
@@ -20240,7 +20240,7 @@ export const GetTeamDashboardResponse = zod
                                 startAt: zod.iso
                                   .datetime({ offset: true })
                                   .describe(
-                                    "When the group leaves: its time on the ride's local date in the ride's zone, the ride's dateTime when it has no time of its own."
+                                    "When the group leaves: its time on the ride's local date in the ride's zone — the next day when that time is more than 12 h before the ride's —, the ride's dateTime when it has no time of its own."
                                   ),
                                 routeSlug: zod.string().optional().describe('Route slug'),
                                 averageSpeed: zod
@@ -20580,7 +20580,7 @@ export const GetTeamDashboardResponse = zod
                             startAt: zod.iso
                               .datetime({ offset: true })
                               .describe(
-                                "When the group leaves: its time on the ride's local date in the ride's zone, the ride's dateTime when it has no time of its own."
+                                "When the group leaves: its time on the ride's local date in the ride's zone — the next day when that time is more than 12 h before the ride's —, the ride's dateTime when it has no time of its own."
                               ),
                             routeSlug: zod.string().optional().describe('Route slug'),
                             averageSpeed: zod.number().optional().describe('Average speed in km/h'),
@@ -23861,7 +23861,7 @@ export const GetTeamDashboardResponse = zod
                         dateTime: zod.iso
                           .datetime({ offset: true })
                           .describe(
-                            "When the ride starts: its own departure, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). Not the publication date — that is publishAt for a scheduled one."
+                            "The ride's own time, which a group without a time of its own leaves at (RideGroupDto.startAt holds each group's). The first departure may be another: a group can leave before or after. Not the publication date — that is publishAt for a scheduled one."
                           ),
                         timezone: zod
                           .string()
@@ -23884,7 +23884,7 @@ export const GetTeamDashboardResponse = zod
                         finished: zod
                           .boolean()
                           .describe(
-                            'Whether the ride is over, computed by the server when the response is built: its start time has passed. Independent of status — a past cancelled ride is both CANCELLED and finished.'
+                            "Whether the ride has left, computed by the server when the response is built: the departure that concerns the caller has passed — their group's startAt when they are registered, else the earliest startAt of the groups, else dateTime. Says nothing of the arrival. Independent of status — a past cancelled ride is both CANCELLED and finished."
                           ),
                         visibility: zod
                           .enum(['TEAM', 'PUBLIC_UNLISTED', 'PUBLIC'])
@@ -23919,7 +23919,7 @@ export const GetTeamDashboardResponse = zod
                                 startAt: zod.iso
                                   .datetime({ offset: true })
                                   .describe(
-                                    "When the group leaves: its time on the ride's local date in the ride's zone, the ride's dateTime when it has no time of its own."
+                                    "When the group leaves: its time on the ride's local date in the ride's zone — the next day when that time is more than 12 h before the ride's —, the ride's dateTime when it has no time of its own."
                                   ),
                                 routeSlug: zod.string().optional().describe('Route slug'),
                                 averageSpeed: zod
@@ -24259,7 +24259,7 @@ export const GetTeamDashboardResponse = zod
                             startAt: zod.iso
                               .datetime({ offset: true })
                               .describe(
-                                "When the group leaves: its time on the ride's local date in the ride's zone, the ride's dateTime when it has no time of its own."
+                                "When the group leaves: its time on the ride's local date in the ride's zone — the next day when that time is more than 12 h before the ride's —, the ride's dateTime when it has no time of its own."
                               ),
                             routeSlug: zod.string().optional().describe('Route slug'),
                             averageSpeed: zod.number().optional().describe('Average speed in km/h'),

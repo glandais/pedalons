@@ -15,7 +15,7 @@ import { hasForecast } from './weatherDisplay'
 interface DepartureWeatherProps {
   departure: DepartureWeatherDto
   /**
-   * The ride's own departure (`ride.dateTime`), the moment the server forecasts the meeting point
+   * The ride's first departure (`firstDeparture`), the moment the server forecasts the meeting point
    * for. Not `conditions.time`: that is the model's nearest round hour, and a 9:40 meeting must
    * not read « Au départ · 10:00 ».
    */

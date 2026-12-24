@@ -4,9 +4,10 @@ import fr.pedalons.enums.NotificationType;
 import java.time.Instant;
 
 /**
- * A ride its registered riders are reminded of, the day before. Keyed by the ride <em>and</em> its
- * date: a ride moved to another day earns a reminder of its own, and the resolver drops the one
- * whose date the ride no longer has.
+ * A departure whose registered riders are reminded of it, the day before. {@code dateTime} is that
+ * departure, a group's start (docs/LEDGER_*.md API-343). Keyed by the ride <em>and</em> the
+ * departure: a group moved to another time earns a reminder of its own, and the resolver drops the
+ * one at which no group of the ride leaves any more.
  */
 public record RideReminder(long rideId, Instant dateTime) implements NotificationEvent {
 

@@ -126,7 +126,7 @@ void main() {
       await open(tester, action, 3);
 
       expect(
-        find.textContaining('3 personnes sont inscrites à cette sortie'),
+        find.textContaining('3 personnes inscrites seront prévenues'),
         findsOneWidget,
       );
       expect(find.text('Garder la sortie'), findsOneWidget);
@@ -137,27 +137,25 @@ void main() {
     });
   }
 
-  test('« pas partie » se lit sur l\'heure de la sortie, comme au serveur', () {
+  test('seuls les groupes pas encore partis comptent (ledger `API-343`)', () {
     final RideDto ride = _upcoming(2);
     final DateTime start = DateTime.parse(ride.dateTime);
-    RideDto groupAt(DateTime at) => ride.copyWith(
-      groups: <RideGroupDto>[
-        ride.groups.first.copyWith(startAt: at.toIso8601String()),
-      ],
-    );
     const Duration hour = Duration(hours: 1);
     const Duration half = Duration(minutes: 30);
-    expect(
-      rideRegisteredToWarn(
-        groupAt(start.subtract(hour)),
-        now: start.subtract(half),
-      ),
-      2,
+    final RideDto two = ride.copyWith(
+      groups: <RideGroupDto>[
+        ride.groups.first.copyWith(
+          startAt: start.subtract(hour).toIso8601String(),
+          countParticipants: 2,
+        ),
+        ride.groups.first.copyWith(
+          startAt: start.add(hour).toIso8601String(),
+          countParticipants: 5,
+        ),
+      ],
     );
-    expect(
-      rideRegisteredToWarn(groupAt(start.add(hour)), now: start.add(half)),
-      0,
-    );
+    expect(rideRegisteredToWarn(two, now: start.subtract(half)), 5);
+    expect(rideRegisteredToWarn(two, now: start.add(hour)), 0);
     expect(rideRegisteredToWarn(ride.copyWith(status: Status.draft.json!)), 0);
   });
 

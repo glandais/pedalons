@@ -14,6 +14,7 @@ export interface GroupRequest {
    * @pattern \S
    */
   name: string
+  /** When the group leaves, as a wall time of the ride's zone. Null: it leaves with the ride. A time more than 12 h before the ride's is the next day (00:30 for a ride at 23:00). */
   time?: LocalTime
   /**
    * Average speed in km/h

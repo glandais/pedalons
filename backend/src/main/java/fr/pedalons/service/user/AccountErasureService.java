@@ -233,7 +233,7 @@ public class AccountErasureService {
     Instant now = Instant.now();
     em.createStatement(
             "delete from RideParticipation p where p.user.id = :userId and p.rideGroup.id in"
-                + " (select g.id from RideGroup g where g.ride.dateTime > :now)")
+                + " (select g.id from RideGroup g where g.startAt > :now)")
         .setParameter("userId", userId)
         .setParameter("now", now)
         .execute();

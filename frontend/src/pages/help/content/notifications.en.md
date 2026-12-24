@@ -42,4 +42,4 @@ Check the row's **Push** box, and the team's switch under **Team announcements**
 
 ### The ride has already left
 
-An announcement, a reminder or a change that would arrive after the start of the ride is no longer sent.
+An announcement that would arrive after the ride's first departure is no longer sent. Neither is a reminder or a change that would arrive after your group has left, when you take part.

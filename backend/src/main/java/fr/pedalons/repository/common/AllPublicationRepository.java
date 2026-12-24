@@ -6,6 +6,7 @@ import fr.pedalons.enums.EntityType;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.TeamEntityType;
 import fr.pedalons.repository.query.PedalonsQuery;
+import fr.pedalons.repository.ride.RideFirstStart;
 import fr.pedalons.repository.tag.TagFilter;
 import fr.pedalons.service.publication.PublicationEndCalculator;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -148,6 +149,26 @@ public class AllPublicationRepository
     return "case when " + endClause(">=", param) + " then 0 else 1 end";
   }
 
+  /**
+   * When a ride leaves (docs/LEDGER_*.md API-343), as its card says it: the start of the group the
+   * caller joined, else its first departure. Trips and posts keep their {@code dateTime}. {@code
+   * :userId} is bound by the base query for any signed-in caller.
+   */
+  @Override
+  public String startKey(PublicationQuery query) {
+    PublicationType type = query.type();
+    if (type != null && type != PublicationType.RIDE) {
+      return "te.dateTime";
+    }
+    String firstStart = RideFirstStart.jpql("te");
+    return query.userId() == null
+        ? firstStart
+        : "coalesce((select min(my_p.rideGroup.startAt) from RideParticipation my_p"
+            + " where my_p.rideGroup.ride.id = te.id and my_p.user.id = :userId), "
+            + firstStart
+            + ")";
+  }
+
   @Override
   public PedalonsQuery andSpecific(PedalonsQuery pedalonsQuery, PublicationQuery query) {
     PublicationType publicationType = query.type();
@@ -207,11 +228,11 @@ public class AllPublicationRepository
     }
     Instant upcomingFirstAt = query.upcomingFirstAt();
     if (upcomingFirstAt != null) {
-      pedalonsQuery = orderUpcomingFirst(pedalonsQuery, upcomingFirstAt);
+      pedalonsQuery = orderUpcomingFirst(pedalonsQuery, upcomingFirstAt, startKey(query));
     } else if (query.ascending()) {
       // getPedalonsQuery set the default ordering before calling us; order() replaces it.
       // The id ends the key, in the same direction, so a tie on the date keeps one fixed order.
-      pedalonsQuery = pedalonsQuery.order("te.dateTime asc, te.id asc");
+      pedalonsQuery = pedalonsQuery.order(startKey(query) + " asc, te.id asc");
     }
     return pedalonsQuery;
   }
@@ -227,13 +248,18 @@ public class AllPublicationRepository
    * Bound parameters in the {@code ORDER BY}, held by the ordering itself ({@link
    * PedalonsQuery#order(String, Map)}): {@code countMatching} drops both together.
    */
-  private static PedalonsQuery orderUpcomingFirst(PedalonsQuery pedalonsQuery, Instant at) {
+  private static PedalonsQuery orderUpcomingFirst(
+      PedalonsQuery pedalonsQuery, Instant at, String startKey) {
     String upcoming = endClause(">=", "upcomingFirstAt");
     return pedalonsQuery.order(
         sectionRank("upcomingFirstAt")
             + " asc, case when "
             + upcoming
-            + " then te.dateTime end asc, te.dateTime desc, case when "
+            + " then "
+            + startKey
+            + " end asc, "
+            + startKey
+            + " desc, case when "
             + upcoming
             + " then te.id end asc, te.id desc",
         endParams("upcomingFirstAt", at));

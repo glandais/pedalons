@@ -42,4 +42,4 @@ Vérifiez la case **Push** de la ligne, et l'interrupteur de l'équipe sous **An
 
 ### La sortie est déjà partie
 
-Une annonce, un rappel ou un changement qui arriverait après le départ de la sortie n'est plus envoyé.
+Une annonce qui arriverait après le premier départ de la sortie n'est plus envoyée. Un rappel ou un changement qui arriverait après le départ de votre groupe, quand vous participez, ne l'est plus non plus.

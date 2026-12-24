@@ -379,7 +379,7 @@ void main() {
       await tester.tap(find.byKey(keys.rideEditor.saveButton));
       await settle(tester);
       expect(
-        find.textContaining('3 personnes sont inscrites à cette sortie'),
+        find.textContaining('3 personnes inscrites seront prévenues'),
         findsOneWidget,
       );
       expect(rides.updated, isEmpty);

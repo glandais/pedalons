@@ -177,7 +177,9 @@ class WeatherModelChoiceTest extends AbstractResourceTest {
   private RideWeatherSummary summary() {
     RideWeatherSummary summary =
         QuarkusTransaction.requiringNew()
-            .call(() -> rideWeatherLookup.forRides(List.of(rideRepository.findById(ride.getId()))))
+            .call(() ->
+                rideWeatherLookup.forRides(
+                    List.of(rideRepository.findById(ride.getId())), Ride::getDateTime))
             .forRide(ride.getId());
     assertNotNull(summary);
     return summary;
@@ -270,7 +272,8 @@ class WeatherModelChoiceTest extends AbstractResourceTest {
             .call(() -> {
               List<Ride> rides = List.of(rideRepository.findById(ride.getId()));
               return queryStats.measure(
-                  "weather summaries, Météo-France", () -> rideWeatherLookup.forRides(rides));
+                  "weather summaries, Météo-France",
+                  () -> rideWeatherLookup.forRides(rides, Ride::getDateTime));
             });
 
     assertEquals(1, statements);

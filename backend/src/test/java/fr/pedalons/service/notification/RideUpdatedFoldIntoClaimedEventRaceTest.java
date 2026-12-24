@@ -295,6 +295,8 @@ class RideUpdatedFoldIntoClaimedEventRaceTest extends AbstractResourceTest {
     Ride ride = rideRepository.findById(rideId);
     assertEquals(from, ride.getDateTime());
     ride.setDateTime(to);
+    // A group without a time of its own leaves with the ride.
+    ride.getGroups().forEach(group -> group.setStartAt(to));
     rideRepository.persist(ride);
     publisher.publish(
         new RideUpdated(rideId, from, null, null),

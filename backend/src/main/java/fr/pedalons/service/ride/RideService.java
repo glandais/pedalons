@@ -189,7 +189,7 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
         tagLookup.forContent(entity.getId()),
         // The same card line as the lists, so a ride reads alike in both; none for a ride outside
         // the forecast window, at most one query otherwise.
-        rideWeatherLookup.forRides(List.of(entity)),
+        rideWeatherLookup.forRides(List.of(entity), Ride::firstStart),
         withNames,
         gpsSyncLookup.forRoutes(syncedRouteIds),
         ContentPermissions.forDetail(caller),
@@ -454,7 +454,9 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
       int sortOrder,
       ZoneId zone) {
     RideGroup group = new RideGroup(user, ride, groupRequest.name());
-    setProperties(routes, ride, group, groupRequest, sortOrder, user, zone, 0);
+    long dayOffset =
+        EventTimezoneResolver.enteredDayOffset(ride.getDateTime(), groupRequest.time(), zone);
+    setProperties(routes, ride, group, groupRequest, sortOrder, user, zone, dayOffset);
     ride.addGroup(group);
     rideGroupRepository.persist(group);
   }
@@ -470,8 +472,8 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
       long dayOffset) {
     group.setRide(ride);
     group.setName(groupRequest.name());
-    // The ride's date and zone are final by now: its groups leave on its local date, in its zone —
-    // shifted by the day offset an existing group already had (docs/LEDGER_*.md API-101).
+    // The ride's date and zone are final by now: its groups leave in its zone, dayOffset days after
+    // its local date (docs/LEDGER_*.md API-101, API-343).
     EventTimezoneResolver.setStart(group, ride.getDateTime(), groupRequest.time(), zone, dayOffset);
     Route groupRoute = routeOf(routes, groupRequest.routeSlug());
     group.setAverageSpeed(groupRequest.averageSpeed());
@@ -675,10 +677,24 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
         if (existingRideGroup == null) {
           throw new NotFoundException(EntityType.RIDE_GROUP, groupRequest.id());
         }
-        // Read before the save, like the time the client sends back (docs/LEDGER_*.md API-101).
+        // A time sent back unchanged, the ride keeping its wall time, keeps the group's day — an
+        // unchanged save or a change of date moves nothing (docs/LEDGER_*.md API-101). Anything
+        // else is a time entered anew (API-343). Read before the save.
+        boolean sameTimes =
+            Objects.equals(
+                    groupRequest.time(),
+                    EventTimezoneResolver.ownTime(
+                        previousDateTime, existingRideGroup.getStartAt(), previousZone))
+                && previousDateTime
+                    .atZone(previousZone)
+                    .toLocalTime()
+                    .equals(ride.getDateTime().atZone(zone).toLocalTime());
         long dayOffset =
-            EventTimezoneResolver.dayOffset(
-                previousDateTime, existingRideGroup.getStartAt(), previousZone);
+            sameTimes
+                ? EventTimezoneResolver.dayOffset(
+                    previousDateTime, existingRideGroup.getStartAt(), previousZone)
+                : EventTimezoneResolver.enteredDayOffset(
+                    ride.getDateTime(), groupRequest.time(), zone);
         setProperties(
             routes, ride, existingRideGroup, groupRequest, sortOrder, user, zone, dayOffset);
       }

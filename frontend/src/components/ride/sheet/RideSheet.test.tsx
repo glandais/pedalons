@@ -1595,6 +1595,22 @@ describe('RideSheet, a group leaving before the ride (WEB-404)', () => {
       } as Partial<RideRequest>)
     )
     const notice = screen.getByTestId('sheet-early-group')
+    expect(notice.textContent).toContain('part à 00:30, le lendemain du jour de la sortie.')
     expect(within(notice).queryByRole('button')).toBeNull()
+  })
+
+  it('offers to move for the early group only, beside a next-day one (API-343)', () => {
+    renderSheet(
+      baseValues({
+        dateTime: '2030-05-05T23:00:00',
+        groups: [
+          { name: 'Groupe A', time: '22:30' },
+          { name: 'Groupe B', time: '00:30' },
+        ],
+      } as Partial<RideRequest>)
+    )
+    const notice = screen.getByTestId('sheet-early-group')
+    expect(notice.textContent).toContain('le lendemain')
+    expect(within(notice).getByRole('button', { name: 'Avancer la sortie à 22:30' })).toBeTruthy()
   })
 })

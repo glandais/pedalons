@@ -10,7 +10,9 @@ import fr.pedalons.enums.Visibility;
 import jakarta.persistence.*;
 import java.time.*;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Stream;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -76,6 +78,20 @@ public class Ride extends Publication {
    */
   public boolean hasGroupStillToLeave(Instant now) {
     return groups.stream().anyMatch(group -> !group.hasLeft(now));
+  }
+
+  /**
+   * When the ride leaves: the earliest start of its groups, its {@code dateTime} without one
+   * (docs/LEDGER_*.md API-343). The first departure may be later than {@code dateTime}. Walks
+   * {@link #getGroups()}: for a detail, never a list row, where SQL takes {@code RideFirstStart}.
+   */
+  public Instant firstStart() {
+    return firstStart(getDateTime(), groups.stream().map(RideGroup::getStartAt));
+  }
+
+  /** {@link #firstStart()} from a ride's time and its groups' starts, for DTOs and summaries. */
+  public static Instant firstStart(Instant dateTime, Stream<Instant> groupStarts) {
+    return groupStarts.min(Comparator.naturalOrder()).orElse(dateTime);
   }
 
   public int getParticipantCount() {

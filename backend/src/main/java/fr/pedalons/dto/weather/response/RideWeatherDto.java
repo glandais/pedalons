@@ -33,8 +33,8 @@ public record RideWeatherDto(
     @Nullable @Schema(description = "The oldest fetch among the forecasts read") Instant fetchedAt,
     @Schema(
             description =
-                "The meeting point when the ride leaves (its dateTime). Each leg carries its own,"
-                    + " at the group's start.",
+                "The meeting point when the ride leaves: the earliest startAt of its groups, its"
+                    + " dateTime without one. Each leg carries its own, at the group's start.",
             required = true)
         DepartureWeatherDto departure,
     @Schema(

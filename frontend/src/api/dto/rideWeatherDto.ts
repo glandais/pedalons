@@ -14,7 +14,7 @@ export interface RideWeatherDto {
   availableFrom?: Instant
   /** The oldest fetch among the forecasts read */
   fetchedAt?: Instant
-  /** The meeting point when the ride leaves (its dateTime). Each leg carries its own, at the group's start. */
+  /** The meeting point when the ride leaves: the earliest startAt of its groups, its dateTime without one. Each leg carries its own, at the group's start. */
   departure: DepartureWeatherDto
   /** One per group, in group order; a single one without groupId for a ride without groups. Empty for OUT_OF_RANGE, NO_LOCATION and NOT_YET_AVAILABLE. */
   legs: WeatherLegDto[]

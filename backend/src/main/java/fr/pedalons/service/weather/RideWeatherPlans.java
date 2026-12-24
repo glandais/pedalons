@@ -41,6 +41,7 @@ public class RideWeatherPlans {
   /**
    * A ride, located.
    *
+   * @param departureTime the first departure, {@code Ride.firstStart()} (docs/LEDGER_*.md API-343)
    * @param departure null when the ride has no point at all ({@code NO_LOCATION})
    * @param legs one per group, each starting at the group's stored {@code start_at}
    *     (docs/LEDGER_*.md API-60)
@@ -59,7 +60,7 @@ public class RideWeatherPlans {
       return earliest;
     }
 
-    /** The latest estimated arrival — the ride's own time when no leg has a route. */
+    /** The latest estimated arrival — the first departure when no leg has a route. */
     public Instant lastArrival() {
       Instant latest = departureTime;
       for (LegInput leg : legs) {
@@ -144,7 +145,7 @@ public class RideWeatherPlans {
                 samples(route, trackIds)));
       }
     }
-    return new RidePlan(ride.getId(), ride.getDateTime(), departure, List.copyOf(legs));
+    return new RidePlan(ride.getId(), ride.firstStart(), departure, List.copyOf(legs));
   }
 
   /**

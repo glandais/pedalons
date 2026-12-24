@@ -38,8 +38,9 @@ public record RideGroupDto(
         LocalTime time,
     @Schema(
             description =
-                "When the group leaves: its time on the ride's local date in the ride's zone, the"
-                    + " ride's dateTime when it has no time of its own.",
+                "When the group leaves: its time on the ride's local date in the ride's zone — the"
+                    + " next day when that time is more than 12 h before the ride's —, the ride's"
+                    + " dateTime when it has no time of its own.",
             required = true)
         Instant startAt,
     @Nullable @Schema(description = "Route slug") String routeSlug,

@@ -2,6 +2,7 @@ import type { RideDto, RideWeatherDto, WeatherLegDto } from '@/api/dto'
 import { Status } from '@/api/dto'
 import type { RouteWeatherSelection } from './RouteWeather'
 import { RouteWeatherSection } from './RouteWeatherSection'
+import { firstDeparture } from '@/utils/groupStart'
 
 interface GroupWeatherSectionProps {
   ride: RideDto
@@ -22,8 +23,8 @@ interface GroupWeatherSectionProps {
 /**
  * The whole weather of one group, full width, for the group chosen in the bar: the shared `RouteWeatherSection`
  * (docs/LEDGER_*.md WEB-155) fed by the ride's forecast. A group whose leg has no forecast keeps the
- * meeting point at departure — at the ride's time, not the group's: the server forecasts the
- * meeting point at the ride's departure (RideWeatherPlans) — and a word why. The ride page keeps
+ * meeting point at departure — at the first departure, not the group's: the server forecasts the
+ * meeting point then (RideWeatherPlans, API-343) — and a word why. The ride page keeps
  * only the departure (`RideWeatherSection`).
  */
 export function GroupWeatherSection({
@@ -48,7 +49,7 @@ export function GroupWeatherSection({
       attribution={weather?.attribution}
       fetchedAt={weather?.fetchedAt}
       departure={weather?.departure}
-      departureTime={ride.dateTime}
+      departureTime={firstDeparture(ride)}
       // No forecast read: the departure fallback has nothing to show either.
       leg={weather ? leg : undefined}
       timezone={ride.timezone}

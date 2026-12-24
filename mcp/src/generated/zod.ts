@@ -1745,7 +1745,12 @@ export const CreateRideBody = zod
               .max(createRideBodyGroupsItemNameMax)
               .regex(createRideBodyGroupsItemNameRegExp)
               .describe('Group name'),
-            time: zod.string().optional(),
+            time: zod
+              .string()
+              .optional()
+              .describe(
+                "When the group leaves, as a wall time of the ride's zone. Null: it leaves with the ride. A time more than 12 h before the ride's is the next day (00:30 for a ride at 23:00)."
+              ),
             averageSpeed: zod
               .number()
               .gt(createRideBodyGroupsItemAverageSpeedExclusiveMin)
@@ -2267,7 +2272,12 @@ export const UpdateRideBody = zod
               .max(updateRideBodyGroupsItemNameMax)
               .regex(updateRideBodyGroupsItemNameRegExp)
               .describe('Group name'),
-            time: zod.string().optional(),
+            time: zod
+              .string()
+              .optional()
+              .describe(
+                "When the group leaves, as a wall time of the ride's zone. Null: it leaves with the ride. A time more than 12 h before the ride's is the next day (00:30 for a ride at 23:00)."
+              ),
             averageSpeed: zod
               .number()
               .gt(updateRideBodyGroupsItemAverageSpeedExclusiveMin)

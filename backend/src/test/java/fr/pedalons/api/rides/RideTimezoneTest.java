@@ -388,4 +388,29 @@ class RideTimezoneTest extends AbstractResourceTest {
         .statusCode(200)
         .body("usages[0].timezone", equalTo("Asia/Tokyo"));
   }
+
+  /**
+   * docs/LEDGER_*.md API-343: a group at 00:30 of a ride at 23:00 leaves the next day, stays there
+   * through an unchanged save and a change of date, and comes back to the ride's day once the ride
+   * leaves in the morning.
+   */
+  @Test
+  void groupAfterMidnight_isTheNextDay_andFollowsItsRide() {
+    String slug = create(request("2030-06-01T23:00", paris, groups(null))).getString("slug");
+    String groupId = get(slug).getString("groups[0].id");
+    assertEquals("2030-06-01T22:30:00Z", get(slug).getString("groups[0].startAt"));
+
+    update(slug, request("2030-06-01T23:00", paris, groups(groupId)));
+    assertEquals("2030-06-01T22:30:00Z", get(slug).getString("groups[0].startAt"));
+
+    update(slug, request("2030-06-08T23:00", paris, groups(groupId)));
+    assertEquals("2030-06-08T22:30:00Z", get(slug).getString("groups[0].startAt"));
+
+    update(slug, request("2030-06-08T08:00", paris, groups(groupId)));
+    assertEquals("2030-06-07T22:30:00Z", get(slug).getString("groups[0].startAt"));
+  }
+
+  private static List<GroupRequest> groups(@Nullable String id) {
+    return List.of(new GroupRequest(id, "Nuit", LocalTime.of(0, 30), null, null, null));
+  }
 }

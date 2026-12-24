@@ -184,9 +184,13 @@ describe('PublicationCardActions', () => {
   })
 
   it('offers to cancel instead of deleting an upcoming ride with people registered (NOTIF-32)', async () => {
+    const startAt = new Date(Date.now() + 86_400_000).toISOString()
     const upcoming = ride({
-      dateTime: new Date(Date.now() + 86_400_000).toISOString(),
-      groupSummaries: [{ countParticipants: 2 }, { countParticipants: 1 }],
+      dateTime: startAt,
+      groupSummaries: [
+        { countParticipants: 2, startAt },
+        { countParticipants: 1, startAt },
+      ],
     } as unknown as Partial<RideDto>)
     renderInApp(<PublicationCardActions publication={upcoming} />)
     await openMenu()

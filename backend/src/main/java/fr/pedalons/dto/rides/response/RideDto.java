@@ -82,9 +82,10 @@ public class RideDto implements PublicationDto {
 
   @Schema(
       description =
-          "When the ride starts: its own departure, which a group without a time of its own"
-              + " leaves at (RideGroupDto.startAt holds each group's). Not the publication date —"
-              + " that is publishAt for a scheduled one.",
+          "The ride's own time, which a group without a time of its own leaves at"
+              + " (RideGroupDto.startAt holds each group's). The first departure may be another: a"
+              + " group can leave before or after. Not the publication date — that is publishAt for"
+              + " a scheduled one.",
       required = true)
   final Instant dateTime;
 
@@ -120,8 +121,10 @@ public class RideDto implements PublicationDto {
 
   @Schema(
       description =
-          "Whether the ride is over, computed by the server when the response is built: its start"
-              + " time has passed. Independent of status — a past cancelled ride is both"
+          "Whether the ride has left, computed by the server when the response is built: the"
+              + " departure that concerns the caller has passed — their group's startAt when they"
+              + " are registered, else the earliest startAt of the groups, else dateTime. Says"
+              + " nothing of the arrival. Independent of status — a past cancelled ride is both"
               + " CANCELLED and finished.",
       required = true)
   final boolean finished;
@@ -379,7 +382,14 @@ public class RideDto implements PublicationDto {
     this.status = status;
     this.version = version;
     // docs/LEDGER_*.md API-16: the one rule the clients used to derive each on its own.
-    this.finished = dateTime.isBefore(Instant.now());
+    // The departure that concerns the caller: their group's, else the first one
+    // (docs/LEDGER_*.md API-343).
+    this.finished =
+        (registeredGroup != null
+                ? registeredGroup.startAt()
+                : Ride.firstStart(
+                    dateTime, groupSummaries.stream().map(RideGroupSummaryDto::startAt)))
+            .isBefore(Instant.now());
     this.visibility = visibility;
     this.publishAt = publishAt;
     this.createdAt = createdAt;

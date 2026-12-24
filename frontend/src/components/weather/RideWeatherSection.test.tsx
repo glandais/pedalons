@@ -167,4 +167,19 @@ describe('RideWeatherSection', () => {
     })
     expect(unknown.querySelector('section')).toBeNull()
   })
+
+  it('dates the departure by the first group, as the server forecasts it (API-343)', () => {
+    renderSection({
+      ride: ride({
+        timezone: 'UTC',
+        dateTime: '2026-10-08T08:00:00Z',
+        groups: [
+          { id: 'g1', name: 'Rapide', startAt: '2026-10-08T07:30:00Z' },
+          { id: 'g2', name: 'Cool', startAt: '2026-10-08T08:00:00Z' },
+        ] as RideDto['groups'],
+      }),
+      weather: okWeather,
+    })
+    expect(plain(document.body.textContent)).toContain('07:30')
+  })
 })

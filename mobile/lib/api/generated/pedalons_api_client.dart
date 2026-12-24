@@ -60,7 +60,7 @@ import 'clients/android_beta_client.dart';
 import 'clients/o_auth_applications_client.dart';
 import 'clients/server_version_client.dart';
 
-/// Pedalons API `v22.9.0`.
+/// Pedalons API `v22.9.1`.
 ///
 /// API for Pedalons Cycling Team Management Platform.
 class PedalonsApiClient {
@@ -73,7 +73,7 @@ class PedalonsApiClient {
   final Dio _dio;
   final String? _baseUrl;
 
-  static String get version => '22.9.0';
+  static String get version => '22.9.1';
 
   OAuthClient? _oAuth;
   AdminAndroidBetaClient? _adminAndroidBeta;

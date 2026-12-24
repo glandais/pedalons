@@ -1042,7 +1042,7 @@
       "templateEmpty": "Aucun modèle",
       "earlyGroup": {
         "leaves": "{name} part à {time}, avant l'heure de la sortie ({rideTime}).",
-        "sameDay": "Une heure de groupe se compte le jour de la sortie.",
+        "nextDay": "{name} part à {time}, le lendemain du jour de la sortie.",
         "following": "Les groupes sans heure propre partent avec la sortie : l'avancer les fait aussi partir plus tôt ({names}).",
         "move": "Avancer la sortie à {time}"
       },
@@ -1210,9 +1210,9 @@
       "deleted": "Sortie supprimée",
       "restored": "Sortie restaurée",
       "registeredWarning": {
-        "zero": "{} personne est inscrite à cette sortie : elle sera prévenue comme pour une annulation.",
-        "one": "{} personne est inscrite à cette sortie : elle sera prévenue comme pour une annulation.",
-        "other": "{} personnes sont inscrites à cette sortie : elles seront prévenues comme pour une annulation."
+        "zero": "{} personne inscrite sera prévenue comme pour une annulation.",
+        "one": "{} personne inscrite sera prévenue comme pour une annulation.",
+        "other": "{} personnes inscrites seront prévenues comme pour une annulation."
       },
       "cancelInstead": "Vous pouvez plutôt l'annuler : elle restera visible, marquée annulée.",
       "unpublishTitle": "Dépublier la sortie ?",
