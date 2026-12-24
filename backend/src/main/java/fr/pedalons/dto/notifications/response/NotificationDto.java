@@ -49,7 +49,12 @@ public record NotificationDto(
         @Nullable String actorName,
     @Schema(description = "Slug of the team it happened in", required = true) String teamSlug,
     @Schema(description = "Name of the team it happened in", required = true) String teamName,
-    @Schema(description = "Kind of page the notification opens", required = true)
+    @Schema(
+            description =
+                "Kind of page the notification opens. TEAM on a RIDE_CANCELLED is a ride deleted"
+                    + " or unpublished, whose page is gone: subjectName is still the ride's name,"
+                    + " subjectSlug the team's; open the team's agenda",
+            required = true)
         NotificationSubjectType subjectType,
     @Schema(
             description = "Slug of the ride, trip, post or route — of the team, for TEAM",

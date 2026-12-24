@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
@@ -25,7 +26,9 @@ import {
   getGetAdQueryKey,
   getListAdsQueryKey,
 } from '@/api/endpoints/ads/ads'
+import { RideRemovalMessage } from '@/components/ride/RideRemovalMessage'
 import { RouteDeleteMessage } from '@/components/route/RouteDeleteMessage'
+import { peopleToWarn } from '@/utils/rideRemoval'
 import { deleteRoute } from '@/api/endpoints/routes/routes'
 import { getGetTeamDashboardQueryKey } from '@/api/endpoints/teams/teams'
 import type { AdDto, PublicationDto, RideDto, RouteDto, TripDto } from '@/api/dto'
@@ -110,18 +113,40 @@ export function PublicationCardActions({ publication }: PublicationCardActionsPr
   let editPath: string
   let onPublish: () => Promise<unknown>
   let onDelete: () => Promise<unknown>
-  let deleteMessage: string
+  let deleteMessage: ReactNode
+  let deleteAlternative: { text: string; keepText: string; run: () => Promise<unknown> } | undefined
   let icsUrl: string | undefined
   switch (publication.type) {
-    case 'RIDE':
+    case 'RIDE': {
       editPath = paths.rideEdit(teamSlug, slug)
       onPublish = () => changeRideStatus(teamSlug, slug, publish).then(published)
       onDelete = () => deleteRide(teamSlug, slug).then(deleted)
-      deleteMessage = t('rides.detail.confirmations.delete')
+      // People registered in an upcoming ride (docs/LEDGER_*.md NOTIF-32).
+      const toWarn = peopleToWarn(publication as RideDto)
+      const canCancel = toWarn > 0 && publication.permissions.canEdit
+      deleteMessage = (
+        <RideRemovalMessage
+          message={t('rides.detail.confirmations.delete')}
+          count={toWarn}
+          canCancel={canCancel}
+        />
+      )
+      if (canCancel) {
+        deleteAlternative = {
+          text: t('rides.detail.actions.cancel'),
+          keepText: t('rides.detail.actions.cancelKeep'),
+          run: () =>
+            changeRideStatus(teamSlug, slug, { status: 'CANCELLED' }).then(() => {
+              refresh(detailKeyOf())
+              notifications.show({ message: t('rides.notifications.cancelled'), color: 'green' })
+            }),
+        }
+      }
       icsUrl = upcoming(publication as RideDto)
         ? getDownloadRideIcsQueryKey(teamSlug, slug)[0]
         : undefined
       break
+    }
     case 'TRIP':
       editPath = paths.tripEdit(teamSlug, slug)
       onPublish = () => changeTripStatus(teamSlug, slug, publish).then(published)
@@ -148,6 +173,7 @@ export function PublicationCardActions({ publication }: PublicationCardActionsPr
       onPublish={canEdit && publication.status === 'DRAFT' ? onPublish : undefined}
       onDelete={canDelete ? onDelete : undefined}
       deleteMessage={deleteMessage}
+      deleteAlternative={deleteAlternative}
       icsUrl={icsUrl}
     />
   )

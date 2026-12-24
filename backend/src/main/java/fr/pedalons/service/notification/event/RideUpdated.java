@@ -27,14 +27,66 @@ import org.jspecify.annotations.Nullable;
  * those that have one by the dispatch are a route that arrived, told to their riders alone
  * (docs/LEDGER_*.md WEB-253). Null on an event queued by a release that did not carry it: no route
  * arrival is read.
+ *
+ * <p>{@code previousGroupRoutes} is group id → route id for the groups that had a route before the
+ * change: one that has <em>another</em> route by the dispatch had it replaced, told to its riders
+ * alone (docs/LEDGER_*.md NOTIF-31). Null on an event queued by a release that did not carry it: no
+ * replacement is read.
+ *
+ * <p>{@code reinstated} marks another piece of news under the same type: a ride that was called off —
+ * cancelled, unpublished or deleted — is published again, told to the registered riders who had heard
+ * it was off (docs/LEDGER_*.md NOTIF-32). No new {@link NotificationType}: the previous release could
+ * not read it. It has a key of its own, so that it never folds with an edit, and carries the ride as it
+ * is: a release that ignores the marker finds no change and skips the event.
  */
 public record RideUpdated(
     long rideId,
     Instant previousDateTime,
     @Nullable Long previousStartPlaceId,
     @Nullable Map<Long, Instant> previousGroupStarts,
-    @Nullable Set<Long> previousRoutelessGroups)
+    @Nullable Set<Long> previousRoutelessGroups,
+    @Nullable Map<Long, Long> previousGroupRoutes,
+    @Nullable Boolean reinstated)
     implements NotificationEvent {
+
+  /** The ride is back on; {@code dateTime} and {@code startPlaceId} are the current ones. */
+  public static RideUpdated backOn(long rideId, Instant dateTime, @Nullable Long startPlaceId) {
+    return new RideUpdated(rideId, dateTime, startPlaceId, null, null, null, true);
+  }
+
+  /** An edit: the shape this record had before NOTIF-32. */
+  public RideUpdated(
+      long rideId,
+      Instant previousDateTime,
+      @Nullable Long previousStartPlaceId,
+      @Nullable Map<Long, Instant> previousGroupStarts,
+      @Nullable Set<Long> previousRoutelessGroups,
+      @Nullable Map<Long, Long> previousGroupRoutes) {
+    this(
+        rideId,
+        previousDateTime,
+        previousStartPlaceId,
+        previousGroupStarts,
+        previousRoutelessGroups,
+        previousGroupRoutes,
+        null);
+  }
+
+  /** Without the replaced routes: the shape this record had before NOTIF-31. */
+  public RideUpdated(
+      long rideId,
+      Instant previousDateTime,
+      @Nullable Long previousStartPlaceId,
+      @Nullable Map<Long, Instant> previousGroupStarts,
+      @Nullable Set<Long> previousRoutelessGroups) {
+    this(
+        rideId,
+        previousDateTime,
+        previousStartPlaceId,
+        previousGroupStarts,
+        previousRoutelessGroups,
+        null);
+  }
 
   /** Without the groups' routes: the shape this record had before WEB-253. */
   public RideUpdated(
@@ -42,7 +94,7 @@ public record RideUpdated(
       Instant previousDateTime,
       @Nullable Long previousStartPlaceId,
       @Nullable Map<Long, Instant> previousGroupStarts) {
-    this(rideId, previousDateTime, previousStartPlaceId, previousGroupStarts, null);
+    this(rideId, previousDateTime, previousStartPlaceId, previousGroupStarts, null, null, null);
   }
 
   @Override
@@ -52,6 +104,7 @@ public record RideUpdated(
 
   @Override
   public String dedupKey() {
-    return type().name() + ":" + rideId;
+    String key = type().name() + ":" + rideId;
+    return Boolean.TRUE.equals(reinstated) ? key + ":REINSTATED" : key;
   }
 }

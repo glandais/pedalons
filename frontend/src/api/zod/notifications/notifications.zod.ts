@@ -62,7 +62,9 @@ export const ListMyNotificationsResponse = zod
             teamName: zod.string().describe('Name of the team it happened in'),
             subjectType: zod
               .enum(['RIDE', 'TRIP', 'POST', 'ROUTE', 'TEAM', 'REPORT'])
-              .describe('Kind of page the notification opens'),
+              .describe(
+                "Kind of page the notification opens. TEAM on a RIDE_CANCELLED is a ride deleted or unpublished, whose page is gone: subjectName is still the ride's name, subjectSlug the team's; open the team's agenda"
+              ),
             subjectSlug: zod
               .string()
               .describe('Slug of the ride, trip, post or route — of the team, for TEAM'),
@@ -94,7 +96,7 @@ export const ListMyNotificationsResponse = zod
                 'A short quote: the comment, for COMMENT_REPLY and COMMENT_ON_MY_PUBLICATION; the name of the group joined, for RIDE_JOINED'
               ),
             changes: zod
-              .array(zod.enum(['DATE_TIME', 'START_PLACE', 'ROUTE']))
+              .array(zod.enum(['DATE_TIME', 'START_PLACE', 'ROUTE', 'ROUTE_CHANGED', 'REINSTATED']))
               .describe('What changed, for RIDE_UPDATED; empty otherwise'),
           })
           .describe("A notification in the current user's inbox")

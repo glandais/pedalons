@@ -24,7 +24,12 @@ vi.mock('react-i18next', async (importOriginal) => ({
 vi.mock('@/lib/prefetch', () => ({ prefetchUrl: vi.fn() }))
 
 import { NotificationItem } from './NotificationItem'
-import { isUnread, notificationPath } from './notificationDisplay'
+import {
+  isUnread,
+  notificationColor,
+  notificationIcon,
+  notificationPath,
+} from './notificationDisplay'
 import { paths } from '@/config/paths'
 
 function notification(overrides: Partial<NotificationDto>): NotificationDto {
@@ -139,6 +144,39 @@ describe('NotificationItem', () => {
     ).toBeNull()
   })
 
+  it('says the new GPX to take when the route changes with the date', () => {
+    expect(
+      details(
+        notification({
+          type: NotificationType.RIDE_UPDATED,
+          subjectDateTime: '2026-10-10T07:00:00Z',
+          subjectTimezone: 'Europe/Paris',
+          changes: [NotificationChange.DATE_TIME, NotificationChange.ROUTE_CHANGED],
+        })
+      )
+    ).toContain('Nouveau parcours, pensez à prendre le nouveau GPX')
+  })
+
+  // docs/LEDGER_*.md NOTIF-32
+  it('says when a ride that is back on starts, whatever else the changes say', () => {
+    expect(
+      details(
+        notification({
+          type: NotificationType.RIDE_UPDATED,
+          subjectDateTime: '2026-10-10T21:00:00Z',
+          subjectTimezone: 'Asia/Tokyo',
+          changes: [
+            NotificationChange.DATE_TIME,
+            NotificationChange.ROUTE_CHANGED,
+            NotificationChange.REINSTATED,
+          ],
+        })
+      )
+    ).toBe('Départ : dim. 11 oct. · 06:00 · heure de Tokyo (sam. 23:00 chez vous)')
+    expect(screen.getAllByRole('paragraph')[0]?.textContent).toBe('La sortie a de nouveau lieu')
+    expect(screen.getByRole('link').getAttribute('href')).toBe(paths.ride('np', 'sortie'))
+  })
+
   // R14 of the cards' audit, as the app (docs/LEDGER_*.md WEB-167): the title says what changed.
   describe('the title of a ride that changed', () => {
     const titleOf = (changes: NotificationChange[]) => {
@@ -171,6 +209,20 @@ describe('NotificationItem', () => {
       [[NotificationChange.ROUTE], 'Le parcours de votre groupe est disponible'],
       // A route that comes with a new date: the title says the date, the line says the route
       [[NotificationChange.DATE_TIME, NotificationChange.ROUTE], 'Une sortie change de date'],
+      [[NotificationChange.ROUTE_CHANGED], 'Le parcours de votre groupe a changé'],
+      [
+        [NotificationChange.DATE_TIME, NotificationChange.ROUTE_CHANGED],
+        'Une sortie change de date',
+      ],
+      [[NotificationChange.REINSTATED], 'La sortie a de nouveau lieu'],
+      [
+        [
+          NotificationChange.DATE_TIME,
+          NotificationChange.START_PLACE,
+          NotificationChange.REINSTATED,
+        ],
+        'La sortie a de nouveau lieu',
+      ],
       [[], 'Une sortie a été modifiée'],
     ])('%j → « %s »', (changes, title) => {
       expect(titleOf(changes)).toBe(title)
@@ -241,5 +293,32 @@ describe('notificationPath', () => {
 
   it('opens the trip when no stage is named', () => {
     expect(notificationPath(notification(comment))).toBe(paths.trip('np', 'vosges'))
+  })
+})
+
+// docs/LEDGER_*.md NOTIF-32: a deleted or unpublished ride has no page left.
+describe('a ride deleted or unpublished', () => {
+  const onTeam = (type: NotificationType) =>
+    notificationPath(
+      notification({ type, subjectType: NotificationSubjectType.TEAM, teamSlug: 'n-peloton' })
+    )
+
+  it('leads to the team’s agenda, an invitation still to the team list', () => {
+    expect(onTeam(NotificationType.RIDE_CANCELLED)).toBe(paths.teamAgenda('n-peloton'))
+    expect(onTeam(NotificationType.TEAM_INVITATION)).toBe(paths.teams())
+  })
+})
+
+// docs/LEDGER_*.md NOTIF-32
+describe('a ride back on', () => {
+  const updated = (changes: NotificationChange[]) =>
+    notification({ type: NotificationType.RIDE_UPDATED, changes })
+
+  it('looks neither like a change nor like a cancellation', () => {
+    const back = updated([NotificationChange.REINSTATED])
+    const cancelled = notification({ type: NotificationType.RIDE_CANCELLED })
+    expect(notificationColor(back)).toBe('success')
+    expect(notificationIcon(back)).not.toBe(notificationIcon(cancelled))
+    expect(notificationIcon(back)).not.toBe(notificationIcon(updated([])))
   })
 })

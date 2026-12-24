@@ -19,12 +19,14 @@ import {
   useUpdateTrip,
 } from '@/api/endpoints/trips/trips'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { RideRemovalMessage } from '@/components/ride/RideRemovalMessage'
 import { paths } from '@/config/paths'
 import { apiErrorCode } from '@/lib/apiError'
 import { invalidateRideWeather } from '@/pages/ride/rideDetailData'
 import { rideStatusRequest } from '@/pages/ride/rideFormData'
 import { invalidateTripWeather } from '@/pages/trip/tripDetailData'
 import { tripStatusRequest } from '@/pages/trip/tripFormData'
+import { peopleToWarn } from '@/utils/rideRemoval'
 import { KIND_LABELS, type PublicationKind } from './publicationKind'
 import {
   useRestoreRefusal,
@@ -189,6 +191,18 @@ export function usePublicationStatusActions(
   }
 
   const close = () => setOpen(null)
+  // People registered in an upcoming ride: the confirmation names them and offers to cancel
+  // instead (docs/LEDGER_*.md NOTIF-32).
+  const toWarn = publication?.kind === 'ride' ? peopleToWarn(publication.dto) : 0
+  const canCancel = toWarn > 0 && publication?.dto.permissions.canEdit === true
+  const cancelInstead = canCancel
+    ? {
+        text: t(labels.cancelAction),
+        onClick: () => changeStatus(Status.CANCELLED, t(labels.cancelled)),
+      }
+    : undefined
+  // « Annuler » beside « Annuler la sortie » would read as the same thing (MOB-206).
+  const keepText = canCancel ? t(labels.cancelKeep) : undefined
   const dialogs = (
     <>
       <ConfirmDialog
@@ -196,7 +210,15 @@ export function usePublicationStatusActions(
         onClose={close}
         onConfirm={() => changeStatus(Status.DRAFT, t(labels.unpublished))}
         title={t('actions.unpublish')}
-        message={t(labels.confirmUnpublish)}
+        message={
+          <RideRemovalMessage
+            message={t(labels.confirmUnpublish)}
+            count={toWarn}
+            canCancel={canCancel}
+          />
+        }
+        alternative={cancelInstead}
+        cancelText={keepText}
         confirmText={t('actions.unpublish')}
         variant="warning"
         isLoading={update.isPending}
@@ -227,7 +249,15 @@ export function usePublicationStatusActions(
         onClose={close}
         onConfirm={deletePublication}
         title={t('actions.delete')}
-        message={t(labels.confirmDelete)}
+        message={
+          <RideRemovalMessage
+            message={t(labels.confirmDelete)}
+            count={toWarn}
+            canCancel={canCancel}
+          />
+        }
+        alternative={cancelInstead}
+        cancelText={keepText}
         confirmText={t('actions.delete')}
         variant="danger"
         isLoading={remove.isPending}

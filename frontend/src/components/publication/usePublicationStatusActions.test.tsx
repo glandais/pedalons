@@ -227,3 +227,59 @@ describe('usePublicationStatusActions refreshes what shows the publication elsew
     }
   )
 })
+
+describe('usePublicationStatusActions with people registered (NOTIF-32)', () => {
+  const upcoming = (count: number) =>
+    ({
+      kind: 'ride',
+      dto: {
+        slug: 'sortie',
+        name: 'Sortie',
+        status: 'PUBLISHED',
+        deleted: false,
+        dateTime: new Date(Date.now() + 86_400_000).toISOString(),
+        timezone: 'Europe/Paris',
+        permissions: { canDelete: true, canEdit: true },
+        media: { assets: {}, attachments: [], gallery: [] },
+        tags: [],
+        groups: [],
+        groupSummaries: [{ countParticipants: count }],
+      },
+    }) as unknown as ManagedPublication
+
+  const open = async (what: 'delete' | 'unpublish', count: number) => {
+    const { result } = renderHook(
+      () => usePublicationStatusActions('copains', 'ride', upcoming(count)),
+      { wrapper }
+    )
+    act(() => result.current.confirm(what))
+    render(<>{result.current.dialogs}</>, { wrapper })
+    return screen.findByRole('dialog')
+  }
+
+  beforeEach(() => {
+    m.updateRide.mockReset()
+    m.deleteRide.mockReset()
+  })
+  afterEach(cleanup)
+
+  it.each(['delete', 'unpublish'] as const)(
+    'counts them and offers to cancel instead, on %s',
+    async (what) => {
+      const dialog = await open(what, 3)
+      expect(dialog).toHaveTextContent('3 personnes sont inscrites à cette sortie')
+      expect(within(dialog).getByRole('button', { name: 'Garder la sortie' })).toBeTruthy()
+      act(() => within(dialog).getByRole('button', { name: 'Annuler la sortie' }).click())
+      expect(m.deleteRide).not.toHaveBeenCalled()
+      expect(m.updateRide).toHaveBeenCalledTimes(1)
+      expect(m.updateRide.mock.calls[0][0]).toMatchObject({ data: { status: 'CANCELLED' } })
+    }
+  )
+
+  it('stays the plain confirmation with nobody registered', async () => {
+    const dialog = await open('delete', 0)
+    expect(dialog).not.toHaveTextContent('inscrite')
+    expect(within(dialog).queryByRole('button', { name: 'Annuler la sortie' })).toBeNull()
+    expect(within(dialog).getByRole('button', { name: 'Annuler' })).toBeTruthy()
+  })
+})

@@ -29,4 +29,15 @@ describe('ClimbList', () => {
     expect(rows[0]).toMatch(/2,0\D+4,0/)
     expect(rows[1]).toMatch(/12,0\D+14,0/)
   })
+
+  it('lists a climb without a category with no badge (API-338)', () => {
+    const refs = [{ number: 1, trackIndex: 0, climb, offset: 0 }] as unknown as ClimbRef[]
+    const { container } = render(
+      <MantineProvider>
+        <ClimbList refs={refs} open={null} onOpen={() => {}} />
+      </MantineProvider>
+    )
+    expect(screen.getAllByTestId('route-climb-row')).toHaveLength(1)
+    expect(container.querySelector('.mantine-Badge-root')).toBeNull()
+  })
 })

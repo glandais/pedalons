@@ -54,7 +54,18 @@ public record NotificationMessage(
 
   /** The same page, without the site: what a push hands the app. */
   public String path() {
+    if (isWithdrawnRide()) {
+      return NotificationLinks.agendaPath(teamSlug);
+    }
     return NotificationLinks.notificationPath(subjectType, teamSlug, subjectSlug, stageSlug);
+  }
+
+  /**
+   * A cancellation of a ride that was deleted or unpublished: its subject is the team, the ride's
+   * page is gone (docs/LEDGER_*.md NOTIF-32).
+   */
+  boolean isWithdrawnRide() {
+    return type == NotificationType.RIDE_CANCELLED && subjectType == NotificationSubjectType.TEAM;
   }
 
   /** When delivering this stops being worth it; null when never — see {@link NotificationType#expiresAt}. */

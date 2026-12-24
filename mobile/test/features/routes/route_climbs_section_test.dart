@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/api/generated/export.dart';
+import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/routes/domain/route_climbs.dart';
@@ -18,13 +19,13 @@ void main() {
 
   setUpAll(loadTestTranslations);
 
-  ClimbDto climb({String? name}) => ClimbDto(
+  ClimbDto climb({String? name, String? category = 'CAT4'}) => ClimbDto(
     startDistance: 1000,
     endDistance: 3000,
     elevationGain: 150,
     averageGradient: 7.5,
     maxGradient: 10.2,
-    category: 'CAT4',
+    category: category,
     parts: const <ClimbPartDto>[],
     name: name,
   );
@@ -70,6 +71,16 @@ void main() {
     expect(find.text('Col du Glandon'), findsOneWidget);
     expect(find.text('Montée 1'), findsNothing);
     expect(find.text('Montée 2'), findsOneWidget);
+  });
+
+  // docs/LEDGER_*.md API-338 — sans catégorie, la montée reste, sans badge.
+  testWidgets('une montée sans catégorie est listée sans badge', (
+    WidgetTester tester,
+  ) async {
+    await pumpSection(tester, <ClimbDto>[climb(category: null)]);
+
+    expect(find.text('Montée 1'), findsOneWidget);
+    expect(find.byType(PdlBadge), findsNothing);
   });
 
   // docs/LEDGER_*.md MOB-45 — « Cols et montées (1) » pour une seule montée.

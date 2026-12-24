@@ -108,6 +108,12 @@ public class PublicationPublishScheduler {
       // Nobody pressed "publish": the author is the closest thing to an actor, and is spared
       // being told about their own publication.
       if (!late) {
+        // Nobody acted, so nobody is spared here: its author too may have been told by someone else
+        // that the ride was off. First, for the call below then folds into it (docs/LEDGER_*.md
+        // NOTIF-32).
+        if (publication instanceof Ride ride) {
+          notificationPublisher.rideReinstated(ride, null);
+        }
         notificationPublisher.publicationStatusChanged(
             publication, Status.DRAFT, publication.getCreatedBy());
       }

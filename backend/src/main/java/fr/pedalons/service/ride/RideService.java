@@ -63,6 +63,7 @@ import fr.pedalons.service.common.SavedVersion;
 import fr.pedalons.service.common.TeamEntityService;
 import fr.pedalons.service.gps.sync.GpsSyncLookup;
 import fr.pedalons.service.notification.NotificationPublisher;
+import fr.pedalons.service.notification.event.RideCancelled;
 import fr.pedalons.service.notification.event.RideGroupRemoved;
 import fr.pedalons.service.notification.event.RideJoined;
 import fr.pedalons.service.notification.event.RideUpdated;
@@ -147,7 +148,10 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
   @ConfigProperty(name = "pedalons.notifications.update-delay-seconds", defaultValue = "300")
   int updateDelaySeconds;
 
-  /** Whether the arrival of a route notifies the riders of its group (WEB-253); on by default. */
+  /**
+   * Whether a route arriving for a group (WEB-253) or replacing its route (NOTIF-31) notifies its
+   * riders; on by default.
+   */
   @ConfigProperty(name = "pedalons.notifications.route-change.enabled", defaultValue = "true")
   boolean routeChangeNotifications;
 
@@ -615,6 +619,8 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     Map<Long, Instant> previousGroupStarts = groupStarts(ride);
     // The groups that had no route yet: the arrival of one is news to its riders (WEB-253).
     Set<Long> previousRoutelessGroups = routelessGroups(ride);
+    // And the route of the others: one replaced by another is news too (NOTIF-31).
+    Map<Long, Long> previousGroupRoutes = groupRoutes(ride);
     List<List<Long>> previousThumbnailInput = ThumbnailService.rideInput(ride);
 
     // The caller's copy is stale — someone saved, or the ride was published on schedule, since it
@@ -714,15 +720,18 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
         && (!previousDateTime.equals(ride.getDateTime())
             || !Objects.equals(previousStartPlaceId, startPlace != null ? startPlace.getId() : null)
             || groupStartMoved(ride, previousGroupStarts)
-            || (routeChangeNotifications && routeArrived(ride, previousRoutelessGroups)))) {
+            || (routeChangeNotifications
+                && (routeArrived(ride, previousRoutelessGroups)
+                    || routeReplaced(ride, previousGroupRoutes))))) {
       notificationPublisher.publish(
           new RideUpdated(
               ride.getId(),
               previousDateTime,
               previousStartPlaceId,
               previousGroupStarts,
-              // Null when the switch is off: no ROUTE reaches the stored event.
-              routeChangeNotifications ? previousRoutelessGroups : null),
+              // Null when the switch is off: no ROUTE nor ROUTE_CHANGED reaches the stored event.
+              routeChangeNotifications ? previousRoutelessGroups : null,
+              routeChangeNotifications ? previousGroupRoutes : null),
           team,
           user,
           Duration.ofSeconds(updateDelaySeconds));
@@ -748,6 +757,30 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
       if (group.getId() != null
           && group.getRoute() != null
           && previousRoutelessGroups.contains(group.getId())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Group id → route id, for the saved groups with a route. */
+  private static Map<Long, Long> groupRoutes(Ride ride) {
+    Map<Long, Long> routes = new HashMap<>();
+    for (RideGroup group : ride.getGroups()) {
+      if (group.getId() != null && group.getRoute() != null) {
+        routes.put(group.getId(), group.getRoute().getId());
+      }
+    }
+    return routes;
+  }
+
+  /** Whether a group that had a route now has another one. */
+  private static boolean routeReplaced(Ride ride, Map<Long, Long> previousGroupRoutes) {
+    for (RideGroup group : ride.getGroups()) {
+      Long previous = group.getId() != null ? previousGroupRoutes.get(group.getId()) : null;
+      if (previous != null
+          && group.getRoute() != null
+          && !previous.equals(group.getRoute().getId())) {
         return true;
       }
     }
@@ -819,6 +852,11 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
 
     ride.setDeleted(true);
     rideRepository.persist(ride);
+    // A draft has no audience and a cancelled ride was already told (NOTIF-32).
+    if (ride.getStatus() == Status.PUBLISHED) {
+      notificationPublisher.rideWithdrawn(
+          ride, RideCancelled.Withdrawal.DELETED, pedalonsContext.getUser());
+    }
     contentChanges.emit(ChangeType.RIDE, ride.getId(), ChangeNature.DELETED);
   }
 
@@ -860,6 +898,11 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     routeVisibilityCompatibility.fitRoutes(team, ride.getVisibility(), routesOf(ride), false);
     ride.setDeleted(false);
     rideRepository.persist(ride);
+    // Restored with its status untouched: a published ride is visible at once, and its riders may
+    // have been told it was off (NOTIF-32).
+    if (ride.getStatus() == Status.PUBLISHED) {
+      notificationPublisher.rideReinstated(ride, pedalonsContext.getUser());
+    }
     contentChanges.emit(ChangeType.RIDE, ride.getId(), ChangeNature.RESTORED);
     return toDto(ride);
   }

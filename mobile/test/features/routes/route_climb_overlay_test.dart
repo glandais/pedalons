@@ -121,6 +121,15 @@ void main() {
     ]);
   });
 
+  testWidgets('sans catégorie, la pastille porte le numéro (API-338)', (
+    WidgetTester tester,
+  ) async {
+    final RouteClimbOverlay o = await read(tester, layer: true);
+    final PdlBadge badge =
+        (o.markers.last.child as FittedBox).child! as PdlBadge;
+    expect(badge.label, '2');
+  });
+
   testWidgets('la montée ouverte est seule dessinée, en climbSelected', (
     WidgetTester tester,
   ) async {

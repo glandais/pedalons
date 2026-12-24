@@ -1,6 +1,7 @@
 package fr.pedalons.domain.route;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -219,15 +220,47 @@ class ClimbDataTest {
     }
 
     @Test
-    void categorizesTheShortBumpFromItsAscentAlone() {
+    void leavesTheShortBumpWithoutACategory() {
       ClimbDto dto = ClimbDto.from(read(STORED_CLIMBS).get(1));
 
-      assertEquals(ClimbCategory.CAT4, dto.category());
+      assertNull(dto.category(), "500 m at 8 % scores 4000, under the 8000 of CAT4");
       assertEquals(
           8.0,
           dto.maxGradient().doubleValue(),
           "a single part means max gradient equals the average");
       assertEquals(24500, dto.parts().getFirst().startDistance());
+    }
+  }
+
+  /** Length in meters times average gradient in percent (docs/LEDGER_*.md API-338). */
+  @Nested
+  class Category {
+
+    private static ClimbCategory categoryOf(double length, double grade) {
+      double gain = length * grade / 100;
+      return ClimbDto.from(
+              new ClimbData(0, 0, length, gain, length, gain, gain, 0, grade, grade, List.of()))
+          .category();
+    }
+
+    @Test
+    void startsEachCategoryAtItsBound() {
+      assertNull(categoryOf(999.9, 8.0));
+      assertEquals(ClimbCategory.CAT4, categoryOf(1000, 8.0));
+      assertEquals(ClimbCategory.CAT4, categoryOf(1999.9, 8.0));
+      assertEquals(ClimbCategory.CAT3, categoryOf(2000, 8.0));
+      assertEquals(ClimbCategory.CAT3, categoryOf(3999.9, 8.0));
+      assertEquals(ClimbCategory.CAT2, categoryOf(4000, 8.0));
+      assertEquals(ClimbCategory.CAT2, categoryOf(7999.9, 8.0));
+      assertEquals(ClimbCategory.CAT1, categoryOf(8000, 8.0));
+      assertEquals(ClimbCategory.CAT1, categoryOf(9999.9, 8.0));
+      assertEquals(ClimbCategory.HC, categoryOf(10000, 8.0));
+    }
+
+    @Test
+    void readsTheTwoClimbsOfTheReport() {
+      assertNull(categoryOf(300, 3.5), "about 1000: no category");
+      assertEquals(ClimbCategory.CAT3, categoryOf(3500, 7.5), "about 26000");
     }
   }
 

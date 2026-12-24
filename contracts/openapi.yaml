@@ -2149,7 +2149,10 @@ components:
             \ or the steepest of its parts when that is higher, as on a climb shorter\
             \ than those 300 m"
         category:
-          description: "Climb category (HC, 1, 2, 3, 4)"
+          description: "Climb category, from the length in meters times the average\
+            \ gradient in percent: CAT4 from 8000, CAT3 from 16000, CAT2 from 32000,\
+            \ CAT1 from 64000, HC from 80000. Null below 8000: the climb is listed\
+            \ without a category."
           type: string
           $ref: "#/components/schemas/ClimbCategory"
         parts:
@@ -4998,6 +5001,8 @@ components:
       - DATE_TIME
       - START_PLACE
       - ROUTE
+      - ROUTE_CHANGED
+      - REINSTATED
     NotificationChannel:
       type: string
       enum:
@@ -5063,7 +5068,9 @@ components:
           type: string
           description: Name of the team it happened in
         subjectType:
-          description: Kind of page the notification opens
+          description: "Kind of page the notification opens. TEAM on a RIDE_CANCELLED\
+            \ is a ride deleted or unpublished, whose page is gone: subjectName is\
+            \ still the ride's name, subjectSlug the team's; open the team's agenda"
           type: string
           $ref: "#/components/schemas/NotificationSubjectType"
         subjectSlug:
@@ -28813,7 +28820,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 22.8.0
+  version: 22.9.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

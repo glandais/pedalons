@@ -9,6 +9,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 @ApplicationScoped
@@ -178,6 +179,17 @@ public class NotificationEventRepository implements PanacheRepository<Notificati
         .getResultList();
   }
 
+  /** The sent event still holding {@code dedupKey}, if any. */
+  public Optional<NotificationEventEntry> findSent(String dedupKey) {
+    return find("dedupKey = ?1 and status = ?2", dedupKey, NotificationEventStatus.DONE)
+        .firstResultOptional();
+  }
+
+  /** Whether an event queued since {@code since} still holds {@code dedupKey}: waiting, or sent. */
+  public boolean existsQueuedSince(String dedupKey, Instant since) {
+    return count("dedupKey = ?1 and createdAt >= ?2", dedupKey, since) > 0;
+  }
+
   /**
    * Ids of the events of a team that point at a purged entity: through the key of its own payload
    * ({@code rideId}, {@code tripId}, {@code postId}), through one of its comments or through one of
@@ -214,6 +226,9 @@ public class NotificationEventRepository implements PanacheRepository<Notificati
       sql.append(" or (type = 'CONTENT_REPORTED' and (payload ->> 'targetId') in (:targetIds))");
     }
     sql.append(")");
+    // A ride's withdrawal (NOTIF-32, « RIDE_CANCELLED:id:DELETED ») outlives the purge of its ride:
+    // its riders must still learn of it, and it links to no page of the ride.
+    sql.append(" and dedup_key not like 'RIDE_CANCELLED:%:%'");
     var query =
         getEntityManager()
             .createNativeQuery(sql.toString(), Long.class)

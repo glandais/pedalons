@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1157 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
+Index des **1160 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -683,6 +683,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-338`](ledger/API/API-338.md) Catégories de montées : une bosse de 10 m est en 4e catégorie, 263 m à 7,5 % aussi — 2026-12-24
 - [x] [`API-337`](ledger/API/API-337.md) Trafic à attendre sur l'asphalte : stocker la classe de route, la servir, rattraper les parcours — 2026-12-23
 - [x] [`API-333`](ledger/API/API-333.md) Images d'équipe refusées pendant le renouvellement de la session : vignettes vides après le survol d'un lien — 2026-12-23
 - [x] [`API-332`](ledger/API/API-332.md) Karoo : un 429 ou un 408 pendant le rafraîchissement du jeton déconnecte l'appareil — 2026-12-22
@@ -1035,6 +1036,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## NOTIF — Notifications
 
+- [x] [`NOTIF-32`](ledger/NOTIF/NOTIF-32.md) Supprimer, dépublier ou rétablir une sortie qui a des personnes inscrites ne prévient personne — 2026-12-24
+- [x] [`NOTIF-31`](ledger/NOTIF/NOTIF-31.md) Remplacer le parcours déjà choisi d'un groupe ne prévient personne — 2026-12-24
 - [x] [`NOTIF-29`](ledger/NOTIF/NOTIF-29.md) Un signalement fusionné dans un signalement déjà classé prévient la modération — 2026-12-22
 - [x] [`NOTIF-28`](ledger/NOTIF/NOTIF-28.md) Une personne inscrite entre deux modifications fusionnées est prévenue si la sortie qu'elle a rejointe a changé — 2026-12-22
 - [x] [`NOTIF-27`](ledger/NOTIF/NOTIF-27.md) Une personne inscrite qui modifie la sortie est prévenue de la modification suivante d'une autre — 2026-12-22

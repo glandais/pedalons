@@ -137,6 +137,20 @@ describe('PublicationCardActions', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'actions.delete', hidden: true }))
     expect(await screen.findByText('rides.detail.confirmations.delete')).toBeInTheDocument()
   })
+
+  it('offers to cancel instead of deleting an upcoming ride with people registered (NOTIF-32)', async () => {
+    const upcoming = ride({
+      dateTime: new Date(Date.now() + 86_400_000).toISOString(),
+      groupSummaries: [{ countParticipants: 2 }, { countParticipants: 1 }],
+    } as unknown as Partial<RideDto>)
+    renderInApp(<PublicationCardActions publication={upcoming} />)
+    await openMenu()
+    fireEvent.click(screen.getByRole('menuitem', { name: 'actions.delete', hidden: true }))
+    fireEvent.click(await screen.findByRole('button', { name: 'rides.detail.actions.cancel' }))
+    await waitFor(() =>
+      expect(changeRideStatus).toHaveBeenCalledWith('np', 'dimanche', { status: 'CANCELLED' })
+    )
+  })
 })
 
 describe('RouteCardActions', () => {

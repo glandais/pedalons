@@ -28,7 +28,7 @@ Chaque étape a son propre fil de commentaires, sous sa vue ; celui du voyage es
 
 ## Les cols et montées du voyage
 
-Sur le site, sous **Tous**, quand une étape a au moins une montée, **Cols et montées du voyage** résume le voyage : le nombre de montées, combien sont des cols nommés, et leur dénivelé en montée. C'est la somme du dénivelé des montées seules, pas le dénivelé positif des étapes, qui compte aussi les petites bosses. Un profil met les étapes bout à bout, chacune sous un trait de sa couleur ; chaque montée y est marquée sous l'axe, à la couleur de sa catégorie. Ce profil est un résumé : il ne suit pas la carte, et la pente se lit dans le détail d'une montée. Dessous, une carte par étape donne sa distance, son dénivelé et ses montées dans l'ordre de son parcours.
+Sur le site, sous **Tous**, quand une étape a au moins une montée, **Cols et montées du voyage** résume le voyage : le nombre de montées, combien sont des cols nommés, et leur dénivelé en montée. C'est la somme du dénivelé des montées seules, pas le dénivelé positif des étapes, qui compte aussi les petites bosses. Un profil met les étapes bout à bout, chacune sous un trait de sa couleur ; chaque montée y est marquée sous l'axe, à la couleur de sa catégorie (en gris sans catégorie). Ce profil est un résumé : il ne suit pas la carte, et la pente se lit dans le détail d'une montée. Dessous, une carte par étape donne sa distance, son dénivelé et ses montées dans l'ordre de son parcours.
 
 Touchez une montée, dans la carte de son étape ou sa marque sur le profil, pour ouvrir l'étape sur le détail de cette montée. ← **Montées** laisse sur l'étape, et le bouton Retour du navigateur ramène à **Tous**. Un voyage d'une seule étape n'a pas cette section : ses montées sont sur sa page.
 

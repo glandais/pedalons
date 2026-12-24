@@ -16,6 +16,8 @@ import '../../../visibility/presentation/visibility_refusal.dart';
 import '../../data/ride_repository.dart';
 import '../../providers/ride_changes.dart';
 import '../../providers/ride_detail_provider.dart';
+import '../../domain/ride_removal.dart';
+import 'ride_removal_confirm.dart';
 
 /// Les gestes d'un organisateur sur une sortie, selon son statut — ceux du
 /// menu de la fiche au site (`RideDetailPage`) : publier un brouillon,
@@ -138,7 +140,24 @@ Future<void> runRideManageAction(
     ),
     _ => null,
   };
-  if (confirm != null) {
+  // Supprimer ou dépublier peut finir en annulation, choisie à la place dans
+  // la confirmation (docs/LEDGER_*.md NOTIF-32).
+  RideManageAction effective = action;
+  if (action == RideManageAction.delete ||
+      action == RideManageAction.unpublish) {
+    final ConfirmChoice choice = await confirmRideRemoval(
+      context,
+      title: confirm!.title,
+      message: confirm.message,
+      confirmLabel: 'rides.manage.${_label(action)}'.tr(),
+      registered: rideRegisteredToWarn(ride),
+      canCancel: ride.permissions.canEdit,
+    );
+    if (choice == ConfirmChoice.keep || !context.mounted) return;
+    if (choice == ConfirmChoice.alternative) {
+      effective = RideManageAction.cancel;
+    }
+  } else if (confirm != null) {
     final bool ok = await confirmDestructive(
       context,
       title: confirm.title,
@@ -158,7 +177,7 @@ Future<void> runRideManageAction(
   final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(context);
   final GoRouter router = GoRouter.of(context);
   try {
-    switch (action) {
+    switch (effective) {
       case RideManageAction.publish:
         await repo.changeStatus(team, ride.slug, Status.published);
       case RideManageAction.unpublish:
@@ -209,9 +228,10 @@ Future<void> runRideManageAction(
     rideKey: RideKey(teamSlug: team, rideSlug: ride.slug),
   );
   messenger?.showSnackBar(
-    SnackBar(content: Text('rides.manage.${_done(action)}'.tr())),
+    SnackBar(content: Text('rides.manage.${_done(effective)}'.tr())),
   );
-  if (action == RideManageAction.delete || action == RideManageAction.purge) {
+  if (effective == RideManageAction.delete ||
+      effective == RideManageAction.purge) {
     // La fiche d'une sortie supprimée n'a plus lieu d'être ouverte : retour
     // à ce qui était dessous, sinon à l'Agenda de l'équipe (comme au site).
     if (router.canPop()) {

@@ -23,7 +23,10 @@ import org.jspecify.annotations.Nullable;
 public enum NotificationType {
   /** A ride became visible to the team: created published, published from draft, or auto-published. */
   RIDE_PUBLISHED(EnumSet.of(IN_APP, PUSH), Audience.BROADCAST, false),
-  /** A ride the recipient is registered to was cancelled. */
+  /**
+   * A ride the recipient is registered to was cancelled, or deleted or put back to draft
+   * (docs/LEDGER_*.md NOTIF-32).
+   */
   RIDE_CANCELLED(EnumSet.of(IN_APP, EMAIL, PUSH), Audience.PERSONAL, true),
   /** A trip became visible to the team. Rarer and weightier than a ride, hence the e-mail. */
   TRIP_PUBLISHED(EnumSet.of(IN_APP, EMAIL, PUSH), Audience.BROADCAST, false),

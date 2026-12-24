@@ -31,9 +31,10 @@ public sealed interface NotificationEvent
   NotificationType type();
 
   /**
-   * The identity of the event for deduplication. Most records use {@code TYPE:subjectId}, so a ride is announced once however many times it flips between draft and
-   * published, and cancelled once however many times it is cancelled and restored. A type that must
-   * fire repeatedly for the same subject (a reminder per day, say) puts more into its key.
+   * The identity of the event for deduplication. Most records use {@code TYPE:subjectId}, so a ride is
+   * announced once however many times it flips between draft and published. A type that must fire
+   * repeatedly for the same subject (a reminder per day, say) puts more into its key. A ride
+   * cancelled again after being published again gives the earlier key back first (NOTIF-32).
    */
   String dedupKey();
 

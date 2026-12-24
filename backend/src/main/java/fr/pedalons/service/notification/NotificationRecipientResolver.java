@@ -20,6 +20,8 @@ import fr.pedalons.enums.Status;
 import fr.pedalons.repository.comment.CommentRepository;
 import fr.pedalons.repository.moderation.ContentReportRepository;
 import fr.pedalons.repository.moderation.UserBlockRepository;
+import fr.pedalons.repository.notification.NotificationEventRepository;
+import fr.pedalons.repository.notification.NotificationRepository;
 import fr.pedalons.repository.post.PostRepository;
 import fr.pedalons.repository.ride.RideParticipationRepository;
 import fr.pedalons.repository.ride.RideParticipationRepository.RegisteredStart;
@@ -90,10 +92,12 @@ public class NotificationRecipientResolver {
   @Inject UserRepository userRepository;
   @Inject ContentReportRepository contentReportRepository;
   @Inject UserBlockRepository userBlockRepository;
+  @Inject NotificationEventRepository eventRepository;
+  @Inject NotificationRepository notificationRepository;
 
   /**
-   * Whether a route's arrival is told (WEB-253): read here too, so an event queued while it was on
-   * and dispatched by a backend where it is off carries no ROUTE.
+   * Whether a route's arrival (WEB-253) or replacement (NOTIF-31) is told: read here too, so an
+   * event queued while it was on and dispatched by a backend where it is off carries neither.
    */
   @org.eclipse.microprofile.config.inject.ConfigProperty(
       name = "pedalons.notifications.route-change.enabled",
@@ -310,7 +314,10 @@ public class NotificationRecipientResolver {
                   toTeam(ride, NotificationSubjectType.RIDE)
                       .withWebhookDetails(groupNames(ride), null));
       case RideCancelled e ->
-          live(rideRepository.findById(e.rideId()), Status.CANCELLED, now).map(this::toRegistered);
+          e.withdrawal() == null
+              ? live(rideRepository.findById(e.rideId()), Status.CANCELLED, now)
+                  .map(this::toRegistered)
+              : resolveWithdrawal(e, createdAt, now);
       case TripPublished e ->
           live(tripRepository.findById(e.tripId()), Status.PUBLISHED, now)
               .map(trip ->
@@ -338,6 +345,9 @@ public class NotificationRecipientResolver {
       case RideUpdated e ->
           live(rideRepository.findById(e.rideId()), Status.PUBLISHED, now)
               .flatMap(ride -> {
+                if (Boolean.TRUE.equals(e.reinstated())) {
+                  return resolveReinstated(ride);
+                }
                 List<FoldedEdit> edits = new ArrayList<>();
                 edits.add(new FoldedEdit(actorId, createdAt, e));
                 edits.addAll(folded);
@@ -429,6 +439,95 @@ public class NotificationRecipientResolver {
   }
 
   /**
+   * A ride deleted or put back to draft (docs/LEDGER_*.md NOTIF-32), for its registered riders. It
+   * cannot be opened any more, so the subject is the team — with the ride's name and date — and the
+   * links lead to the team's agenda, never to a 404. Not relayed to the team webhook.
+   *
+   * <p>Dropped when the ride is on again — restored if it was deleted, and published: nobody was
+   * told, so there is nothing to tell. Dropped too when it was cancelled from publication meanwhile:
+   * that cancellation tells them itself. Cancelled straight from the draft, nothing else would — nor
+   * when the ride had already been cancelled, told and reinstated before: that event still holds its
+   * key, so only a cancellation queued since the withdrawal counts. A ride still deleted is told,
+   * whatever its status says.
+   */
+  private Optional<Resolution> resolveWithdrawal(
+      RideCancelled event, Instant createdAt, Instant now) {
+    Ride ride = rideRepository.findById(event.rideId());
+    if (ride == null || !ride.getDateTime().isAfter(now)) {
+      return Optional.empty();
+    }
+    boolean overtaken =
+        ride.getStatus() == Status.PUBLISHED
+            || (ride.getStatus() == Status.CANCELLED
+                && eventRepository.existsQueuedSince(
+                    new RideCancelled(event.rideId()).dedupKey(), createdAt));
+    // A deleted ride keeps its status: it counts only once restored.
+    if (overtaken
+        && (event.withdrawal() == RideCancelled.Withdrawal.UNPUBLISHED || !ride.isDeleted())) {
+      return Optional.empty();
+    }
+    Resolution base = toRegistered(ride);
+    return Optional.of(
+        new Resolution(
+            base.team(),
+            NotificationSubjectType.TEAM,
+            base.team().getSlug(),
+            base.subjectName(),
+            base.subjectDateTime(),
+            base.subjectTimezone(),
+            null,
+            List.of(),
+            base.recipients(),
+            base.recipientDateTimes(),
+            false,
+            Map.of(),
+            null,
+            List.of(),
+            null,
+            null));
+  }
+
+  /**
+   * A ride that was called off is published again (docs/LEDGER_*.md NOTIF-32): for its registered
+   * riders who were told it was off and not yet that it is back, each with their group's start.
+   * Nobody else, and not relayed to the team webhook.
+   */
+  private Optional<Resolution> resolveReinstated(Ride ride) {
+    Set<Long> owed =
+        notificationRepository.findRecipientsOwedReinstatement(
+            ride.getTeam().getId(), ride.getId());
+    if (owed.isEmpty()) {
+      return Optional.empty();
+    }
+    List<RegisteredStart> told =
+        rideParticipationRepository.findRegisteredMemberStarts(ride.getId()).stream()
+            .filter(rider -> owed.contains(rider.user().getId()))
+            .toList();
+    if (told.isEmpty()) {
+      return Optional.empty();
+    }
+    Resolution base = toRegistered(ride, told);
+    return Optional.of(
+        new Resolution(
+            base.team(),
+            base.subjectType(),
+            base.subjectSlug(),
+            base.subjectName(),
+            base.subjectDateTime(),
+            base.subjectTimezone(),
+            null,
+            List.of(NotificationChange.REINSTATED),
+            base.recipients(),
+            base.recipientDateTimes(),
+            false,
+            Map.of(),
+            null,
+            List.of(),
+            null,
+            null));
+  }
+
+  /**
    * The effect of the edits since the event was queued: {@code edits} in order, each with its actor,
    * its instant and the ride as it was before it. None — an edit undone, or a change of name only —
    * notifies nobody.
@@ -443,8 +542,9 @@ public class NotificationRecipientResolver {
    * Each is told the new start of their group. An event queued without the groups' previous starts
    * (an older release) compares the ride's date and tells every registered rider, as it used to.
    *
-   * <p>A route that arrived for a group that had none (WEB-253) is told to the riders of that group
-   * alone, in the same notification as a time or place change when both happened.
+   * <p>A route that arrived for a group that had none (WEB-253), or that replaced another one
+   * (NOTIF-31), is told to the riders of that group alone, in the same notification as a time or
+   * place change when both happened.
    *
    * <p>The event's change list is the union, or the net effect alone when the team's webhook, which
    * reads it, is to hear of it; each recipient is told only what concerns them, and
@@ -458,7 +558,7 @@ public class NotificationRecipientResolver {
     boolean placeMoved = placeMoved(ride, first);
     List<RegisteredStart> registered =
         rideParticipationRepository.findRegisteredMemberStarts(ride.getId());
-    Set<Long> routedGroups = routedGroups(ride);
+    Map<Long, Long> routes = groupRoutes(ride);
     // EnumSet keeps the declaration order: date, place, route.
     Set<NotificationChange> changes = EnumSet.noneOf(NotificationChange.class);
     if (rideMoved) {
@@ -470,8 +570,8 @@ public class NotificationRecipientResolver {
     List<RegisteredStart> told = new ArrayList<>();
     Map<Long, List<NotificationChange>> recipientChanges = new HashMap<>();
     for (RegisteredStart rider : registered) {
-      changes.addAll(changesSince(ride, rider, first, routedGroups));
-      Set<NotificationChange> own = changesFor(ride, rider, edits, routedGroups);
+      changes.addAll(changesSince(ride, rider, first, routes));
+      Set<NotificationChange> own = changesFor(ride, rider, edits, routes);
       if (!own.isEmpty()) {
         if (!rideMoved && !placeMoved) {
           changes.addAll(own);
@@ -506,7 +606,7 @@ public class NotificationRecipientResolver {
 
   /** What changed for one rider since the states they may have seen; empty: not told. */
   private static Set<NotificationChange> changesFor(
-      Ride ride, RegisteredStart rider, List<FoldedEdit> edits, Set<Long> routedGroups) {
+      Ride ride, RegisteredStart rider, List<FoldedEdit> edits, Map<Long, Long> routes) {
     Set<NotificationChange> changes = EnumSet.noneOf(NotificationChange.class);
     int since = 0;
     for (int i = 0; i < edits.size(); i++) {
@@ -517,22 +617,21 @@ public class NotificationRecipientResolver {
     if (since == edits.size()) {
       return changes;
     }
-    changes.addAll(changesSince(ride, rider, edits.get(since).before(), routedGroups));
+    changes.addAll(changesSince(ride, rider, edits.get(since).before(), routes));
     if (rider.registeredAt().isAfter(edits.get(since).at())) {
       // Joined meanwhile: the ride they joined is the one before the next edit. States already over
       // by then were never theirs; without a next edit, they joined the ride as it is.
       edits.subList(since + 1, edits.size()).stream()
           .filter(edit -> edit.at().isAfter(rider.registeredAt()))
           .findFirst()
-          .ifPresent(
-              edit -> changes.addAll(changesSince(ride, rider, edit.before(), routedGroups)));
+          .ifPresent(edit -> changes.addAll(changesSince(ride, rider, edit.before(), routes)));
     }
     return changes;
   }
 
   /** What differs, for one rider, between an earlier state and the ride now. */
   private static Set<NotificationChange> changesSince(
-      Ride ride, RegisteredStart rider, RideUpdated before, Set<Long> routedGroups) {
+      Ride ride, RegisteredStart rider, RideUpdated before, Map<Long, Long> routes) {
     Set<NotificationChange> changes = EnumSet.noneOf(NotificationChange.class);
     if (retimed(ride, rider, before)) {
       changes.add(NotificationChange.DATE_TIME);
@@ -543,8 +642,17 @@ public class NotificationRecipientResolver {
     Set<Long> routeless = before.previousRoutelessGroups();
     if (routeless != null
         && routeless.contains(rider.groupId())
-        && routedGroups.contains(rider.groupId())) {
+        && routes.containsKey(rider.groupId())) {
       changes.add(NotificationChange.ROUTE);
+    }
+    // Both non-null and different: a route removed tells nobody.
+    Map<Long, Long> previousRoutes = before.previousGroupRoutes();
+    if (previousRoutes != null) {
+      Long previous = previousRoutes.get(rider.groupId());
+      Long current = routes.get(rider.groupId());
+      if (previous != null && current != null && !previous.equals(current)) {
+        changes.add(NotificationChange.ROUTE_CHANGED);
+      }
     }
     return changes;
   }
@@ -568,15 +676,14 @@ public class NotificationRecipientResolver {
     return previous != null && !previous.equals(rider.startAt());
   }
 
-  /** The groups with a route now, when a route's arrival is told at all. */
-  private Set<Long> routedGroups(Ride ride) {
+  /** Group id → route id for the groups with one now, when routes are told at all. */
+  private Map<Long, Long> groupRoutes(Ride ride) {
     if (!routeChangeNotifications) {
-      return Set.of();
+      return Map.of();
     }
     return ride.getGroups().stream()
         .filter(group -> group.getRoute() != null)
-        .map(RideGroup::getId)
-        .collect(Collectors.toSet());
+        .collect(Collectors.toMap(RideGroup::getId, group -> group.getRoute().getId()));
   }
 
   /**

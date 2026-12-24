@@ -17,13 +17,15 @@ Removing a group that has people signed up deletes their registrations: a confir
 
 ![The management menu of a published ride](edit-ride-menu)
 
-To reopen it, tap **Reinstate**: it goes back to draft, to be published again. The team is not told a second time: let the people signed up know yourself.
+To reopen it, tap **Reinstate**: it goes back to draft, to be published again. The team is not told a second time. For an upcoming ride, the people still signed up who were told it was cancelled learn, when you publish it, that it is back on.
 
 ## Unpublish or delete
 
-- **Unpublish** puts a published ride back to draft: members no longer see it. Nobody is told.
-- **Delete** (in the app, **Delete the ride**) removes it from the lists, after confirmation. Nobody is told: if people are signed up, cancel the ride instead.
+- **Unpublish** puts a published ride back to draft: members no longer see it. For an upcoming ride that people are signed up to, they are told as for a cancellation, after 5 minutes; nothing is sent if the ride is published again in the meantime.
+- **Delete** (in the app, **Delete the ride**) removes it from the lists, after confirmation. If the ride is published and upcoming, the people signed up are told at once, as for a cancellation.
+- When people are signed up, the confirmation to delete or unpublish says how many and offers to cancel the ride instead: a cancelled ride stays visible.
 - A deleted ride is only visible to the Administrator role, who can **Restore** it (**Restore the ride** in the app) or **Delete permanently**. The latter erases its groups, registrations, comments and files, with no way back.
+- A ride unpublished then published again, or deleted while published then restored, is back on: if it is upcoming, the people still signed up who had been told are informed at once, and nobody else.
 
 ## Who is told
 
@@ -32,15 +34,18 @@ Only the people signed up to the ride, and still members of the team, are told o
 | What you do                                                                                                                                                 | Who is told                                                             |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | Cancel a published ride                                                                                                                                     | Everyone signed up                                                      |
+| Delete or unpublish an upcoming published ride                                                                                                              | Everyone signed up                                                      |
+| Publish again or restore an upcoming ride that was cancelled, unpublished or deleted                                                                        | The people still signed up who had been told                            |
 | Change the start place                                                                                                                                      | Everyone signed up                                                      |
 | Change the ride's time                                                                                                                                      | People signed up to a group that now leaves at another time than before |
 | Change the time of one group only                                                                                                                           | People signed up to that group                                          |
 | Give a route to a group that had none                                                                                                                       | People signed up to that group                                          |
+| Replace a group's route with another one                                                                                                                    | People signed up to that group                                          |
 | Remove a group                                                                                                                                              | The people who were signed up to it                                     |
 | Publish an upcoming ride for the first time (or let it publish at the scheduled time)                                                                       | The whole team, not only people signed up                               |
-| Unpublish, delete, change the name, text, tags, end place, a route already chosen, the speed, the capacity or the captain, edit a draft or a cancelled ride | Nobody                                                                  |
+| Change the name, text, tags, end place, the speed, the capacity or the captain, remove a route, edit a draft or a cancelled ride                            | Nobody                                                                  |
 
-A change of time, place or route is only sent after 5 minutes: several edits in a row make one notification, and a change undone in the meantime makes none, except for someone who joined between the two. The person who made the last change receives nothing. Once the ride has left, nobody is told any more, even of a change saved just before the start. If the team announces in a chat app ([Announce in a chat app](/help/announce-in-a-chat-app)), the publication, the cancellation and a change of the ride's own time or start place are relayed there too; the time of one group only or the arrival of a route is not.
+A change of time, place or route is only sent after 5 minutes: several edits in a row make one notification, and a change undone in the meantime (a route replaced then put back, say) makes none, except for someone who joined between the two. The person who made the last change receives nothing. Once the ride has left, nobody is told any more, even of a change saved just before the start. If the team announces in a chat app ([Announce in a chat app](/help/announce-in-a-chat-app)), the publication, the cancellation and a change of the ride's own time or start place are relayed there too; the time of one group only, the arrival or replacement of a route, a deletion, an unpublishing or a ride being back on are not. The notification of a deleted or unpublished ride opens the team's agenda, as the ride is no longer visible.
 
 ## If the change is refused
 

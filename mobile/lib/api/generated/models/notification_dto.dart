@@ -37,7 +37,7 @@ abstract class NotificationDto with _$NotificationDto {
     /// Name of the team it happened in
     required String teamName,
 
-    /// Kind of page the notification opens
+    /// Kind of page the notification opens. TEAM on a RIDE_CANCELLED is a ride deleted or unpublished, whose page is gone: subjectName is still the ride's name, subjectSlug the team's; open the team's agenda
     required String subjectType,
 
     /// Slug of the ride, trip, post or route — of the team, for TEAM

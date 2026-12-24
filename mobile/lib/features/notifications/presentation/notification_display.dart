@@ -54,17 +54,30 @@ extension NotificationDisplay on NotificationDto {
   /// ou faite de changements qu'une version plus ancienne ne connaît pas
   /// retombe sur la phrase générique plutôt que de ne rien dire.
   String _rideUpdatedVariant() {
+    // La sortie a de nouveau lieu (docs/LEDGER_*.md NOTIF-32) : avant tout
+    // autre changement.
+    if (_isReinstatement) return 'reinstated';
     final bool date = changes.contains(NotificationChange.dateTime);
     final bool place = changes.contains(NotificationChange.startPlace);
     // Le parcours du groupe arrive : seul, il est la nouvelle ; avec une date
     // ou un lieu, ceux-ci priment (la phrase dit ce qui change le plus).
     final bool route = changes.contains(NotificationChange.route);
+    // Un parcours remplacé par un autre (docs/LEDGER_*.md NOTIF-31), de même.
+    final bool routeChanged = changes.contains(NotificationChange.routeChanged);
+    if (routeChanged && !date && !place) return 'routeChanged';
     if (route && !date && !place) return 'route';
     if (date && place) return 'both';
     if (date) return 'dateTime';
     if (place) return 'startPlace';
     return 'other';
   }
+
+  /// Une sortie qui a de nouveau lieu : une modification par son type, mais une
+  /// bonne nouvelle, qui ne se lit ni comme une retouche ni comme une
+  /// annulation.
+  bool get _isReinstatement =>
+      typeEnum == NotificationType.rideUpdated &&
+      changes.contains(NotificationChange.reinstated);
 
   /// La date du sujet, quand elle dit quelque chose : « Départ : samedi 11
   /// octobre à 08:00 » pour un rappel, « Nouvelle date : … » pour une sortie
@@ -80,7 +93,7 @@ extension NotificationDisplay on NotificationDto {
     final String? iso = subjectDateTime;
     if (iso == null) return null;
     final String key;
-    if (typeEnum == NotificationType.rideReminder) {
+    if (typeEnum == NotificationType.rideReminder || _isReinstatement) {
       key = 'notifications.startsAt';
     } else if (typeEnum == NotificationType.rideUpdated &&
         changes.contains(NotificationChange.dateTime)) {
@@ -123,6 +136,7 @@ extension NotificationDisplay on NotificationDto {
   /// L'icône du type. Une annulation se lit comme une annulation d'un coup
   /// d'œil, quel que soit le sujet.
   IconData icon() => switch (typeEnum) {
+    NotificationType.rideUpdated when _isReinstatement => PdlIcons.reinstated,
     NotificationType.ridePublished => PdlIcons.ride,
     NotificationType.rideCancelled => PdlIcons.cancelled,
     NotificationType.tripPublished => PdlIcons.trip,
@@ -155,6 +169,11 @@ extension NotificationDisplay on NotificationDto {
     },
     NotificationSubjectType.post => Paths.post(teamSlug, subjectSlug),
     NotificationSubjectType.route => Paths.route(teamSlug, subjectSlug),
+    // Une annulation portée par l'équipe est une sortie supprimée ou
+    // dépubliée, dont la page n'existe plus : l'agenda (ledger `NOTIF-32`).
+    NotificationSubjectType.team
+        when typeEnum == NotificationType.rideCancelled =>
+      Paths.teamAgenda(teamSlug),
     // Une invitation mène à la liste des équipes : c'est là que les
     // invitations en attente s'acceptent, et la page de l'équipe elle-même
     // peut être fermée à qui n'en est pas encore membre.

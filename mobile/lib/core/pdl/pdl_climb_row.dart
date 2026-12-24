@@ -26,7 +26,7 @@ class PdlClimbFigure {
 class PdlClimbRow extends StatelessWidget {
   const PdlClimbRow({
     super.key,
-    required this.categoryLabel,
+    this.categoryLabel,
     required this.categoryTone,
     required this.name,
     this.range,
@@ -35,8 +35,9 @@ class PdlClimbRow extends StatelessWidget {
     this.showDivider = true,
   });
 
-  /// Libellé de catégorie — « HC », « Cat. 1 ». Traduit par l'écran.
-  final String categoryLabel;
+  /// Libellé de catégorie — « HC », « Cat. 1 ». Traduit par l'écran. Nul :
+  /// montée sans catégorie, sans badge.
+  final String? categoryLabel;
 
   /// Teinte de la catégorie, dont le [PdlTone.filledStyle] vaut vrai.
   final PdlTone categoryTone;
@@ -95,13 +96,15 @@ class PdlClimbRow extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                PdlBadge(
-                  label: categoryLabel,
-                  tone: categoryTone,
-                  filled: true,
-                  size: PdlBadgeSize.lg,
-                ),
-                const SizedBox(width: 10),
+                if (categoryLabel case final String label) ...<Widget>[
+                  PdlBadge(
+                    label: label,
+                    tone: categoryTone,
+                    filled: true,
+                    size: PdlBadgeSize.lg,
+                  ),
+                  const SizedBox(width: 10),
+                ],
                 Expanded(child: identity),
                 if (!scaled && columns.isNotEmpty) ...<Widget>[
                   const SizedBox(width: 10),

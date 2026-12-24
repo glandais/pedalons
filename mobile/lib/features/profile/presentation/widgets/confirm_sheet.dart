@@ -31,8 +31,33 @@ Future<bool> confirmDestructive(
   required String confirmLabel,
   String? cancelLabel,
   Widget? leading,
+}) async =>
+    await confirmDestructiveOr(
+      context,
+      title: title,
+      message: message,
+      confirmLabel: confirmLabel,
+      cancelLabel: cancelLabel,
+      leading: leading,
+    ) ==
+    ConfirmChoice.confirm;
+
+/// Ce qu'on a répondu à [confirmDestructiveOr] ; [keep] aussi quand la
+/// feuille est refermée.
+enum ConfirmChoice { confirm, alternative, keep }
+
+/// [confirmDestructive] avec une autre issue : [alternativeLabel], un bouton
+/// de plus entre les deux, les trois en pleine largeur.
+Future<ConfirmChoice> confirmDestructiveOr(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirmLabel,
+  String? cancelLabel,
+  Widget? leading,
+  String? alternativeLabel,
 }) async {
-  final bool? confirmed = await PdlSheet.show<bool>(
+  final ConfirmChoice? choice = await PdlSheet.show<ConfirmChoice>(
     context: context,
     builder: (BuildContext sheetContext) {
       final PdlColors c = sheetContext.pdl;
@@ -72,15 +97,20 @@ Future<bool> confirmDestructive(
             child: _ConfirmActions(
               confirmLabel: confirmLabel,
               cancelLabel: cancelLabel ?? 'common.cancel'.tr(),
-              onCancel: () => Navigator.of(sheetContext).pop(false),
-              onConfirm: () => Navigator.of(sheetContext).pop(true),
+              alternativeLabel: alternativeLabel,
+              onAlternative: () =>
+                  Navigator.of(sheetContext).pop(ConfirmChoice.alternative),
+              onCancel: () =>
+                  Navigator.of(sheetContext).pop(ConfirmChoice.keep),
+              onConfirm: () =>
+                  Navigator.of(sheetContext).pop(ConfirmChoice.confirm),
             ),
           ),
         ),
       );
     },
   );
-  return confirmed ?? false;
+  return choice ?? ConfirmChoice.keep;
 }
 
 /// « Annuler » (ou « Garder … ») et l'action, côte à côte ; l'une sous
@@ -93,12 +123,16 @@ class _ConfirmActions extends StatelessWidget {
     required this.cancelLabel,
     required this.onCancel,
     required this.onConfirm,
+    this.alternativeLabel,
+    this.onAlternative,
   });
 
   final String confirmLabel;
   final String cancelLabel;
   final VoidCallback onCancel;
   final VoidCallback onConfirm;
+  final String? alternativeLabel;
+  final VoidCallback? onAlternative;
 
   /// La marge horizontale d'un [PdlButton], des deux côtés.
   static const double _buttonPadding = 32;
@@ -114,10 +148,9 @@ class _ConfirmActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints constraints) {
-      final bool sideBySide = _fits(
-        context,
-        (constraints.maxWidth - PdlSpacing.chipGap) / 2,
-      );
+      final bool sideBySide =
+          alternativeLabel == null &&
+          _fits(context, (constraints.maxWidth - PdlSpacing.chipGap) / 2);
       final Widget cancel = PdlButton(
         label: cancelLabel,
         variant: PdlButtonVariant.outline,
@@ -146,6 +179,17 @@ class _ConfirmActions extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           confirm,
+          if (alternativeLabel != null) ...<Widget>[
+            const SizedBox(height: PdlSpacing.chipGap),
+            PdlButton(
+              key: keys.profile.confirmAlternativeButton,
+              label: alternativeLabel!,
+              variant: PdlButtonVariant.outline,
+              fullWidth: true,
+              wrapLabel: true,
+              onPressed: onAlternative,
+            ),
+          ],
           const SizedBox(height: PdlSpacing.chipGap),
           cancel,
         ],
