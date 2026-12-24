@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconListDetails } from '@tabler/icons-react'
 import { Anchor, Checkbox, Divider, Group, Stack, Text } from '@mantine/core'
-import { TrackSurface, WeatherStatus } from '@/api/dto'
+import { WeatherStatus } from '@/api/dto'
 import { WeatherStaleBadge } from '@/components/weather/WeatherStaleBadge'
 import { useMediaMatch } from '@/hooks/useResponsive'
 import { useUnits } from '@/hooks/useUnits'
@@ -16,6 +16,7 @@ import {
 import type { TraceLegendContent, WindLegendSubject } from '@/lib/traceLegend'
 import {
   TRACK_CLASS_LABEL_KEYS,
+  isDashedTrackClass,
   isTraffic,
   surfaceShares,
   trackClassColors,
@@ -111,7 +112,7 @@ export function TraceLegend({ content }: { content: TraceLegendContent }) {
                 <LegendKey
                   key={surface}
                   color={trackClassColors(palette)[surface]}
-                  dashed={surface === TrackSurface.UNKNOWN}
+                  dashed={isDashedTrackClass(surface)}
                 >
                   {t(TRACK_CLASS_LABEL_KEYS[surface])}
                 </LegendKey>

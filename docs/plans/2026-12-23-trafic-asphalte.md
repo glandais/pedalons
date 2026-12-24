@@ -80,16 +80,18 @@ automatique de ces fichiers) ; la correspondance reste à vérifier sur un dépa
 ## Lot 3 : site — codé
 
 - Carte, profil, infobulle, panneau « Légende » et répartition : les niveaux présents, à la suite, à la place de « Asphalte ».
-- Couleurs dans `contracts/map-colors.yaml`, sans erreur au vérificateur (`check-map-colors.mjs`), avec trois avertissements de
-  plus : pour une personne daltonienne, le violet reste proche de l'indigo du revêtement dégradé (deux tons), et le gris
-  modéré, celui de l'asphalte, garde son voisin du SCAN 25. Les libellés doublent toujours la couleur.
+- Couleurs dans `contracts/map-colors.yaml`, sans erreur au vérificateur (`check-map-colors.mjs`). La première version (cyan,
+  gris, violet, rose) ne se lisait pas à côté des chemins et des sentiers : palette « carte routière », choisie par Gaby le
+  2026-12-24 parmi quatre. L'asphalte prend le code des cartes routières et d'OpenStreetMap, en trait plein ; tout le reste
+  est en bruns et en tiretés, donc le revêtu se reconnaît avant même la couleur.
 
-  | | Faible | Modéré | Soutenu | Dense |
-  |---|---|---|---|---|
-  | Fonds clairs | `cyan.7` | `gray.9` (l'asphalte actuel) | `violet.7` | `pink.6` |
-  | Fonds sombres | `cyan.6` | `gray.2` (l'asphalte actuel) | `violet.6` | `pink.5` |
+  | | Faible | Modéré | Soutenu | Dense | Gravier | Terre | Sentier |
+  |---|---|---|---|---|---|---|---|
+  | Fonds clairs | `#6c7f94` | `#ba8c03` | `#cc5402` | `#ca224a` | `#ab7c4e` | `#7c4510` | `#3e2410` |
+  | Fonds sombres | `#edeff1` | `#fee068` | `#fea035` | `#f95874` | `#dab78c` | `#bd8141` | `#936136` |
 
-  Réserve : ce rose est aussi celui de la montée ouverte (`climbSelected`), qui est un liseré plus large ; à voir à l'écran.
+  Réserve : pour une personne daltonienne, modéré et soutenu restent proches sur les fonds clairs (7,3 pour 8 visés). Les
+  libellés doublent toujours la couleur. Le profil n'a pas de tiretés : seule la couleur y distingue les classes.
 - Détail d'une montée, sorties et voyages suivent, puisqu'ils partagent `trackSurface.ts`.
 - La suggestion du type de parcours (`suggestSurfaceType`) ne change pas.
 

@@ -718,6 +718,11 @@ void main() {
       await controller.attachStyle(style);
 
       expect(style.layerIds, contains('pdl-track-p-dash'));
+      // Le tireté d'un revêtement, plus serré que celui d'un tracé (WEB-403)
+      expect(line(style, 'pdl-track-p-dash').dasharray!.toJson(), <Object>[
+        'literal',
+        <num>[MapStroke.surfaceDash.$1, MapStroke.surfaceDash.$2],
+      ]);
       final List<dynamic> features =
           (jsonDecode(style.geoJson('pdl-track-src'))
                   as Map<String, dynamic>)['features']

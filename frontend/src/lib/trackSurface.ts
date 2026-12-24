@@ -7,7 +7,7 @@
 //
 // The asphalt is told by the traffic to expect where the API says it (WEB-403, API-337): what is
 // drawn, named and added up is a `TrackClass`, a surface or, in place of PAVED, a level of traffic.
-import type { MapTonePalette } from './mapColors.generated'
+import { DASHED_SURFACES, type MapTonePalette } from './mapColors.generated'
 import {
   SurfaceType,
   TrackSurface,
@@ -63,6 +63,10 @@ export function trackClassColors(palette: MapTonePalette): Record<TrackClass, st
 /** The class says a level of traffic. */
 export const isTraffic = (c: TrackClass): c is TrackTraffic =>
   (TRACK_TRAFFICS as TrackClass[]).includes(c)
+
+/** Drawn dashed, on the map and in its legends: what is not asphalt, and what is not known. */
+export const isDashedTrackClass = (c: TrackClass) =>
+  (DASHED_SURFACES as readonly TrackClass[]).includes(c)
 
 /** The class of a span; a level of a later release leaves the asphalt as it is. */
 function classOf({ surface, traffic }: SurfaceSpanDto): TrackClass {

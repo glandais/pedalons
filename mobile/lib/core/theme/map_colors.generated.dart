@@ -83,18 +83,18 @@ class MapPalette {
     ],
     surfaces: <TrackSurface, Color>{
       TrackSurface.paved: Color(0xFF212529),
-      TrackSurface.pavedRough: Color(0xFF4C6EF5),
-      TrackSurface.gravel: Color(0xFFF76707),
-      TrackSurface.dirt: Color(0xFFC92A2A),
-      TrackSurface.path: Color(0xFF862E9C),
-      TrackSurface.unknown: Color(0xFF495057),
+      TrackSurface.pavedRough: Color(0xFF46586B),
+      TrackSurface.gravel: Color(0xFFAB7C4E),
+      TrackSurface.dirt: Color(0xFF7C4510),
+      TrackSurface.path: Color(0xFF3E2410),
+      TrackSurface.unknown: Color(0xFF938BB9),
       TrackSurface.offNetwork: Color(0xFF087F5B),
     },
     traffics: <TrackTraffic, Color>{
-      TrackTraffic.calm: Color(0xFF1098AD),
-      TrackTraffic.moderate: Color(0xFF212529),
-      TrackTraffic.busy: Color(0xFF7048E8),
-      TrackTraffic.heavy: Color(0xFFE64980),
+      TrackTraffic.calm: Color(0xFF6C7F94),
+      TrackTraffic.moderate: Color(0xFFBA8C03),
+      TrackTraffic.busy: Color(0xFFCC5402),
+      TrackTraffic.heavy: Color(0xFFCA224A),
     },
     winds: <RelativeWind, Color>{
       RelativeWind.head: Color(0xFFF76707),
@@ -144,19 +144,19 @@ class MapPalette {
       (20, Color(0xFFFFFFFF)),
     ],
     surfaces: <TrackSurface, Color>{
-      TrackSurface.paved: Color(0xFFE9ECEF),
-      TrackSurface.pavedRough: Color(0xFF5C7CFA),
-      TrackSurface.gravel: Color(0xFFFFA94D),
-      TrackSurface.dirt: Color(0xFFFF6B6B),
-      TrackSurface.path: Color(0xFFE599F7),
-      TrackSurface.unknown: Color(0xFFADB5BD),
-      TrackSurface.offNetwork: Color(0xFF38D9A9),
+      TrackSurface.paved: Color(0xFFB6BDC7),
+      TrackSurface.pavedRough: Color(0xFF8796A9),
+      TrackSurface.gravel: Color(0xFFDAB78C),
+      TrackSurface.dirt: Color(0xFFBD8141),
+      TrackSurface.path: Color(0xFF936136),
+      TrackSurface.unknown: Color(0xFFA79DD5),
+      TrackSurface.offNetwork: Color(0xFF16E2B6),
     },
     traffics: <TrackTraffic, Color>{
-      TrackTraffic.calm: Color(0xFF15AABF),
-      TrackTraffic.moderate: Color(0xFFE9ECEF),
-      TrackTraffic.busy: Color(0xFF7950F2),
-      TrackTraffic.heavy: Color(0xFFF06595),
+      TrackTraffic.calm: Color(0xFFEDEFF1),
+      TrackTraffic.moderate: Color(0xFFFEE068),
+      TrackTraffic.busy: Color(0xFFFEA035),
+      TrackTraffic.heavy: Color(0xFFF95874),
     },
     winds: <RelativeWind, Color>{
       RelativeWind.head: Color(0xFFFFA94D),
@@ -200,9 +200,17 @@ class MapPalette {
   Color surface(TrackSurface s) =>
       _surfaces[s] ?? _surfaces[TrackSurface.unknown]!;
 
-  /// L’asphalte selon le trafic à attendre ; une valeur inconnue du contrat garde son gris.
+  /// L’asphalte selon le trafic à attendre ; une valeur inconnue du contrat garde celle de l’asphalte.
   Color traffic(TrackTraffic t) =>
-      _traffics[t] ?? _traffics[TrackTraffic.moderate]!;
+      _traffics[t] ?? _surfaces[TrackSurface.paved]!;
+
+  /// Les revêtements en tireté : ce qui n’est pas de l’asphalte, et l’inconnu.
+  static const Set<TrackSurface> dashedSurfaces = <TrackSurface>{
+    TrackSurface.gravel,
+    TrackSurface.dirt,
+    TrackSurface.path,
+    TrackSurface.unknown,
+  };
 
   /// Une valeur inconnue du contrat se lit comme `CROSS`.
   Color wind(RelativeWind w) => _winds[w] ?? _winds[RelativeWind.cross]!;
@@ -222,6 +230,9 @@ class MapStrokeSpec {
 }
 
 abstract final class MapStroke {
+  /// Le tireté des revêtements hors asphalte (`MapPalette.dashedSurfaces`).
+  static const (double, double) surfaceDash = (1.4, 0.6);
+
   static const MapStrokeSpec track = MapStrokeSpec(width: 6.0, casing: 2.0);
   static const MapStrokeSpec trackSelected = MapStrokeSpec(
     width: 8.0,

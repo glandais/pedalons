@@ -10,12 +10,14 @@ import {
 } from '@/api/dto'
 import {
   hasSurfaces,
+  isDashedTrackClass,
   pointClasses,
   classAtDistance,
   surfaceShares,
   suggestSurfaceType,
   surfacesPending,
   trackClassColors,
+  type TrackClass,
 } from './trackSurface'
 import { MAP_PALETTE } from './mapColors.generated'
 
@@ -86,12 +88,18 @@ describe('the traffic to expect on asphalt (WEB-403)', () => {
     expect(classAtDistance([gravel], 50)).toBe('GRAVEL')
   })
 
-  it('has a colour of its own for every class but the moderate level, the grey of asphalt', () => {
+  it('has a colour of its own for every class', () => {
     for (const palette of Object.values(MAP_PALETTE)) {
-      const { MODERATE, ...others } = trackClassColors(palette)
-      expect(MODERATE).toBe(others.PAVED)
-      expect(new Set(Object.values(others)).size).toBe(Object.keys(others).length)
+      const colors = Object.values(trackClassColors(palette))
+      expect(new Set(colors).size).toBe(colors.length)
     }
+  })
+
+  it('draws asphalt solid whatever its traffic, and the rest dashed', () => {
+    const dashed = Object.keys(trackClassColors(MAP_PALETTE.light)).filter((c) =>
+      isDashedTrackClass(c as TrackClass)
+    )
+    expect(dashed.sort()).toEqual(['DIRT', 'GRAVEL', 'PATH', 'UNKNOWN'])
   })
 
   it('does not change the surface type suggested', () => {

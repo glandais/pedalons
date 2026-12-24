@@ -1,13 +1,14 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Group, Progress, Stack, Text, Tooltip } from '@mantine/core'
-import { TrackSurface, type TrackDto } from '@/api/dto'
+import { type TrackDto } from '@/api/dto'
 import { OsmCredit } from '@/components/map/OsmCredit'
 import { TraceSwatch } from '@/components/map/TraceSwatch'
 import { useThemePalette } from '@/lib/mapPalette'
 import {
   TRACK_CLASS_LABEL_KEYS as CLASS_LABEL_KEYS,
   hasSurfaces,
+  isDashedTrackClass,
   isTraffic,
   surfaceShares,
   surfacesPending,
@@ -72,7 +73,7 @@ export function RouteSurfaceSummary({
             <TraceSwatch
               color={colors[surface]}
               casing={casing}
-              dashed={surface === TrackSurface.UNKNOWN}
+              dashed={isDashedTrackClass(surface)}
               variant="bar"
               size={22}
             />

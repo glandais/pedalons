@@ -132,7 +132,7 @@ class RouteSurfaceSection extends StatelessWidget {
           PdlLegendEntry(
             color: palette.surface(shares[i].surface),
             label: labels[i],
-            dashed: shares[i].surface == TrackSurface.unknown,
+            dashed: MapPalette.dashedSurfaces.contains(shares[i].surface),
           ),
       ],
     );

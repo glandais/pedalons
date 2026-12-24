@@ -64,10 +64,10 @@ describe('PlannerElevationStrip surface mode', () => {
     for (const k of ['paved', 'unpaved', 'unknown']) {
       expect(screen.getByText(`planner.surface.${k}`)).toBeTruthy()
     }
-    // Only what the route is made of, and the unknown dashed as on the map (WEB-285)
+    // Only what the route is made of, and all but asphalt dashed as on the map (WEB-285, WEB-403)
     expect(screen.queryByText('planner.surface.offNetwork')).toBeNull()
     const dashes = [...document.querySelectorAll<HTMLElement>('[data-trace-swatch]')]
-    expect(dashes.map((s) => s.dataset.dashed)).toEqual([undefined, undefined, 'true'])
+    expect(dashes.map((s) => s.dataset.dashed)).toEqual([undefined, 'true', 'true'])
     expect(screen.queryByTestId('scale')).toBeNull()
     expect(screen.getByTestId('planner-surface-summary').textContent).toContain(
       '{"unpaved":30,"unknown":10}'
