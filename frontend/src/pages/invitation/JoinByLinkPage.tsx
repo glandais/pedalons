@@ -15,6 +15,7 @@ import { invalidateNotifications } from '@/lib/notificationInvalidation'
 import { invalidateTeamDashboard } from '@/lib/teamDashboardCache'
 import { ApiClientError, apiErrorCode } from '@/lib/apiError'
 import { clearPendingJoinLink, savePendingJoinLink } from '@/lib/pendingJoinLink'
+import { SwitchAccountButton } from './SwitchAccountButton'
 
 const errorCodeOf = (error: unknown) => (error ? apiErrorCode(error) : null)
 
@@ -158,13 +159,10 @@ export function JoinByLinkPage() {
             <Button onClick={() => void handleJoin()} loading={isJoining} fullWidth>
               {t('invitations.accept.join')}
             </Button>
-            <Button
+            <SwitchAccountButton
               variant="subtle"
               onClick={() => logout({ redirectTo: `${location.pathname}${location.search}` })}
-              fullWidth
-            >
-              {t('invitations.accept.switchAccount')}
-            </Button>
+            />
           </>
         ) : (
           <Button

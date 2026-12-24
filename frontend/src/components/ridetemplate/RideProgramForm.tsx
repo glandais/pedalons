@@ -204,12 +204,14 @@ export function RideProgramForm({ team, template, rides, pastRides }: RideProgra
             style={{ minWidth: 220 }}
             data-testid="ride-program-first"
           />
-          <Stack gap={4}>
+          <Stack gap={4} maw="100%">
             <Text size="sm" fw={500} id="ride-program-rhythm-label">
               {t('rideProgram.form.rhythm')}
             </Text>
             <SegmentedControl
               aria-labelledby="ride-program-rhythm-label"
+              // On two lines where the card is too narrow (390 px)
+              styles={{ label: { whiteSpace: 'normal', height: '100%', alignContent: 'center' } }}
               value={String(rhythm)}
               onChange={(value) => setRhythm(value === '2' ? 2 : 1)}
               data={[

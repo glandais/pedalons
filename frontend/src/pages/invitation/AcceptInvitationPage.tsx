@@ -13,6 +13,7 @@ import { preview, accept } from '@/api/endpoints/invitations/invitations'
 import { getListTeamsQueryKey, useGetTeam } from '@/api/endpoints/teams/teams'
 import { ApiClientError } from '@/lib/apiError'
 import type { ErrorCode, InvitationPreviewDto } from '@/api/dto'
+import { SwitchAccountButton } from './SwitchAccountButton'
 
 /**
  * Where an invitation e-mail lands.
@@ -142,9 +143,7 @@ export function AcceptInvitationPage() {
         }
         actions={
           failureCode === 'TEAM_INVITE_EMAIL_MISMATCH' && isAuthenticated ? (
-            <Button onClick={handleSwitchAccount} fullWidth>
-              {t('invitations.accept.switchAccount')}
-            </Button>
+            <SwitchAccountButton onClick={handleSwitchAccount} />
           ) : undefined
         }
         back={{ label: t('invitations.accept.backToTeams'), to: paths.teams() }}
@@ -208,9 +207,7 @@ export function AcceptInvitationPage() {
                 <Button onClick={handleAccept} loading={isAccepting} fullWidth>
                   {t('invitations.accept.join')}
                 </Button>
-                <Button variant="subtle" onClick={handleSwitchAccount} fullWidth>
-                  {t('invitations.accept.switchAccount')}
-                </Button>
+                <SwitchAccountButton variant="subtle" onClick={handleSwitchAccount} />
               </>
             )}
             {invitation.redeemable && !isAuthenticated && (
