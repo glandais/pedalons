@@ -71,6 +71,22 @@ class RideRepository {
     );
   }
 
+  /// Écrire aux personnes inscrites — à toutes, ou au seul groupe [groupId]
+  /// (ledger `NOTIF-33`). Rend le nombre de personnes à qui le message part.
+  Future<int> sendMessage(
+    String teamSlug,
+    String rideSlug,
+    String message, {
+    String? groupId,
+  }) async {
+    final RideMessageAnswer answer = await _ridesClient.sendRideMessage(
+      teamSlug: teamSlug,
+      rideSlug: rideSlug,
+      body: RideMessageRequest(message: message, groupId: groupId),
+    );
+    return answer.recipientCount;
+  }
+
   // --- Organisateur (docs/LEDGER_*.md MOB-80) ---------------------------
   //
   // Les droits sont ceux du serveur (`RideAccessChecker`) : organisateur ou

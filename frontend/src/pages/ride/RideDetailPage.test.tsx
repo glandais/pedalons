@@ -811,6 +811,50 @@ describe('RideDetailPage — « Changer pour » on the other groups', () => {
   })
 })
 
+describe('RideDetailPage — « Écrire aux personnes inscrites » (NOTIF-33)', () => {
+  const organizer = { ...MEMBER_RIGHTS, canEdit: true, canDelete: true }
+  const NAME = 'Écrire aux personnes inscrites'
+  const toCome = (overrides: Partial<RideGroupDto> = {}) =>
+    group({ startAt: '2099-10-08T06:40:00Z', ...overrides })
+
+  beforeEach(() => {
+    state.team = member
+    state.weather = undefined
+  })
+  afterEach(cleanup)
+
+  const openMenu = async (overrides: Partial<RideDto>) => {
+    state.ride = ride({ permissions: organizer, groups: [toCome()], ...overrides })
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Options de gestion' }))
+    await screen.findAllByRole('menuitem', { hidden: true })
+  }
+  // `hidden`: the dropdown's transition may still be running, and an absence must be a real one.
+  const item = () => screen.queryByRole('menuitem', { name: NAME, hidden: true })
+
+  it('offers it to an organizer of a published ride with people registered', async () => {
+    await openMenu({})
+    expect(item()).toBeTruthy()
+  })
+
+  it.each([
+    ['a draft', { status: Status.DRAFT }],
+    ['a cancelled ride', { status: Status.CANCELLED }],
+    ['a deleted ride', { deleted: true }],
+    ['a ride whose groups have left', { groups: [group({ startAt: '2020-01-01T08:00:00Z' })] }],
+    ['a ride nobody is registered in', { groups: [toCome({ countParticipants: 0 })] }],
+  ])('does not offer it on %s', async (_, overrides) => {
+    await openMenu(overrides)
+    expect(item()).toBeNull()
+  })
+
+  it('offers nothing to a reader who may not edit the ride', () => {
+    state.ride = ride({ groups: [toCome()] })
+    renderPage()
+    expect(screen.queryByRole('button', { name: 'Options de gestion' })).toBeNull()
+  })
+})
+
 describe('RideDetailPage — « Enregistrer comme modèle » (WEB-252)', () => {
   const organizer = { ...MEMBER_RIGHTS, canEdit: true, canDelete: true }
   const openMenu = () => fireEvent.click(screen.getByRole('button', { name: 'Options de gestion' }))

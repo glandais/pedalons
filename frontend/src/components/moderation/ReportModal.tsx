@@ -22,6 +22,8 @@ interface ReportModalProps {
   teamName: string
   targetType: ReportTargetType
   targetId: string
+  /** The ride message a report of a member quotes: the server copies its text (NOTIF-33). */
+  notificationId?: string
   /** Called once the report is accepted, after the lists have been told to refetch. */
   onReported?: () => void
 }
@@ -39,6 +41,7 @@ export function ReportModal({
   teamName,
   targetType,
   targetId,
+  notificationId,
   onReported,
 }: ReportModalProps) {
   const { t } = useTranslation()
@@ -63,6 +66,7 @@ export function ReportModal({
           teamSlug,
           targetType,
           targetId,
+          notificationId,
           reason,
           message: trimmed ? trimmed : undefined,
         },

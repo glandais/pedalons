@@ -13,6 +13,7 @@ _ReportRequest _$ReportRequestFromJson(Map<String, dynamic> json) =>
       targetId: json['targetId'] as String,
       reason: json['reason'] as String,
       message: json['message'] as String?,
+      notificationId: json['notificationId'] as String?,
     );
 
 Map<String, dynamic> _$ReportRequestToJson(_ReportRequest instance) =>
@@ -22,4 +23,5 @@ Map<String, dynamic> _$ReportRequestToJson(_ReportRequest instance) =>
       'targetId': instance.targetId,
       'reason': instance.reason,
       'message': instance.message,
+      'notificationId': instance.notificationId,
     };

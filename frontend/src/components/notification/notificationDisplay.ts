@@ -6,6 +6,7 @@ import {
   IconCalendarTime,
   IconFlag,
   IconMessage,
+  IconMessageCircle,
   IconMessageReply,
   IconNews,
   IconRoute,
@@ -69,6 +70,17 @@ const TYPE_COLORS: Record<NotificationType, string> = {
 }
 
 /**
+ * A message written to the people registered in a ride (docs/LEDGER_*.md NOTIF-33): a
+ * `RIDE_UPDATED` by its type, whose only change is `MESSAGE`. Tested before any other variant.
+ */
+export function isRideMessage(notification: NotificationDto): boolean {
+  return (
+    notification.type === NotificationType.RIDE_UPDATED &&
+    notification.changes.includes(NotificationChange.MESSAGE)
+  )
+}
+
+/**
  * A ride that is back on after having been called off (docs/LEDGER_*.md NOTIF-32): a change of
  * `RIDE_UPDATED` by its type, but good news, which neither looks like a change nor like a
  * cancellation.
@@ -81,10 +93,12 @@ export function isReinstatement(notification: NotificationDto): boolean {
 }
 
 export function notificationIcon(notification: NotificationDto): TablerIcon {
+  if (isRideMessage(notification)) return IconMessageCircle
   return isReinstatement(notification) ? IconCalendarCheck : TYPE_ICONS[notification.type]
 }
 
 export function notificationColor(notification: NotificationDto): string {
+  if (isRideMessage(notification)) return 'primary'
   return isReinstatement(notification) ? 'success' : TYPE_COLORS[notification.type]
 }
 

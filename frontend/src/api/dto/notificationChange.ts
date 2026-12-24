@@ -6,4 +6,5 @@ export const NotificationChange = {
   ROUTE: 'ROUTE',
   ROUTE_CHANGED: 'ROUTE_CHANGED',
   REINSTATED: 'REINSTATED',
+  MESSAGE: 'MESSAGE',
 } as const

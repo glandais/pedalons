@@ -4,7 +4,7 @@ import * as api from './zod.js'
 import { reshapeInput } from '../tools/schema.js'
 import type { ToolDefinition } from '../tools/types.js'
 
-export const CONTRACT_VERSION = '22.12.0'
+export const CONTRACT_VERSION = '22.13.0'
 
 // defaults.drop of tools.yaml: what a model never reads (geometries, thumbnails).
 const DEFAULT_DROP = [
@@ -1024,7 +1024,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'list_my_notifications',
     title: 'List my notifications',
     description:
-      "Lists the person's notifications, newest first: what was published, changed or cancelled, replies and comments, invitations. unreadOnly=true keeps the unread ones. Each is structured, not worded: type says what happened, subjectType and subjectName what it is about, changes what moved (DATE_TIME, START_PLACE, ROUTE, ROUTE_CHANGED, or REINSTATED for a called-off ride that is on again), actorName who did it. Reading them here does not mark them as read.",
+      "Lists the person's notifications, newest first: what was published, changed or cancelled, replies and comments, invitations. unreadOnly=true keeps the unread ones. Each is structured, not worded: type says what happened, subjectType and subjectName what it is about, changes what moved (DATE_TIME, START_PLACE, ROUTE, ROUTE_CHANGED, or REINSTATED for a called-off ride that is on again; MESSAGE, alone, is a message actorName wrote to the people registered to the ride, its text in excerpt), actorName who did it. Reading them here does not mark them as read.",
     operationId: 'listMyNotifications',
     scope: 'read',
     method: 'GET',

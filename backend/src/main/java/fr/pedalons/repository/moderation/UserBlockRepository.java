@@ -6,6 +6,7 @@ import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -46,6 +47,22 @@ public class UserBlockRepository implements PanacheRepository<UserBlock> {
 
   public boolean isBlocked(Long blockerId, Long blockedId) {
     return count("blocker.id = ?1 and blocked.id = ?2", blockerId, blockedId) > 0;
+  }
+
+  /** Which of {@code blockerIds} blocked {@code blockedId} — one query. */
+  public Set<Long> findBlockersOf(Long blockedId, Collection<Long> blockerIds) {
+    if (blockerIds.isEmpty()) {
+      return Set.of();
+    }
+    return new HashSet<>(
+        getEntityManager()
+            .createQuery(
+                "select b.blocker.id from UserBlock b where b.blocked.id = :blockedId"
+                    + " and b.blocker.id in (:blockerIds)",
+                Long.class)
+            .setParameter("blockedId", blockedId)
+            .setParameter("blockerIds", blockerIds)
+            .getResultList());
   }
 
   /** Everyone this member blocked — one query, for masking a whole page of comments. */

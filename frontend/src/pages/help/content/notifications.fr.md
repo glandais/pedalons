@@ -19,7 +19,9 @@ Une notification est conservée 90 jours.
 
 ![Les réglages par type de notification, avec le choix Push de chaque ligne](notifications-settings)
 
-Couper une équipe ne retire pas ce qui vous concerne personnellement : annulation ou modification d'une sortie où vous participez, rappel, réponse, invitation.
+Couper une équipe ne retire pas ce qui vous concerne personnellement : annulation ou modification d'une sortie où vous participez, message aux personnes inscrites, rappel, réponse, invitation.
+
+Une personne qui organise peut aussi écrire aux personnes inscrites à une sortie. Le message arrive dans la boîte de réception, même pour une équipe coupée ; son push se règle avec la ligne **Sortie modifiée ou message**.
 
 ## Activer le push sur cet appareil
 

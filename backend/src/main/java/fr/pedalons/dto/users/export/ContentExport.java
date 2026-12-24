@@ -7,6 +7,7 @@ import fr.pedalons.domain.comment.Comment;
 import fr.pedalons.domain.common.Publication;
 import fr.pedalons.domain.common.TeamEntity;
 import fr.pedalons.domain.gpx.GpxPreview;
+import fr.pedalons.domain.notification.NotificationEventEntry;
 import fr.pedalons.domain.place.Place;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.ride.RideGroup;
@@ -25,6 +26,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Objects;
 import org.geolatte.geom.G2D;
 import org.geolatte.geom.Point;
 import org.jspecify.annotations.Nullable;
@@ -464,6 +466,18 @@ public final class ContentExport {
           a.getHeight(),
           pathInZip,
           a.getCreatedAt());
+    }
+  }
+
+  /** A message the user wrote to the people registered to a ride; no recipient is named. */
+  public record RideMessageEntry(String rideName, String teamName, String text, Instant sentAt) {
+
+    public static RideMessageEntry from(NotificationEventEntry e) {
+      return new RideMessageEntry(
+          Objects.requireNonNull(e.getSubjectName()),
+          Objects.requireNonNull(e.getTeamName()),
+          Objects.requireNonNull(e.getExcerpt()),
+          e.getCreatedAt());
     }
   }
 }

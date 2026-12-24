@@ -29,4 +29,22 @@ public record ReportRequest(
     @Nullable
         @Schema(description = "Optional free text for the moderators, up to 500 characters")
         @Size(max = 500)
-        String message) {}
+        String message,
+    @Nullable
+        @Schema(
+            description =
+                "For a MEMBER report only: ID of a notification of the reporter carrying a message"
+                    + " that member wrote to the people registered to a ride (changes MESSAGE), of"
+                    + " the same team. The moderators then read the message. Since 22.13.0")
+        String notificationId) {
+
+  /** A report that quotes no message. */
+  public ReportRequest(
+      String teamSlug,
+      ReportTargetType targetType,
+      String targetId,
+      ReportReason reason,
+      @Nullable String message) {
+    this(teamSlug, targetType, targetId, reason, message, null);
+  }
+}

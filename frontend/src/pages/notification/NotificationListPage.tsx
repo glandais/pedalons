@@ -10,12 +10,14 @@ import { QueryStateBoundary } from '@/components/common/QueryStateBoundary'
 import { OutOfRangeState } from '@/components/common/OutOfRangeState'
 import { ResultCount } from '@/components/common/ResultCount'
 import { NotificationItem } from '@/components/notification/NotificationItem'
-import { isUnread } from '@/components/notification/notificationDisplay'
+import { isRideMessage, isUnread } from '@/components/notification/notificationDisplay'
+import { ContentActionsMenu } from '@/components/moderation/ContentActionsMenu'
 import { useNotificationActions } from '@/hooks/useNotifications'
 import { useScrollToListTop } from '@/hooks/useScrollToListTop'
 import { isNotificationFiltered } from '@/hooks/filters/notificationFilters'
 import { useNotificationListData } from './notificationListData'
 import { readState } from '@/lib/listQuery'
+import { ReportTargetType } from '@/api/dto'
 
 /** The inbox in full: every notification, paginated, with an "unread only" filter. */
 export function NotificationListPage() {
@@ -107,13 +109,35 @@ export function NotificationListPage() {
       >
         <Paper withBorder radius="md" p={4}>
           <Stack gap={0}>
-            {items.map((notification) => (
-              <NotificationItem
-                key={notification.id}
-                notification={notification}
-                onOpen={(entry) => markRead(entry.id, !isUnread(entry))}
-              />
-            ))}
+            {items.map((notification) => {
+              const { actorId, actorName } = notification
+              const item = (
+                <NotificationItem
+                  key={notification.id}
+                  notification={notification}
+                  onOpen={(entry) => markRead(entry.id, !isUnread(entry))}
+                />
+              )
+              if (!isRideMessage(notification) || !actorId || !actorName) return item
+              // A message can be reported, and its author blocked. The menu sits beside the row's
+              // link, never inside it.
+              return (
+                <Group key={notification.id} gap={0} wrap="nowrap" align="flex-start">
+                  <Box style={{ flex: 1, minWidth: 0 }}>{item}</Box>
+                  <Box p="sm">
+                    <ContentActionsMenu
+                      placement="inline"
+                      teamSlug={notification.teamSlug}
+                      teamName={notification.teamName}
+                      targetType={ReportTargetType.MEMBER}
+                      targetId={actorId}
+                      author={{ id: actorId, displayName: actorName }}
+                      notificationId={notification.id}
+                    />
+                  </Box>
+                </Group>
+              )
+            })}
           </Stack>
         </Paper>
       </QueryStateBoundary>

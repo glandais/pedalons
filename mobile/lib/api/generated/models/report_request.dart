@@ -28,6 +28,9 @@ abstract class ReportRequest with _$ReportRequest {
 
     /// Optional free text for the moderators, up to 500 characters
     String? message,
+
+    /// For a MEMBER report only: ID of a notification of the reporter carrying a message that member wrote to the people registered to a ride (changes MESSAGE), of the same team. The moderators then read the message. Since 22.13.0
+    String? notificationId,
   }) = _ReportRequest;
 
   factory ReportRequest.fromJson(Map<String, Object?> json) =>

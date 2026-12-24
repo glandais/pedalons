@@ -27,6 +27,18 @@ To reopen it, tap **Reinstate**: it goes back to draft, to be published again. T
 - A deleted ride is only visible to the Administrator role, who can **Restore** it (**Restore the ride** in the app) or **Delete permanently**. The latter erases its groups, registrations, comments and files, with no way back.
 - A ride unpublished then published again, or deleted while published then restored, is back on: if it is upcoming, the people still signed up who had been told are informed at once, and nobody else.
 
+## Message the people registered
+
+To say "we meet by the car park" without changing anything on the ride, send a short message. You need the right to edit the ride.
+
+1. Open the published ride. On the site, tap the arrow next to **Edit**, then **Message the people registered**. In the app, tap ⋯, then the same line in the **Manage the ride** sheet.
+2. Under **Recipients**, keep everyone registered or pick a group. This choice only shows when several groups have people registered.
+3. Write the message (280 characters at most, plain text), then tap **Send**.
+
+The message arrives in the inbox and, depending on each person's settings, as a push notification. It is not sent by email nor to the team chat, and you do not receive it. It cannot be edited or withdrawn.
+
+Only groups that have not left receive it. You cannot write about a draft, a cancelled ride, or a ride whose groups have all left. A ride takes 5 messages over 24 hours, and each person can send 20 over 24 hours.
+
 ## Who is told
 
 Only the people signed up to the ride, and still members of the team, are told of a change. Each gets the start time of their own group. The notification arrives in the inbox and, if the type is turned on, as a push. Each person sets this in [Set up notifications](/help/set-up-notifications).
@@ -42,6 +54,7 @@ Only the people signed up to the ride, and still members of the team, are told o
 | Give a route to a group that had none                                                                                                                       | People signed up to that group                                          |
 | Replace a group's route with another one                                                                                                                    | People signed up to that group                                          |
 | Remove a group                                                                                                                                              | The people who were signed up to it                                     |
+| Message the people registered                                                                                                                               | Those registered in the chosen group, or everyone, except you           |
 | Publish an upcoming ride for the first time (or let it publish at the scheduled time)                                                                       | The whole team, not only people signed up                               |
 | Change the name, text, tags, end place, the speed, the capacity or the captain, remove a route, edit a draft or a cancelled ride                            | Nobody                                                                  |
 

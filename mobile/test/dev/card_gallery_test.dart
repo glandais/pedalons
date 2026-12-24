@@ -111,6 +111,7 @@ const Map<String, List<String>> _cahier = <String, List<String>>{
     'notification-non-lue',
     'notification-lue',
     'notification-modification',
+    'notification-message',
     'modele',
     'modele-brouillon',
     'appareils',

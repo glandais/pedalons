@@ -1077,6 +1077,26 @@ class GalleryData {
   // ───────────────────────────────────────────────────────── notifications
 
   NotificationDto notification(String kind) => switch (kind) {
+    'message' => NotificationDto(
+      id: 'n-message',
+      type: 'RIDE_UPDATED',
+      read: false,
+      expired: false,
+      createdAt: ago(const Duration(minutes: 5)),
+      teamSlug: vcm.slug,
+      teamName: vcm.name,
+      subjectType: 'RIDE',
+      subjectSlug: kRideSlug,
+      subjectName: kRideName,
+      changes: const <NotificationChange>[NotificationChange.message],
+      actorName: karim.displayName,
+      actorId: 'u-karim',
+      excerpt:
+          'Rendez-vous déplacé côté parking, et le groupe B roulera un peu '
+          'moins vite : prévoyez des lumières pour le retour.',
+      subjectDateTime: at(4, 9),
+      subjectTimezone: kGalleryZone,
+    ),
     'unread' => NotificationDto(
       id: 'n-publiee',
       type: 'RIDE_PUBLISHED',

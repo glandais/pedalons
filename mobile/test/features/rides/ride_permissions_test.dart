@@ -122,6 +122,7 @@ void main() {
       expect(
         rideManageActions(managed(status: 'PUBLISHED')),
         <RideManageAction>[
+          RideManageAction.message,
           RideManageAction.unpublish,
           RideManageAction.cancel,
           RideManageAction.delete,
@@ -135,6 +136,39 @@ void main() {
           RideManageAction.delete,
           RideManageAction.report,
         ],
+      );
+    });
+
+    // Ledger `NOTIF-33` : le droit de modifier, une sortie publiée, et
+    // quelqu'un d'inscrit à un groupe pas encore parti.
+    test('écrire aux personnes inscrites', () {
+      RideDto registered(
+        int count, {
+        Duration ahead = const Duration(days: 1),
+      }) {
+        final RideDto ride = managed();
+        return ride.copyWith(
+          groups: <RideGroupDto>[
+            ride.groups.first.copyWith(
+              startAt: DateTime.now().add(ahead).toUtc().toIso8601String(),
+              countParticipants: count,
+            ),
+          ],
+        );
+      }
+
+      bool offered(RideDto ride) =>
+          rideManageActions(ride).contains(RideManageAction.message);
+
+      expect(offered(registered(2)), isTrue);
+      expect(offered(registered(0)), isFalse);
+      expect(offered(registered(2, ahead: const Duration(days: -1))), isFalse);
+      expect(offered(registered(2).copyWith(status: 'DRAFT')), isFalse);
+      expect(offered(registered(2).copyWith(status: 'CANCELLED')), isFalse);
+      expect(offered(registered(2).copyWith(deleted: true)), isFalse);
+      expect(
+        offered(registered(2).copyWith(permissions: kNoPermissions)),
+        isFalse,
       );
     });
 
@@ -162,6 +196,7 @@ void main() {
         permissions: organizer.copyWith(canReport: false),
       );
       expect(rideManageActions(own), <RideManageAction>[
+        RideManageAction.message,
         RideManageAction.unpublish,
         RideManageAction.cancel,
         RideManageAction.delete,
@@ -177,6 +212,7 @@ void main() {
         permissions: organizer.copyWith(canDelete: false),
       );
       expect(rideManageActions(ride), <RideManageAction>[
+        RideManageAction.message,
         RideManageAction.unpublish,
         RideManageAction.cancel,
         RideManageAction.report,

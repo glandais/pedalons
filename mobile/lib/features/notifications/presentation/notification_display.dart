@@ -54,6 +54,9 @@ extension NotificationDisplay on NotificationDto {
   /// ou faite de changements qu'une version plus ancienne ne connaît pas
   /// retombe sur la phrase générique plutôt que de ne rien dire.
   String _rideUpdatedVariant() {
+    // Un message n'est pas une modification : seul dans `changes`, il passe
+    // avant tout.
+    if (isRideMessage) return 'message';
     // La sortie a de nouveau lieu (docs/LEDGER_*.md NOTIF-32) : avant tout
     // autre changement.
     if (_isReinstatement) return 'reinstated';
@@ -71,6 +74,13 @@ extension NotificationDisplay on NotificationDto {
     if (place) return 'startPlace';
     return 'other';
   }
+
+  /// Un message écrit aux personnes inscrites à une sortie (ledger
+  /// `NOTIF-33`) : porté par le type d'une modification, le texte en
+  /// [excerpt].
+  bool get isRideMessage =>
+      typeEnum == NotificationType.rideUpdated &&
+      changes.contains(NotificationChange.message);
 
   /// Une sortie qui a de nouveau lieu : une modification par son type, mais une
   /// bonne nouvelle, qui ne se lit ni comme une retouche ni comme une
@@ -136,6 +146,7 @@ extension NotificationDisplay on NotificationDto {
   /// L'icône du type. Une annulation se lit comme une annulation d'un coup
   /// d'œil, quel que soit le sujet.
   IconData icon() => switch (typeEnum) {
+    NotificationType.rideUpdated when isRideMessage => PdlIcons.comment,
     NotificationType.rideUpdated when _isReinstatement => PdlIcons.reinstated,
     NotificationType.ridePublished => PdlIcons.ride,
     NotificationType.rideCancelled => PdlIcons.cancelled,

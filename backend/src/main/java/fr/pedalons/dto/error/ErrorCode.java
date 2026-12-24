@@ -51,6 +51,18 @@ public enum ErrorCode {
   GROUP_FULL,
   RIDE_PAST,
   /**
+   * A message to the registered riders of a ride that takes none: draft, cancelled, deleted, or every
+   * targeted group already left — HTTP 409 (docs/LEDGER_*.md NOTIF-33).
+   */
+  RIDE_MESSAGE_CLOSED,
+  /** Nobody but the sender is registered where the message was to go — HTTP 409 (NOTIF-33). */
+  RIDE_MESSAGE_NO_RECIPIENT,
+  /**
+   * Too many messages sent today, for this ride or by this person — HTTP 429 with a Retry-After up
+   * to a day (docs/LEDGER_*.md NOTIF-33).
+   */
+  RIDE_MESSAGE_RATE_LIMITED,
+  /**
    * An update carried an {@code expectedVersion} that is no longer the ride's: someone saved it in
    * between (or it was published on schedule) — HTTP 409, nothing changed (docs/LEDGER_*.md WEB-253).
    */

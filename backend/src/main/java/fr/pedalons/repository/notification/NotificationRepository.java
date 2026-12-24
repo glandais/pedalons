@@ -9,6 +9,7 @@ import jakarta.persistence.TypedQuery;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -53,6 +54,25 @@ public class NotificationRepository implements PanacheRepository<Notification> {
             .setParameter("rideId", String.valueOf(rideId))
             .getResultList();
     return ids.stream().map(Number::longValue).collect(Collectors.toSet());
+  }
+
+  /**
+   * The row of {@code recipientId}'s inbox that is a message {@code authorId} wrote to registered
+   * riders of {@code teamId}, event fetched (docs/LEDGER_*.md NOTIF-33).
+   */
+  public Optional<Notification> findMessage(Long id, Long recipientId, Long teamId, Long authorId) {
+    return getEntityManager()
+        .createQuery(
+            "select n from Notification n join fetch n.event e where n.id = :id"
+                + " and n.recipient.id = :recipientId and e.teamId = :teamId"
+                + " and e.actorId = :authorId and e.changes = 'MESSAGE'",
+            Notification.class)
+        .setParameter("id", id)
+        .setParameter("recipientId", recipientId)
+        .setParameter("teamId", teamId)
+        .setParameter("authorId", authorId)
+        .getResultStream()
+        .findFirst();
   }
 
   /**

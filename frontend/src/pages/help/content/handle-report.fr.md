@@ -11,7 +11,7 @@ Les signalements qui vous visent, vous ou votre propre contenu, ne vous sont pas
 ## Traiter un signalement
 
 1. Ouvrez **Signalements**. L'onglet **À traiter** liste, une carte par contenu, tout ce qui attend une décision.
-2. Lisez la carte : le type de contenu, le nombre de signalements, le motif, les précisions des signalements et un extrait. Touchez le titre pour ouvrir le contenu en entier.
+2. Lisez la carte : le type de contenu, le nombre de signalements, le motif, les précisions des signalements et un extrait. Touchez le titre pour ouvrir le contenu en entier. Pour un membre signalé à cause d'un message aux personnes inscrites à une sortie, l'extrait reprend ce message.
 3. Décidez :
    - **Supprimer le contenu** : il disparaît pour tout le monde et ses signalements sont clos. Personne dans l'équipe ne peut ensuite le restaurer. Confirmez avec **Supprimer le contenu**.
    - **Rejeter le signalement** : le contenu reste visible, ou le redevient s'il était masqué.

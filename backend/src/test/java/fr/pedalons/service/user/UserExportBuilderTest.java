@@ -94,6 +94,7 @@ class UserExportBuilderTest extends AbstractBaseTest {
           "content/team-pages.json",
           "content/places.json",
           "content/comments.json",
+          "content/ride-messages.json",
           "content/ride-groups.json",
           "content/ride-templates.json",
           "content/gpx-previews.json",

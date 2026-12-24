@@ -11,7 +11,7 @@ Reports about you or your own content are not shown to you: they stay in the lis
 ## Handle a report
 
 1. Open **Reports**. The **To review** tab lists everything waiting for a decision, one card per content.
-2. Read the card: the kind of content, the number of reports, the reason, the details from the reporters and an excerpt. Tap the title to open the whole content.
+2. Read the card: the kind of content, the number of reports, the reason, the details from the reporters and an excerpt. Tap the title to open the whole content. For a member reported over a message to the people registered in a ride, the excerpt quotes that message.
 3. Decide:
    - **Remove the content**: it disappears for everyone and its reports are closed. Nobody in the team can restore it afterwards. Confirm with **Remove the content**.
    - **Dismiss the report**: the content stays visible, or becomes visible again if it was hidden.

@@ -26,6 +26,7 @@ class ModerationSubject {
     required this.id,
     this.teamName,
     this.memberName,
+    this.notificationId,
   });
 
   final String teamSlug;
@@ -40,6 +41,10 @@ class ModerationSubject {
 
   /// Le nom du membre signalé, pour le titre de la feuille.
   final String? memberName;
+
+  /// La notification du message reçu qui motive le signalement d'un membre :
+  /// les modérateurs en lisent alors le texte (ledger `NOTIF-33`).
+  final String? notificationId;
 }
 
 /// Ouvre la feuille de signalement. `true` une fois le signalement accepté.
@@ -98,6 +103,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
             targetId: _subject.id,
             reason: reason,
             message: _message.text,
+            notificationId: _subject.notificationId,
           );
       if (!mounted) return;
       Navigator.of(context).pop(true);

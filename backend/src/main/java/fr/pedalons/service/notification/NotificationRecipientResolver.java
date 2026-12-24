@@ -346,6 +346,11 @@ public class NotificationRecipientResolver {
       case RideUpdated e ->
           visible(rideRepository.findById(e.rideId()), Status.PUBLISHED)
               .flatMap(ride -> {
+                // A message is never queued: the request that sends it fans it out itself (see
+                // resolveMessage). Were one found here, its text and audience would be unknown.
+                if (e.messageId() != null) {
+                  return Optional.empty();
+                }
                 if (Boolean.TRUE.equals(e.reinstated())) {
                   return resolveReinstated(ride, now);
                 }
@@ -395,6 +400,32 @@ public class NotificationRecipientResolver {
   /** The ride if it can be opened in {@code status}; whether it has left is each event's rule. */
   private static Optional<Ride> visible(@Nullable Ride ride, Status status) {
     return Optional.ofNullable(ride).filter(r -> !r.isDeleted() && r.getStatus() == status);
+  }
+
+  /**
+   * A message to registered riders (docs/LEDGER_*.md NOTIF-33): the audience the sender chose, each
+   * with their group's start, and the text as the quote. For the inbox and the riders' devices
+   * alone, never the team's webhook.
+   */
+  Resolution resolveMessage(Ride ride, List<RegisteredStart> riders, String text) {
+    Resolution base = toRegistered(ride, riders);
+    return new Resolution(
+        base.team(),
+        base.subjectType(),
+        base.subjectSlug(),
+        base.subjectName(),
+        base.subjectDateTime(),
+        base.subjectTimezone(),
+        excerpt(text),
+        List.of(NotificationChange.MESSAGE),
+        base.recipients(),
+        base.recipientDateTimes(),
+        false,
+        Map.of(),
+        null,
+        List.of(),
+        null,
+        null);
   }
 
   /** The registered riders whose own group has not left yet (docs/LEDGER_*.md API-343). */

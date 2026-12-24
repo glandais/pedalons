@@ -275,6 +275,7 @@ POST;/api/teams/{teamSlug}/rides/{entitySlug}/comments;PARTICIPATE
 POST;/api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/join;PARTICIPATE
 POST;/api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/leave;PARTICIPATE
 POST;/api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/switch;PARTICIPATE
+POST;/api/teams/{teamSlug}/rides/{rideSlug}/messages;MSO
 POST;/api/teams/{teamSlug}/rides/{rideSlug}/undelete;CONTENT
 POST;/api/teams/{teamSlug}/rides;CONTENT
 POST;/api/teams/{teamSlug}/route-generator;CONTENT

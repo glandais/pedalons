@@ -20,5 +20,12 @@ public enum NotificationChange {
    * Not an edit: a ride that was cancelled, unpublished or deleted is on again (NOTIF-32). Always
    * alone in the list, and told only to the registered riders who had heard it was off.
    */
-  REINSTATED
+  REINSTATED,
+  /**
+   * Not an edit either: a short message written to the registered riders (docs/LEDGER_*.md
+   * NOTIF-33), its text in the notification's {@code excerpt}. Always alone in the list, and never
+   * derived from a diff. A value of this enum rather than a new {@link NotificationType}, which a
+   * release still in service during a rolling deploy could not read at all.
+   */
+  MESSAGE
 }

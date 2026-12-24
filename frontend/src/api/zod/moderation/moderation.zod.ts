@@ -40,6 +40,12 @@ export const ReportContentBody = zod
       .max(reportContentBodyMessageMax)
       .optional()
       .describe('Optional free text for the moderators, up to 500 characters'),
+    notificationId: zod
+      .string()
+      .optional()
+      .describe(
+        'For a MEMBER report only: ID of a notification of the reporter carrying a message that member wrote to the people registered to a ride (changes MESSAGE), of the same team. The moderators then read the message. Since 22.13.0'
+      ),
   })
   .describe('A report of a comment, a publication, an ad, a route or a member')
 

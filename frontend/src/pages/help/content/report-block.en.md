@@ -2,7 +2,7 @@ You need an account. Reporting passes content on to the moderators; blocking onl
 
 ## Report content or a member
 
-1. Tap "⋯" on the comment, post, ad, ride, trip or route. For a member, go through the list of members or of people signed up.
+1. Tap "⋯" on the comment, post, ad, ride, trip or route. For a member, go through the list of members or of people signed up. For a message received about a ride, the "⋯" is beside the notification, in the inbox: the report is about the person who wrote it and quotes the text.
 2. Tap **Report**.
 3. Choose a reason, add details if needed, then tap **Send**.
 
@@ -17,7 +17,7 @@ The report goes to the people who organize the team and to the Pédalons team. Y
 
 ![The menu of a comment, with Report and Block](report-block-menu)
 
-You no longer see their comments, posts or ads. They are not told.
+You no longer see their comments, posts or ads. They are not told. Their messages to the people registered in a ride no longer reach you; they cannot tell.
 
 ## Unblock a person
 

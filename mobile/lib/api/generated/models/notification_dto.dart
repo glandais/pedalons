@@ -46,11 +46,14 @@ abstract class NotificationDto with _$NotificationDto {
     /// Name of the ride, trip, post or route — of the team, for TEAM
     required String subjectName,
 
-    /// What changed, for RIDE_UPDATED; empty otherwise
+    /// What changed, for RIDE_UPDATED; empty otherwise. MESSAGE, always alone, is not a change: the person named by actorName wrote to the people registered, and excerpt is their text
     required List<NotificationChange> changes,
 
     /// Display name of whoever caused it, when someone did (a scheduled publication has no actor)
     String? actorName,
+
+    /// User ID (TSID) of the person who wrote the message, on a RIDE_UPDATED whose changes are MESSAGE only — what reporting or blocking them needs; absent on every other notification. Since 22.13.0
+    String? actorId,
 
     /// Slug of the stage of the trip subjectSlug names whose thread the comment is on, for COMMENT_REPLY and COMMENT_ON_MY_PUBLICATION: open that stage rather than the trip. Absent for any other notification, and on those sent before 21.18.0
     String? stageSlug,
@@ -61,7 +64,7 @@ abstract class NotificationDto with _$NotificationDto {
     /// IANA zone subjectDateTime reads in — the subject's own, as RideDto.timezone: a rendezvous, shown in it with a mention when the reader's differs. Present when subjectDateTime is, except on notifications sent before 10.20.0, which read in the reader's zone
     String? subjectTimezone,
 
-    /// A short quote: the comment, for COMMENT_REPLY and COMMENT_ON_MY_PUBLICATION; the name of the group joined, for RIDE_JOINED
+    /// A short quote: the comment, for COMMENT_REPLY and COMMENT_ON_MY_PUBLICATION; the name of the group joined, for RIDE_JOINED; the whole message, as plain text, for a RIDE_UPDATED whose changes are MESSAGE
     String? excerpt,
   }) = _NotificationDto;
 

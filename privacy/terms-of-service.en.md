@@ -1,6 +1,6 @@
 # Terms of Service
 
-**Last updated: December 16, 2026**
+**Last updated: December 24, 2026**
 
 ## 1. Acceptance of Terms
 
@@ -63,7 +63,7 @@ If you declare an application that connects to Pedalons, you answer for what it 
 - **Reporting**: you can report any content (ride, trip, route, post, ad, comment) or a member, with a reason and an optional message. Content you report disappears from your lists at once.
 - **Handling**: reports are sent to the organizers of the team concerned and to the Pedalons team, who handle them **within 24 hours**. Content that breaches these terms is removed, and its author may be excluded from the team or from the platform. Content reported by at least three members is hidden until a decision is made.
 - **Confidentiality**: your identity is known to the Pedalons team only. Neither the team's organizers nor the author of the content know who reported it.
-- **Blocking**: you can block another user. You no longer see their comments, posts, or ads, and you no longer receive notifications about their comments. The blocked user is not told. You can unblock them at any time under **Profile → Privacy → Blocked users**.
+- **Blocking**: you can block another user. You no longer see their comments, posts, or ads, and you no longer receive notifications about their comments or their messages to the people registered in a ride. The blocked user is not told. You can unblock them at any time under **Profile → Privacy → Blocked users**.
 - **Filtering**: a filter refuses, at publication time, text containing certain abusive or hateful terms.
 
 ## 7. Intellectual Property

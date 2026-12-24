@@ -13,6 +13,8 @@ interface ContentActionsMenuProps {
   teamName: string
   targetType: ReportTargetType
   targetId: string
+  /** The ride message the report of a member quotes (docs/LEDGER_*.md NOTIF-33). */
+  notificationId?: string
   /**
    * The author the page already shows next to the content (a comment's, an ad's). Enables "Block
    * {name}". Leave it out where no author is displayed — a post must not start exposing its own.
@@ -47,6 +49,7 @@ export function ContentActionsMenu({
   teamName,
   targetType,
   targetId,
+  notificationId,
   author,
   isOwn = false,
   onReported,
@@ -107,6 +110,7 @@ export function ContentActionsMenu({
           teamName={teamName}
           targetType={targetType}
           targetId={targetId}
+          notificationId={notificationId}
           onReported={onReported}
         />
       )}

@@ -7,6 +7,7 @@ import type { NotificationDto } from '@/api/dto'
 import { NotificationChange, NotificationType } from '@/api/dto'
 import {
   isReinstatement,
+  isRideMessage,
   isUnread,
   notificationColor,
   notificationIcon,
@@ -57,15 +58,18 @@ export function NotificationItem({ notification, onOpen, compact = false }: Noti
   }
   // A ride back on comes before any other change (docs/LEDGER_*.md NOTIF-32): the reader has to
   // know that they ride, and when.
-  const reinstated = isReinstatement(notification)
-  const variant = reinstated
-    ? 'reinstated'
-    : notification.type === NotificationType.RIDE_UPDATED
-      ? rideUpdatedVariant(notification.changes)
-      : undefined
+  const message = isRideMessage(notification)
+  const reinstated = !message && isReinstatement(notification)
+  const variant = message
+    ? 'message'
+    : reinstated
+      ? 'reinstated'
+      : notification.type === NotificationType.RIDE_UPDATED
+        ? rideUpdatedVariant(notification.changes)
+        : undefined
   const startsAt = notification.type === NotificationType.RIDE_REMINDER || reinstated
   const title = variant
-    ? t(`notifications.rideUpdated.${variant}`)
+    ? t(`notifications.rideUpdated.${variant}`, params)
     : t(`notifications.type.${notification.type satisfies NotificationType}`, params)
 
   // The new date, for RIDE_UPDATED (`subjectDateTime` is already the new one); the new meeting
@@ -145,7 +149,17 @@ export function NotificationItem({ notification, onOpen, compact = false }: Noti
               {details}
             </Text>
           )}
-          {excerpt && (
+          {excerpt && message && (
+            // A message is read here: plain text (no Markdown, no link), in full on the page.
+            <Text
+              size="sm"
+              lineClamp={compact ? 2 : undefined}
+              style={{ overflowWrap: 'anywhere' }}
+            >
+              {excerpt}
+            </Text>
+          )}
+          {excerpt && !message && (
             <Text size="xs" c="dimmed" fs={namesAGroup ? undefined : 'italic'} lineClamp={2}>
               {excerpt}
             </Text>

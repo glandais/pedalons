@@ -17,6 +17,7 @@ import '../../data/ride_repository.dart';
 import '../../providers/ride_changes.dart';
 import '../../providers/ride_detail_provider.dart';
 import '../../domain/ride_removal.dart';
+import 'ride_message_sheet.dart';
 import 'ride_removal_confirm.dart';
 
 /// Les gestes d'un organisateur sur une sortie, selon son statut — ceux du
@@ -25,6 +26,7 @@ import 'ride_removal_confirm.dart';
 /// supprimer, restaurer une sortie supprimée (ledger `MOB-80`).
 enum RideManageAction {
   publish,
+  message,
   unpublish,
   cancel,
   reinstate,
@@ -39,7 +41,9 @@ enum RideManageAction {
 ///
 /// Chaque geste suit le droit que le backend calcule pour **cette** sortie
 /// (`permissions`, docs/LEDGER_*.md MOB-137) : changer le statut demande
-/// `canEdit`, supprimer et restaurer `canDelete`. Signaler suit `canReport` : jamais
+/// `canEdit`, supprimer et restaurer `canDelete`. Écrire aux personnes
+/// inscrites (ledger `NOTIF-33`) demande `canEdit`, et quelqu'un d'inscrit à
+/// un groupe pas encore parti d'une sortie publiée. Signaler suit `canReport` : jamais
 /// sur sa propre sortie ni son propre voyage (ledger `API-256`).
 List<RideManageAction> rideManageActions(RideDto ride) {
   final bool edit = ride.permissions.canEdit;
@@ -54,6 +58,7 @@ List<RideManageAction> rideManageActions(RideDto ride) {
   }
   return <RideManageAction>[
     if (edit && ride.status == Status.draft.json) RideManageAction.publish,
+    if (edit && rideRegisteredToWarn(ride) > 0) RideManageAction.message,
     if (edit && ride.status == Status.published.json) ...<RideManageAction>[
       RideManageAction.unpublish,
       RideManageAction.cancel,
@@ -118,6 +123,19 @@ Future<void> runRideManageAction(
         teamName: ride.team.name,
       ),
     );
+    return;
+  }
+
+  if (action == RideManageAction.message) {
+    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
+      context,
+    );
+    final int? count = await showRideMessageSheet(context, ride: ride);
+    if (count != null) {
+      messenger?.showSnackBar(
+        SnackBar(content: Text('rides.message.sent'.plural(count))),
+      );
+    }
     return;
   }
 
@@ -194,6 +212,7 @@ Future<void> runRideManageAction(
         await repo.undeleteRide(team, ride.slug);
       case RideManageAction.purge:
         await repo.purgeRide(team, ride.slug);
+      case RideManageAction.message:
       case RideManageAction.report:
         return;
     }
@@ -244,6 +263,7 @@ Future<void> runRideManageAction(
 
 String _label(RideManageAction a) => switch (a) {
   RideManageAction.publish => 'publish',
+  RideManageAction.message => 'message',
   RideManageAction.unpublish => 'unpublish',
   RideManageAction.cancel => 'cancel',
   RideManageAction.reinstate => 'reinstate',
@@ -255,6 +275,7 @@ String _label(RideManageAction a) => switch (a) {
 
 String _done(RideManageAction a) => switch (a) {
   RideManageAction.publish => 'published',
+  RideManageAction.message => 'message',
   RideManageAction.unpublish => 'unpublished',
   RideManageAction.cancel => 'cancelled',
   RideManageAction.reinstate => 'reinstated',
@@ -266,6 +287,7 @@ String _done(RideManageAction a) => switch (a) {
 
 IconData _icon(RideManageAction a) => switch (a) {
   RideManageAction.publish => PdlIcons.publish,
+  RideManageAction.message => PdlIcons.comment,
   RideManageAction.unpublish => PdlIcons.unpublish,
   RideManageAction.cancel => PdlIcons.cancelled,
   RideManageAction.reinstate => PdlIcons.refresh,
@@ -277,6 +299,7 @@ IconData _icon(RideManageAction a) => switch (a) {
 
 Key _key(RideManageAction a) => switch (a) {
   RideManageAction.publish => keys.rideManage.publish,
+  RideManageAction.message => keys.rideManage.message,
   RideManageAction.unpublish => keys.rideManage.unpublish,
   RideManageAction.cancel => keys.rideManage.cancel,
   RideManageAction.reinstate => keys.rideManage.reinstate,

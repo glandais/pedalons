@@ -221,20 +221,45 @@ public class RideParticipationRepository implements BaseRepository<RideParticipa
    * on the same ride, and a stale second row must not decide arbitrarily, so the first seen stays.
    */
   public List<RegisteredStart> findRegisteredMemberStarts(Long rideId) {
-    List<Object[]> rows =
+    return registeredMemberStarts(rideId, null, null);
+  }
+
+  /**
+   * Who a message to the registered riders is for (docs/LEDGER_*.md NOTIF-33): as {@link
+   * #findRegisteredMemberStarts}, among the groups that leave after {@code after}, or one of them.
+   * The groups are filtered <em>before</em> the one-row-per-user choice: someone also registered in
+   * a group that has left is still reached through the one that has not.
+   *
+   * @param groupId null for every group
+   */
+  public List<RegisteredStart> findMessageRecipients(
+      Long rideId, @Nullable Long groupId, Instant after) {
+    return registeredMemberStarts(rideId, groupId, after);
+  }
+
+  private List<RegisteredStart> registeredMemberStarts(
+      Long rideId, @Nullable Long groupId, @Nullable Instant after) {
+    TypedQuery<Object[]> query =
         getEntityManager()
             .createQuery(
                 "select u, g.id, g.startAt, p.registeredAt from RideParticipation p join p.user u"
                     + " join p.rideGroup g"
                     + " where g.ride.id = :rideId and u.deleted = false"
+                    + (groupId != null ? " and g.id = :groupId" : "")
+                    + (after != null ? " and g.startAt > :after" : "")
                     + " and exists (select 1 from UserTeam ut"
                     + " where ut.user = u and ut.team = g.ride.team)"
                     + " order by g.sortOrder, g.id, p.id",
                 Object[].class)
-            .setParameter("rideId", rideId)
-            .getResultList();
+            .setParameter("rideId", rideId);
+    if (groupId != null) {
+      query.setParameter("groupId", groupId);
+    }
+    if (after != null) {
+      query.setParameter("after", after);
+    }
     Map<Long, RegisteredStart> byUser = new LinkedHashMap<>();
-    for (Object[] row : rows) {
+    for (Object[] row : query.getResultList()) {
       User user = (User) row[0];
       byUser.putIfAbsent(
           user.getId(),

@@ -179,6 +179,44 @@ public class NotificationEventRepository implements PanacheRepository<Notificati
         .getResultList();
   }
 
+  /**
+   * When each message to registered riders written by {@code actorId} since {@code since} was sent,
+   * oldest first — what the sender's limit counts (docs/LEDGER_*.md NOTIF-33). Bounded by {@code
+   * idx_notification_events_created}.
+   */
+  public List<Instant> findMessageTimesByActor(Long actorId, Instant since) {
+    return find(MESSAGES + " and actorId = ?2 order by createdAt", since, actorId).stream()
+        .map(NotificationEventEntry::getCreatedAt)
+        .toList();
+  }
+
+  /** As {@link #findMessageTimesByActor}, for one ride, whoever wrote. Native: jsonb. */
+  @SuppressWarnings("unchecked")
+  public List<Instant> findMessageTimesByRide(Long rideId, Instant since) {
+    List<NotificationEventEntry> messages =
+        getEntityManager()
+            .createNativeQuery(
+                """
+                select * from notification_events
+                where created_at > :since and changes = 'MESSAGE'
+                  and (payload ->> 'rideId') = :rideId
+                order by created_at
+                """,
+                NotificationEventEntry.class)
+            .setParameter("since", Timestamp.from(since))
+            .setParameter("rideId", String.valueOf(rideId))
+            .getResultList();
+    return messages.stream().map(NotificationEventEntry::getCreatedAt).toList();
+  }
+
+  /** Every message {@code actorId} has sent that is still kept, oldest first. */
+  public List<NotificationEventEntry> findMessagesByActor(Long actorId) {
+    return find(MESSAGES + " and actorId = ?2 order by createdAt", Instant.EPOCH, actorId).list();
+  }
+
+  /** The events that are a message to registered riders: alone to have {@code MESSAGE}. */
+  private static final String MESSAGES = "createdAt > ?1 and changes = 'MESSAGE'";
+
   /** The sent event still holding {@code dedupKey}, if any. */
   public Optional<NotificationEventEntry> findSent(String dedupKey) {
     return find("dedupKey = ?1 and status = ?2", dedupKey, NotificationEventStatus.DONE)

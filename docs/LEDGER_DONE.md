@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1172 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
+Index des **1173 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -1046,6 +1046,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## NOTIF — Notifications
 
+- [x] [`NOTIF-33`](ledger/NOTIF/NOTIF-33.md) Écrire aux personnes inscrites à une sortie, ou à un seul groupe — 2026-12-24
 - [x] [`NOTIF-32`](ledger/NOTIF/NOTIF-32.md) Supprimer, dépublier ou rétablir une sortie qui a des personnes inscrites ne prévient personne — 2026-12-24
 - [x] [`NOTIF-31`](ledger/NOTIF/NOTIF-31.md) Remplacer le parcours déjà choisi d'un groupe ne prévient personne — 2026-12-24
 - [x] [`NOTIF-30`](ledger/NOTIF/NOTIF-30.md) Le récapitulatif quotidien annonce encore une invitation déjà acceptée ou révoquée — 2026-12-24

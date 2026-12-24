@@ -8,6 +8,7 @@ import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/theme/pdl_icons.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/core/utils/formatters.dart';
+import 'package:pedalons/features/moderation/data/moderation_repository.dart';
 import 'package:pedalons/features/notifications/data/notifications_repository.dart';
 import 'package:pedalons/features/notifications/presentation/notification_display.dart';
 import 'package:pedalons/features/notifications/presentation/pages/notifications_page.dart';
@@ -16,6 +17,24 @@ import 'package:pedalons/features/notifications/providers/notifications_provider
 import 'package:pedalons/keys.dart';
 
 import '../../support/localization.dart';
+
+class _StubModeration implements ModerationRepository {
+  final List<(ReportTargetType, String, String?)> reports =
+      <(ReportTargetType, String, String?)>[];
+
+  @override
+  Future<void> report({
+    required String teamSlug,
+    required ReportTargetType targetType,
+    required String targetId,
+    required ReportReason reason,
+    String? message,
+    String? notificationId,
+  }) async => reports.add((targetType, targetId, notificationId));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 /// La boîte de réception : ce qu'elle rend, et surtout ce qu'elle formule
 /// elle-même.
@@ -135,10 +154,15 @@ void main() {
     await loadTestTranslations();
   });
 
+  late _StubModeration moderation;
+
+  setUp(() => moderation = _StubModeration());
+
   Widget app(_StubRepository repository) {
     return ProviderScope(
       overrides: [
         notificationsRepositoryProvider.overrideWithValue(repository),
+        moderationRepositoryProvider.overrideWithValue(moderation),
       ],
       child: MaterialApp(
         theme: PedalonsTheme.build(Brightness.light),
@@ -231,6 +255,48 @@ void main() {
     );
 
     expect(find.text('Gaby Landais a publié une sortie'), findsOneWidget);
+  });
+
+  // Ledger `NOTIF-33` : un message se lit en entier, et lui seul porte le
+  // `⋯` qui signale son auteur avec la notification.
+  testWidgets('un message a son titre, son texte entier et son menu', (
+    WidgetTester tester,
+  ) async {
+    final String text = 'Rendez-vous déplacé côté parking. ' * 8;
+    await open(
+      tester,
+      _StubRepository(<NotificationDto>[
+        _notification(
+          id: 'm',
+          type: NotificationType.rideUpdated,
+          changes: const <NotificationChange>[NotificationChange.message],
+          excerpt: text,
+        ).copyWith(actorId: 'u-1'),
+        _notification(id: 'p'),
+      ]),
+    );
+
+    expect(
+      find.text('Gaby Landais vous a écrit au sujet d\'une sortie'),
+      findsOneWidget,
+    );
+    expect(tester.widget<Text>(find.text(text)).maxLines, isNull);
+    expect(find.byKey(keys.notifications.moreButton('p')), findsNothing);
+
+    await tester.tap(find.byKey(keys.notifications.moreButton('m')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(keys.moderation.reportAction), findsOneWidget);
+    expect(find.byKey(keys.moderation.blockAction), findsOneWidget);
+
+    await tester.tap(find.byKey(keys.moderation.reportAction));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(keys.moderation.reason(ReportReason.spam)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(keys.moderation.sendReportButton));
+    await tester.pumpAndSettle();
+    expect(moderation.reports, <(ReportTargetType, String, String?)>[
+      (ReportTargetType.member, 'u-1', 'm'),
+    ]);
   });
 
   test('la destination vient du sujet, jamais du type', () {

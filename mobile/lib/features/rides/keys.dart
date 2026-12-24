@@ -534,6 +534,7 @@ class _RideManageKey extends ValueKey<String> {
 class RideManageKeys {
   final editButton = const _RideManageKey('editButton');
   final publish = const _RideManageKey('publish');
+  final message = const _RideManageKey('message');
   final unpublish = const _RideManageKey('unpublish');
   final cancel = const _RideManageKey('cancel');
   final reinstate = const _RideManageKey('reinstate');
@@ -558,4 +559,18 @@ class RichEditorKeys {
   /// Une action de tableau de la barre d'outils, par sa commande
   /// (`insertTable`, `rowAfter`…, ledger `MOB-161`).
   Key tableTool(String command) => _RichEditorKey('tableTool_$command');
+}
+
+class _RideMessageKey extends ValueKey<String> {
+  const _RideMessageKey(String value) : super('rideMessage_$value');
+}
+
+/// La feuille « Écrire aux personnes inscrites » (ledger `NOTIF-33`).
+class RideMessageKeys {
+  final messageField = const _RideMessageKey('messageField');
+  final sendButton = const _RideMessageKey('sendButton');
+  final error = const _RideMessageKey('error');
+  final everyone = const _RideMessageKey('everyone');
+
+  Key group(String groupId) => _RideMessageKey('group_$groupId');
 }

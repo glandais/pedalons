@@ -7,6 +7,7 @@ import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../keys.dart';
+import '../../../moderation/presentation/moderation_menu.dart';
 import '../notification_display.dart';
 
 /// Une entrée de la boîte de réception.
@@ -24,10 +25,15 @@ class NotificationTile extends StatelessWidget {
     super.key,
     required this.notification,
     required this.onTap,
+    this.onMore,
   });
 
   final NotificationDto notification;
   final VoidCallback? onTap;
+
+  /// Le `⋯` d'un message reçu, à côté de la ligne et hors de sa cible
+  /// (ledger `NOTIF-33`). `null` : pas de bouton.
+  final VoidCallback? onMore;
 
   @override
   Widget build(BuildContext context) {
@@ -87,8 +93,12 @@ class NotificationTile extends StatelessWidget {
                           style: notification.detailIsQuote
                               ? t.xs.copyWith(fontStyle: FontStyle.italic)
                               : t.xs,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                          // Un message se lit en entier : il n'existe nulle
+                          // part ailleurs.
+                          maxLines: notification.isRideMessage ? null : 2,
+                          overflow: notification.isRideMessage
+                              ? null
+                              : TextOverflow.ellipsis,
                         ),
                       Text(
                         '${notification.teamName} · '
@@ -124,6 +134,19 @@ class NotificationTile extends StatelessWidget {
     // Une notification expirée (son rendez-vous est passé) se lit comme lue
     // et s'efface sans disparaître, comme une sortie passée de l'agenda : elle
     // reste une information, plus une chose à faire. Le texte ne change pas.
-    return notification.expired ? Opacity(opacity: 0.55, child: tile) : tile;
+    final Widget line = notification.expired
+        ? Opacity(opacity: 0.55, child: tile)
+        : tile;
+    if (onMore == null) return line;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Expanded(child: line),
+        ModerationMoreButton(
+          key: keys.notifications.moreButton(notification.id),
+          onPressed: onMore,
+        ),
+      ],
+    );
   }
 }

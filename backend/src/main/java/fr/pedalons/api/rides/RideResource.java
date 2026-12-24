@@ -353,6 +353,58 @@ public class RideResource {
     return Response.noContent().build();
   }
 
+  @POST
+  @MemberSessionOnly
+  @Path("/{rideSlug}/messages")
+  @Operation(
+      operationId = "sendRideMessage",
+      summary = "Message the people registered",
+      description =
+          "Send a short plain-text message to the people registered to a published ride, all of"
+              + " them or one group, among the groups that have not left. Each receives it in their"
+              + " notifications (a RIDE_UPDATED whose changes are MESSAGE) and, unless turned off,"
+              + " as a push notification; never by e-mail. The sender does not receive it. It"
+              + " cannot be edited or withdrawn. Limited per ride and per person over 24 hours."
+              + " Requires the right to edit the ride.")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "Message sent",
+        content = @Content(schema = @Schema(implementation = RideMessageAnswer.class))),
+    @APIResponse(
+        responseCode = "400",
+        description = "Blank or too long message, or CONTENT_REJECTED",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description = "Not allowed to edit the ride",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "Team or ride not found, or the group is not one of this ride",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "409",
+        description =
+            "RIDE_MESSAGE_CLOSED (draft, cancelled, or left) or RIDE_MESSAGE_NO_RECIPIENT",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "429",
+        description = "RIDE_MESSAGE_RATE_LIMITED, with a Retry-After in seconds",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  @RolesAllowed("user")
+  public Response sendMessage(
+      @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
+      @Parameter(description = "Ride URL slug") @PathParam("rideSlug") String rideSlug,
+      @Valid RideMessageRequest request) {
+    return Response.ok(rideService.sendMessage(teamSlug, rideSlug, request)).build();
+  }
+
   // ── Status alone, and calendar file (docs/LEDGER_DONE.md WEB-33) ──────────────────────────
 
   @PATCH

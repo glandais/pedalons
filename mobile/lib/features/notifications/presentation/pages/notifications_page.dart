@@ -13,6 +13,7 @@ import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/utils/api_error_handler.dart';
 import '../../../../keys.dart';
+import '../../../moderation/presentation/moderation_menu.dart';
 import '../../../teams/providers/team_providers.dart';
 import '../../providers/notifications_provider.dart';
 import '../notification_display.dart';
@@ -252,6 +253,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             onTap: notification.path() == null
                 ? null
                 : () => _open(notifier, notification),
+            onMore: _moderationOf(context, notification),
           );
         },
       ),
@@ -266,5 +268,28 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
         ),
       ),
     ];
+  }
+
+  /// Signaler un message reçu, ou bloquer qui l'a écrit (ledger `NOTIF-33`).
+  /// `null` sur toute autre notification : elles n'ont pas d'auteur à viser.
+  VoidCallback? _moderationOf(
+    BuildContext context,
+    NotificationDto notification,
+  ) {
+    final String? actorId = notification.actorId;
+    if (!notification.isRideMessage || actorId == null) return null;
+    return () => showModerationMenu(
+      context,
+      subject: ModerationSubject(
+        teamSlug: notification.teamSlug,
+        type: ReportTargetType.member,
+        id: actorId,
+        teamName: notification.teamName,
+        memberName: notification.actorName,
+        notificationId: notification.id,
+      ),
+      blockUserId: actorId,
+      blockUserName: notification.actorName,
+    );
   }
 }

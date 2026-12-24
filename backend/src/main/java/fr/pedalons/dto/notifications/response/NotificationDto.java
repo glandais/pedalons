@@ -47,6 +47,12 @@ public record NotificationDto(
                 "Display name of whoever caused it, when someone did (a scheduled publication has"
                     + " no actor)")
         @Nullable String actorName,
+    @Schema(
+            description =
+                "User ID (TSID) of the person who wrote the message, on a RIDE_UPDATED whose"
+                    + " changes are MESSAGE only — what reporting or blocking them needs; absent on"
+                    + " every other notification. Since 22.13.0")
+        @Nullable String actorId,
     @Schema(description = "Slug of the team it happened in", required = true) String teamSlug,
     @Schema(description = "Name of the team it happened in", required = true) String teamName,
     @Schema(
@@ -89,9 +95,15 @@ public record NotificationDto(
     @Schema(
             description =
                 "A short quote: the comment, for COMMENT_REPLY and COMMENT_ON_MY_PUBLICATION; the"
-                    + " name of the group joined, for RIDE_JOINED")
+                    + " name of the group joined, for RIDE_JOINED; the whole message, as plain"
+                    + " text, for a RIDE_UPDATED whose changes are MESSAGE")
         @Nullable String excerpt,
-    @Schema(description = "What changed, for RIDE_UPDATED; empty otherwise", required = true)
+    @Schema(
+            description =
+                "What changed, for RIDE_UPDATED; empty otherwise. MESSAGE, always alone, is not a"
+                    + " change: the person named by actorName wrote to the people registered, and"
+                    + " excerpt is their text",
+            required = true)
         List<NotificationChange> changes) {
 
   /**
@@ -108,6 +120,9 @@ public record NotificationDto(
         expired,
         notification.getCreatedAt(),
         event.getActorName(),
+        notification.changeList().contains(NotificationChange.MESSAGE) && event.getActorId() != null
+            ? TsidUtils.toString(event.getActorId())
+            : null,
         Objects.requireNonNull(event.getTeamSlug()),
         Objects.requireNonNull(event.getTeamName()),
         Objects.requireNonNull(event.getSubjectType()),

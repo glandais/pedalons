@@ -27,6 +27,18 @@ Pour la rouvrir, touchez **Rétablir** : elle repasse en brouillon, à publier d
 - Une sortie supprimée n'est plus visible que pour le rôle Administrateur, qui peut la **Restaurer** (**Restaurer la sortie** dans l'application) ou la **Supprimer définitivement**. Ce dernier geste efface ses groupes, les inscriptions, les commentaires et les fichiers, sans retour possible.
 - Une sortie dépubliée puis publiée de nouveau, ou supprimée alors qu'elle était publiée puis restaurée, a de nouveau lieu : si elle est à venir, les personnes encore inscrites qui ont été prévenues en sont informées aussitôt, et elles seules.
 
+## Écrire aux personnes inscrites
+
+Pour dire « rendez-vous côté parking » sans rien modifier à la sortie, envoyez un message court. Il faut pouvoir modifier la sortie.
+
+1. Ouvrez la sortie publiée. Sur le site, touchez la flèche à côté de **Modifier**, puis **Écrire aux personnes inscrites**. Dans l'application, touchez ⋯, puis la même ligne de la feuille **Gérer la sortie**.
+2. Sous **Destinataires**, gardez toutes les personnes inscrites ou choisissez un groupe. Ce choix n'apparaît que si plusieurs groupes comptent des inscriptions.
+3. Écrivez le message (280 caractères au plus, en texte simple), puis touchez **Envoyer**.
+
+Le message arrive dans la boîte de réception et, selon les réglages de chaque personne, en push. Il ne part pas par e-mail, ni vers la messagerie de l'équipe, et vous ne le recevez pas. Il ne peut être ni modifié ni retiré.
+
+Seuls les groupes pas encore partis le reçoivent. On ne peut pas écrire pour un brouillon, une sortie annulée ou une sortie dont tous les groupes sont partis. Une sortie accepte 5 messages sur 24 heures, et chaque personne peut en envoyer 20 sur 24 heures.
+
 ## Qui est prévenu
 
 Seules les personnes inscrites à la sortie, et encore membres de l'équipe, sont prévenues d'un changement. Chacune reçoit l'heure de départ de son groupe. La notification arrive dans la boîte de réception et, si le type est activé, en push. Chacune règle cela dans [Régler ses notifications](/aide/regler-ses-notifications).
@@ -42,6 +54,7 @@ Seules les personnes inscrites à la sortie, et encore membres de l'équipe, son
 | Donner un parcours à un groupe qui n'en avait pas                                                                                                                                                  | Les personnes inscrites à ce groupe                                     |
 | Remplacer le parcours d'un groupe par un autre                                                                                                                                                     | Les personnes inscrites à ce groupe                                     |
 | Retirer un groupe                                                                                                                                                                                  | Les personnes qui y étaient inscrites                                   |
+| Écrire aux personnes inscrites                                                                                                                                                                     | Les personnes inscrites au groupe choisi, ou à tous, sauf vous          |
 | Publier une sortie à venir pour la première fois (ou la laisser paraître à l'heure programmée)                                                                                                     | Toute l'équipe, pas seulement les personnes inscrites                   |
 | Changer le nom, le texte, les tags, le lieu d'arrivée, la vitesse, les places ou la personne capitaine, retirer un parcours, modifier un brouillon ou une sortie annulée                           | Personne                                                                |
 

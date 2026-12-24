@@ -2,7 +2,7 @@ Il faut un compte. Le signalement transmet un contenu à la modération ; le blo
 
 ## Signaler un contenu ou un membre
 
-1. Touchez « ⋯ » sur le commentaire, la publication, l'annonce, la sortie, le voyage ou le parcours. Pour un membre, passez par la liste des membres ou des personnes inscrites.
+1. Touchez « ⋯ » sur le commentaire, la publication, l'annonce, la sortie, le voyage ou le parcours. Pour un membre, passez par la liste des membres ou des personnes inscrites. Pour un message reçu au sujet d'une sortie, le « ⋯ » est à côté de la notification, dans la boîte de réception : le signalement porte sur la personne qui l'a écrit et reprend le texte.
 2. Touchez **Signaler**.
 3. Choisissez un motif, ajoutez des précisions si besoin, puis touchez **Envoyer**.
 
@@ -17,7 +17,7 @@ Le signalement part aux personnes qui organisent l'équipe et à l'équipe Péda
 
 ![Le menu d'un commentaire, avec Signaler et Bloquer](report-block-menu)
 
-Vous ne voyez plus ses commentaires, ses publications ni ses annonces. Cette personne n'en est pas avertie.
+Vous ne voyez plus ses commentaires, ses publications ni ses annonces. Cette personne n'en est pas avertie. Ses messages aux personnes inscrites à une sortie ne vous parviennent plus ; elle ne peut pas le savoir.
 
 ## Débloquer une personne
 

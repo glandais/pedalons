@@ -8,7 +8,7 @@ dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 
 75 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (11) et par surface de [recette](#recettes-à-faire) (55) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (12) et par surface de [recette](#recettes-à-faire) (56) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -246,15 +246,12 @@ Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 
 Contexte du domaine : [`ledger/NOTIF/README.md`](ledger/NOTIF/README.md).
 
+- [ ] **P2** [`NOTIF-35`](ledger/NOTIF/NOTIF-35.md) Message aux personnes inscrites : e2e à lancer, à voir sur un téléphone (S) · *tests*
 - [ ] **P3** [`NOTIF-1`](ledger/NOTIF/NOTIF-1.md) Recette du webhook d'équipe · *recette*
 
 ### Évaluation du site par un regard d'administration d'équipe (23 décembre 2026)
 
 - [ ] **P3** [`NOTIF-34`](ledger/NOTIF/NOTIF-34.md) Dire à l'administration d'une équipe combien de membres reçoivent les notifications push (S) · *decision*
-
-### Évaluation du site par un regard d'organisation de sorties (23 décembre 2026)
-
-- [ ] **P2** [`NOTIF-33`](ledger/NOTIF/NOTIF-33.md) Écrire aux personnes inscrites à une sortie, ou à un seul groupe (M)
 
 ## MOD — Modération et signalement de contenu
 
@@ -447,11 +444,13 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P2** [`WEB-421`](ledger/WEB/WEB-421.md) Lien d'invitation d'une équipe : e2e à lancer, capture de l'aide à prendre
 - **P2** [`WEB-420`](ledger/WEB/WEB-420.md) Parcours et capitaine d'un modèle de sortie : e2e à lancer, captures de l'aide à refaire
 - **P2** [`WEB-403`](ledger/WEB/WEB-403.md) Le revêtement distingue l'asphalte selon le trafic
+- **P2** [`NOTIF-35`](ledger/NOTIF/NOTIF-35.md) Message aux personnes inscrites : e2e à lancer, à voir sur un téléphone
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 
 - **P2** [`MOB-26`](ledger/MOB/MOB-26.md) Clés d'accès
 - **P3** [`API-8`](ledger/API/API-8.md) Voisins de publication (`prev`/`next`) — absents de tout le contrat `11.5.1` (balayage de tous les schémas le…
+- **P2** [`NOTIF-35`](ledger/NOTIF/NOTIF-35.md) Message aux personnes inscrites : e2e à lancer, à voir sur un téléphone
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : écrits, pas encore verts (`mobile:written`)
 
@@ -477,6 +476,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 - **P3** [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur
 - **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier »
+- **P2** [`NOTIF-35`](ledger/NOTIF/NOTIF-35.md) Message aux personnes inscrites : e2e à lancer, à voir sur un téléphone
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 
 ### Application Android (`android`)
@@ -510,6 +510,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`MOB-250`](ledger/MOB/MOB-250.md) Le refresh token de l'app survit à une désinstallation sur iOS
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
 - **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile
+- **P2** [`NOTIF-35`](ledger/NOTIF/NOTIF-35.md) Message aux personnes inscrites : e2e à lancer, à voir sur un téléphone
 
 ### Karoo (`karoo`)
 

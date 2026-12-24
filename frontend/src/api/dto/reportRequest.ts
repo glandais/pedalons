@@ -24,4 +24,6 @@ export interface ReportRequest {
    * @maxLength 500
    */
   message?: string
+  /** For a MEMBER report only: ID of a notification of the reporter carrying a message that member wrote to the people registered to a ride (changes MESSAGE), of the same team. The moderators then read the message. Since 22.13.0 */
+  notificationId?: string
 }

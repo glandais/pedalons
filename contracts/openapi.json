@@ -3285,7 +3285,7 @@
       },
       "ErrorCode" : {
         "type" : "string",
-        "enum" : [ "BAD_REQUEST", "PUBLISH_AT_IN_PAST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "ALREADY_MEMBER", "PASSKEY_ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_VERSION_CONFLICT", "TRIP_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "PREVIEW_FORECAST_DAILY_LIMIT_REACHED", "PREVIEW_UPCOMING_DATED_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_LINEAGE_INVALID", "ROUTE_PROPOSAL_CHANGED", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "GEOCODING_DAILY_LIMIT_REACHED", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "PASSKEY_USER_VERIFICATION_REQUIRED", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "SLOW_DOWN", "DEVICE_CODE_RATE_LIMITED", "OAUTH_CLIENT_UNKNOWN", "OAUTH_REDIRECT_URI_NOT_REGISTERED", "OAUTH_REDIRECT_URI_INVALID", "OAUTH_CLIENT_NAME_INVALID", "OAUTH_CLIENT_LIMIT_REACHED", "OAUTH_SCOPE_INVALID", "OAUTH_REQUEST_UNSUPPORTED", "OAUTH_TARGET_INVALID", "OAUTH_CLIENT_METADATA_INVALID", "OAUTH_CLIENT_METADATA_RATE_LIMITED", "OAUTH_CONSENT_REQUIRED", "INSUFFICIENT_SCOPE", "SIGN_IN_ON_MAIN_SITE", "CENTRAL_SIGN_IN_INVALID", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "DOMAIN_ALIAS_BASE_URL_INVALID", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "RIDE_SERIES_DUPLICATE_DATE", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "TEAM_INVITE_LINK_RATE_LIMITED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
+        "enum" : [ "BAD_REQUEST", "PUBLISH_AT_IN_PAST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "ALREADY_MEMBER", "PASSKEY_ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_MESSAGE_CLOSED", "RIDE_MESSAGE_NO_RECIPIENT", "RIDE_MESSAGE_RATE_LIMITED", "RIDE_VERSION_CONFLICT", "TRIP_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "PREVIEW_FORECAST_DAILY_LIMIT_REACHED", "PREVIEW_UPCOMING_DATED_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_LINEAGE_INVALID", "ROUTE_PROPOSAL_CHANGED", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "GEOCODING_DAILY_LIMIT_REACHED", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "PASSKEY_USER_VERIFICATION_REQUIRED", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "SLOW_DOWN", "DEVICE_CODE_RATE_LIMITED", "OAUTH_CLIENT_UNKNOWN", "OAUTH_REDIRECT_URI_NOT_REGISTERED", "OAUTH_REDIRECT_URI_INVALID", "OAUTH_CLIENT_NAME_INVALID", "OAUTH_CLIENT_LIMIT_REACHED", "OAUTH_SCOPE_INVALID", "OAUTH_REQUEST_UNSUPPORTED", "OAUTH_TARGET_INVALID", "OAUTH_CLIENT_METADATA_INVALID", "OAUTH_CLIENT_METADATA_RATE_LIMITED", "OAUTH_CONSENT_REQUIRED", "INSUFFICIENT_SCOPE", "SIGN_IN_ON_MAIN_SITE", "CENTRAL_SIGN_IN_INVALID", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "DOMAIN_ALIAS_BASE_URL_INVALID", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "RIDE_SERIES_DUPLICATE_DATE", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "TEAM_INVITE_LINK_RATE_LIMITED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
       },
       "ErrorDetails" : {
         "oneOf" : [ {
@@ -4860,7 +4860,7 @@
       },
       "NotificationChange" : {
         "type" : "string",
-        "enum" : [ "DATE_TIME", "START_PLACE", "ROUTE", "ROUTE_CHANGED", "REINSTATED" ]
+        "enum" : [ "DATE_TIME", "START_PLACE", "ROUTE", "ROUTE_CHANGED", "REINSTATED", "MESSAGE" ]
       },
       "NotificationChannel" : {
         "type" : "string",
@@ -4901,6 +4901,10 @@
             "type" : "string",
             "description" : "Display name of whoever caused it, when someone did (a scheduled publication has no actor)"
           },
+          "actorId" : {
+            "type" : "string",
+            "description" : "User ID (TSID) of the person who wrote the message, on a RIDE_UPDATED whose changes are MESSAGE only — what reporting or blocking them needs; absent on every other notification. Since 22.13.0"
+          },
           "teamSlug" : {
             "type" : "string",
             "description" : "Slug of the team it happened in"
@@ -4938,14 +4942,14 @@
           },
           "excerpt" : {
             "type" : "string",
-            "description" : "A short quote: the comment, for COMMENT_REPLY and COMMENT_ON_MY_PUBLICATION; the name of the group joined, for RIDE_JOINED"
+            "description" : "A short quote: the comment, for COMMENT_REPLY and COMMENT_ON_MY_PUBLICATION; the name of the group joined, for RIDE_JOINED; the whole message, as plain text, for a RIDE_UPDATED whose changes are MESSAGE"
           },
           "changes" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/NotificationChange"
             },
-            "description" : "What changed, for RIDE_UPDATED; empty otherwise"
+            "description" : "What changed, for RIDE_UPDATED; empty otherwise. MESSAGE, always alone, is not a change: the person named by actorName wrote to the people registered, and excerpt is their text"
           }
         }
       },
@@ -6606,6 +6610,10 @@
             "type" : "string",
             "description" : "Optional free text for the moderators, up to 500 characters",
             "maxLength" : 500
+          },
+          "notificationId" : {
+            "type" : "string",
+            "description" : "For a MEMBER report only: ID of a notification of the reporter carrying a message that member wrote to the people registered to a ride (changes MESSAGE), of the same team. The moderators then read the message. Since 22.13.0"
           }
         }
       },
@@ -7157,6 +7165,35 @@
             "type" : "integer",
             "format" : "int32",
             "description" : "Sort order"
+          }
+        }
+      },
+      "RideMessageAnswer" : {
+        "description" : "A message was sent",
+        "type" : "object",
+        "required" : [ "recipientCount" ],
+        "properties" : {
+          "recipientCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many people it was written to, the sender left out"
+          }
+        }
+      },
+      "RideMessageRequest" : {
+        "description" : "A short message to the people registered to a ride",
+        "type" : "object",
+        "required" : [ "message" ],
+        "properties" : {
+          "message" : {
+            "type" : "string",
+            "description" : "Plain text; line breaks and runs of spaces are flattened to one space",
+            "pattern" : "\\S",
+            "maxLength" : 280
+          },
+          "groupId" : {
+            "type" : "string",
+            "description" : "ID (TSID) of the one group to write to; absent for every group"
           }
         }
       },
@@ -27330,6 +27367,117 @@
         "x-oauth-scope" : "read"
       }
     },
+    "/api/teams/{teamSlug}/rides/{rideSlug}/messages" : {
+      "post" : {
+        "summary" : "Message the people registered",
+        "description" : "Send a short plain-text message to the people registered to a published ride, all of them or one group, among the groups that have not left. Each receives it in their notifications (a RIDE_UPDATED whose changes are MESSAGE) and, unless turned off, as a push notification; never by e-mail. The sender does not receive it. It cannot be edited or withdrawn. Limited per ride and per person over 24 hours. Requires the right to edit the ride.",
+        "operationId" : "sendRideMessage",
+        "tags" : [ "Rides" ],
+        "parameters" : [ {
+          "description" : "Ride URL slug",
+          "name" : "rideSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Team URL slug",
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RideMessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Message sent",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RideMessageAnswer"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Blank or too long message, or CONTENT_REJECTED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not allowed to edit the ride",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team or ride not found, or the group is not one of this ride",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "RIDE_MESSAGE_CLOSED (draft, cancelled, or left) or RIDE_MESSAGE_NO_RECIPIENT",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "RIDE_MESSAGE_RATE_LIMITED, with a Retry-After in seconds",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ],
+        "x-oauth-scope" : "never"
+      }
+    },
     "/api/teams/{teamSlug}/rides/{rideSlug}/participants" : {
       "get" : {
         "summary" : "List ride participants",
@@ -34407,7 +34555,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "22.12.0",
+    "version" : "22.13.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

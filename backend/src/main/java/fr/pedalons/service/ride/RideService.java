@@ -7,6 +7,7 @@ import fr.pedalons.common.TsidUtils;
 import fr.pedalons.common.exception.BusinessException;
 import fr.pedalons.common.exception.ConflictException;
 import fr.pedalons.common.exception.ForbiddenException;
+import fr.pedalons.common.exception.TooManyRequestsException;
 import fr.pedalons.domain.place.Place;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.ride.RideGroup;
@@ -20,6 +21,7 @@ import fr.pedalons.dto.common.PedalonsPage;
 import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.rides.request.GroupRequest;
+import fr.pedalons.dto.rides.request.RideMessageRequest;
 import fr.pedalons.dto.rides.request.RideRequest;
 import fr.pedalons.dto.rides.response.*;
 import fr.pedalons.dto.ridetemplates.request.RideSeriesPublication;
@@ -37,8 +39,11 @@ import fr.pedalons.enums.ReportTargetType;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.WeatherStatus;
 import fr.pedalons.infrastructure.exception.NotFoundException;
+import fr.pedalons.infrastructure.hibernate.AdvisoryLock;
 import fr.pedalons.infrastructure.openmeteo.OpenMeteoGateway;
 import fr.pedalons.repository.common.BaseRepository;
+import fr.pedalons.repository.moderation.UserBlockRepository;
+import fr.pedalons.repository.notification.NotificationEventRepository;
 import fr.pedalons.repository.place.PlaceRepository;
 import fr.pedalons.repository.ride.RideGroupRepository;
 import fr.pedalons.repository.ride.RideParticipationRepository;
@@ -61,6 +66,7 @@ import fr.pedalons.service.common.RouteVisibilityCompatibility;
 import fr.pedalons.service.common.SavedVersion;
 import fr.pedalons.service.common.TeamEntityService;
 import fr.pedalons.service.gps.sync.GpsSyncLookup;
+import fr.pedalons.service.notification.NotificationDispatchService;
 import fr.pedalons.service.notification.NotificationPublisher;
 import fr.pedalons.service.notification.event.RideCancelled;
 import fr.pedalons.service.notification.event.RideGroupRemoved;
@@ -156,6 +162,24 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
    */
   @ConfigProperty(name = "pedalons.notifications.route-change.enabled", defaultValue = "true")
   boolean routeChangeNotifications;
+
+  /** The messages to registered riders one ride takes over 24 hours, all senders together. */
+  @ConfigProperty(name = "pedalons.rides.messages.max-per-ride-day", defaultValue = "5")
+  int maxMessagesPerRide;
+
+  /** The messages one person sends over 24 hours, all rides together. */
+  @ConfigProperty(name = "pedalons.rides.messages.max-per-sender-day", defaultValue = "20")
+  int maxMessagesPerSender;
+
+  private static final Duration MESSAGE_WINDOW = Duration.ofHours(24);
+
+  @Inject NotificationDispatchService notificationDispatchService;
+
+  @Inject NotificationEventRepository notificationEventRepository;
+
+  @Inject UserBlockRepository userBlockRepository;
+
+  @Inject AdvisoryLock advisoryLock;
 
   @Override
   protected RideRepository getRepository() {
@@ -939,6 +963,103 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     }
     contentChanges.emit(ChangeType.RIDE, ride.getId(), ChangeNature.RESTORED);
     return toDto(ride);
+  }
+
+  /**
+   * Writes to the people registered to a ride, or to one of its groups (docs/LEDGER_*.md
+   * NOTIF-33): whoever may edit the ride, while it is published and the group has not left. Sent in
+   * this transaction — see {@code NotificationDispatchService.sendRideMessage}. The text is never
+   * logged.
+   *
+   * <p>The count returned is that of the people written to <em>before</em> those who blocked the
+   * sender are left out, so that nobody can tell they were blocked.
+   */
+  @Transactional
+  @CheckAccess(entityType = EntityType.RIDE, action = ActionType.UPDATE)
+  public RideMessageAnswer sendMessage(
+      String teamSlug, String rideSlug, RideMessageRequest request) {
+    Team team = teamService.getTeam(teamSlug);
+    Ride ride = findBySlug(team, rideSlug);
+    Instant now = Instant.now();
+    Long groupId = null;
+    // A team admin still finds a deleted ride, which keeps its status: its riders were told it is
+    // off.
+    if (ride.isDeleted() || ride.getStatus() != Status.PUBLISHED) {
+      throw new ConflictException(ErrorCode.RIDE_MESSAGE_CLOSED);
+    }
+    if (request.groupId() != null) {
+      groupId = TsidUtils.toLong(request.groupId());
+      Long id = groupId;
+      RideGroup group =
+          rideGroupRepository
+              .findByIdAndRide(id, ride.getId())
+              .orElseThrow(() -> new NotFoundException(EntityType.RIDE_GROUP, id));
+      if (group.hasLeft(now)) {
+        throw new ConflictException(ErrorCode.RIDE_MESSAGE_CLOSED);
+      }
+    } else if (!ride.getGroups().isEmpty()
+        && ride.getGroups().stream().allMatch(group -> group.hasLeft(now))) {
+      throw new ConflictException(ErrorCode.RIDE_MESSAGE_CLOSED);
+    }
+    User sender = pedalonsContext.getUser();
+    checkMessageLimits(sender, ride);
+
+    List<RideParticipationRepository.RegisteredStart> recipients =
+        participationRepository.findMessageRecipients(ride.getId(), groupId, now).stream()
+            .filter(rider -> !rider.user().getId().equals(sender.getId()))
+            .toList();
+    if (recipients.isEmpty()) {
+      throw new ConflictException(ErrorCode.RIDE_MESSAGE_NO_RECIPIENT);
+    }
+    Set<Long> blockers =
+        userBlockRepository.findBlockersOf(
+            sender.getId(), recipients.stream().map(rider -> rider.user().getId()).toList());
+    notificationDispatchService.sendRideMessage(
+        ride,
+        recipients.stream().filter(rider -> !blockers.contains(rider.user().getId())).toList(),
+        sender,
+        request.message());
+    return new RideMessageAnswer(recipients.size());
+  }
+
+  /**
+   * Refuses the message once either 24-hour limit is reached; a refused send counts for nothing.
+   * The sender then the ride are locked until the commit, always in that order, so that sends in
+   * flight together cannot all miss one another.
+   */
+  private void checkMessageLimits(User sender, Ride ride) {
+    advisoryLock.lockUntilEndOfTransaction("ride-message:sender:" + sender.getId());
+    advisoryLock.lockUntilEndOfTransaction("ride-message:ride:" + ride.getId());
+    Instant now = Instant.now();
+    Instant since = now.minus(MESSAGE_WINDOW);
+    long wait =
+        Math.max(
+            messageWaitSeconds(
+                notificationEventRepository.findMessageTimesByRide(ride.getId(), since),
+                maxMessagesPerRide,
+                now),
+            messageWaitSeconds(
+                notificationEventRepository.findMessageTimesByActor(sender.getId(), since),
+                maxMessagesPerSender,
+                now));
+    if (wait > 0) {
+      throw new TooManyRequestsException(ErrorCode.RIDE_MESSAGE_RATE_LIMITED, wait);
+    }
+  }
+
+  /**
+   * Seconds until one more message fits: when the oldest of those that must leave the window does,
+   * rounded up, one at least; zero under the limit. {@code times} is oldest first.
+   */
+  private static long messageWaitSeconds(List<Instant> times, int max, Instant now) {
+    if (times.size() < max) {
+      return 0;
+    }
+    if (times.isEmpty()) {
+      return MESSAGE_WINDOW.toSeconds(); // A limit of zero: messages are turned off.
+    }
+    Instant freed = times.get(times.size() - Math.max(1, max)).plus(MESSAGE_WINDOW);
+    return Math.max(1, (Duration.between(now, freed).toMillis() + 999) / 1000);
   }
 
   @Transactional

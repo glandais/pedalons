@@ -23,6 +23,7 @@ class ModerationRepository {
     required String targetId,
     required ReportReason reason,
     String? message,
+    String? notificationId,
   }) {
     final String? text = message?.trim();
     return _client.reportContent(
@@ -32,6 +33,7 @@ class ModerationRepository {
         targetId: targetId,
         reason: reason.toJson(),
         message: text == null || text.isEmpty ? null : text,
+        notificationId: notificationId,
       ),
     );
   }

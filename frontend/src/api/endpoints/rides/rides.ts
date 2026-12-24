@@ -19,6 +19,8 @@ import type {
   GetRideParticipantsParams,
   ParticipantListResponse,
   RideDto,
+  RideMessageAnswer,
+  RideMessageRequest,
   RideParticipationDto,
   RideRequest,
   RideWeatherDto,
@@ -924,6 +926,99 @@ export const prefetchDownloadRideIcsQuery = async <
   return queryClient
 }
 
+/**
+ * Send a short plain-text message to the people registered to a published ride, all of them or one group, among the groups that have not left. Each receives it in their notifications (a RIDE_UPDATED whose changes are MESSAGE) and, unless turned off, as a push notification; never by e-mail. The sender does not receive it. It cannot be edited or withdrawn. Limited per ride and per person over 24 hours. Requires the right to edit the ride.
+ * @summary Message the people registered
+ */
+export const sendRideMessage = (
+  teamSlug: string,
+  rideSlug: string,
+  rideMessageRequest: BodyType<RideMessageRequest>,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<RideMessageAnswer>(
+    {
+      url: `/api/teams/${teamSlug}/rides/${rideSlug}/messages`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: rideMessageRequest,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSendRideMessageMutationKey = () => ['sendRideMessage'] as const
+
+export const getSendRideMessageMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendRideMessage>>,
+    TError,
+    SendRideMessageMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sendRideMessage>>,
+  TError,
+  SendRideMessageMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSendRideMessageMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sendRideMessage>>,
+    SendRideMessageMutationVariables
+  > = (props) => {
+    const { teamSlug, rideSlug, data } = props ?? {}
+
+    return sendRideMessage(teamSlug, rideSlug, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SendRideMessageMutationResult = NonNullable<Awaited<ReturnType<typeof sendRideMessage>>>
+export type SendRideMessageMutationBody = BodyType<RideMessageRequest>
+export type SendRideMessageMutationError = ErrorType<ErrorResponse>
+export type SendRideMessageMutationVariables = {
+  teamSlug: string
+  rideSlug: string
+  data: BodyType<RideMessageRequest>
+}
+
+/**
+ * Send a short plain-text message to the people registered to a published ride, all of them or one group, among the groups that have not left. Each receives it in their notifications (a RIDE_UPDATED whose changes are MESSAGE) and, unless turned off, as a push notification; never by e-mail. The sender does not receive it. It cannot be edited or withdrawn. Limited per ride and per person over 24 hours. Requires the right to edit the ride.
+ * @summary Message the people registered
+ */
+export const useSendRideMessage = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sendRideMessage>>,
+      TError,
+      SendRideMessageMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sendRideMessage>>,
+  TError,
+  SendRideMessageMutationVariables,
+  TContext
+> => {
+  return useMutation(getSendRideMessageMutationOptions(options), queryClient)
+}
 /**
  * One page of the people registered to the ride, or to one of its groups, earliest registrations first, searchable by display name. The ride detail only embeds the first few; this is the whole list, with its total. Members of the team only (and platform administrators): member names are never sent to anyone else.
  * @summary List ride participants

@@ -127,6 +127,7 @@ class DelegatedTokenResourceTest extends AbstractResourceTest {
     "DELETE, /api/teams/any-team/rides/0abc/permanent",
     "DELETE, /api/teams/any-team/routes/0abc/permanent",
     "DELETE, /api/teams/any-team/trips/0abc/permanent",
+    "POST, /api/teams/any-team/rides/0abc/messages",
     "GET, /api/auth/passkeys",
     "PUT, /api/gps/connections/GARMIN/auto-sync",
     "POST, /api/biketeam-migration/preview",

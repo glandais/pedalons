@@ -286,11 +286,14 @@ public class NotificationTexts {
             changes.stream().map(c -> fill(texts, "change." + c.name(), values)).toList()));
     String prefix = type.name() + ".";
     // A new time is news enough to lead the title: RIDE_UPDATED.title.DATE_TIME over .title.
-    // A ride back on comes first: it must never read as a modified one (NOTIF-32).
+    // A ride back on comes first: it must never read as a modified one (NOTIF-32), nor must a
+    // message (NOTIF-33).
     String variant =
-        changes.contains(NotificationChange.REINSTATED)
-            ? ".REINSTATED"
-            : changes.contains(NotificationChange.DATE_TIME) ? ".DATE_TIME" : "";
+        changes.contains(NotificationChange.MESSAGE)
+            ? ".MESSAGE"
+            : changes.contains(NotificationChange.REINSTATED)
+                ? ".REINSTATED"
+                : changes.contains(NotificationChange.DATE_TIME) ? ".DATE_TIME" : "";
     boolean noEnd = endDate == null;
     String abroadTag = abroad ? ".ABROAD" : "";
     String title =

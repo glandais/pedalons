@@ -1005,6 +1005,15 @@ final GallerySection _misc = GallerySection(
       bleed: true,
     ),
     GalleryCase(
+      'notification-message',
+      (GalleryData d) => NotificationTile(
+        notification: d.notification('message'),
+        onTap: _noop,
+        onMore: _noop,
+      ),
+      bleed: true,
+    ),
+    GalleryCase(
       'modele',
       (GalleryData d) =>
           RideTemplateCard(template: d.template(), onTap: _noop, onMore: _noop),

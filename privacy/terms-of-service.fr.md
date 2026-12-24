@@ -1,6 +1,6 @@
 # Conditions d'utilisation
 
-**Dernière mise à jour : 16 décembre 2026**
+**Dernière mise à jour : 24 décembre 2026**
 
 ## 1. Acceptation des conditions
 
@@ -63,7 +63,7 @@ Si vous déclarez une application qui se connecte à Pedalons, vous répondez de
 - **Signaler** : vous pouvez signaler tout contenu (sortie, voyage, parcours, publication, petite annonce, commentaire) ou un membre, avec un motif et un message facultatif. Le contenu que vous signalez disparaît aussitôt de vos listes.
 - **Traitement** : les signalements sont transmis aux personnes qui organisent l'équipe concernée et à l'équipe Pedalons, qui les traitent **dans un délai de 24 heures**. Un contenu contraire aux présentes conditions est supprimé, et la personne qui l'a publié peut être exclue de l'équipe ou de la plateforme. Un contenu signalé par au moins trois membres est masqué en attendant la décision.
 - **Confidentialité** : votre identité n'est connue que de l'équipe Pedalons. Ni les personnes qui organisent l'équipe ni celle qui a publié le contenu ne savent qui l'a signalé.
-- **Bloquer** : vous pouvez bloquer une autre personne. Vous ne voyez plus ses commentaires, ses publications ni ses annonces, et vous ne recevez plus de notification pour ses commentaires. La personne bloquée n'en est pas informée. Vous pouvez la débloquer à tout moment depuis **Profil → Confidentialité → Personnes bloquées**.
+- **Bloquer** : vous pouvez bloquer une autre personne. Vous ne voyez plus ses commentaires, ses publications ni ses annonces, et vous ne recevez plus de notification pour ses commentaires ni ses messages aux personnes inscrites à une sortie. La personne bloquée n'en est pas informée. Vous pouvez la débloquer à tout moment depuis **Profil → Confidentialité → Personnes bloquées**.
 - **Filtrage** : un filtre refuse, au moment de la publication, les textes contenant certains termes injurieux ou haineux.
 
 ## 7. Propriété intellectuelle

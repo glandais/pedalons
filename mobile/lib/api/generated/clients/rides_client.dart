@@ -8,6 +8,8 @@ import 'package:retrofit/error_logger.dart';
 
 import '../models/participant_list_response.dart';
 import '../models/ride_dto.dart';
+import '../models/ride_message_answer.dart';
+import '../models/ride_message_request.dart';
 import '../models/ride_participation_dto.dart';
 import '../models/ride_request.dart';
 import '../models/ride_weather_dto.dart';
@@ -134,6 +136,22 @@ abstract class RidesClient {
   Future<String> downloadRideIcs({
     @Path('rideSlug') required String rideSlug,
     @Path('teamSlug') required String teamSlug,
+  });
+
+  /// Message the people registered.
+  ///
+  /// Send a short plain-text message to the people registered to a published ride, all of them or one group, among the groups that have not left. Each receives it in their notifications (a RIDE_UPDATED whose changes are MESSAGE) and, unless turned off, as a push notification; never by e-mail. The sender does not receive it. It cannot be edited or withdrawn. Limited per ride and per person over 24 hours. Requires the right to edit the ride.
+  ///
+  /// [rideSlug] - Ride URL slug.
+  ///
+  /// [teamSlug] - Team URL slug.
+  ///
+  /// [body] - Name not received - field will be skipped.
+  @POST('/api/teams/{teamSlug}/rides/{rideSlug}/messages')
+  Future<RideMessageAnswer> sendRideMessage({
+    @Path('rideSlug') required String rideSlug,
+    @Path('teamSlug') required String teamSlug,
+    @Body() required RideMessageRequest body,
   });
 
   /// List ride participants.

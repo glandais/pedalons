@@ -5,6 +5,7 @@ import fr.pedalons.common.exception.BadRequestException;
 import fr.pedalons.domain.ad.Ad;
 import fr.pedalons.domain.comment.Comment;
 import fr.pedalons.domain.common.TeamEntity;
+import fr.pedalons.domain.notification.NotificationEventEntry;
 import fr.pedalons.domain.post.Post;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.route.Route;
@@ -21,6 +22,7 @@ import fr.pedalons.repository.ad.AdRepository;
 import fr.pedalons.repository.comment.CommentRepository;
 import fr.pedalons.repository.common.TeamEntityRepository;
 import fr.pedalons.repository.moderation.ContentReportRepository;
+import fr.pedalons.repository.notification.NotificationRepository;
 import fr.pedalons.repository.post.PostRepository;
 import fr.pedalons.repository.ride.RideRepository;
 import fr.pedalons.repository.route.RouteRepository;
@@ -69,6 +71,7 @@ public class ReportService {
   @Inject TripRepository tripRepository;
   @Inject RouteRepository routeRepository;
   @Inject NotificationPublisher notificationPublisher;
+  @Inject NotificationRepository notificationRepository;
 
   /** What a report is about, once proven readable by the reporter. */
   private record Target(
@@ -93,6 +96,10 @@ public class ReportService {
     Long targetId = TsidUtils.toLong(request.targetId());
 
     Target target = resolveTarget(team, reporter, type, targetId);
+    String notificationId = request.notificationId();
+    if (notificationId != null) {
+      target = quotingMessage(target, team, reporter, type, notificationId);
+    }
     if (target.user().getId().equals(reporter.getId())) {
       throw new BadRequestException(ErrorCode.REPORT_SELF);
     }
@@ -181,6 +188,26 @@ public class ReportService {
         yield new Target(entity.getCreatedBy(), excerpt, entity, null);
       }
     };
+  }
+
+  /**
+   * A member report about a message they wrote to the people registered to a ride
+   * (docs/LEDGER_*.md NOTIF-33): the moderators get the text with the name. Only a message the
+   * reporter received, of this team, written by the reported member.
+   */
+  private Target quotingMessage(
+      Target target, Team team, User reporter, ReportTargetType type, String notificationId) {
+    if (type != ReportTargetType.MEMBER) {
+      throw new BadRequestException();
+    }
+    Long id = TsidUtils.toLong(notificationId);
+    NotificationEventEntry message =
+        notificationRepository
+            .findMessage(id, reporter.getId(), team.getId(), target.user().getId())
+            .orElseThrow(() -> notFound(type, target.user().getId()))
+            .getEvent();
+    return new Target(
+        target.user(), target.user().getDisplayName() + " — " + message.getExcerpt(), null, null);
   }
 
   private void requireMember(Team team, User user, ReportTargetType type, Long targetId) {

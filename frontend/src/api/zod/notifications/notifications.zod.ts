@@ -58,6 +58,12 @@ export const ListMyNotificationsResponse = zod
               .describe(
                 'Display name of whoever caused it, when someone did (a scheduled publication has no actor)'
               ),
+            actorId: zod
+              .string()
+              .optional()
+              .describe(
+                'User ID (TSID) of the person who wrote the message, on a RIDE_UPDATED whose changes are MESSAGE only — what reporting or blocking them needs; absent on every other notification. Since 22.13.0'
+              ),
             teamSlug: zod.string().describe('Slug of the team it happened in'),
             teamName: zod.string().describe('Name of the team it happened in'),
             subjectType: zod
@@ -93,11 +99,22 @@ export const ListMyNotificationsResponse = zod
               .string()
               .optional()
               .describe(
-                'A short quote: the comment, for COMMENT_REPLY and COMMENT_ON_MY_PUBLICATION; the name of the group joined, for RIDE_JOINED'
+                'A short quote: the comment, for COMMENT_REPLY and COMMENT_ON_MY_PUBLICATION; the name of the group joined, for RIDE_JOINED; the whole message, as plain text, for a RIDE_UPDATED whose changes are MESSAGE'
               ),
             changes: zod
-              .array(zod.enum(['DATE_TIME', 'START_PLACE', 'ROUTE', 'ROUTE_CHANGED', 'REINSTATED']))
-              .describe('What changed, for RIDE_UPDATED; empty otherwise'),
+              .array(
+                zod.enum([
+                  'DATE_TIME',
+                  'START_PLACE',
+                  'ROUTE',
+                  'ROUTE_CHANGED',
+                  'REINSTATED',
+                  'MESSAGE',
+                ])
+              )
+              .describe(
+                'What changed, for RIDE_UPDATED; empty otherwise. MESSAGE, always alone, is not a change: the person named by actorName wrote to the people registered, and excerpt is their text'
+              ),
           })
           .describe("A notification in the current user's inbox")
       )

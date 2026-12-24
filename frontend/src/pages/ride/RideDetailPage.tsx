@@ -8,7 +8,7 @@ import {
   useSearchParams,
 } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { IconCopy, IconTemplate, IconUsersGroup } from '@tabler/icons-react'
+import { IconCopy, IconMessage, IconTemplate, IconUsersGroup } from '@tabler/icons-react'
 import { Alert, Container, Stack, Title, Box, Divider, Menu } from '@mantine/core'
 import {
   allGroupsPath,
@@ -90,6 +90,8 @@ import { FactsStrip } from '@/components/publication/FactsStrip'
 import { PlaceNotesInfo } from '@/components/common/PlaceNotesInfo'
 import { PlacesLine } from '@/components/publication/PlacesLine'
 import { SaveAsTemplateModal } from '@/components/ridetemplate/SaveAsTemplateModal'
+import { RideMessageModal } from '@/components/ride/RideMessageModal'
+import { peopleToWarn } from '@/utils/rideRemoval'
 import { PublicationHeader } from '@/components/publication/PublicationHeader'
 import { rideFacts } from '@/components/publication/publicationFacts'
 import { usePublicationStatusActions } from '@/components/publication/usePublicationStatusActions'
@@ -111,6 +113,7 @@ export function RideDetailPage() {
   const { isAuthenticated } = useAuth()
   const { distance } = useUnits()
   const [saveAsTemplate, setSaveAsTemplate] = useState(false)
+  const [writing, setWriting] = useState(false)
 
   // The page never waits for `GET team`: the ride embeds its team's summary, and the reader of a
   // private team's public ride by link does not get the team (docs/LEDGER_*.md WEB-166). The team
@@ -387,6 +390,15 @@ export function RideDetailPage() {
             ride.status !== Status.DRAFT &&
             !ride.deleted && (
               <>
+                {/* A published ride with people registered in a group still to leave (NOTIF-33) */}
+                {canEdit && peopleToWarn(ride) > 0 && (
+                  <Menu.Item
+                    leftSection={<IconMessage size={16} />}
+                    onClick={() => setWriting(true)}
+                  >
+                    {t('rides.message.action')}
+                  </Menu.Item>
+                )}
                 {teamQuery.data?.permissions?.canCreateRide && (
                   <Menu.Item
                     component={Link}
@@ -452,6 +464,10 @@ export function RideDetailPage() {
             rideSlug={ride.slug}
             onClose={() => setSaveAsTemplate(false)}
           />
+        )}
+
+        {writing && (
+          <RideMessageModal teamSlug={teamSlug!} ride={ride} onClose={() => setWriting(false)} />
         )}
 
         {/* A group the ride no longer has (an old link, after an edit dropped it): all of them, said above the bar */}

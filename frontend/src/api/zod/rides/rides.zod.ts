@@ -4197,6 +4197,39 @@ export const DownloadRideIcsParams = zod.object({
 export const DownloadRideIcsResponse = zod.unknown()
 
 /**
+ * Send a short plain-text message to the people registered to a published ride, all of them or one group, among the groups that have not left. Each receives it in their notifications (a RIDE_UPDATED whose changes are MESSAGE) and, unless turned off, as a push notification; never by e-mail. The sender does not receive it. It cannot be edited or withdrawn. Limited per ride and per person over 24 hours. Requires the right to edit the ride.
+ * @summary Message the people registered
+ */
+export const SendRideMessageParams = zod.object({
+  rideSlug: zod.string().describe('Ride URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const sendRideMessageBodyMessageMax = 280
+
+export const sendRideMessageBodyMessageRegExp = new RegExp('\\S')
+
+export const SendRideMessageBody = zod
+  .object({
+    message: zod
+      .string()
+      .max(sendRideMessageBodyMessageMax)
+      .regex(sendRideMessageBodyMessageRegExp)
+      .describe('Plain text; line breaks and runs of spaces are flattened to one space'),
+    groupId: zod
+      .string()
+      .optional()
+      .describe('ID (TSID) of the one group to write to; absent for every group'),
+  })
+  .describe('A short message to the people registered to a ride')
+
+export const SendRideMessageResponse = zod
+  .object({
+    recipientCount: zod.int().describe('How many people it was written to, the sender left out'),
+  })
+  .describe('A message was sent')
+
+/**
  * One page of the people registered to the ride, or to one of its groups, earliest registrations first, searchable by display name. The ride detail only embeds the first few; this is the whole list, with its total. Members of the team only (and platform administrators): member names are never sent to anyone else.
  * @summary List ride participants
  */

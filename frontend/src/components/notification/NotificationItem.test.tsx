@@ -322,3 +322,40 @@ describe('a ride back on', () => {
     expect(notificationIcon(back)).not.toBe(notificationIcon(updated([])))
   })
 })
+
+// docs/LEDGER_*.md NOTIF-33
+describe('a message to the people registered', () => {
+  afterEach(cleanup)
+
+  const TEXT = 'Rendez-vous côté parking : https://exemple.test <b>à 9 h</b>'
+  const message = notification({
+    type: NotificationType.RIDE_UPDATED,
+    changes: [NotificationChange.MESSAGE],
+    actorName: 'Léa',
+    excerpt: TEXT,
+    subjectDateTime: '2026-10-10T21:00:00Z',
+  })
+
+  it('names who wrote, and shows the whole text as plain text', () => {
+    render(
+      <MantineProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter>
+            <NotificationItem notification={message} onOpen={() => {}} />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </MantineProvider>
+    )
+    expect(screen.getAllByRole('paragraph')[0]?.textContent).toBe(
+      "Léa vous a écrit au sujet d'une sortie"
+    )
+    const text = screen.getByText(TEXT)
+    expect(text.children).toHaveLength(0)
+    expect(screen.getAllByRole('link')).toHaveLength(1)
+  })
+
+  it('has its own icon', () => {
+    const updated = notification({ type: NotificationType.RIDE_UPDATED })
+    expect(notificationIcon(message)).not.toBe(notificationIcon(updated))
+  })
+})

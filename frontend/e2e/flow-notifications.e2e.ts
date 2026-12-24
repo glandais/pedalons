@@ -1,5 +1,10 @@
 import type { Page } from '@playwright/test'
-import type { ModerationDecisionRequest, RideRequest } from '../src/api/dto'
+import type {
+  ModerationDecisionRequest,
+  NotificationDto,
+  RideDto,
+  RideRequest,
+} from '../src/api/dto'
 import { apiPost, apiPut } from './support/api'
 import { addMember, newTeam, newUser, signIn } from './support/data'
 import { expect, test, unique } from './support/fixtures'
@@ -14,7 +19,7 @@ import {
   waitForNotification,
 } from './support/notifications'
 import { commentOnPost, newPost } from './support/posts'
-import { joinGroup, newRide, readRide, rideRequest, ridePath } from './support/rides'
+import { joinGroup, newRide, openRide, readRide, rideRequest, ridePath } from './support/rides'
 import { hydrated, toasts } from './support/ui'
 import { wallTimeOf } from './support/dates'
 
@@ -511,6 +516,114 @@ test.describe('personal notifications', () => {
       await expect(main.getByRole('heading', { level: 1, name: ride.name })).toBeVisible()
       await expect(main.getByText('Annulé', { exact: true })).toBeVisible()
     })
+  })
+
+  // docs/LEDGER_*.md NOTIF-33. The message is fanned out by the request that sends it: no wait for
+  // the dispatcher. `about('RIDE_UPDATED', …)` would also match an edit, hence `messageAbout`.
+  const messageAbout = (rideSlug: string) => (n: NotificationDto) =>
+    about('RIDE_UPDATED', rideSlug)(n) && n.changes.includes('MESSAGE')
+
+  /** From the ride page, as an organizer: the management menu, then the dialog. */
+  async function openMessageDialog(page: Page, teamSlug: string, ride: RideDto) {
+    await openRide(page, teamSlug, ride)
+    const menu = page.getByRole('button', { name: 'Options de gestion' })
+    await hydrated(menu)
+    await menu.click()
+    await page.getByRole('menuitem', { name: 'Écrire aux personnes inscrites' }).click()
+    return page.getByRole('dialog', { name: 'Écrire aux personnes inscrites' })
+  }
+
+  test('an organizer writes to the people registered in a ride, who alone receive it, and one reports it', async ({
+    page,
+    context,
+    browser,
+    isMobile,
+  }) => {
+    const owner = await newUser(unique('Modératrice'))
+    const organizer = await newUser(unique('Organisatrice'))
+    const first = await newUser(unique('Inscrite'))
+    const second = await newUser(unique('Inscrit'))
+    const bystander = await newUser(unique('Non inscrit'))
+    const team = await newTeam(owner, unique('Messages'))
+    await addMember(team.slug, organizer, 'ORGANIZER')
+    for (const member of [first, second, bystander]) await addMember(team.slug, member)
+    const ride = await newRide(organizer, team.slug, unique('Sortie à message'))
+    await joinGroup(first, team.slug, ride, 'Groupe A')
+    await joinGroup(second, team.slug, ride, 'Groupe A')
+    const text = unique('Rendez-vous côté parking')
+
+    await test.step('the organizer sends it from the ride page', async () => {
+      await signIn(context, organizer)
+      const dialog = await openMessageDialog(page, team.slug, ride)
+      await dialog.getByRole('textbox', { name: 'Message' }).fill(text)
+      await dialog.getByRole('button', { name: 'Envoyer' }).click()
+      await expect(toasts(page).filter({ hasText: 'Message envoyé à 2 personnes' })).toBeVisible()
+    })
+
+    await test.step('both registered people have the text; the other member has nothing', async () => {
+      for (const who of [first, second]) {
+        const found = (await listNotifications(who)).items.filter(messageAbout(ride.slug))
+        expect(found).toHaveLength(1)
+        expect(found[0]).toMatchObject({ excerpt: text, actorName: organizer.user.displayName })
+      }
+      await expectNoNotification(bystander, messageAbout(ride.slug), 'a member not registered')
+    })
+
+    await test.step('a recipient reports it from the inbox', async () => {
+      const reader = await browser.newContext()
+      await signIn(reader, first)
+      const readerPage = await reader.newPage()
+      await openInbox(readerPage, isMobile)
+      const main = readerPage.getByRole('main')
+      await expect(main.getByText(text, { exact: true })).toBeVisible()
+      const actions = main.getByRole('button', { name: "Plus d'actions" })
+      await hydrated(actions)
+      await actions.click()
+      await readerPage.getByRole('menuitem', { name: 'Signaler' }).click()
+      const dialog = readerPage.getByRole('dialog', { name: 'Signaler ce membre' })
+      await dialog.getByRole('radio', { name: 'Harcèlement' }).check()
+      await dialog.getByRole('button', { name: 'Envoyer' }).click()
+      await expect(
+        toasts(readerPage).filter({ hasText: 'Votre signalement a été transmis' })
+      ).toBeVisible()
+      await reader.close()
+    })
+
+    await test.step('the team’s queue shows the text on the card', async () => {
+      const moderation = await browser.newContext()
+      await signIn(moderation, owner)
+      const queue = await moderation.newPage()
+      await queue.goto(teamQueuePath(team.slug))
+      await expect(queueCard(queue, organizer.user.displayName)).toContainText(text)
+      await moderation.close()
+    })
+  })
+
+  test('a message to one group reaches that group only', async ({ page, context }) => {
+    const owner = await newUser(unique('Organisatrice'))
+    const fast = await newUser(unique('Rapide'))
+    const slow = await newUser(unique('Tranquille'))
+    const team = await newTeam(owner, unique('Messages par groupe'))
+    await addMember(team.slug, fast)
+    await addMember(team.slug, slow)
+    const ride = await newRide(owner, team.slug, unique('Sortie à deux groupes'), {
+      groups: [{ name: 'Groupe A' }, { name: 'Groupe B' }],
+    })
+    await joinGroup(fast, team.slug, ride, 'Groupe A')
+    await joinGroup(slow, team.slug, ride, 'Groupe B')
+    const text = unique('Rythme abaissé')
+
+    await signIn(context, owner)
+    const dialog = await openMessageDialog(page, team.slug, ride)
+    await dialog.getByRole('combobox', { name: 'Destinataires' }).click()
+    await page.getByRole('option', { name: 'Groupe B (1)' }).click()
+    await dialog.getByRole('textbox', { name: 'Message' }).fill(text)
+    await dialog.getByRole('button', { name: 'Envoyer' }).click()
+    await expect(toasts(page).filter({ hasText: 'Message envoyé à 1 personne' })).toBeVisible()
+
+    const received = (await listNotifications(slow)).items.filter(messageAbout(ride.slug))
+    expect(received).toMatchObject([{ excerpt: text }])
+    await expectNoNotification(fast, messageAbout(ride.slug), 'the other group')
   })
 
   test('a rider joining a ride is announced to its creator and to the group’s leader, with the group’s name', async ({

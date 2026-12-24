@@ -21,6 +21,10 @@ class NotificationsKeys {
   ValueKey<String> tile(String notificationId) =>
       _NotificationsKey('tile_$notificationId');
 
+  /// Le `⋯` d'un message reçu : signaler, bloquer (ledger `NOTIF-33`).
+  ValueKey<String> moreButton(String notificationId) =>
+      _NotificationsKey('more_$notificationId');
+
   /// Le point d'une ligne non lue — absent d'une lue comme d'une expirée.
   final unreadDot = const _NotificationsKey('unreadDot');
 

@@ -3303,6 +3303,9 @@ components:
       - USER_NOT_SYNCED
       - GROUP_FULL
       - RIDE_PAST
+      - RIDE_MESSAGE_CLOSED
+      - RIDE_MESSAGE_NO_RECIPIENT
+      - RIDE_MESSAGE_RATE_LIMITED
       - RIDE_VERSION_CONFLICT
       - TRIP_VERSION_CONFLICT
       - TRIP_FINISHED
@@ -5035,6 +5038,7 @@ components:
       - ROUTE
       - ROUTE_CHANGED
       - REINSTATED
+      - MESSAGE
     NotificationChannel:
       type: string
       enum:
@@ -5093,6 +5097,11 @@ components:
           type: string
           description: "Display name of whoever caused it, when someone did (a scheduled\
             \ publication has no actor)"
+        actorId:
+          type: string
+          description: "User ID (TSID) of the person who wrote the message, on a RIDE_UPDATED\
+            \ whose changes are MESSAGE only — what reporting or blocking them needs;\
+            \ absent on every other notification. Since 22.13.0"
         teamSlug:
           type: string
           description: Slug of the team it happened in
@@ -5135,12 +5144,15 @@ components:
         excerpt:
           type: string
           description: "A short quote: the comment, for COMMENT_REPLY and COMMENT_ON_MY_PUBLICATION;\
-            \ the name of the group joined, for RIDE_JOINED"
+            \ the name of the group joined, for RIDE_JOINED; the whole message, as\
+            \ plain text, for a RIDE_UPDATED whose changes are MESSAGE"
         changes:
           type: array
           items:
             $ref: "#/components/schemas/NotificationChange"
-          description: "What changed, for RIDE_UPDATED; empty otherwise"
+          description: "What changed, for RIDE_UPDATED; empty otherwise. MESSAGE,\
+            \ always alone, is not a change: the person named by actorName wrote to\
+            \ the people registered, and excerpt is their text"
     NotificationListResponse:
       description: "A page of the current user's notifications, newest first"
       type: object
@@ -6822,6 +6834,12 @@ components:
           type: string
           description: "Optional free text for the moderators, up to 500 characters"
           maxLength: 500
+        notificationId:
+          type: string
+          description: "For a MEMBER report only: ID of a notification of the reporter\
+            \ carrying a message that member wrote to the people registered to a ride\
+            \ (changes MESSAGE), of the same team. The moderators then read the message.\
+            \ Since 22.13.0"
     ReportStatus:
       type: string
       enum:
@@ -7442,6 +7460,31 @@ components:
           type: integer
           format: int32
           description: Sort order
+    RideMessageAnswer:
+      description: A message was sent
+      type: object
+      required:
+      - recipientCount
+      properties:
+        recipientCount:
+          type: integer
+          format: int32
+          description: "How many people it was written to, the sender left out"
+    RideMessageRequest:
+      description: A short message to the people registered to a ride
+      type: object
+      required:
+      - message
+      properties:
+        message:
+          type: string
+          description: Plain text; line breaks and runs of spaces are flattened to
+            one space
+          pattern: \S
+          maxLength: 280
+        groupId:
+          type: string
+          description: ID (TSID) of the one group to write to; absent for every group
     RideParticipationDto:
       description: Ride participation information
       type: object
@@ -23922,6 +23965,84 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
       x-oauth-scope: read
+  /api/teams/{teamSlug}/rides/{rideSlug}/messages:
+    post:
+      summary: Message the people registered
+      description: "Send a short plain-text message to the people registered to a\
+        \ published ride, all of them or one group, among the groups that have not\
+        \ left. Each receives it in their notifications (a RIDE_UPDATED whose changes\
+        \ are MESSAGE) and, unless turned off, as a push notification; never by e-mail.\
+        \ The sender does not receive it. It cannot be edited or withdrawn. Limited\
+        \ per ride and per person over 24 hours. Requires the right to edit the ride."
+      operationId: sendRideMessage
+      tags:
+      - Rides
+      parameters:
+      - description: Ride URL slug
+        name: rideSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      - description: Team URL slug
+        name: teamSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RideMessageRequest"
+        required: true
+      responses:
+        "200":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RideMessageAnswer"
+        "400":
+          description: "Blank or too long message, or CONTENT_REJECTED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not allowed to edit the ride
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: "Team or ride not found, or the group is not one of this ride"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: "RIDE_MESSAGE_CLOSED (draft, cancelled, or left) or RIDE_MESSAGE_NO_RECIPIENT"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: "RIDE_MESSAGE_RATE_LIMITED, with a Retry-After in seconds"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/rides/{rideSlug}/participants:
     get:
       summary: List ride participants
@@ -29191,7 +29312,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 22.12.0
+  version: 22.13.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

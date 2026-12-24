@@ -324,6 +324,8 @@ export 'models/retouched_span_dto.dart';
 export 'models/ride_dto.dart';
 export 'models/ride_group_dto.dart';
 export 'models/ride_group_summary_dto.dart';
+export 'models/ride_message_answer.dart';
+export 'models/ride_message_request.dart';
 export 'models/ride_participation_dto.dart';
 export 'models/ride_request.dart';
 export 'models/ride_series_publication.dart';

@@ -331,7 +331,8 @@ tools:
       Lists the person's notifications, newest first: what was published, changed or cancelled, replies and comments,
       invitations. unreadOnly=true keeps the unread ones. Each is structured, not worded: type says what happened,
       subjectType and subjectName what it is about, changes what moved (DATE_TIME, START_PLACE, ROUTE,
-      ROUTE_CHANGED, or REINSTATED for a called-off ride that is on again), actorName who did it. Reading them here
+      ROUTE_CHANGED, or REINSTATED for a called-off ride that is on again; MESSAGE, alone, is a message actorName wrote
+      to the people registered to the ride, its text in excerpt), actorName who did it. Reading them here
       does not mark them as read.
     params:
       size: { int: { min: 1, max: 50, default: 20 } }

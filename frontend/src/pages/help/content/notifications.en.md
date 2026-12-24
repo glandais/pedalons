@@ -19,7 +19,9 @@ A notification is kept for 90 days.
 
 ![The settings by type of notification, with the Push choice of each row](notifications-settings)
 
-Switching a team off does not remove what concerns you personally: a ride you joined being cancelled or changed, a reminder, a reply, an invitation.
+Switching a team off does not remove what concerns you personally: a ride you joined being cancelled or changed, a message to the people registered, a reminder, a reply, an invitation.
+
+Someone organising a ride can also write to the people registered in it. The message arrives in the inbox, even for a muted team; its push follows the **Ride changed or message** line.
 
 ## Turn on push on this device
 

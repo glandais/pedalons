@@ -54,6 +54,12 @@ enum ErrorCode {
   groupFull('GROUP_FULL'),
   @JsonValue('RIDE_PAST')
   ridePast('RIDE_PAST'),
+  @JsonValue('RIDE_MESSAGE_CLOSED')
+  rideMessageClosed('RIDE_MESSAGE_CLOSED'),
+  @JsonValue('RIDE_MESSAGE_NO_RECIPIENT')
+  rideMessageNoRecipient('RIDE_MESSAGE_NO_RECIPIENT'),
+  @JsonValue('RIDE_MESSAGE_RATE_LIMITED')
+  rideMessageRateLimited('RIDE_MESSAGE_RATE_LIMITED'),
   @JsonValue('RIDE_VERSION_CONFLICT')
   rideVersionConflict('RIDE_VERSION_CONFLICT'),
   @JsonValue('TRIP_VERSION_CONFLICT')

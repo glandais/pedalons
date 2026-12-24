@@ -1262,7 +1262,8 @@
       "purge": "Supprimer définitivement",
       "purgeTitle": "Supprimer définitivement la sortie ?",
       "purgeMessage": "Ses groupes, les inscriptions, les commentaires et les fichiers seront effacés. Cette action est irréversible.",
-      "purged": "Sortie supprimée définitivement"
+      "purged": "Sortie supprimée définitivement",
+      "message": "Écrire aux personnes inscrites"
     },
     "groupSwitchTo": "Changer pour {group}",
     "groupLeaveLong": "Quitter le groupe",
@@ -1272,6 +1273,24 @@
       "byRouteHint": "Dans l'ordre du parcours ; touchez une montée pour l'ouvrir dans son groupe",
       "none": "Aucune montée",
       "noRoute": "Pas de parcours"
+    },
+    "message": {
+      "title": "Écrire aux personnes inscrites",
+      "recipients": "Destinataires",
+      "everyone": "Toutes les personnes inscrites ({count})",
+      "group": "{group} ({count})",
+      "label": "Message",
+      "placeholder": "Ex. : rendez-vous avancé de 10 minutes, prévoyez des lumières.",
+      "notice": "Reçu dans les notifications du site et de l'application, et en notification push selon les réglages de chaque personne. Le message ne peut être ni modifié ni retiré après l'envoi.",
+      "send": "Envoyer",
+      "sending": "Envoi…",
+      "sent": {
+        "zero": "Message envoyé à {} personne",
+        "one": "Message envoyé à {} personne",
+        "other": "Message envoyé à {} personnes"
+      },
+      "rateLimited": "Trop de messages envoyés pour le moment. Réessayez plus tard.",
+      "rateLimitedIn": "Trop de messages envoyés. Réessayez dans {delay}."
     }
   },
   "posts": {
@@ -2530,7 +2549,7 @@
       "POST_PUBLISHED": "Nouvelle publication",
       "COMMENT_REPLY": "Réponse à un commentaire",
       "RIDE_REMINDER": "Rappel la veille d'une sortie",
-      "RIDE_UPDATED": "Sortie modifiée",
+      "RIDE_UPDATED": "Sortie modifiée ou message",
       "RIDE_GROUP_REMOVED": "Groupe retiré d'une sortie",
       "RIDE_JOINED": "Inscription à votre sortie",
       "COMMENT_ON_MY_PUBLICATION": "Commentaire sur votre publication",
@@ -2576,7 +2595,8 @@
       "route": "Le parcours de votre groupe est disponible",
       "routeChanged": "Le parcours de votre groupe a changé",
       "reinstated": "La sortie a de nouveau lieu",
-      "other": "Une sortie a été modifiée"
+      "other": "Une sortie a été modifiée",
+      "message": "{actor} vous a écrit au sujet d'une sortie"
     },
     "startsAt": "Départ : {date}",
     "newDate": "Nouvelle date : {date}",
@@ -2889,7 +2909,10 @@
       "BLOCK_SELF": "Vous ne pouvez pas vous bloquer vous-même.",
       "FEEDBACK_RATE_LIMITED": "Trop de signalements envoyés, réessayez plus tard",
       "ENTITY_NOT_DELETED": "Seul un contenu déjà supprimé peut être supprimé définitivement.",
-      "ROUTE_IN_USE": "Ce parcours sert encore à des sorties ou des voyages : il ne peut pas être supprimé définitivement."
+      "ROUTE_IN_USE": "Ce parcours sert encore à des sorties ou des voyages : il ne peut pas être supprimé définitivement.",
+      "RIDE_MESSAGE_CLOSED": "On ne peut pas écrire aux personnes inscrites : la sortie n'est pas publiée, ou le départ est passé.",
+      "RIDE_MESSAGE_NO_RECIPIENT": "Aucune autre personne inscrite pour le moment.",
+      "RIDE_MESSAGE_RATE_LIMITED": "Trop de messages envoyés pour le moment. Réessayez plus tard."
     },
     "outdated": {
       "title": "Mise à jour requise",
@@ -3196,7 +3219,7 @@
     "reported": "Merci. Ce contenu est masqué pour vous.",
     "memberReported": "Merci. Votre signalement a été transmis.",
     "blockTitle": "Bloquer {name} ?",
-    "blockMessage": "Vous ne verrez plus ses commentaires, publications et annonces, ni les notifications de ses commentaires. {name} ne recevra aucune alerte.",
+    "blockMessage": "Vous ne verrez plus ses commentaires, publications et annonces, ni les notifications de ses commentaires et de ses messages au sujet des sorties. {name} ne recevra aucune alerte.",
     "blockConfirm": "Bloquer",
     "blocked": "Vous avez bloqué {name}.",
     "unblock": "Débloquer",

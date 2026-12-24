@@ -1262,7 +1262,8 @@
       "purge": "Delete permanently",
       "purgeTitle": "Permanently delete the ride?",
       "purgeMessage": "Its groups, registrations, comments and files will be erased. This cannot be undone.",
-      "purged": "Ride permanently deleted"
+      "purged": "Ride permanently deleted",
+      "message": "Message the people registered"
     },
     "groupSwitchTo": "Switch to {group}",
     "groupLeaveLong": "Leave the group",
@@ -1272,6 +1273,24 @@
       "byRouteHint": "In route order; tap one to open it in its group",
       "none": "No climbs",
       "noRoute": "No route"
+    },
+    "message": {
+      "title": "Message the people registered",
+      "recipients": "Recipients",
+      "everyone": "Everyone registered ({count})",
+      "group": "{group} ({count})",
+      "label": "Message",
+      "placeholder": "E.g. we meet 10 minutes earlier, bring lights.",
+      "notice": "Received in notifications on the site and in the app, and as a push notification depending on each person's settings. The message cannot be edited or withdrawn once sent.",
+      "send": "Send",
+      "sending": "Sending…",
+      "sent": {
+        "zero": "Message sent to {} people",
+        "one": "Message sent to {} person",
+        "other": "Message sent to {} people"
+      },
+      "rateLimited": "Too many messages sent for now. Try again later.",
+      "rateLimitedIn": "Too many messages sent. Try again in {delay}."
     }
   },
   "posts": {
@@ -2530,7 +2549,7 @@
       "POST_PUBLISHED": "New post",
       "COMMENT_REPLY": "Comment reply",
       "RIDE_REMINDER": "Reminder the day before a ride",
-      "RIDE_UPDATED": "Ride changed",
+      "RIDE_UPDATED": "Ride changed or message",
       "RIDE_GROUP_REMOVED": "Group removed from a ride",
       "RIDE_JOINED": "Someone joined your ride",
       "COMMENT_ON_MY_PUBLICATION": "Comment on your publication",
@@ -2576,7 +2595,8 @@
       "route": "The route for your group is available",
       "routeChanged": "The route for your group has changed",
       "reinstated": "The ride is back on",
-      "other": "A ride was changed"
+      "other": "A ride was changed",
+      "message": "{actor} sent you a message about a ride"
     },
     "startsAt": "Starts: {date}",
     "newDate": "New date: {date}",
@@ -2889,7 +2909,10 @@
       "BLOCK_SELF": "You can't block yourself.",
       "FEEDBACK_RATE_LIMITED": "Too many reports sent, try again later",
       "ENTITY_NOT_DELETED": "Only an item that is already deleted can be permanently deleted.",
-      "ROUTE_IN_USE": "This route is still used by rides or trips: it cannot be permanently deleted."
+      "ROUTE_IN_USE": "This route is still used by rides or trips: it cannot be permanently deleted.",
+      "RIDE_MESSAGE_CLOSED": "You cannot message the people registered: the ride is not published, or it has already started.",
+      "RIDE_MESSAGE_NO_RECIPIENT": "Nobody but you is registered at the moment.",
+      "RIDE_MESSAGE_RATE_LIMITED": "Too many messages sent for now. Try again later."
     },
     "outdated": {
       "title": "Update required",
@@ -3196,7 +3219,7 @@
     "reported": "Thank you. This content is now hidden from you.",
     "memberReported": "Thank you. Your report has been sent.",
     "blockTitle": "Block {name}?",
-    "blockMessage": "You will no longer see their comments, posts and ads, nor notifications about their comments. {name} won't get any alert.",
+    "blockMessage": "You will no longer see their comments, posts and ads, nor notifications about their comments and their messages about rides. {name} won't get any alert.",
     "blockConfirm": "Block",
     "blocked": "You blocked {name}.",
     "unblock": "Unblock",

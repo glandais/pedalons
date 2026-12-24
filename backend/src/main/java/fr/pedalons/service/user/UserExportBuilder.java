@@ -35,6 +35,7 @@ import fr.pedalons.repository.gpx.GpxPreviewRepository;
 import fr.pedalons.repository.moderation.ContentReportRepository;
 import fr.pedalons.repository.moderation.UserBlockRepository;
 import fr.pedalons.repository.notification.NotificationDeliveryRepository;
+import fr.pedalons.repository.notification.NotificationEventRepository;
 import fr.pedalons.repository.notification.NotificationPreferenceRepository;
 import fr.pedalons.repository.notification.NotificationRepository;
 import fr.pedalons.repository.notification.NotificationSettingsRepository;
@@ -141,6 +142,7 @@ public class UserExportBuilder {
   @Inject RideTemplateRepository rideTemplateRepository;
   @Inject GpxPreviewRepository gpxPreviewRepository;
   @Inject NotificationRepository notificationRepository;
+  @Inject NotificationEventRepository notificationEventRepository;
   @Inject NotificationDeliveryRepository notificationDeliveryRepository;
   @Inject NotificationPreferenceRepository notificationPreferenceRepository;
   @Inject PushDeviceRepository pushDeviceRepository;
@@ -214,6 +216,7 @@ public class UserExportBuilder {
       writeSection(zip, "content/team-pages.json", counts, () -> teamPages(ctx));
       writeSection(zip, "content/places.json", counts, () -> places(ctx));
       writeSection(zip, "content/comments.json", counts, () -> comments(ctx));
+      writeSection(zip, "content/ride-messages.json", counts, () -> rideMessages(ctx));
       writeSection(zip, "content/ride-groups.json", counts, () -> rideGroups(ctx));
       writeSection(zip, "content/ride-templates.json", counts, () -> rideTemplates(ctx));
       writeSection(zip, "content/gpx-previews.json", counts, () -> gpxPreviews(ctx));
@@ -457,6 +460,12 @@ public class UserExportBuilder {
         .toList();
   }
 
+  private List<ContentExport.RideMessageEntry> rideMessages(ExportJobContext ctx) {
+    return notificationEventRepository.findMessagesByActor(ctx.userId()).stream()
+        .map(ContentExport.RideMessageEntry::from)
+        .toList();
+  }
+
   private List<ContentExport.RideGroupEntry> rideGroups(ExportJobContext ctx) {
     return rideGroupRepository.findByCreator(ctx.domainId(), ctx.userId()).stream()
         .map(ContentExport.RideGroupEntry::from)
@@ -627,8 +636,9 @@ public class UserExportBuilder {
       notifications/    Les notifications reçues ces derniers mois, et pour chacune les
                         envois par e-mail ou push qu'elle a donnés.
       content/          Ce que vous avez publié : sorties, articles, voyages, parcours,
-                        annonces, pages, lieux, commentaires, modèles de sortie, et les
-                        liens d'invitation d'équipe que vous avez créés.
+                        annonces, pages, lieux, commentaires, messages écrits aux personnes
+                        inscrites à une sortie ces derniers mois, modèles de sortie, et
+                        les liens d'invitation d'équipe que vous avez créés.
       files/            Vos fichiers : photo de profil, images et documents envoyés,
                         fichiers GPX et FIT de vos parcours.
       manifest.json     Le décompte de chaque section, et la liste des fichiers

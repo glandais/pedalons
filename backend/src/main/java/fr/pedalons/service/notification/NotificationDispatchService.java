@@ -8,6 +8,7 @@ import fr.pedalons.domain.notification.NotificationPreference;
 import fr.pedalons.domain.notification.TeamCommentWebhookDelivery;
 import fr.pedalons.domain.notification.TeamWebhookDelivery;
 import fr.pedalons.domain.platform.Domain;
+import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.NotificationChange;
@@ -27,12 +28,15 @@ import fr.pedalons.repository.notification.TeamWebhookDeliveryRepository;
 import fr.pedalons.repository.notification.TeamWebhookRepository;
 import fr.pedalons.repository.platform.DomainAliasRepository;
 import fr.pedalons.repository.platform.DomainRepository;
+import fr.pedalons.repository.ride.RideParticipationRepository.RegisteredStart;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.notification.NotificationRecipientResolver.Resolution;
 import fr.pedalons.service.notification.event.CommentOnPublication;
 import fr.pedalons.service.notification.event.CommentReplied;
 import fr.pedalons.service.notification.event.FoldedEdit;
 import fr.pedalons.service.notification.event.NotificationEvent;
+import fr.pedalons.service.notification.event.RideUpdated;
+import io.hypersistence.tsid.TSID;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -44,6 +48,7 @@ import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -199,16 +204,65 @@ public class NotificationDispatchService {
       releaseDedupKey(entry);
       return;
     }
-    snapshot(entry, resolution.get(), folded);
+    deliver(entry, event, resolution.get(), folded, now);
+  }
 
-    List<User> recipients = recipients(resolution.get().recipients(), entry, folded);
+  /**
+   * Sends a message to registered riders (docs/LEDGER_*.md NOTIF-33) — the whole pipeline in the
+   * caller's transaction: queued, claimed, fanned out and DONE before it commits. Never left
+   * PENDING: a release without {@code MESSAGE}, still running during a rolling deploy, would read
+   * an edit that changed nothing and drop it. An error rolls the lot back and the sender retries.
+   *
+   * @param riders who is written to, the sender and those who blocked them already left out
+   */
+  @Transactional(Transactional.TxType.MANDATORY)
+  public void sendRideMessage(Ride ride, List<RegisteredStart> riders, User sender, String text) {
+    Instant now = Instant.now();
+    RideUpdated event =
+        RideUpdated.message(
+            ride.getId(),
+            ride.getDateTime(),
+            ride.getStart() == null ? null : ride.getStart().getId(),
+            TSID.Factory.getTsid().toLong());
+    eventRepository.insertIfAbsent(
+        ride.getTeam().getDomain().getId(),
+        event.type(),
+        event.dedupKey(),
+        objectMapper.writeValueAsString(event),
+        sender.getId(),
+        ride.getTeam().getId(),
+        now);
+    NotificationEventEntry entry =
+        eventRepository.find("dedupKey", event.dedupKey()).singleResult();
+    Long eventId = entry.getId();
+    eventRepository.claim(eventId, now);
+    eventRepository.getEntityManager().refresh(entry);
+    deliver(entry, event, resolver.resolveMessage(ride, riders, text), List.of(), now);
+  }
+
+  /** The rest of a fan-out, once who receives what is known: rows, deliveries, DONE. */
+  private void deliver(
+      NotificationEventEntry entry,
+      NotificationEvent event,
+      Resolution resolution,
+      List<FoldedEdit> folded,
+      Instant now) {
+    snapshot(entry, resolution, folded);
+
+    List<User> recipients = recipients(resolution.recipients(), entry, folded);
     if (entry.getType().isBroadcast() && !recipients.isEmpty()) {
       Set<Long> muted =
           teamMuteRepository.findMutedUserIds(
-              resolution.get().team().getId(), recipients.stream().map(User::getId).toList());
+              resolution.team().getId(), recipients.stream().map(User::getId).toList());
       recipients.removeIf(user -> muted.contains(user.getId()));
     }
-    Set<NotificationChannel> available = channels.available();
+    Set<NotificationChannel> available = EnumSet.noneOf(NotificationChannel.class);
+    available.addAll(channels.available());
+    // A message is read in the inbox and on the phone, never by e-mail, wherever e-mail is on
+    // (docs/LEDGER_*.md NOTIF-33).
+    if (resolution.changes().contains(NotificationChange.MESSAGE)) {
+      available.remove(NotificationChannel.EMAIL);
+    }
     Map<Long, Map<NotificationChannel, Boolean>> overrides =
         available.isEmpty() || recipients.isEmpty()
             ? Map.of()
@@ -227,18 +281,17 @@ public class NotificationDispatchService {
     for (User recipient : recipients) {
       Notification notification = new Notification(entry, recipient, now);
       // Their group's start, when it is not the event's (docs/LEDGER_*.md NOTIF-13).
-      Instant own = resolution.get().recipientDateTimes().get(recipient.getId());
+      Instant own = resolution.recipientDateTimes().get(recipient.getId());
       if (own != null && !own.equals(entry.getSubjectDateTime())) {
         notification.setSubjectDateTime(own);
       }
       // What changed for them alone, when it is not the event's list (docs/LEDGER_*.md NOTIF-20).
-      List<NotificationChange> ownChanges =
-          resolution.get().recipientChanges().get(recipient.getId());
+      List<NotificationChange> ownChanges = resolution.recipientChanges().get(recipient.getId());
       if (ownChanges != null && !ownChanges.equals(entry.changeList())) {
         notification.setChangeList(ownChanges);
       }
       // Frozen with the date (docs/LEDGER_*.md NOTIF-15): the inbox stops counting it from then.
-      Instant expiry = resolution.get().expiresAt();
+      Instant expiry = resolution.expiresAt();
       notification.setExpiresAt(
           expiry != null
               ? expiry
@@ -265,8 +318,8 @@ public class NotificationDispatchService {
         }
       }
     }
-    boolean relayed = queueWebhook(entry, resolution.get(), now);
-    boolean commented = queueCommentWebhook(event, entry, resolution.get(), now);
+    boolean relayed = queueWebhook(entry, resolution, now);
+    boolean commented = queueCommentWebhook(event, entry, resolution, now);
 
     entry.setStatus(NotificationEventStatus.DONE);
     entry.setProcessedAt(now);

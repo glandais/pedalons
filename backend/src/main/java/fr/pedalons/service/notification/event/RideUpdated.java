@@ -46,8 +46,40 @@ public record RideUpdated(
     @Nullable Map<Long, Instant> previousGroupStarts,
     @Nullable Set<Long> previousRoutelessGroups,
     @Nullable Map<Long, Long> previousGroupRoutes,
-    @Nullable Boolean reinstated)
+    @Nullable Boolean reinstated,
+    @Nullable Long messageId)
     implements NotificationEvent {
+
+  /**
+   * A message to the registered riders (docs/LEDGER_*.md NOTIF-33): its own key, so two messages
+   * never fold into one, nor into a waiting edit. The text is never here — a payload may end up in
+   * an exception message — but in the event's {@code excerpt}. Never queued: the request that sends
+   * a message fans it out, so that a release without it never claims one and drops it.
+   */
+  public static RideUpdated message(
+      long rideId, Instant dateTime, @Nullable Long startPlaceId, long messageId) {
+    return new RideUpdated(rideId, dateTime, startPlaceId, null, null, null, null, messageId);
+  }
+
+  /** Everything but a message: the shape this record had before NOTIF-33. */
+  public RideUpdated(
+      long rideId,
+      Instant previousDateTime,
+      @Nullable Long previousStartPlaceId,
+      @Nullable Map<Long, Instant> previousGroupStarts,
+      @Nullable Set<Long> previousRoutelessGroups,
+      @Nullable Map<Long, Long> previousGroupRoutes,
+      @Nullable Boolean reinstated) {
+    this(
+        rideId,
+        previousDateTime,
+        previousStartPlaceId,
+        previousGroupStarts,
+        previousRoutelessGroups,
+        previousGroupRoutes,
+        reinstated,
+        null);
+  }
 
   /** The ride is back on; {@code dateTime} and {@code startPlaceId} are the current ones. */
   public static RideUpdated backOn(long rideId, Instant dateTime, @Nullable Long startPlaceId) {
@@ -94,7 +126,15 @@ public record RideUpdated(
       Instant previousDateTime,
       @Nullable Long previousStartPlaceId,
       @Nullable Map<Long, Instant> previousGroupStarts) {
-    this(rideId, previousDateTime, previousStartPlaceId, previousGroupStarts, null, null, null);
+    this(
+        rideId,
+        previousDateTime,
+        previousStartPlaceId,
+        previousGroupStarts,
+        null,
+        null,
+        null,
+        null);
   }
 
   @Override
@@ -105,6 +145,14 @@ public record RideUpdated(
   @Override
   public String dedupKey() {
     String key = type().name() + ":" + rideId;
+    if (messageId != null) {
+      return key + ":MESSAGE:" + messageId;
+    }
     return Boolean.TRUE.equals(reinstated) ? key + ":REINSTATED" : key;
+  }
+
+  @Override
+  public boolean coalescesWhilePending() {
+    return messageId == null && type().coalescesWhilePending();
   }
 }
