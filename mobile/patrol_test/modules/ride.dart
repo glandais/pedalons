@@ -69,6 +69,18 @@ final class Ride extends Module {
     await $(keys.ride.title).waitUntilVisible();
   }
 
+  /// « Écrire aux personnes inscrites », from the management menu, to the group of [groupId] when
+  /// given (a ride with people in several groups), else to everyone. Done once the sheet closed.
+  Future<void> writeToRegistered(String text, {String? groupId}) async {
+    await $(keys.ride.moreButton).tap();
+    await $(keys.rideManage.message).tap();
+    await $(keys.rideMessage.messageField).waitUntilVisible();
+    if (groupId != null) await $(keys.rideMessage.group(groupId)).tap();
+    await $(keys.rideMessage.messageField).enterText(text);
+    await $(keys.rideMessage.sendButton).tap();
+    await waitUntilGone(keys.rideMessage.sendButton);
+  }
+
   /// Waits for the page's error state, and returns how long it took to come.
   ///
   /// The error is placed, not tapped: Patrol's « visible » (hit-testable at its centre) doesn't
