@@ -367,7 +367,7 @@ public class GpxPipeline {
    * elevation kept. The anchors of the answer are the stored points, so its distances are read on
    * the track as it is stored.
    *
-   * @return null when the answer carries no segments
+   * @return null when the answer carries no segments or no points
    * @throws RouteDetailsException when the call failed: the backfill decides what to do of it
    */
   public @Nullable RouteSurfaceAnswer typologyOf(List<GpxTrack.TrackPoint> points) {
@@ -379,9 +379,12 @@ public class GpxPipeline {
     }
     RouteDetailsResponse response =
         routeDetails.details(lat, lon, RouteDetailsOptions.roadClassesOnly());
+    if (response.segments() == null || response.points() == null) {
+      return null;
+    }
     List<RouteDetailsResponse.OutputPoint> kept =
         response.points().stream().filter(p -> !p.isInserted()).toList();
-    if (response.segments() == null || kept.isEmpty()) {
+    if (kept.isEmpty()) {
       return null;
     }
     double start = points.getFirst().dist();
