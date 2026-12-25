@@ -658,7 +658,7 @@ export const useChangePostSlug = <TError = ErrorType<ErrorResponse | void>, TCon
   return useMutation(getChangePostSlugMutationOptions(options), queryClient)
 }
 /**
- * Change the post's status and nothing else — what a list row can do without the full post. Same side effects as a status change through the update. Requires organizer permissions.
+ * Change the post's status without sending the full post — what a list row can do. A draft published this way is dated now, unless its date is still to come, and a scheduled publication time is cleared once the post is no longer a draft. Same side effects as a status change through the update. Requires organizer permissions.
  * @summary Change post status
  */
 export const changePostStatus = (
@@ -730,7 +730,7 @@ export type ChangePostStatusMutationVariables = {
 }
 
 /**
- * Change the post's status and nothing else — what a list row can do without the full post. Same side effects as a status change through the update. Requires organizer permissions.
+ * Change the post's status without sending the full post — what a list row can do. A draft published this way is dated now, unless its date is still to come, and a scheduled publication time is cleared once the post is no longer a draft. Same side effects as a status change through the update. Requires organizer permissions.
  * @summary Change post status
  */
 export const useChangePostStatus = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
