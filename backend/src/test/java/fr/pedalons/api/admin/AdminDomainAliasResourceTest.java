@@ -2,14 +2,18 @@ package fr.pedalons.api.admin;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import fr.pedalons.api.AbstractResourceTest;
 import fr.pedalons.common.TokenUtils;
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.auth.OAuthAuthorizationCode;
+import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.platform.DomainAlias;
+import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
+import fr.pedalons.enums.Visibility;
 import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.auth.OAuthAuthorizationCodeRepository;
 import io.quarkus.narayana.jta.QuarkusTransaction;
@@ -208,5 +212,125 @@ class AdminDomainAliasResourceTest extends AbstractResourceTest {
     assertEquals(0, codes(alias));
     // Revoked: dead on every host, the alias's own gone included.
     assertEquals(401, statusOn(null, onAlias));
+  }
+
+  // --- Creating a deleted alias again (docs/LEDGER_*.md API-326) ---
+
+  private ValidatableResponse list(String aliasesPath) {
+    return given().auth().oauth2(adminToken).when().get(aliasesPath).then().statusCode(200);
+  }
+
+  @Test
+  void recreatingADeletedAlias_takesItsNameBackWithNothingOfItsFormerSettings() {
+    String id =
+        given()
+            .auth()
+            .oauth2(adminToken)
+            .contentType(ContentType.JSON)
+            .body(
+                Map.of(
+                    "hostname",
+                    "club.localhost",
+                    "teamSlug",
+                    team1Slug,
+                    "name",
+                    "Ancien",
+                    "baseUrl",
+                    "http://club.localhost",
+                    "androidFingerprints",
+                    "AA:BB"))
+            .when()
+            .post(base)
+            .then()
+            .statusCode(201)
+            .extract()
+            .path("id");
+    given().auth().oauth2(adminToken).when().delete(base + "/" + id).then().statusCode(204);
+    list(base).body("size()", equalTo(0));
+
+    given()
+        .auth()
+        .oauth2(adminToken)
+        .contentType(ContentType.JSON)
+        .body(
+            Map.of(
+                "hostname",
+                "club.localhost",
+                "teamSlug",
+                team2Slug,
+                "name",
+                "Nouveau",
+                "baseUrl",
+                "http://club.localhost:8190"))
+        .when()
+        .post(base)
+        .then()
+        .statusCode(201)
+        .body("id", equalTo(id))
+        .body("pinnedTeamSlug", equalTo(team2Slug))
+        .body("name", equalTo("Nouveau"))
+        .body("baseUrl", equalTo("http://club.localhost:8190"))
+        .body("androidFingerprints", nullValue())
+        .body("active", equalTo(true));
+
+    list(base).body("size()", equalTo(1)).body("[0].id", equalTo(id));
+  }
+
+  @Test
+  void recreatingADeletedAlias_reopensNoneOfItsSessionsOrCodes() {
+    DomainAlias alias =
+        dataService.createDomainAlias(
+            "club.localhost", domain, team1, "Club", "http://club.localhost");
+    String before = testTokens.forAlias(user1, alias.getId());
+    delete(alias).statusCode(204);
+    // A callback in flight during the deletion opens its session just after the revocation.
+    String escaped = testTokens.forAlias(user1, alias.getId());
+    aliasCodeFor(alias, user1);
+    assertEquals(1, liveSessions(alias));
+
+    create("club.localhost", "http://club.localhost").statusCode(201);
+
+    assertEquals(0, liveSessions(alias));
+    assertEquals(0, codes(alias));
+    assertEquals(401, statusOn("club.localhost", before));
+    assertEquals(401, statusOn("club.localhost", escaped));
+    // The alias itself is back in service.
+    assertEquals(200, statusOn("club.localhost", testTokens.forAlias(user1, alias.getId())));
+  }
+
+  @Test
+  void recreatingADeletedAlias_underAnotherSite_movesItThere() {
+    Domain former =
+        dataService.createDomain("ancien.localhost", "Ancien", "http://ancien.localhost");
+    User formerAdmin = dataService.createUser(former, "former@example.com", "Former");
+    Team formerTeam =
+        dataService.createTeam(former, formerAdmin, "Club", "club", Visibility.PUBLIC);
+    DomainAlias alias =
+        dataService.createDomainAlias(
+            "club.localhost", former, formerTeam, "Club", "http://club.localhost");
+    String formerBase = "/api/admin/domains/" + TsidUtils.toString(former.getId()) + "/aliases";
+    given()
+        .auth()
+        .oauth2(adminToken)
+        .when()
+        .delete(formerBase + "/" + TsidUtils.toString(alias.getId()))
+        .then()
+        .statusCode(204);
+
+    create("club.localhost", "http://club.localhost")
+        .statusCode(201)
+        .body("domainId", equalTo(TsidUtils.toString(domain.getId())))
+        .body("pinnedTeamSlug", equalTo(team1Slug));
+
+    list(base).body("size()", equalTo(1));
+    list(formerBase).body("size()", equalTo(0));
+  }
+
+  @Test
+  void create_refusesANameAnAliasStillHolds() {
+    create("club.localhost", "http://club.localhost").statusCode(201);
+    create("club.localhost", "http://club.localhost")
+        .statusCode(409)
+        .body("code", equalTo("DOMAIN_ALIAS_HOSTNAME_EXISTS"));
   }
 }

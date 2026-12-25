@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1181 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
+Index des **1183 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -704,6 +704,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-329`](ledger/API/API-329.md) Deux inscriptions simultanées au même voyage : la seconde répond 500 au lieu de 409 — 2026-12-22
 - [x] [`API-328`](ledger/API/API-328.md) Créer un domaine ne normalise ni ne vérifie son nom d'hôte — 2026-12-22
 - [x] [`API-327`](ledger/API/API-327.md) Un lien d'inscription dont l'adresse a été prise entre-temps répond 500 — 2026-12-24
+- [x] [`API-326`](ledger/API/API-326.md) Un alias de domaine supprimé ne peut plus être recréé : erreur 500 — 2026-12-26
+- [x] [`API-325`](ledger/API/API-325.md) Une invitation dans une équipe supprimée reste proposée et s'accepte — 2026-12-26
 - [x] [`API-324`](ledger/API/API-324.md) Karoo : « Parcours » ne montre que deux équipes quand on est membre de trois ou plus — 2026-12-22
 - [x] [`API-323`](ledger/API/API-323.md) Publier un brouillon de publication depuis sa page le date du jour où le brouillon a été ouvert — en partie, le reste est ouvert
 - [x] [`API-322`](ledger/API/API-322.md) Une sortie ou un voyage dont on retire tous les parcours garde la carte de l'ancien tracé — en partie, le reste est ouvert

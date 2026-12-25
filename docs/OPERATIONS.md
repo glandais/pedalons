@@ -393,8 +393,9 @@ club.example {
    samesite=lax`; sign in end to end; then `tail /var/log/caddy/<file>-access.log`: the callback's line carries
    `code=REDACTED&state=REDACTED`, and no `Location`.
 6. **Cutting an alias** (club gone, name lost, doubtful DNS): Platform > Aliases > deactivate (or delete). Its sessions are
-   revoked, their access tokens refused and its pending codes deleted at once; reactivating reopens nothing. Then remove
-   the Caddy block. If a hijack is suspected, what the sessions did before the cut remains (invitations, roles, webhooks,
+   revoked, their access tokens refused and its pending codes deleted at once; reactivating reopens nothing. A deleted
+   name can be created again, under any site: it starts from the new settings and reopens nothing either (`API-326`). Then
+   remove the Caddy block. If a hijack is suspected, what the sessions did before the cut remains (invitations, roles, webhooks,
    calendar tokens, notification devices, content): reread those of the alias's teams and warn its members.
 
 **Rolling back** (`scripts/deploy.sh --rev`): from lot 3 to lot 2 is **no longer possible** (`OPS-94`): lot 2 does not
