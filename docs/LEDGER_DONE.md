@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1182 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
+Index des **1183 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -300,6 +300,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-420`](ledger/WEB/WEB-420.md) Parcours et capitaine d'un modèle de sortie : e2e à lancer, captures de l'aide à refaire — 2026-12-24
 - [x] [`WEB-418`](ledger/WEB/WEB-418.md) Le footer du site range ses liens sous trois rubriques — 2026-12-24
 - [x] [`WEB-417`](ledger/WEB/WEB-417.md) Page d'une sortie ou d'un voyage : « Terminée » dès le départ, alors que la carte dit « En cours » — 2026-12-24
+- [x] [`WEB-416`](ledger/WEB/WEB-416.md) Texte écrit hors de l'éditeur : la première modification réunit deux lignes qui se suivent — 2026-12-26
 - [x] [`WEB-415`](ledger/WEB/WEB-415.md) Notifications du profil : l'introduction parle d'e-mails et de push même quand le site n'envoie ni l'un ni l'autre — 2026-12-24
 - [x] [`WEB-413`](ledger/WEB/WEB-413.md) Visibilité d'une équipe : « tout le monde peut la rejoindre », même quand l'adhésion libre est coupée — 2026-12-24
 - [x] [`WEB-412`](ledger/WEB/WEB-412.md) Supprimer une équipe : « irréversible » et « toutes les données supprimées » ne sont pas ce que fait le serveur — 2026-12-24

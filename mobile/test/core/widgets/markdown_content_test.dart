@@ -192,6 +192,27 @@ void main() {
     });
   });
 
+  // docs/LEDGER_*.md WEB-416 : un retour simple s'affiche comme un retour, et
+  // comme celui que l'éditeur écrit (`\` en fin de ligne) ; le site fait pareil.
+  for (final String markdown in <String>[
+    'Appli Android\nAppli Garmin',
+    'Appli Android\\\nAppli Garmin',
+    'Appli Android  \nAppli Garmin',
+  ]) {
+    testWidgets('« ${markdown.replaceAll('\n', '⏎')} » tient sur deux lignes', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, MarkdownContent(data: markdown));
+      expect(
+        find.textContaining(
+          RegExp(r'^Appli Android\nAppli Garmin$'),
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+    });
+  }
+
   // docs/LEDGER_*.md MOB-161: le tableau tel que l'éditeur riche l'écrit, un
   // `|` tapé dans une cellule échappé en `\|` (WEB-308).
   testWidgets('un tableau markdown devient une table, un `\\|` reste dans sa '
