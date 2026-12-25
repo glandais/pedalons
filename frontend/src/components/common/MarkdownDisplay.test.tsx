@@ -200,3 +200,51 @@ describe('MarkdownDisplay tasks (WEB-374)', () => {
     expect(boxes[0].closest('li')!.style.listStyle).toBe('none')
   })
 })
+
+describe('MarkdownDisplay line breaks (WEB-416)', () => {
+  /** The shown text, a `<br>` as « ⏎ ». */
+  const shown = (element: Element | null) => {
+    const copy = element!.cloneNode(true) as Element
+    copy.querySelectorAll('br').forEach((br) => br.replaceWith('⏎'))
+    return copy.textContent!.replace(/⏎\s*/g, '⏎').trim()
+  }
+
+  it.each([
+    ['un\ndeux\ntrois', 'un⏎deux⏎trois'],
+    ['un\r\ndeux', 'un⏎deux'],
+    ['un\\\ndeux', 'un⏎deux'],
+    ['un  \ndeux', 'un⏎deux'],
+    ['**un**\n**deux**', 'un⏎deux'],
+    ['**un\ndeux**', 'un⏎deux'],
+    ['Départ 8:30\nRetour 12:15\nfin', 'Départ 8:30⏎Retour 12:15⏎fin'],
+  ])('shows %j on as many lines', (markdown, expected) => {
+    const { container } = renderMd(markdown)
+    expect(shown(container.querySelector('p'))).toBe(expected)
+  })
+
+  it('does so in a list and in a quote', () => {
+    const { container } = renderMd('- un\n  suite\n- deux\n\n> trois\n> quatre')
+    expect([...container.querySelectorAll('li')].map(shown)).toEqual(['un⏎suite', 'deux'])
+    expect(shown(container.querySelector('blockquote'))).toBe('trois⏎quatre')
+  })
+
+  it('leaves code, headings and separate paragraphs alone', () => {
+    const { container } = renderMd('```js\nun\ndeux\n```\n\nTrois\nquatre\n===\n\ncinq\n\nsix')
+    expect(container.querySelector('br')).toBeNull()
+    expect(container.querySelector('pre')?.textContent).toBe('un\ndeux\n')
+    expect(screen.getByRole('heading', { name: /^Trois\s+quatre$/ })).toBeTruthy()
+  })
+
+  it('adds no empty line beside a picture', () => {
+    const { container } = renderMd('un\n![col](/a.jpg)\ndeux\ntrois')
+    expect(container.querySelector('img')).toBeTruthy()
+    expect(container.querySelectorAll('br')).toHaveLength(1)
+  })
+
+  it('shows no backslash for a line break in preview, and keeps a written one', () => {
+    const { container } = renderMd('un\\\ndeux', { preview: true })
+    expect(container.querySelector('p')?.textContent).toBe('un\ndeux')
+    renderMd('a\\\\\nb', { preview: true })
+    expect(screen.getByText(/^a\\+\s*b$/)).toBeTruthy()
+  })
+})
