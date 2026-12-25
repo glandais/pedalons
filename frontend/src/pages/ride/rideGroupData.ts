@@ -3,6 +3,7 @@ import { getGetRideQueryKey } from '@/api/endpoints/rides/rides'
 import type { RideDto, RideGroupDto, WeatherLegDto } from '@/api/dto'
 import { Status } from '@/api/dto'
 import type { RouteParams } from '@/config/routes.types'
+import { underFormerTeamSlug } from '@/config/guardTeam'
 import { paths } from '@/config/paths'
 import { hasWindForecast } from '@/lib/weatherOnRoute'
 import { isOver } from '@/utils/publicationEnd'
@@ -114,7 +115,8 @@ export function rideGroupMapDataRedirect(
   const ride = queryClient.getQueryData<RideDto>(
     getGetRideQueryKey(params.teamSlug, params.rideSlug)
   )
-  return ride ? rideGroupMapLeavesTo(ride, params.teamSlug, params.groupId, url.search) : undefined
+  if (!ride || underFormerTeamSlug(queryClient, params.teamSlug)) return undefined
+  return rideGroupMapLeavesTo(ride, params.teamSlug, params.groupId, url.search)
 }
 
 /**

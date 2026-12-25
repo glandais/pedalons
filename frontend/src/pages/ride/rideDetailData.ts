@@ -29,6 +29,7 @@ import { prefetchMemberComments, prefetchRoutesBulkChunked } from '@/config/pref
 import { useAuthStore } from '@/store/authStore'
 import type { RideDto, RideGroupDto, RouteDetailDto } from '@/api/dto'
 import type { RouteParams } from '@/config/routes.types'
+import { underFormerTeamSlug } from '@/config/guardTeam'
 import { paths } from '@/config/paths'
 
 // The solo-ride predicates (ledger WEB-79), one import for the ride's and the group's pages.
@@ -261,5 +262,6 @@ export function rideMapDataRedirect(
     getGetRideQueryKey(params.teamSlug, params.rideSlug)
   )
   if (!ride || soloGroup(ride)?.routeSlug) return undefined
+  if (underFormerTeamSlug(queryClient, params.teamSlug)) return undefined
   return paths.ride(params.teamSlug, ride.slug)
 }

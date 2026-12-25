@@ -360,6 +360,16 @@ describe('the fullscreen maps without a route (WEB-378)', () => {
     useAuthStore.setState(session.anonymous)
     expect(await open(id, cache)).toBe(to)
   })
+
+  it.each<[id: string, content: Record<string, unknown>]>([
+    ['ride-map', { groups: [{ id: 'g1' }] }],
+    ['ride-group-map', { groups: [{ id: 'g1' }, { id: 'g2' }] }],
+    ['stage-map', { stages: [{ slug: 'etape' }] }],
+    ['trip-map', { stages: [{ slug: 'etape' }] }],
+  ])('%s stays under a former slug, whose 301 comes first', async (id, content) => {
+    expect(await open(id, { team: { slug: 'n-peloton' }, content })).toBeUndefined()
+    expect(await open(id, { team: {}, content })).toMatch(/^302 /)
+  })
 })
 
 describe('the GPX planner a domain closes (WEB-378)', () => {

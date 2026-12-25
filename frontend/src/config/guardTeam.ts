@@ -57,3 +57,13 @@ export function teamContentDataRedirect<T>(
     return team && content && leavesTo(team, content)
   }
 }
+
+/**
+ * Whether the team was read under a former slug, for the fullscreen maps, which decide on the ride or
+ * the trip alone (a link reader of a private team has no team in the cache): the 301 to the team's
+ * address comes first.
+ */
+export function underFormerTeamSlug(queryClient: QueryClient, teamSlug: string): boolean {
+  const team = queryClient.getQueryData<TeamDetailDto>(getGetTeamQueryKey(teamSlug))
+  return !!team && team.slug !== teamSlug
+}

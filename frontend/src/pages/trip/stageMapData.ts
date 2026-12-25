@@ -11,6 +11,7 @@ import { useGetRoute, prefetchGetRouteQuery } from '@/api/endpoints/routes/route
 import { stageRouteSlug } from './tripDetailData'
 import { TRIP_WEATHER_REQUEST } from './tripDetailData'
 import type { TripDto } from '@/api/dto'
+import { underFormerTeamSlug } from '@/config/guardTeam'
 import { paths } from '@/config/paths'
 import type { RouteParams } from '@/config/routes.types'
 
@@ -94,5 +95,6 @@ export function stageMapDataRedirect(
     getGetTripQueryKey(params.teamSlug, params.tripSlug)
   )
   if (!trip || stageRouteSlug(trip, params.stageSlug)) return undefined
+  if (underFormerTeamSlug(queryClient, params.teamSlug)) return undefined
   return paths.stage(params.teamSlug, trip.slug, params.stageSlug)
 }

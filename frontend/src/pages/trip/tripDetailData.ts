@@ -32,6 +32,7 @@ import { Status } from '@/api/dto'
 import { stageIsOver } from '@/utils/publicationEnd'
 import { useRoutesBulk } from '@/hooks/useRoutesBulk'
 import type { RouteParams } from '@/config/routes.types'
+import { underFormerTeamSlug } from '@/config/guardTeam'
 import { paths } from '@/config/paths'
 import { prefetchGetAvailableServicesQuery } from '@/api/endpoints/gps-services/gps-services'
 import { useAuthStore } from '@/store/authStore'
@@ -290,5 +291,6 @@ export function tripMapDataRedirect(
     getGetTripQueryKey(params.teamSlug, params.tripSlug)
   )
   if (!trip || (!trip.stages?.length && trip.routeSlug)) return undefined
+  if (underFormerTeamSlug(queryClient, params.teamSlug)) return undefined
   return paths.trip(params.teamSlug, trip.slug)
 }
