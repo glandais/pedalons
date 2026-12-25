@@ -12,6 +12,7 @@ import { defaultMedia } from '@/lib/apiUtils'
 import { paths } from '@/config/paths'
 import { AdRequest, AdType, Status } from '../../api/dto'
 import { useCanonicalPath } from '../../hooks/useCanonicalPath'
+import { adDetailLeavesTo } from './adDetailData'
 import { useCreateAdFormData } from './adFormData'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 
@@ -36,17 +37,11 @@ export function CreateAdPage() {
     return <Navigate to={paths.teams()} replace />
   }
 
-  // The module is off for this team: the API refuses every ad, so there is nothing to show here.
-  if (team && !team.enableAds) {
-    return <Navigate to={paths.team(team.slug)} replace />
-  }
-
-  // Any member can create ads, and a platform admin, whose `team.role` is their real membership
-  // (docs/LEDGER_*.md API-137)
-  const canCreate = !!team.role || isPlatformAdmin
-
-  if (!canCreate) {
-    return <Navigate to={paths.ads(teamSlug!)} replace />
+  // The module is off for this team, or an outsider: any member can create ads, and a platform admin,
+  // whose `team.role` is their real membership (docs/LEDGER_*.md API-137)
+  const leavesTo = adDetailLeavesTo(team, isPlatformAdmin)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   // Prepare initial values for create mode

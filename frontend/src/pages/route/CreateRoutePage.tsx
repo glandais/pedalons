@@ -13,9 +13,8 @@ import { SurfaceType, RouteRequest } from '@/api/dto'
 import { defaultMedia } from '@/lib/apiUtils'
 import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
 import { invalidatePlannerQuota } from '@/lib/plannerQuota'
-import { useCreateRouteFormData } from './routeFormData'
+import { createRouteLeavesTo, useCreateRouteFormData } from './routeFormData'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
-import { teamAccess } from '@/lib/teamAccess'
 import { useRouteEditorHandoff } from '@/hooks/useRouteEditorHandoff'
 import { useRef } from 'react'
 import { useLeaveGuard } from '@/hooks/useLeaveGuard'
@@ -82,14 +81,9 @@ export function CreateRoutePage() {
     return <Navigate to={paths.teams()} replace />
   }
 
-  if (!team.enableRoutes) {
-    return <Navigate to={paths.team(teamSlug!)} replace />
-  }
-
-  const canCreate = teamAccess(team, isPlatformAdmin).isOrganizer
-
-  if (!canCreate) {
-    return <Navigate to={paths.routes(teamSlug!)} replace />
+  const leavesTo = createRouteLeavesTo(team, isPlatformAdmin)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   // Prepare initial values for create mode

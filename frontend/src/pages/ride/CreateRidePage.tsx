@@ -20,6 +20,7 @@ import { Alert, Container, Stack, Group, Title, Text, Button } from '@mantine/co
 import { useUrlFilters } from '@/hooks/useUrlFilters'
 import { rideBaseFiltersAlias, rideBaseFiltersSchema } from '@/hooks/filters/rideBaseFilters'
 import {
+  createRideLeavesTo,
   RECENT_RIDES_PAGE_SIZE,
   useCreateRideFormData,
   useRideBaseData,
@@ -50,7 +51,6 @@ import { RideBaseScreen } from '../../components/ride/base/RideBaseScreen'
 import { paths } from '@/config/paths'
 import { nextWeekdayWallTime, instantToWallTime } from '@/utils/wallTime'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
-import { teamAccess } from '@/lib/teamAccess'
 import { withScrollToTop } from '@/lib/reveal'
 import { PublicationType, Status } from '@/api/dto'
 import {
@@ -128,12 +128,9 @@ export function CreateRidePage({ ownedSlug, editorKey, onAddress }: CreateRidePa
     return <Navigate to={paths.teams()} replace />
   }
 
-  if (!team.enableRides || !team.enableRoutes) {
-    return <Navigate to={paths.team(teamSlug!)} replace />
-  }
-
-  if (!teamAccess(team, isPlatformAdmin).isOrganizer) {
-    return <Navigate to={paths.team(teamSlug!)} replace />
+  const leavesTo = createRideLeavesTo(team, isPlatformAdmin)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   if (base === null) {

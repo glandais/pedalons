@@ -15,9 +15,8 @@ import { LoadingPage } from '../../components/common/LoadingSpinner'
 import { RideTemplateEditor } from '../../components/ridetemplate/RideTemplateEditor'
 import { Status, type IncompatibleRouteDto, type RideTemplateRequest } from '@/api/dto'
 import { paths } from '@/config/paths'
-import { useCreateRideTemplateFormData } from './rideTemplateFormData'
+import { rideTemplateFormLeavesTo, useCreateRideTemplateFormData } from './rideTemplateFormData'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
-import { teamAccess } from '@/lib/teamAccess'
 
 export function CreateRideTemplatePage() {
   const { teamSlug } = useParams<{ teamSlug: string }>()
@@ -41,10 +40,9 @@ export function CreateRideTemplatePage() {
     return <Navigate to={paths.teams()} replace />
   }
 
-  const canCreate = teamAccess(team, isPlatformAdmin).isOrganizer
-
-  if (!canCreate) {
-    return <Navigate to={paths.rideTemplates(teamSlug!)} replace />
+  const leavesTo = rideTemplateFormLeavesTo(team, isPlatformAdmin)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   const initialValues = {

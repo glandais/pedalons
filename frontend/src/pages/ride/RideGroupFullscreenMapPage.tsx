@@ -47,7 +47,8 @@ export function RideGroupFullscreenMapPage() {
 
   // The ride's embedded team: never `GET team`, closed to a link reader (docs/LEDGER_*.md WEB-166).
   const team = ride?.team
-  const leaveTo = ride && teamSlug ? rideGroupMapLeavesTo(ride, teamSlug, search) : undefined
+  const leaveTo =
+    ride && teamSlug && groupId ? rideGroupMapLeavesTo(ride, teamSlug, groupId, search) : undefined
   const leave = !!leaveTo
   const routeSlug = group?.routeSlug
   const route = routeSlug ? routesBySlug.get(routeSlug) : undefined

@@ -82,14 +82,20 @@ export function rideGroupDataRedirect(
  * one: a solo ride's map is now its own (`ride-map`, WEB-118) — the same map, the same group, and the
  * mode the link asked for (`?color=`, kept) —, so a group map link shared before the group became
  * the only one still opens a map rather than the ride's page; a ride without groups has no group to
- * draw, so its page. One rule for the route's loader and the page's own `<Navigate>`.
+ * draw, so its page. With several groups, a group the ride does not have, or that names no route, has
+ * no map: the group's page says so (WEB-378). One rule for the route's loader and the page's own
+ * `<Navigate>`.
  */
 export function rideGroupMapLeavesTo(
   ride: RideDto,
   teamSlug: string,
+  groupId: string,
   search: string
 ): string | undefined {
-  if (!leavesGroupPage(ride)) return undefined
+  if (!leavesGroupPage(ride)) {
+    const group = ride.groups.find((g) => g.id === groupId)
+    return group?.routeSlug ? undefined : paths.rideGroup(teamSlug, ride.slug, groupId)
+  }
   return soloGroup(ride)
     ? paths.rideMap(teamSlug, ride.slug) + search
     : paths.ride(teamSlug, ride.slug)
@@ -104,11 +110,11 @@ export function rideGroupMapDataRedirect(
   params: RouteParams,
   url: URL
 ): string | undefined {
-  if (!params.teamSlug || !params.rideSlug) return undefined
+  if (!params.teamSlug || !params.rideSlug || !params.groupId) return undefined
   const ride = queryClient.getQueryData<RideDto>(
     getGetRideQueryKey(params.teamSlug, params.rideSlug)
   )
-  return ride ? rideGroupMapLeavesTo(ride, params.teamSlug, url.search) : undefined
+  return ride ? rideGroupMapLeavesTo(ride, params.teamSlug, params.groupId, url.search) : undefined
 }
 
 /**

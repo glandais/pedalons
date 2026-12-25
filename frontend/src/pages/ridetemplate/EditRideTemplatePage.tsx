@@ -21,9 +21,9 @@ import {
   templateSaveRequest,
   templateToRequest,
   useEditRideTemplateFormData,
+  rideTemplateFormLeavesTo,
 } from './rideTemplateFormData'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
-import { teamAccess } from '@/lib/teamAccess'
 
 export function EditRideTemplatePage() {
   const { teamSlug, templateSlug } = useParams<{ teamSlug: string; templateSlug: string }>()
@@ -57,13 +57,12 @@ export function EditRideTemplatePage() {
     return <Navigate to={paths.teams()} replace />
   }
 
-  if (!template) {
-    return <Navigate to={paths.rideTemplates(teamSlug!)} replace />
+  const leavesTo = rideTemplateFormLeavesTo(team, isPlatformAdmin)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
-  const canEdit = teamAccess(team, isPlatformAdmin).isOrganizer
-
-  if (!canEdit) {
+  if (!template) {
     return <Navigate to={paths.rideTemplates(teamSlug!)} replace />
   }
 

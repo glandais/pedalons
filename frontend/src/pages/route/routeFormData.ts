@@ -7,6 +7,10 @@ import {
 } from '@/api/endpoints/routes/routes'
 import { prefetchTeamTags } from '@/config/prefetchHelpers'
 import { CLIENT_ONLY_QUERY } from '@/lib/prefetchAudit'
+import type { RouteDto, TeamDetailDto } from '@/api/dto'
+import { teamAccess } from '@/lib/teamAccess'
+import { paths } from '@/config/paths'
+import { teamRoutesLeavesTo } from './routeListData'
 
 /**
  * The one description of what `CreateRoutePage` and `EditRoutePage` read, consumed two ways: the
@@ -85,4 +89,32 @@ export async function prefetchEditRouteForm(
     prefetchGetRouteQuery(queryClient, teamSlug, routeSlug),
     prefetchCreateRouteForm(queryClient, teamSlug),
   ])
+}
+
+/**
+ * Where a new route's form leaves to, and the route generator with it: the team, when it switched its
+ * routes off; the route list, for anyone but its organizers. One rule for the routes' loaders and the
+ * pages' own `<Navigate>` (docs/LEDGER_*.md WEB-378).
+ */
+export function createRouteLeavesTo(
+  team: TeamDetailDto,
+  isPlatformAdmin: boolean
+): string | undefined {
+  const moduleOff = teamRoutesLeavesTo(team)
+  if (moduleOff) return moduleOff
+  return teamAccess(team, isPlatformAdmin).isOrganizer ? undefined : paths.routes(team.slug)
+}
+
+/**
+ * Where a route's edit form leaves to: the team, when it switched its routes off; the route list, for
+ * whom the backend's answer (docs/LEDGER_*.md WEB-166, decision D7) says may not edit it. One rule for
+ * the route's loader and the page's own `<Navigate>` (docs/LEDGER_*.md WEB-378).
+ */
+export function editRouteLeavesTo(
+  team: TeamDetailDto,
+  route: Pick<RouteDto, 'permissions'>
+): string | undefined {
+  const moduleOff = teamRoutesLeavesTo(team)
+  if (moduleOff) return moduleOff
+  return route.permissions.canEdit ? undefined : paths.routes(team.slug)
 }

@@ -8,6 +8,7 @@ import {
 } from '@/api/endpoints/gpx-previews/gpx-previews'
 import { useAuthStore } from '@/store/authStore'
 import type { GpxPreviewDto } from '@/api/dto'
+import { getAppConfig, isGpxPlannerEnabled } from '@/config/appConfig'
 import { paths } from '@/config/paths'
 import type { RouteParams } from '@/config/routes.types'
 
@@ -79,4 +80,15 @@ export function gpxPreviewFormDataRedirect(
   if (!params.previewId || !isInitialized || !isAuthenticated) return undefined
   const preview = queryClient.getQueryData<GpxPreviewDto>(getGetPreviewQueryKey(params.previewId))
   return preview && gpxPreviewFormLeavesTo(preview)
+}
+
+/**
+ * The `gpx-tools-new` route's `dataRedirect` (docs/LEDGER_*.md WEB-378): the GPX tools, when the domain
+ * closes the planner. Only once its config was read — a closed planner and a config that failed to
+ * load read the same in `isGpxPlannerEnabled` — and for someone signed in: the login comes first.
+ */
+export function createGpxPreviewDataRedirect(): string | undefined {
+  const { isInitialized, isAuthenticated } = useAuthStore.getState()
+  if (!isInitialized || !isAuthenticated || !getAppConfig()) return undefined
+  return isGpxPlannerEnabled() ? undefined : paths.gpxTools()
 }

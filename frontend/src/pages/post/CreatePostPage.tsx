@@ -11,10 +11,9 @@ import { PostEditor } from '../../components/post/PostEditor'
 import { defaultMedia } from '@/lib/apiUtils'
 import { paths } from '@/config/paths'
 import { PostRequest, Status } from '../../api/dto'
-import { useCreatePostFormData } from './postFormData'
+import { createPostLeavesTo, useCreatePostFormData } from './postFormData'
 import { instantToWallTime } from '@/utils/wallTime'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
-import { teamAccess } from '@/lib/teamAccess'
 
 export function CreatePostPage() {
   const { t } = useTranslation()
@@ -38,14 +37,9 @@ export function CreatePostPage() {
     return <Navigate to={paths.teams()} replace />
   }
 
-  if (!team.enablePosts) {
-    return <Navigate to={paths.team(teamSlug!)} replace />
-  }
-
-  const canCreate = teamAccess(team, isPlatformAdmin).isOrganizer
-
-  if (!canCreate) {
-    return <Navigate to={paths.team(teamSlug!)} replace />
+  const leavesTo = createPostLeavesTo(team, isPlatformAdmin)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   // Prepare initial values for create mode

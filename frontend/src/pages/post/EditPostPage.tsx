@@ -14,7 +14,7 @@ import { LoadingPage } from '../../components/common/LoadingSpinner'
 import { PostEditor } from '../../components/post/PostEditor'
 import { paths } from '@/config/paths'
 import type { PostRequest } from '@/api/dto'
-import { useEditPostFormData, postToRequest } from './postFormData'
+import { editPostLeavesTo, useEditPostFormData, postToRequest } from './postFormData'
 import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels'
 
 export function EditPostPage() {
@@ -40,15 +40,9 @@ export function EditPostPage() {
     return <Navigate to={paths.team(teamSlug!)} replace />
   }
 
-  if (!team.enablePosts) {
-    return <Navigate to={paths.team(teamSlug!)} replace />
-  }
-
-  // The backend's answer for this post (docs/LEDGER_*.md WEB-166, decision D7).
-  const canEdit = post.permissions.canEdit
-
-  if (!canEdit) {
-    return <Navigate to={paths.post(teamSlug!, postSlug!)} replace />
+  const leavesTo = editPostLeavesTo(team, post)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   const handleSubmit = (data: PostRequest) => {
@@ -103,7 +97,7 @@ export function EditPostPage() {
         submitButtonText={t('actions.save')}
         currentSlug={postSlug!}
         onSlugChange={handleSlugChange}
-        canEditSlug={canEdit}
+        canEditSlug={post.permissions.canEdit}
       />
     </Container>
   )

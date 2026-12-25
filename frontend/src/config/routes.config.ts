@@ -3,6 +3,13 @@ import type { RouteConfig, RoutesConfig, RouteParams } from './routes.types'
 import { pathVariants } from './paths'
 import { tRegister } from '@/lib/i18nUtils'
 import { prefetchGetTeamQuery } from '@/api/endpoints/teams/teams'
+import { getGetRideQueryKey } from '@/api/endpoints/rides/rides'
+import { getGetTripQueryKey } from '@/api/endpoints/trips/trips'
+import { getGetPostQueryKey } from '@/api/endpoints/posts/posts'
+import { getGetRouteQueryKey } from '@/api/endpoints/routes/routes'
+import { getGetPageQueryKey } from '@/api/endpoints/team-pages/team-pages'
+import { centralLoginDataRedirect } from '@/pages/auth/centralLoginData'
+import { teamContentDataRedirect, teamDataRedirect } from './guardTeam'
 import { HELP_PAGES } from '@/pages/help/helpCatalog'
 import { prefetchFeatures } from '@/pages/features/featuresData'
 import { prefetchTeamSwitcher } from '@/components/team/teamSwitcherData'
@@ -37,17 +44,19 @@ import { prefetchCalendar } from '@/pages/calendar/calendarData'
 import { prefetchGpxPreview, prefetchGpxPreviewView } from '@/pages/gpxtool/gpxPreviewData'
 import { prefetchGpxPreviewList } from '@/pages/gpxtool/gpxPreviewListData'
 import {
+  createGpxPreviewDataRedirect,
   prefetchGpxPreviewForm,
   gpxPreviewFormDataRedirect,
 } from '@/pages/gpxtool/gpxPreviewFormData'
 import { prefetchTeamCalendar, teamCalendarDataRedirect } from '@/pages/calendar/teamCalendarData'
 import { prefetchRoutesMap } from '@/pages/route/routesMapData'
-import { prefetchStageMap } from '@/pages/trip/stageMapData'
+import { prefetchStageMap, stageMapDataRedirect } from '@/pages/trip/stageMapData'
 import { prefetchTeamForm } from '@/pages/team/teamFormData'
 import { prefetchDeviceVerify } from '@/pages/device/deviceVerifyData'
 import {
   prefetchCreateRideTemplateForm,
   prefetchEditRideTemplateForm,
+  rideTemplateFormLeavesTo,
 } from '@/pages/ridetemplate/rideTemplateFormData'
 import { prefetchAdminDashboard } from '@/pages/admin/adminDashboardData'
 import { prefetchAdminDomains } from '@/pages/admin/adminDomainsData'
@@ -62,13 +71,29 @@ import { prefetchAdminReports } from '@/pages/admin/adminReportsData'
 import { prefetchTeamAbout } from '@/pages/team/teamAboutData'
 import { prefetchTeamPage } from '@/pages/team/teamPageData'
 import { prefetchTeamPagesAdmin } from '@/pages/team/teamPagesAdminData'
-import { prefetchEditTeamPageForm } from '@/pages/team/teamPageFormData'
-import { prefetchCreateTripForm, prefetchEditTripForm } from '@/pages/trip/tripFormData'
-import { prefetchCreatePostForm, prefetchEditPostForm } from '@/pages/post/postFormData'
+import { editTeamPageLeavesTo, prefetchEditTeamPageForm } from '@/pages/team/teamPageFormData'
+import {
+  createTripLeavesTo,
+  editTripLeavesTo,
+  prefetchCreateTripForm,
+  prefetchEditTripForm,
+} from '@/pages/trip/tripFormData'
+import {
+  createPostLeavesTo,
+  editPostLeavesTo,
+  prefetchCreatePostForm,
+  prefetchEditPostForm,
+} from '@/pages/post/postFormData'
 import { prefetchRouteGenerator } from '@/pages/route/routeGeneratorData'
-import { prefetchCreateRouteForm, prefetchEditRouteForm } from '@/pages/route/routeFormData'
-import { prefetchAdDetail, adDetailDataRedirect } from '@/pages/ad/adDetailData'
-import { prefetchCreateAdForm, prefetchEditAdForm } from '@/pages/ad/adFormData'
+import {
+  createRouteLeavesTo,
+  editRouteLeavesTo,
+  prefetchCreateRouteForm,
+  prefetchEditRouteForm,
+} from '@/pages/route/routeFormData'
+import { prefetchAdDetail, adDetailDataRedirect, adDetailLeavesTo } from '@/pages/ad/adDetailData'
+import { editAdDataRedirect, prefetchCreateAdForm, prefetchEditAdForm } from '@/pages/ad/adFormData'
+import { teamAdminLeavesTo } from '@/pages/team/teamAdminData'
 import { prefetchTeamSettings } from '@/pages/team/teamSettingsData'
 import { prefetchNotificationList } from '@/pages/notification/notificationListData'
 import { prefetchTeamPlaces } from '@/pages/team/teamPlacesData'
@@ -77,7 +102,12 @@ import { prefetchTeamDirectory, prefetchTeamMembers } from '@/pages/team/teamMem
 import { prefetchTeamReports } from '@/pages/team/teamReportsData'
 import { prefetchRideTemplateList } from '@/pages/ridetemplate/rideTemplateListData'
 import { prefetchRideProgram } from '@/pages/ridetemplate/rideProgramData'
-import { prefetchCreateRideForm, prefetchEditRideForm } from '@/pages/ride/rideFormData'
+import {
+  createRideLeavesTo,
+  editRideLeavesTo,
+  prefetchCreateRideForm,
+  prefetchEditRideForm,
+} from '@/pages/ride/rideFormData'
 import { prefetchHomeFeed } from '@/pages/home/homeFeedData'
 import { prefetchTeamList } from '@/pages/team/teamListData'
 import { prefetchTeamHome } from '@/pages/team/teamHomeData'
@@ -229,6 +259,7 @@ export const routesConfig: RoutesConfig = [
     auth: 'authenticated',
     parentId: 'gpx-tools',
     breadcrumb: { type: 'static', i18nKey: tRegister('gpxTools.createFromScratch.title') },
+    dataRedirect: createGpxPreviewDataRedirect,
   },
   {
     id: 'gpx-tools-blank-map',
@@ -384,6 +415,7 @@ export const routesConfig: RoutesConfig = [
     noindex: true,
     parentId: null,
     breadcrumb: { type: 'static', i18nKey: tRegister('auth.login.pageTitle') },
+    dataRedirect: centralLoginDataRedirect,
   },
   {
     // The consent screen of the OAuth flow for external applications (docs/LEDGER_*.md API-199).
@@ -783,6 +815,7 @@ export const routesConfig: RoutesConfig = [
     parentId: 'team-admin',
     breadcrumb: { type: 'static', i18nKey: tRegister('teams.admin.tabs.tags') },
     prefetch: teamScopedPrefetch((qc, p) => prefetchTeamTagsAdmin(qc, p.teamSlug!)),
+    dataRedirect: teamDataRedirect(teamAdminLeavesTo),
   },
   {
     id: 'team-admin-pages',
@@ -792,6 +825,7 @@ export const routesConfig: RoutesConfig = [
     parentId: 'team-admin',
     breadcrumb: { type: 'static', i18nKey: tRegister('teams.admin.tabs.pages') },
     prefetch: teamScopedPrefetch((qc, p) => prefetchTeamPagesAdmin(qc, p.teamSlug!)),
+    dataRedirect: teamDataRedirect(teamAdminLeavesTo),
   },
   {
     id: 'team-admin-page-new',
@@ -802,6 +836,7 @@ export const routesConfig: RoutesConfig = [
     breadcrumb: { type: 'static', i18nKey: tRegister('teams.pages.create.title') },
     prefetch: teamScopedPrefetch(),
     showBackLink: true,
+    dataRedirect: teamDataRedirect(teamAdminLeavesTo),
   },
   {
     id: 'team-admin-page-edit',
@@ -813,6 +848,10 @@ export const routesConfig: RoutesConfig = [
     pageTitle: { type: 'edit', entity: 'teamPage' },
     prefetch: teamScopedPrefetch((qc, p) => prefetchEditTeamPageForm(qc, p.teamSlug!, p.pageSlug!)),
     showBackLink: true,
+    dataRedirect: teamContentDataRedirect(
+      (p) => getGetPageQueryKey(p.teamSlug!, p.pageSlug!),
+      editTeamPageLeavesTo
+    ),
   },
   {
     id: 'team-members',
@@ -824,6 +863,7 @@ export const routesConfig: RoutesConfig = [
     // « Membres » is also the directory's tab: « Membres · Gestion de l'équipe » tells them apart (docs/LEDGER_*.md WEB-208, WEB-112).
     pageTitle: { type: 'withParent' },
     prefetch: teamScopedPrefetch((qc, p, url) => prefetchTeamMembers(qc, p.teamSlug!, url)),
+    dataRedirect: teamDataRedirect(teamAdminLeavesTo),
   },
   {
     id: 'team-admin-reports',
@@ -842,6 +882,7 @@ export const routesConfig: RoutesConfig = [
     parentId: 'team-admin',
     breadcrumb: { type: 'static', i18nKey: tRegister('teams.admin.tabs.settings') },
     prefetch: teamScopedPrefetch((qc, p) => prefetchTeamSettings(qc, p.teamSlug!)),
+    dataRedirect: teamDataRedirect(teamAdminLeavesTo),
   },
 
   // === Ride Routes ===
@@ -855,6 +896,7 @@ export const routesConfig: RoutesConfig = [
     breadcrumb: { type: 'static', i18nKey: tRegister('rides.create.title') },
     prefetch: teamScopedPrefetch((qc, p, url) => prefetchCreateRideForm(qc, p.teamSlug!, url)),
     showBackLink: true,
+    dataRedirect: teamDataRedirect(createRideLeavesTo),
   },
   {
     id: 'ride-detail',
@@ -928,6 +970,10 @@ export const routesConfig: RoutesConfig = [
     pageTitle: { type: 'edit', entity: 'ride' },
     prefetch: teamScopedPrefetch((qc, p) => prefetchEditRideForm(qc, p.teamSlug!, p.rideSlug!)),
     showBackLink: true,
+    dataRedirect: teamContentDataRedirect(
+      (p) => getGetRideQueryKey(p.teamSlug!, p.rideSlug!),
+      editRideLeavesTo
+    ),
   },
 
   // === Ride Template Routes ===
@@ -959,6 +1005,7 @@ export const routesConfig: RoutesConfig = [
     breadcrumb: { type: 'static', i18nKey: tRegister('rideTemplates.create.title') },
     prefetch: teamScopedPrefetch((qc, p) => prefetchCreateRideTemplateForm(qc, p.teamSlug!)),
     showBackLink: true,
+    dataRedirect: teamDataRedirect(rideTemplateFormLeavesTo),
   },
   {
     id: 'ride-template-edit',
@@ -972,6 +1019,7 @@ export const routesConfig: RoutesConfig = [
       prefetchEditRideTemplateForm(qc, p.teamSlug!, p.templateSlug!)
     ),
     showBackLink: true,
+    dataRedirect: teamDataRedirect(rideTemplateFormLeavesTo),
   },
 
   // === Trip Routes ===
@@ -987,6 +1035,7 @@ export const routesConfig: RoutesConfig = [
     breadcrumb: { type: 'static', i18nKey: tRegister('trips.create.title') },
     prefetch: teamScopedPrefetch((qc, p) => prefetchCreateTripForm(qc, p.teamSlug!)),
     showBackLink: true,
+    dataRedirect: teamDataRedirect(createTripLeavesTo),
   },
   {
     id: 'trip-detail',
@@ -1026,6 +1075,10 @@ export const routesConfig: RoutesConfig = [
     pageTitle: { type: 'edit', entity: 'trip' },
     prefetch: teamScopedPrefetch((qc, p) => prefetchEditTripForm(qc, p.teamSlug!, p.tripSlug!)),
     showBackLink: true,
+    dataRedirect: teamContentDataRedirect(
+      (p) => getGetTripQueryKey(p.teamSlug!, p.tripSlug!),
+      editTripLeavesTo
+    ),
   },
   {
     id: 'stage-detail',
@@ -1058,6 +1111,7 @@ export const routesConfig: RoutesConfig = [
     // The trip's `permissions.indexable` decides: a private team's trip, read by link, leaves no
     // team in the cache for withIndexing to fall back on (docs/LEDGER_*.md WEB-166).
     meta: stageMeta,
+    dataRedirect: stageMapDataRedirect,
   },
 
   // === Post Routes ===
@@ -1071,6 +1125,7 @@ export const routesConfig: RoutesConfig = [
     breadcrumb: { type: 'static', i18nKey: tRegister('posts.create.title') },
     prefetch: teamScopedPrefetch((qc, p) => prefetchCreatePostForm(qc, p.teamSlug!)),
     showBackLink: true,
+    dataRedirect: teamDataRedirect(createPostLeavesTo),
   },
   {
     id: 'post-detail',
@@ -1093,6 +1148,10 @@ export const routesConfig: RoutesConfig = [
     pageTitle: { type: 'edit', entity: 'post' },
     prefetch: teamScopedPrefetch((qc, p) => prefetchEditPostForm(qc, p.teamSlug!, p.postSlug!)),
     showBackLink: true,
+    dataRedirect: teamContentDataRedirect(
+      (p) => getGetPostQueryKey(p.teamSlug!, p.postSlug!),
+      editPostLeavesTo
+    ),
   },
 
   // === Route Routes ===
@@ -1137,6 +1196,7 @@ export const routesConfig: RoutesConfig = [
       withTeamSwitcher(qc, prefetchRouteGenerator(qc, p.teamSlug!))
     ),
     showBackLink: true,
+    dataRedirect: teamDataRedirect(createRouteLeavesTo),
   },
   {
     id: 'route-new',
@@ -1147,6 +1207,7 @@ export const routesConfig: RoutesConfig = [
     breadcrumb: { type: 'static', i18nKey: tRegister('routes.create.title') },
     prefetch: teamScopedPrefetch((qc, p) => prefetchCreateRouteForm(qc, p.teamSlug!)),
     showBackLink: true,
+    dataRedirect: teamDataRedirect(createRouteLeavesTo),
   },
   {
     id: 'route-detail',
@@ -1185,6 +1246,10 @@ export const routesConfig: RoutesConfig = [
     pageTitle: { type: 'edit', entity: 'route' },
     prefetch: teamScopedPrefetch((qc, p) => prefetchEditRouteForm(qc, p.teamSlug!, p.routeSlug!)),
     showBackLink: true,
+    dataRedirect: teamContentDataRedirect(
+      (p) => getGetRouteQueryKey(p.teamSlug!, p.routeSlug!),
+      editRouteLeavesTo
+    ),
   },
 
   // === Ad Routes ===
@@ -1212,6 +1277,7 @@ export const routesConfig: RoutesConfig = [
     breadcrumb: { type: 'static', i18nKey: tRegister('ads.create.title') },
     prefetch: teamScopedPrefetch((qc, p) => prefetchCreateAdForm(qc, p.teamSlug!)),
     showBackLink: true,
+    dataRedirect: teamDataRedirect(adDetailLeavesTo),
   },
   {
     id: 'ad-detail',
@@ -1236,6 +1302,7 @@ export const routesConfig: RoutesConfig = [
     pageTitle: { type: 'edit', entity: 'ad' },
     prefetch: teamScopedPrefetch((qc, p) => prefetchEditAdForm(qc, p.teamSlug!, p.adSlug!)),
     showBackLink: true,
+    dataRedirect: editAdDataRedirect,
   },
 
   // === Platform Admin Routes ===

@@ -3,7 +3,9 @@ import { useGetTrip, prefetchGetTripQuery, getGetTripQueryKey } from '@/api/endp
 import { prefetchGetRouteQuery } from '@/api/endpoints/routes/routes'
 import { prefetchGetPlaceQuery } from '@/api/endpoints/places/places'
 import { prefetchRoutesBulkChunked, prefetchTeamTags } from '@/config/prefetchHelpers'
-import type { TripDto, TripRequest, Status } from '@/api/dto'
+import type { TeamDetailDto, TripDto, TripRequest, Status } from '@/api/dto'
+import { teamAccess } from '@/lib/teamAccess'
+import { paths } from '@/config/paths'
 import { instantToWallTime, optionalWallTime } from '@/utils/wallTime'
 import type { QueryClient } from '@tanstack/react-query'
 
@@ -166,4 +168,28 @@ export function tripStageTimezones(trip: TripDto): Record<string, string> {
  */
 export function tripStatusRequest(trip: TripDto, status: Status): TripRequest {
   return { ...tripToRequest(trip), status, tagIds: undefined }
+}
+
+/**
+ * Where a new trip's form leaves to: the team, when it switched the module off or for anyone but its
+ * organizers. One rule for the route's
+ * loader and the page's own `<Navigate>` (docs/LEDGER_*.md WEB-378).
+ */
+export function createTripLeavesTo(
+  team: TeamDetailDto,
+  isPlatformAdmin: boolean
+): string | undefined {
+  const open =
+    team.enableTrips && team.enableRoutes && teamAccess(team, isPlatformAdmin).isOrganizer
+  return open ? undefined : paths.team(team.slug)
+}
+
+/**
+ * Where a trip's edit form leaves to: the team, when it switched the module off; the trip, for whom
+ * the backend's answer (docs/LEDGER_*.md WEB-166, decision D7) says may not edit it. One rule for the
+ * route's loader and the page's own `<Navigate>` (docs/LEDGER_*.md WEB-378).
+ */
+export function editTripLeavesTo(team: TeamDetailDto, trip: TripDto): string | undefined {
+  if (!(team.enableTrips && team.enableRoutes)) return paths.team(team.slug)
+  return trip.permissions.canEdit ? undefined : paths.trip(team.slug, trip.slug)
 }

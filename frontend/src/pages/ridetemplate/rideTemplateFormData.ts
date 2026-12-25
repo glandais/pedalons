@@ -9,6 +9,8 @@ import { prefetchGetPlaceQuery } from '@/api/endpoints/places/places'
 import type { RideTemplateDto, RideTemplateRequest, TeamDetailDto } from '@/api/dto'
 import { prefetchRoutesBulkChunked, prefetchTeamTags } from '@/config/prefetchHelpers'
 import { prefetchRideFormPlaces, rideFormGroupRouteSlugs } from '@/pages/ride/rideFormData'
+import { teamAccess } from '@/lib/teamAccess'
+import { paths } from '@/config/paths'
 
 /**
  * `CreateRideTemplatePage` and `EditRideTemplatePage` read the team (and, for the edit page, the
@@ -135,4 +137,16 @@ export async function prefetchEditRideTemplateForm(
       geometry: false,
     }),
   ])
+}
+
+/**
+ * Where a ride template's forms leave to: the team, for anyone but its organizers — not the template
+ * list, which would only send them on. One rule for the routes' loaders and the pages' own
+ * `<Navigate>` (docs/LEDGER_*.md WEB-378).
+ */
+export function rideTemplateFormLeavesTo(
+  team: TeamDetailDto,
+  isPlatformAdmin: boolean
+): string | undefined {
+  return teamAccess(team, isPlatformAdmin).isOrganizer ? undefined : paths.team(team.slug)
 }

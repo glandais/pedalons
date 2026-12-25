@@ -1,6 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { useGetTeam } from '@/api/endpoints/teams/teams'
 import { useGetPage, prefetchGetPageQuery } from '@/api/endpoints/team-pages/team-pages'
+import type { TeamDetailDto, TeamPageDto } from '@/api/dto'
+import { paths } from '@/config/paths'
 
 /**
  * The one description of what `CreateTeamPagePage` and `EditTeamPagePage` read, consumed two ways:
@@ -56,4 +58,13 @@ export async function prefetchEditTeamPageForm(
   pageSlug: string
 ) {
   await prefetchGetPageQuery(queryClient, teamSlug, pageSlug)
+}
+
+/**
+ * Where a team page's edit form leaves to: the team, for whom the backend's answer (docs/LEDGER_*.md
+ * WEB-166, D7) says may not edit it. One rule for the route's loader and the page's own `<Navigate>`
+ * (docs/LEDGER_*.md WEB-378).
+ */
+export function editTeamPageLeavesTo(team: TeamDetailDto, page: TeamPageDto): string | undefined {
+  return page.permissions.canEdit ? undefined : paths.team(team.slug)
 }
