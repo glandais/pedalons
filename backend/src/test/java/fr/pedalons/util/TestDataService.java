@@ -198,6 +198,12 @@ public class TestDataService {
   }
 
   @Transactional
+  public void restoreTeam(Team team) {
+    teamRepository.findById(team.getId()).setDeleted(false);
+    forgetCallerRoles();
+  }
+
+  @Transactional
   public void deleteDomain(Domain domain) {
     domain.setDeleted(true);
     domainRepository.getEntityManager().merge(domain);
