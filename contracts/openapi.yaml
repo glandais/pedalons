@@ -22539,9 +22539,11 @@ paths:
   /api/teams/{teamSlug}/posts/{postSlug}/status:
     patch:
       summary: Change post status
-      description: Change the post's status and nothing else — what a list row can
-        do without the full post. Same side effects as a status change through the
-        update. Requires organizer permissions.
+      description: "Change the post's status without sending the full post — what\
+        \ a list row can do. A draft published this way is dated now, unless its date\
+        \ is still to come, and a scheduled publication time is cleared once the post\
+        \ is no longer a draft. Same side effects as a status change through the update.\
+        \ Requires organizer permissions."
       operationId: changePostStatus
       tags:
       - Posts
@@ -29312,7 +29314,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 22.13.0
+  version: 22.13.1
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

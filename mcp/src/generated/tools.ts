@@ -4,7 +4,7 @@ import * as api from './zod.js'
 import { reshapeInput } from '../tools/schema.js'
 import type { ToolDefinition } from '../tools/types.js'
 
-export const CONTRACT_VERSION = '22.13.0'
+export const CONTRACT_VERSION = '22.13.1'
 
 // defaults.drop of tools.yaml: what a model never reads (geometries, thumbnails).
 const DEFAULT_DROP = [
@@ -2171,7 +2171,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'set_post_status',
     title: 'Change the status of a post',
     description:
-      'Sets the status of a post (DRAFT, PUBLISHED, CANCELLED) and changes nothing else. Publishing announces the post to the team: do it only when the person said so explicitly.',
+      'Sets the status of a post (DRAFT, PUBLISHED, CANCELLED) without sending the full post. A draft published this way is dated now, unless its date is still to come, and a scheduled publication time is cleared once the post is no longer a draft. Publishing announces the post to the team: do it only when the person said so explicitly.',
     operationId: 'changePostStatus',
     scope: 'content',
     method: 'PATCH',
