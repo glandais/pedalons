@@ -424,9 +424,9 @@ class PostServiceTest extends AbstractBaseTest {
           null);
     }
 
+    /** Read in its own transaction: the request's session would give back what it read before. */
     private Instant storedDate() {
-      userService.setUserForTest(organizer);
-      return postService.getDto(publicTeam.getSlug(), draft.getSlug()).getDateTime();
+      return dataService.getPost(draft.getId()).getDateTime();
     }
 
     @Test
@@ -469,6 +469,52 @@ class PostServiceTest extends AbstractBaseTest {
           postService.updatePost(publicTeam.getSlug(), published.getSlug(), publishedAt(opened));
 
       assertEquals(opened, result.getDateTime());
+    }
+
+    @Test
+    void aDateToCome_throughTheStatusAlone_isKept() {
+      Instant toCome = Instant.now().plus(7, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS);
+      draft =
+          dataService.createPost(
+              publicTeam, admin, "À venir", toCome, Visibility.PUBLIC, Status.DRAFT, null);
+
+      changeStatus(Status.PUBLISHED);
+
+      assertEquals(toCome, storedDate());
+    }
+
+    // The next two pin a rule the product has yet to confirm (docs/LEDGER_*.md API-323): published
+    // again after a return to draft, a post is dated now, as a scheduled publication would be.
+
+    @Test
+    void unpublishedThenPublishedAgain_isDatedNow() {
+      draft = dataService.createPost(publicTeam, admin, "En ligne", opened, Visibility.PUBLIC);
+
+      changeStatus(Status.DRAFT);
+      assertEquals(opened, storedDate());
+
+      Instant before = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+      changeStatus(Status.PUBLISHED);
+      assertFalse(storedDate().isBefore(before));
+    }
+
+    @Test
+    void cancelledThenReinstated_isDatedNowOnlyOncePublished() {
+      draft =
+          dataService.createPost(
+              publicTeam, admin, "Annulée", opened, Visibility.PUBLIC, Status.CANCELLED, null);
+
+      changeStatus(Status.DRAFT);
+      assertEquals(opened, storedDate());
+
+      Instant before = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+      changeStatus(Status.PUBLISHED);
+      assertFalse(storedDate().isBefore(before));
+    }
+
+    private void changeStatus(Status status) {
+      userService.setUserForTest(organizer);
+      postService.updateStatus(publicTeam.getSlug(), draft.getSlug(), status);
     }
   }
 
