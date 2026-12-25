@@ -45,11 +45,14 @@ public class TeamInvitationRepository implements BaseRepository<TeamInvitation> 
    * marks them {@code EXPIRED}, so between midnight and 3 AM a still-{@code PENDING} row can be past
    * its date, and offering someone an invitation that the accept call will then refuse is worse than
    * not showing it.
+   *
+   * <p>Those of a deleted team are left out, not revoked: a restored team finds them again
+   * (docs/LEDGER_*.md API-325).
    */
   public List<TeamInvitation> findPendingForEmail(Long domainId, String email) {
     return find(
-            "domainId = ?1 and email = ?2 and status = ?3 and expiresAt > ?4 order by createdAt"
-                + " desc",
+            "domainId = ?1 and email = ?2 and status = ?3 and expiresAt > ?4"
+                + " and team.deleted = false order by createdAt desc",
             domainId,
             email,
             InvitationStatus.PENDING,

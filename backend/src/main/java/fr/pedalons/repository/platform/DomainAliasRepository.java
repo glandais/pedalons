@@ -35,6 +35,14 @@ public class DomainAliasRepository implements BaseRepository<DomainAlias> {
     return count("hostname = ?1 and deleted = false", hostname) > 0;
   }
 
+  /**
+   * The deleted alias still holding this name, whatever its parent site: the column is unique over
+   * the whole table, deleted rows included (docs/LEDGER_*.md API-326).
+   */
+  public Optional<DomainAlias> findDeletedByHostname(String hostname) {
+    return find("hostname = ?1 and deleted = true", hostname).firstResultOptional();
+  }
+
   public List<DomainAlias> listByDomain(Long domainId) {
     return list(
         "select da from DomainAlias da"
