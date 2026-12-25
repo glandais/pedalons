@@ -11,6 +11,7 @@ import '../../../../core/pdl/pdl.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/utils/api_error_handler.dart';
+import '../../../../core/widgets/refresh_failure.dart';
 import '../../../../keys.dart';
 import '../../../ads/presentation/pages/ads_page.dart';
 import '../../../auth/domain/auth_state.dart';
@@ -20,6 +21,7 @@ import '../../../feedback/presentation/report_problem_button.dart';
 import '../../../posts/providers/post_providers.dart';
 import '../../../routes/presentation/pages/routes_page.dart';
 import '../../providers/team_change.dart';
+import '../../providers/team_dashboard_provider.dart';
 import '../../providers/team_membership_controller.dart';
 import '../../providers/team_providers.dart';
 import '../widgets/team_header.dart';
@@ -164,16 +166,26 @@ class _TeamChrome extends StatelessWidget {
   /// d'adhésion et le partage. [header] est `null` quand cet en-tête vit dans
   /// les slivers du corps (Agenda en liste, Publications, à propos) — **pas** de barre de plus alors,
   /// sans quoi l'écran affiche deux retours l'un sous l'autre.
-  const _TeamChrome({required this.header, required this.body})
-    : ownBar = false;
+  const _TeamChrome({
+    required this.header,
+    required this.body,
+    this.refreshBanner,
+  }) : ownBar = false;
 
   /// Chargement et erreur : rien à rétracter, pas d'identité à inventer, mais
   /// il faut de quoi sortir. C'est le seul cas qui pose une barre à lui.
-  const _TeamChrome.bare({required this.body}) : header = null, ownBar = true;
+  const _TeamChrome.bare({required this.body})
+    : header = null,
+      refreshBanner = null,
+      ownBar = true;
 
   final Widget? header;
 
   final Widget body;
+
+  /// Le bandeau d'un rafraîchissement raté, sous l'en-tête fixe ; avec un
+  /// en-tête en slivers, il vit parmi eux.
+  final Widget? refreshBanner;
 
   final bool ownBar;
 
@@ -192,6 +204,7 @@ class _TeamChrome extends StatelessWidget {
           : Column(
               children: <Widget>[
                 SafeArea(bottom: false, child: header!),
+                ?refreshBanner,
                 Expanded(child: body),
               ],
             ),
@@ -247,8 +260,21 @@ class _TeamSectionScaffold extends ConsumerWidget {
     final bool canCreatePost =
         section == TeamSectionKind.posts &&
         (ref.watch(canManagePostsProvider(team.slug)) ?? false);
+    // Sous l'en-tête, dans ses deux formes (docs/LEDGER_*.md MOB-298).
+    final Widget refreshBanner = RefreshFailureBanner(
+      detail: teamDetailProvider(team.slug),
+      // Le tableau de bord aussi : il garde ses données sans dire son échec.
+      onRetry: () {
+        ref.invalidate(teamDashboardProvider(team.slug));
+        return rereadTeam(ref, team.slug);
+      },
+    );
     final List<Widget> headerSlivers = <Widget>[
       TeamHeaderSliver(team: team, section: section),
+      SliverToBoxAdapter(
+        key: const ValueKey<String>('teamRefreshFailureSliver'),
+        child: refreshBanner,
+      ),
       SliverToBoxAdapter(child: _MembershipBanner(team: team)),
     ];
 
@@ -263,10 +289,7 @@ class _TeamSectionScaffold extends ConsumerWidget {
         header: null,
         body: TeamDashboardPage(
           team: team,
-          leadingSlivers: <Widget>[
-            TeamHeaderSliver(team: team, section: section),
-            SliverToBoxAdapter(child: _MembershipBanner(team: team)),
-          ],
+          leadingSlivers: headerSlivers,
           toolbar: TeamSectionsToolbar(sections: sections, current: section),
         ),
       ),
@@ -279,7 +302,11 @@ class _TeamSectionScaffold extends ConsumerWidget {
         initialView: agendaView,
         platformAdmin: platformAdmin,
         chrome: ({required Widget? header, required Widget body}) =>
-            _TeamChrome(header: header, body: body),
+            _TeamChrome(
+              header: header,
+              body: body,
+              refreshBanner: refreshBanner,
+            ),
       ),
       // Les publications seules, la plus récente d'abord : pas de filtre de
       // date, pas de chip de type (plan §2).
@@ -331,6 +358,7 @@ class _TeamSectionScaffold extends ConsumerWidget {
       ),
       TeamSectionKind.routes => _TeamChrome(
         header: TeamHeaderBar(team: team, section: section),
+        refreshBanner: refreshBanner,
         body: _WithSectionsBar(
           sections: sections,
           current: section,
@@ -344,6 +372,7 @@ class _TeamSectionScaffold extends ConsumerWidget {
       ),
       TeamSectionKind.ads => _TeamChrome(
         header: TeamHeaderBar(team: team, section: section),
+        refreshBanner: refreshBanner,
         body: _WithSectionsBar(
           sections: sections,
           current: section,
@@ -352,6 +381,7 @@ class _TeamSectionScaffold extends ConsumerWidget {
       ),
       TeamSectionKind.members => _TeamChrome(
         header: TeamHeaderBar(team: team, section: section),
+        refreshBanner: refreshBanner,
         body: _WithSectionsBar(
           sections: sections,
           current: section,

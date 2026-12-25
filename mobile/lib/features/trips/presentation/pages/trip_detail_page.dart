@@ -24,6 +24,7 @@ import '../../../../core/widgets/detail_section.dart';
 import '../../../../core/widgets/detail_stat_tiles.dart';
 import '../../../../core/widgets/markdown_content.dart';
 import '../../../../core/widgets/media_attachments.dart';
+import '../../../../core/widgets/refresh_failure.dart';
 import '../../../../core/widgets/stable_section_sliver.dart';
 import '../../../../core/widgets/team_banner.dart';
 import '../../../../core/widgets/zone_mention_line.dart';
@@ -593,23 +594,7 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
 
     return PdlScreenScaffold(
       scrollController: _scroll,
-      // Le détail est relu ; le contrôleur de participation l'adopte, et la
-      // page reste affichée pendant l'appel. Un échec n'a pas à remonter
-      // jusqu'à l'indicateur : `adopt` garderait la fiche, mais ce geste-ci
-      // montre l'écran d'erreur, avec son « Réessayer » (docs/LEDGER_*.md
-      // MOB-293).
-      onRefresh: () async {
-        ref.invalidate(tripWeatherProvider(tripKey));
-        try {
-          ref.invalidate(tripDetailProvider(tripKey));
-          await ref.read(tripDetailProvider(tripKey).future);
-        } catch (_) {
-          if (!context.mounted) return;
-          ref
-              .read(tripParticipationProvider(tripKey).notifier)
-              .showReadFailure();
-        }
-      },
+      onRefresh: _refresh,
       appBar: PdlAppBar(
         // Pas de titre : le corps le porte déjà en 22/700, juste dessous,
         // avec sa ligne d'équipe et ses badges. Le répéter en 17 dans la
@@ -673,12 +658,32 @@ class _TripDetailContentState extends ConsumerState<_TripDetailContent>
             ),
         ],
       ),
-      slivers: _singleStage != null
-          ? _singleSlivers(context, view!, stageRoute, cursor)
-          : view == null
-          ? _allSlivers(context)
-          : _stageSlivers(context, view, stageRoute, cursor),
+      slivers: <Widget>[
+        // Toujours là, vide sans échec : les voisins ne changent pas de rang.
+        SliverToBoxAdapter(
+          key: const ValueKey<String>('tripRefreshFailureSliver'),
+          child: RefreshFailureBanner(
+            detail: tripDetailProvider(tripKey),
+            onRetry: _refresh,
+          ),
+        ),
+        ...(_singleStage != null
+            ? _singleSlivers(context, view!, stageRoute, cursor)
+            : view == null
+            ? _allSlivers(context)
+            : _stageSlivers(context, view, stageRoute, cursor)),
+      ],
     );
+  }
+
+  /// Le geste, tirer ou « Réessayer » : la page reste affichée, le contrôleur de
+  /// participation adopte le détail relu, et un échec se dit par le bandeau
+  /// (docs/LEDGER_*.md MOB-298).
+  Future<void> _refresh() {
+    ref.invalidate(tripWeatherProvider(tripKey));
+    return ref
+        .read(refreshFailureProvider(tripDetailProvider(tripKey)).notifier)
+        .reread();
   }
 
   // ═══════════════════════════════════════════════════════ blocs communs

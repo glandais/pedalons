@@ -141,6 +141,11 @@
     "details": "Détails",
     "directionsTo": "Itinéraire vers {place}",
     "purge": "Supprimer définitivement",
+    "refreshFailed": {
+      "title": "Actualisation impossible.",
+      "offline": "Pas de connexion : cette page garde la dernière version lue.",
+      "failed": "Cette page garde la dernière version lue."
+    },
     "staleEditor": {
       "gone": "Ce contenu a été supprimé ou n'est plus accessible : l'enregistrement échouera. Copiez ce que vous voulez garder.",
       "failed": "Impossible de relire cette page : le formulaire garde la version chargée à l'ouverture."

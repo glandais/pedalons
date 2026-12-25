@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import 'package:pedalons/core/pagination/pagination.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/preferences/user_preferences_provider.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
+import 'package:pedalons/core/widgets/refresh_failure.dart';
 import 'package:pedalons/features/ads/data/ad_repository.dart';
 import 'package:pedalons/features/calendar/providers/calendar_month_provider.dart';
 import 'package:pedalons/features/feed/providers/publication_feed_provider.dart';
@@ -38,6 +40,7 @@ class _Teams implements TeamRepository {
   Object? failWith;
   int teamReads = 0;
   int myTeamsReads = 0;
+  int dashboardReads = 0;
 
   @override
   Future<TeamDetailDto> getTeam(String slug) async {
@@ -54,8 +57,10 @@ class _Teams implements TeamRepository {
   }
 
   @override
-  Future<TeamDashboardDto> getDashboard(String slug) =>
-      Completer<TeamDashboardDto>().future;
+  Future<TeamDashboardDto> getDashboard(String slug) {
+    dashboardReads++;
+    return Completer<TeamDashboardDto>().future;
+  }
 
   @override
   Future<PageResult<MemberDto>> fetchMembers({
@@ -275,6 +280,162 @@ void main() {
         expect(sections(tester), contains(TeamSectionKind.posts));
       });
     }
+  });
+
+  group('rafraîchissement raté (MOB-298)', () {
+    void pull(WidgetTester tester) {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall call) async => null,
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      unawaited(tester.widget<PdlRefresh>(find.byType(PdlRefresh)).onRefresh());
+    }
+
+    // Une section par forme d'en-tête : en slivers, et fixe.
+    for (final (String name, TeamSectionKind section)
+        in <(String, TeamSectionKind)>[
+          ('À propos', TeamSectionKind.about),
+          ('Membres', TeamSectionKind.members),
+        ]) {
+      group(name, () {
+        testWidgets('geste en échec : la page reste, le bandeau paraît', (
+          WidgetTester tester,
+        ) async {
+          final _Teams teams = _Teams(fixtureTeam(role: 'ADMIN'));
+          await open(tester, teams, section);
+          teams.failWith = _status(500);
+
+          pull(tester);
+          await settle(tester);
+
+          expect(teams.teamReads, 2);
+          expect(find.byKey(keys.team.loadError), findsNothing);
+          expect(sections(tester), contains(TeamSectionKind.posts));
+          expect(find.byKey(keys.refreshFailure.banner), findsOneWidget);
+          // Sous l'en-tête, au-dessus des puces de section.
+          expect(
+            tester.getBottomLeft(find.byKey(keys.refreshFailure.banner)).dy,
+            lessThanOrEqualTo(
+              tester.getTopLeft(find.byType(TeamSectionChips)).dy,
+            ),
+          );
+          await close(tester);
+        });
+
+        for (final int status in <int>[403, 404]) {
+          testWidgets('geste refusé ($status) : l\'écran d\'erreur, sans '
+              'bandeau', (WidgetTester tester) async {
+            final _Teams teams = _Teams(fixtureTeam(role: 'ADMIN'));
+            await open(tester, teams, section);
+            teams.failWith = _status(status);
+
+            pull(tester);
+            await settle(tester);
+
+            expect(find.byKey(keys.team.loadError), findsOneWidget);
+            expect(find.byKey(keys.refreshFailure.banner), findsNothing);
+            await close(tester);
+          });
+        }
+
+        testWidgets('relecture de fond en échec : aucun bandeau', (
+          WidgetTester tester,
+        ) async {
+          final _Teams teams = _Teams(fixtureTeam(role: 'ADMIN'));
+          final ProviderContainer container = await open(
+            tester,
+            teams,
+            section,
+          );
+          teams.failWith = _status(500);
+
+          container.invalidate(teamDetailProvider('n-peloton'));
+          await settle(tester);
+
+          expect(teams.teamReads, 2);
+          expect(sections(tester), contains(TeamSectionKind.posts));
+          expect(find.byKey(keys.refreshFailure.banner), findsNothing);
+          await close(tester);
+        });
+
+        testWidgets('« Réessayer » qui aboutit : le bandeau part', (
+          WidgetTester tester,
+        ) async {
+          final _Teams teams = _Teams(fixtureTeam(role: 'ADMIN'));
+          await open(tester, teams, section);
+          teams.failWith = _status(500);
+          pull(tester);
+          await settle(tester);
+
+          teams.failWith = null;
+          await tester.tap(find.byKey(keys.refreshFailure.retryButton));
+          await settle(tester);
+
+          expect(teams.teamReads, 3);
+          expect(teams.myTeamsReads, 3);
+          expect(find.byKey(keys.refreshFailure.banner), findsNothing);
+          await close(tester);
+        });
+      });
+    }
+
+    // Le mois, sa barre et sa poignée ont des hauteurs fixes : le bandeau ne
+    // doit pas les faire déborder.
+    testWidgets('Agenda en calendrier, sur un téléphone : rien ne déborde, '
+        '« Réessayer » aboutit', (WidgetTester tester) async {
+      final _Teams teams = _Teams(fixtureTeam(role: 'ADMIN'));
+      final ProviderContainer container = await open(
+        tester,
+        teams,
+        TeamSectionKind.agenda,
+        view: AgendaView.calendar,
+      );
+      tester.view.physicalSize = const Size(390, 700);
+      await settle(tester);
+      teams.failWith = _status(500);
+
+      unawaited(
+        container
+            .read(
+              refreshFailureProvider(teamDetailProvider('n-peloton')).notifier,
+            )
+            .reread(),
+      );
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(keys.refreshFailure.banner), findsOneWidget);
+
+      teams.failWith = null;
+      await tester.tap(find.byKey(keys.refreshFailure.retryButton));
+      await settle(tester);
+      expect(find.byKey(keys.refreshFailure.banner), findsNothing);
+      await close(tester);
+    });
+
+    testWidgets('« Réessayer » relit aussi le tableau de bord', (
+      WidgetTester tester,
+    ) async {
+      final _Teams teams = _Teams(fixtureTeam(role: 'ADMIN'));
+      await open(tester, teams, TeamSectionKind.dashboard);
+      teams.failWith = _status(500);
+      pull(tester);
+      await settle(tester);
+      final int before = teams.dashboardReads;
+
+      teams.failWith = null;
+      await tester.tap(find.byKey(keys.refreshFailure.retryButton));
+      await settle(tester);
+
+      expect(teams.dashboardReads, before + 1);
+      expect(find.byKey(keys.refreshFailure.banner), findsNothing);
+      await close(tester);
+    });
   });
 
   testWidgets('Agenda ouvert sur « Voyages », voyages coupés ailleurs : '

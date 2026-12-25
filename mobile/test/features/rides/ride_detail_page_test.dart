@@ -404,6 +404,126 @@ void main() {
     ],
   );
 
+  group('rafraîchissement raté (MOB-298)', () {
+    DioException failure(int? status) => DioException(
+      requestOptions: RequestOptions(path: '/'),
+      type: status == null
+          ? DioExceptionType.connectionError
+          : DioExceptionType.badResponse,
+      response: status == null
+          ? null
+          : Response<Object?>(
+              requestOptions: RequestOptions(path: '/'),
+              statusCode: status,
+            ),
+    );
+
+    Future<_StubRideRepository> mount(WidgetTester tester, RideDto ride) async {
+      final _StubRideRepository repository = _StubRideRepository(ride);
+      await open(tester, ride, repository: repository);
+      // La secousse de `PdlRefresh` passe par le canal de plate-forme : sans
+      // réponse, le rafraîchissement l'attendrait indéfiniment.
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall call) async => null,
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      return repository;
+    }
+
+    Future<void> settle(WidgetTester tester) async {
+      for (int i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<void> pull(WidgetTester tester, RideDto ride) async {
+      await tester.fling(find.text(ride.name), const Offset(0, 400), 1000);
+      await settle(tester);
+    }
+
+    for (final (String name, RideDto Function() build)
+        in <(String, RideDto Function())>[
+          ('solo', fixtureRide),
+          ('« Tous »', twoGroups),
+        ]) {
+      testWidgets('geste en échec, $name : la fiche reste, le bandeau '
+          'au-dessus', (WidgetTester tester) async {
+        final RideDto ride = build();
+        final _StubRideRepository repository = await mount(tester, ride);
+        repository.rideError = failure(null);
+
+        await pull(tester, ride);
+
+        expect(repository.rideCalls, 2);
+        expect(find.text(ride.name), findsOneWidget);
+        expect(find.byKey(keys.ride.loadError), findsNothing);
+        expect(find.byKey(keys.refreshFailure.banner), findsOneWidget);
+        expect(
+          tester.getBottomLeft(find.byKey(keys.refreshFailure.banner)).dy,
+          lessThanOrEqualTo(tester.getTopLeft(find.text(ride.name)).dy),
+        );
+      });
+    }
+
+    for (final int status in <int>[403, 404]) {
+      testWidgets('geste refusé ($status) : l\'écran d\'erreur, sans bandeau', (
+        WidgetTester tester,
+      ) async {
+        final RideDto ride = fixtureRide();
+        final _StubRideRepository repository = await mount(tester, ride);
+        repository.rideError = failure(status);
+
+        await pull(tester, ride);
+
+        expect(find.byKey(keys.ride.loadError), findsOneWidget);
+        expect(find.byKey(keys.refreshFailure.banner), findsNothing);
+      });
+    }
+
+    testWidgets('relecture de fond en échec : la fiche, sans bandeau', (
+      WidgetTester tester,
+    ) async {
+      final RideDto ride = fixtureRide();
+      final _StubRideRepository repository = await mount(tester, ride);
+      repository.rideError = failure(null);
+
+      ProviderScope.containerOf(tester.element(find.byType(RideDetailPage)))
+          .invalidate(
+            rideDetailProvider(
+              RideKey(teamSlug: ride.team.slug, rideSlug: ride.slug),
+            ),
+          );
+      await settle(tester);
+
+      expect(repository.rideCalls, 2);
+      expect(find.text(ride.name), findsOneWidget);
+      expect(find.byKey(keys.refreshFailure.banner), findsNothing);
+    });
+
+    testWidgets('« Réessayer » qui aboutit : le bandeau part', (
+      WidgetTester tester,
+    ) async {
+      final RideDto ride = fixtureRide();
+      final _StubRideRepository repository = await mount(tester, ride);
+      repository.rideError = failure(500);
+      await pull(tester, ride);
+
+      repository.rideError = null;
+      await tester.tap(find.byKey(keys.refreshFailure.retryButton));
+      await settle(tester);
+
+      expect(repository.rideCalls, 3);
+      expect(find.byKey(keys.refreshFailure.banner), findsNothing);
+      expect(find.text(ride.name), findsOneWidget);
+    });
+  });
+
   testWidgets('le squelette est structuré, pas un rond qui tourne', (
     WidgetTester tester,
   ) async {

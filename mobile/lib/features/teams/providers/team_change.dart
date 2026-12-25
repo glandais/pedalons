@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/refresh_failure.dart';
 import '../../ads/providers/ad_list_provider.dart';
 import '../../rides/providers/ride_changes.dart';
 import '../../routes/providers/route_changes.dart';
@@ -56,12 +57,12 @@ void notifyTeamChanged(
 /// sections offertes, **et** « Mes équipes », que lisent les boutons « Créer »
 /// — ne relire que la fiche laisserait « Créer » après la coupure d'un module.
 ///
-/// Ne lève jamais : une fiche déjà lue reste à l'écran, et la section dit
-/// elle-même l'échec de sa liste.
+/// Ne lève jamais : une fiche déjà lue reste à l'écran, la section dit elle-même
+/// l'échec de sa liste, et le bandeau de la page celui de la fiche
+/// (`refreshFailureProvider`, docs/LEDGER_*.md MOB-298).
 Future<void> rereadTeam(WidgetRef ref, String slug) {
-  ref.invalidate(teamDetailProvider(slug));
   ref.invalidate(myTeamsProvider);
   return ref
-      .read(teamDetailProvider(slug).future)
-      .then<void>((_) {}, onError: (Object _) {});
+      .read(refreshFailureProvider(teamDetailProvider(slug)).notifier)
+      .reread();
 }
