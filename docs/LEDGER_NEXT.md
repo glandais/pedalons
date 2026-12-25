@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **131 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **133 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -75,8 +75,9 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 - [ ] **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe (L) · *recette*
+- [ ] **P3** [`WEB-424`](ledger/WEB/WEB-424.md) Une ligne qui commence par un tiret échappé après un retour à la ligne devient une liste (S)
+- [ ] **P3** [`WEB-423`](ledger/WEB/WEB-423.md) L'éditeur de texte transforme un bloc de code en lignes de code en ligne (S)
 - [ ] **P3** [`WEB-419`](ledger/WEB/WEB-419.md) Feuille de sortie : la dernière sortie d'un modèle renommé n'est plus retrouvée (XS)
-- [ ] **P3** [`WEB-416`](ledger/WEB/WEB-416.md) Texte écrit hors de l'éditeur : la première modification réunit deux lignes qui se suivent (S)
 - [ ] **P3** [`WEB-378`](ledger/WEB/WEB-378.md) Gardes de page au SSR : un vrai 302 au lieu d'un 200 vide (`<Navigate>` ne fait rien côté serveur) (S)
 
 ### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
@@ -112,6 +113,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] **P1** [`API-320`](ledger/API/API-320.md) Garmin : rouvrir l'app après dix minutes redemande l'appairage, et une session finie laisse « erreur de connexion » (S) · *recette*
+- [ ] **P2** [`API-346`](ledger/API/API-346.md) L'extrait d'une carte montre la barre oblique d'un retour à la ligne écrit par l'éditeur (XS)
 - [ ] **P2** [`API-323`](ledger/API/API-323.md) Publier un brouillon de publication depuis sa page le date du jour où le brouillon a été ouvert (S) · *decision*
 - [ ] **P2** [`API-322`](ledger/API/API-322.md) Une sortie ou un voyage dont on retire tous les parcours garde la carte de l'ancien tracé (XS) · *externe*
 - [ ] **P2** [`API-321`](ledger/API/API-321.md) Un nom sans lettre latine ni chiffre donne une adresse vide : contenu inaccessible, et la feuille du site le crée deux fois (S) · *externe*

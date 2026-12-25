@@ -21,6 +21,7 @@ import { type ImageSize, ASSET_DIRECTIVE_REGEX } from '../../lib/assetMarkdown'
 import { remarkAssetDirective } from '../../lib/remarkAssetDirective'
 import { remarkHeadingLevels, type HeadingDepth } from '../../lib/remarkHeadingLevels'
 import { remarkHeadingAnchors } from '../../lib/remarkHeadingAnchors'
+import { remarkLineBreaks } from '../../lib/remarkLineBreaks'
 import { HEADER_OFFSET } from '../../hooks/useScrollToListTop'
 import { AssetImage } from './AssetImage'
 import { PrefetchLink } from './PrefetchLink'
@@ -75,7 +76,10 @@ export function MarkdownDisplay({
   if (preview) {
     // Remove asset directives before stripping markdown (removeMd doesn't handle them)
     const withoutDirectives = markdown.replace(ASSET_DIRECTIVE_REGEX, '')
-    const plainText = removeMd(withoutDirectives)
+    // « \ » at the end of a line is the editor's line break, which removeMd leaves as a backslash;
+    // « \\ » is a backslash the person wrote
+    const withoutBreaks = withoutDirectives.replace(/(\\\\)|\\(?=\r?\n)/g, '$1')
+    const plainText = removeMd(withoutBreaks)
     const truncated =
       plainText.length > maxLength ? plainText.slice(0, maxLength) + '...' : plainText
     return (
@@ -127,6 +131,7 @@ export function MarkdownDisplay({
           remarkAssetDirective,
           [remarkHeadingLevels, { top: topHeadingLevel }],
           ...(headingAnchors ? [remarkHeadingAnchors] : []),
+          remarkLineBreaks,
         ]}
         components={{
           // Asset directive - handles ::asset{id="..." size="..." alt="..."}

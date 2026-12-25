@@ -1,4 +1,4 @@
-import type { AnyExtension } from '@tiptap/core'
+import { Extension, type AnyExtension } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
 import TableRow from '@tiptap/extension-table-row'
 import TableHeader from '@tiptap/extension-table-header'
@@ -7,6 +7,27 @@ import Placeholder from '@tiptap/extension-placeholder'
 import { Markdown } from 'tiptap-markdown'
 import { MarkdownTable } from './markdownTable'
 import { MarkdownTaskItem, MarkdownTaskList } from './taskItem'
+
+/**
+ * A heading fits on one line of markdown (`# …`), but its underlined form may run over several: a
+ * line break read there is a space, or the next save would leave its second line out of the heading.
+ */
+const HeadingLineBreaks = Extension.create({
+  name: 'headingLineBreaks',
+  addStorage() {
+    return {
+      markdown: {
+        parse: {
+          updateDOM(element: HTMLElement) {
+            element
+              .querySelectorAll('h1 br, h2 br, h3 br, h4 br, h5 br, h6 br')
+              .forEach((br) => br.replaceWith(' '))
+          },
+        },
+      },
+    }
+  },
+})
 
 /**
  * The extensions that decide which markdown an editor reads and writes, `::asset{}` aside (each
@@ -40,6 +61,11 @@ export function markdownEditorExtensions(options: {
       html: true,
       tightLists: true,
       bulletListMarker: '-',
+      // A single line break is one, as `MarkdownDisplay` and the app show it: a text written
+      // elsewhere (MCP, API, import) had its lines joined at the first edit (docs/LEDGER_*.md
+      // WEB-416). It is written back as « \ » and a line break.
+      breaks: true,
     }),
+    HeadingLineBreaks,
   ]
 }

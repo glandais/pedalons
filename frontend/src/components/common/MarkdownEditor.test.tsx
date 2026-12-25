@@ -459,3 +459,22 @@ describe('MarkdownEditor without an edit (WEB-409)', () => {
     expect(onChange.mock.lastCall?.[0]).toContain('a1')
   })
 })
+
+// docs/LEDGER_*.md WEB-416: a text written elsewhere (MCP, API, biketeam import) keeps its single
+// line breaks when the person changes something else in it.
+describe('MarkdownEditor line breaks of a text written elsewhere (WEB-416)', () => {
+  const TEXT = 'Au programme\n\nAppli Android\nAppli Garmin\n\n**un**\n**deux**'
+  const BROKEN = 'Appli Android\\\nAppli Garmin\n\n**un**\\\n**deux**'
+  const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 200)))
+
+  it('keeps two lines as two after an edit elsewhere, then after its undo', async () => {
+    const { editor, onChange } = await openEditor(TEXT)
+    caretAfter(editor, 'programme')
+    typeText(editor, '!')
+    await settle()
+    expect(onChange.mock.lastCall?.[0].trimEnd()).toBe(`Au programme!\n\n${BROKEN}`)
+    act(() => void editor.commands.undo())
+    await settle()
+    expect(onChange.mock.lastCall?.[0].trimEnd()).toBe(`Au programme\n\n${BROKEN}`)
+  })
+})
