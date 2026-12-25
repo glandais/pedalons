@@ -321,7 +321,9 @@ public class TeamInvitationService {
    */
   @Public
   public InvitationPreviewDto preview(String token) {
-    return InvitationPreviewDto.from(requireInvitation(token));
+    TeamInvitation invitation = requireInvitation(token);
+    requireLiveTeam(invitation);
+    return InvitationPreviewDto.from(invitation);
   }
 
   /**
@@ -383,6 +385,9 @@ public class TeamInvitationService {
     if (!user.isEmailVerified()) {
       throw new ForbiddenException(ErrorCode.EMAIL_NOT_VERIFIED);
     }
+    // Before the membership lookup, which does not see a deleted team: a member of it would pass
+    // for a newcomer and be inserted a second time.
+    requireLiveTeam(invitation);
 
     Team team = invitation.getTeam();
     Optional<UserTeam> alreadyMember =
@@ -422,6 +427,16 @@ public class TeamInvitationService {
         // A token that never existed and one the retention sweep removed are indistinguishable, so
         // they answer the same way.
         .orElseThrow(() -> new BusinessException(ErrorCode.TEAM_INVITE_INVALID));
+  }
+
+  /**
+   * An invitation into a deleted team answers like one that does not exist. The row is left as it
+   * is, so that a restored team finds its invitations again (docs/LEDGER_*.md API-325).
+   */
+  private void requireLiveTeam(TeamInvitation invitation) {
+    if (invitation.getTeam().isDeleted()) {
+      throw new BusinessException(ErrorCode.TEAM_INVITE_INVALID);
+    }
   }
 
   /** Turns the stored state into the reason the caller cannot redeem, marking lapse on the way. */

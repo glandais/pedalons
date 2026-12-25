@@ -23,6 +23,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.List;
+import java.util.Optional;
 
 @ApplicationScoped
 public class AdminDomainAliasService {
@@ -56,10 +57,35 @@ public class AdminDomainAliasService {
     hostnames.assertAvailable(hostname);
     Team team = findTeamInDomain(domain, request.teamSlug());
 
+    Optional<DomainAlias> deleted = domainAliasRepository.findDeletedByHostname(hostname);
+    if (deleted.isPresent()) {
+      return AdminDomainAliasDto.from(recreate(deleted.get(), domain, team, request));
+    }
+
     DomainAlias alias = new DomainAlias(hostname, domain, team, request.name(), request.baseUrl());
     alias.setAndroidFingerprints(request.androidFingerprints());
     domainAliasRepository.persist(alias);
     return AdminDomainAliasDto.from(alias);
+  }
+
+  /**
+   * A deleted alias keeps its unique hostname, so creating the name again takes its row over, with
+   * nothing left of its former settings (docs/LEDGER_*.md API-326). Its id lives again, and with it
+   * the client {@code alias:<id>}: what a callback in flight opened after the deletion is revoked
+   * here, as on re-enabling.
+   */
+  private DomainAlias recreate(
+      DomainAlias alias, Domain domain, Team team, CreateDomainAliasRequest request) {
+    alias.setDomain(domain);
+    alias.setPinnedTeam(team);
+    alias.setName(request.name());
+    alias.setBaseUrl(request.baseUrl());
+    alias.setAndroidFingerprints(request.androidFingerprints());
+    alias.setDeleted(false);
+    alias.setActive(true);
+    domainAliasRepository.persist(alias);
+    endCentralSignIn(alias);
+    return alias;
   }
 
   @Admin
@@ -114,7 +140,7 @@ public class AdminDomainAliasService {
         authorizationCodeRepository.deleteByClientId(
             CentralSignInService.CLIENT_PREFIX + TsidUtils.toString(alias.getId()));
     Log.infof(
-        "Alias %s toggled or deleted: %d sessions revoked, %d codes deleted",
+        "Alias %s toggled, deleted or recreated: %d sessions revoked, %d codes deleted",
         TsidUtils.toString(alias.getId()), sessions, codes);
   }
 

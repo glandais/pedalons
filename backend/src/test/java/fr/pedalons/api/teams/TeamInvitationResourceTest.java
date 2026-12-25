@@ -4,10 +4,12 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 
 import fr.pedalons.api.AbstractResourceTest;
+import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.TeamRole;
 import io.quarkus.mailer.MockMailbox;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
+import io.restassured.response.ValidatableResponse;
 import jakarta.inject.Inject;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -205,5 +207,101 @@ class TeamInvitationResourceTest extends AbstractResourceTest {
         .then()
         .statusCode(200)
         .body("invitations.size()", equalTo(0));
+  }
+
+  // ==================== A deleted team (docs/LEDGER_*.md API-325) ====================
+
+  private ValidatableResponse preview(String token) {
+    return given()
+        .contentType(ContentType.JSON)
+        .body(Map.of("token", token))
+        .when()
+        .post("/api/invitations/preview")
+        .then();
+  }
+
+  private ValidatableResponse accept(User user, String token) {
+    return given()
+        .auth()
+        .oauth2(testTokens.site(user))
+        .contentType(ContentType.JSON)
+        .body(Map.of("token", token))
+        .when()
+        .post("/api/invitations/accept")
+        .then();
+  }
+
+  private ValidatableResponse listMine(User user) {
+    return given()
+        .auth()
+        .oauth2(testTokens.site(user))
+        .when()
+        .get("/api/users/me/invitations")
+        .then();
+  }
+
+  private ValidatableResponse acceptMine(User user, String invitationId) {
+    return given()
+        .auth()
+        .oauth2(testTokens.site(user))
+        .contentType(ContentType.JSON)
+        .when()
+        .post("/api/users/me/invitations/" + invitationId + "/accept")
+        .then();
+  }
+
+  @Test
+  void invitationOfADeletedTeam_isNeitherOfferedNorAccepted() {
+    dataService.markEmailVerified(user4);
+    String token = dataService.createPendingInvitation(team1, user1, EMAIL4);
+    preview(token).statusCode(200);
+    String id =
+        listMine(user4)
+            .statusCode(200)
+            .body("invitations.size()", equalTo(1))
+            .extract()
+            .path("invitations[0].id");
+
+    dataService.softDeleteTeam(team1);
+
+    listMine(user4).statusCode(200).body("invitations.size()", equalTo(0));
+    preview(token).statusCode(400).body("code", equalTo("TEAM_INVITE_INVALID"));
+    accept(user4, token).statusCode(400).body("code", equalTo("TEAM_INVITE_INVALID"));
+    acceptMine(user4, id).statusCode(400).body("code", equalTo("TEAM_INVITE_INVALID"));
+  }
+
+  /** The membership lookup does not see a deleted team: this inserted the member twice, a 500. */
+  @Test
+  void acceptingIntoADeletedTeam_asAMemberOfIt_isRefusedToo() {
+    dataService.markEmailVerified(user3);
+    String token = dataService.createPendingInvitation(team1, user1, EMAIL3);
+    dataService.softDeleteTeam(team1);
+
+    listMine(user3).statusCode(200).body("invitations.size()", equalTo(0));
+    accept(user3, token).statusCode(400).body("code", equalTo("TEAM_INVITE_INVALID"));
+  }
+
+  /** Whoever it is not for learns nothing more, the team's deletion included. */
+  @Test
+  void acceptingIntoADeletedTeam_asSomeoneElse_stillSaysItIsNotTheirs() {
+    dataService.markEmailVerified(user5);
+    String token = dataService.createPendingInvitation(team1, user1, EMAIL4);
+    dataService.softDeleteTeam(team1);
+
+    accept(user5, token).statusCode(403).body("code", equalTo("TEAM_INVITE_EMAIL_MISMATCH"));
+  }
+
+  @Test
+  void restoringTheTeam_bringsItsInvitationsBack() {
+    dataService.markEmailVerified(user4);
+    String token = dataService.createPendingInvitation(team1, user1, EMAIL4);
+    dataService.softDeleteTeam(team1);
+    accept(user4, token).statusCode(400);
+
+    dataService.restoreTeam(team1);
+
+    listMine(user4).statusCode(200).body("invitations.size()", equalTo(1));
+    preview(token).statusCode(200).body("redeemable", equalTo(true));
+    accept(user4, token).statusCode(200);
   }
 }
