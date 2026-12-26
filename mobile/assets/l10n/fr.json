@@ -1364,7 +1364,9 @@
       "saved": "Texte enregistré.",
       "showSaved": "Voir le texte enregistré",
       "loadError": "Impossible d'afficher ce qui a été écrit après la sortie.",
-      "report": "Signaler ce texte"
+      "report": "Signaler ce texte",
+      "savedTitle": "Texte enregistré",
+      "savedEmptied": "Le texte enregistré a été vidé entre-temps."
     }
   },
   "posts": {

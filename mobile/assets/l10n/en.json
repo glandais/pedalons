@@ -1364,7 +1364,9 @@
       "saved": "Text saved.",
       "showSaved": "See the saved text",
       "loadError": "What was written after the ride can't be shown.",
-      "report": "Report this text"
+      "report": "Report this text",
+      "savedTitle": "Saved text",
+      "savedEmptied": "The saved text was emptied in the meantime."
     }
   },
   "posts": {

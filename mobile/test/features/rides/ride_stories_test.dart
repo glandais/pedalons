@@ -37,6 +37,9 @@ class _StubRides implements RideRepository {
   Object? readError;
   Object? saveError;
   int reads = 0;
+
+  /// Le texte que rend l'enregistrement.
+  RideStoryDto? savedStory;
   final List<(String, String?, String?, int?)> saved =
       <(String, String?, String?, int?)>[];
 
@@ -58,7 +61,11 @@ class _StubRides implements RideRepository {
   }) async {
     if (saveError != null) throw saveError!;
     saved.add((groupId, turnout, text, expectedVersion));
-    return RideGroupStoryDto(groupId: groupId, canEdit: true);
+    return RideGroupStoryDto(
+      groupId: groupId,
+      canEdit: true,
+      story: savedStory,
+    );
   }
 
   @override
@@ -140,7 +147,7 @@ void main() {
     Brightness brightness = Brightness.light,
     double textScale = 1,
   }) async {
-    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -309,6 +316,7 @@ void main() {
       RideGroupStoryDto(groupId: 'g1', canEdit: true, story: story),
     ];
     await open(tester);
+    await tester.ensureVisible(find.byKey(keys.rideStory.edit('g1')));
     await tester.tap(find.byKey(keys.rideStory.edit('g1')));
     await tester.pumpAndSettle();
   }
@@ -408,6 +416,9 @@ void main() {
     ];
     await tester.tap(find.byKey(keys.rideStory.showSaved));
     await tester.pumpAndSettle();
+    expect(find.text('Texte enregistré'), findsOneWidget);
+    expect(find.text('Léa Martin, capitaine'), findsWidgets);
+    expect(find.byKey(keys.rideStory.saved).hitTestable(), findsOneWidget);
     final Finder saved = find.descendant(
       of: find.byKey(keys.rideStory.saved),
       matching: find.text('Version d’une autre personne.'),
@@ -423,6 +434,91 @@ void main() {
     await save(tester);
     expect(rides.saved.single.$3, 'Ma version.');
     expect(rides.saved.single.$4, 4);
+  });
+
+  testWidgets('un texte inchangé ne s’enregistre pas', (tester) async {
+    await openSheet(tester, story: _story());
+    await save(tester);
+    await type(tester, keys.rideStory.text, ' Vent de face à l’aller.  ');
+    await save(tester);
+    expect(rides.saved, isEmpty);
+
+    await type(tester, keys.rideStory.text, 'Vent de dos.');
+    await save(tester);
+    expect(rides.saved, hasLength(1));
+  });
+
+  testWidgets('relecture ratée après l’enregistrement : le nouveau texte et '
+      'sa version restent', (tester) async {
+    await openSheet(tester, story: _story());
+    await type(tester, keys.rideStory.text, 'Vent de dos.');
+    rides.readError = _refusal(500);
+    rides.savedStory = _story(text: 'Vent de dos.', version: 4);
+    await save(tester);
+    expect(rides.reads, 2);
+    expect(find.text('Vent de dos.'), findsOneWidget);
+    expect(find.byKey(keys.rideStory.retry), findsNothing);
+
+    await tester.ensureVisible(find.byKey(keys.rideStory.edit('g1')));
+    await tester.tap(find.byKey(keys.rideStory.edit('g1')));
+    await tester.pumpAndSettle();
+    await type(tester, keys.rideStory.text, 'Vent de côté.');
+    await save(tester);
+    expect(rides.saved.last.$4, 4);
+  });
+
+  testWidgets('conflit sur un texte vidé entre-temps : le dire, et pouvoir '
+      'remettre la saisie', (tester) async {
+    rides.saveError = _refusal(409, 'RIDE_STORY_CONFLICT');
+    await openSheet(tester, story: _story());
+    await type(tester, keys.rideStory.text, 'Ma version.');
+    await save(tester);
+
+    rides.groups = <RideGroupStoryDto>[
+      const RideGroupStoryDto(groupId: 'g1', canEdit: true),
+    ];
+    await tester.tap(find.byKey(keys.rideStory.showSaved));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Le texte enregistré a été vidé entre-temps.').hitTestable(),
+      findsOneWidget,
+    );
+
+    // La saisie telle qu'elle a été ouverte : un changement, désormais.
+    rides.saveError = null;
+    await type(tester, keys.rideStory.text, 'Vent de face à l’aller.');
+    await save(tester);
+    expect(rides.saved.single.$4, isNull);
+  });
+
+  testWidgets('clavier ouvert : Enregistrer et le message d’échec à l’écran', (
+    tester,
+  ) async {
+    rides.saveError = _refusal(500);
+    await openSheet(tester);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+    await tester.pumpAndSettle();
+    await type(tester, keys.rideStory.text, 'Belle sortie.\n' * 8);
+    await tester.tap(find.byKey(keys.rideStory.save));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(keys.rideStory.error).hitTestable(), findsOneWidget);
+    final Rect button = tester.getRect(find.byKey(keys.rideStory.save));
+    expect(button.bottom, lessThanOrEqualTo(844 - 336));
+  });
+
+  testWidgets('« Annuler » ferme, après confirmation s’il y a une saisie', (
+    tester,
+  ) async {
+    await openSheet(tester);
+    await type(tester, keys.rideStory.text, 'Belle sortie.');
+    await tester.tap(find.byKey(keys.rideStory.cancel));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Abandonner'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(keys.rideStory.save), findsNothing);
+    expect(rides.saved, isEmpty);
   });
 
   testWidgets('sortie fermée : le message, et une relecture', (tester) async {

@@ -589,10 +589,10 @@ class RideStoryKeys {
   final turnout = const _RideStoryKey('turnout');
   final text = const _RideStoryKey('text');
   final save = const _RideStoryKey('save');
+  final cancel = const _RideStoryKey('cancel');
   final error = const _RideStoryKey('error');
 
-  /// Le bandeau de confirmation d'un abandon, et « Voir le texte enregistré »
-  /// après un conflit.
+  /// « Voir le texte enregistré » après un conflit, et le texte relu.
   final showSaved = const _RideStoryKey('showSaved');
   final saved = const _RideStoryKey('saved');
 

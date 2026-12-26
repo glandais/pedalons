@@ -107,8 +107,17 @@ class _RideStorySheetState extends ConsumerState<_RideStorySheet>
   /// vue, jamais celle d'une relecture en arrière-plan.
   late int? _version = widget.story?.version;
 
-  /// Le texte relu après un conflit.
+  /// Le texte relu après un conflit, `null` s'il a été vidé entre-temps ;
+  /// [_reread] dit s'il a été relu.
   RideStoryDto? _current;
+  bool _reread = false;
+
+  /// Après un conflit, enregistrer la saisie telle qu'elle a été ouverte est
+  /// de nouveau un changement.
+  bool _conflicted = false;
+
+  final GlobalKey _errorAnchor = GlobalKey();
+  final GlobalKey _savedAnchor = GlobalKey();
 
   bool _saving = false;
   bool _reading = false;
@@ -116,9 +125,12 @@ class _RideStorySheetState extends ConsumerState<_RideStorySheet>
   String? _error;
   String? _errorCode;
 
+  /// Comme le serveur compare : enregistrer un texte inchangé ne ferait qu'en
+  /// prendre la signature.
   bool get _dirty =>
       !_done &&
-      (_turnout.text != _initialTurnout || _text.text != _initialText);
+      (_turnout.text.trim() != _initialTurnout.trim() ||
+          _text.text.trim() != _initialText.trim());
 
   @override
   bool get hasUnsavedChanges => _dirty;
@@ -144,7 +156,19 @@ class _RideStorySheetState extends ConsumerState<_RideStorySheet>
       _turnout.text.trim().isEmpty &&
       _text.text.trim().isEmpty;
 
+  bool get _canSave => !_tooLong && !_nothing && (_dirty || _conflicted);
+
   RideKey get _rideKey => widget.rideKey;
+
+  /// Le bandeau et le texte relu sont aux deux bouts du corps, que la feuille
+  /// ne montre pas en entier sur un téléphone : y défiler une fois posés.
+  void _reveal(GlobalKey anchor) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final BuildContext? target = anchor.currentContext;
+      if (target != null) Scrollable.ensureVisible(target);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
 
   @override
   void dispose() {
@@ -154,7 +178,7 @@ class _RideStorySheetState extends ConsumerState<_RideStorySheet>
   }
 
   Future<void> _save() async {
-    if (_saving || _tooLong || _nothing) return;
+    if (_saving || !_canSave) return;
     setState(() {
       _saving = true;
       _error = null;
@@ -162,7 +186,7 @@ class _RideStorySheetState extends ConsumerState<_RideStorySheet>
     String? sent(TextEditingController c) =>
         c.text.trim().isEmpty ? null : c.text;
     try {
-      await ref
+      final RideGroupStoryDto entry = await ref
           .read(rideRepositoryProvider)
           .saveStory(
             _rideKey.teamSlug,
@@ -173,7 +197,9 @@ class _RideStorySheetState extends ConsumerState<_RideStorySheet>
             expectedVersion: _version,
           );
       if (!mounted) return;
-      ref.invalidate(rideStoriesProvider(_rideKey));
+      final stories = rideStoriesProvider(_rideKey);
+      ref.read(stories.notifier).put(entry);
+      ref.invalidate(stories);
       _done = true;
       Navigator.of(context).pop(true);
     } catch (error, stackTrace) {
@@ -187,7 +213,9 @@ class _RideStorySheetState extends ConsumerState<_RideStorySheet>
         _saving = false;
         _error = resolved.message;
         _errorCode = resolved.code;
+        if (resolved.code == 'RIDE_STORY_CONFLICT') _conflicted = true;
       });
+      _reveal(_errorAnchor);
     }
   }
 
@@ -206,16 +234,19 @@ class _RideStorySheetState extends ConsumerState<_RideStorySheet>
       setState(() {
         _reading = false;
         _current = current;
+        _reread = true;
         _version = current?.version;
         _error = null;
         _errorCode = null;
       });
+      _reveal(_savedAnchor);
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _reading = false;
         _error = 'rides.story.loadError'.tr();
       });
+      _reveal(_errorAnchor);
     }
   }
 
@@ -286,6 +317,42 @@ class _RideStorySheetState extends ConsumerState<_RideStorySheet>
     );
   }
 
+  /// Le texte enregistré par une autre personne, au-dessus de la saisie.
+  Widget _savedCard(RideStoryDto? story) {
+    final PdlColors c = context.pdl;
+    final PdlTypography t = context.pdlText;
+    return PdlCard(
+      key: keys.rideStory.saved,
+      flat: true,
+      padding: PdlCardPadding.tight,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text('rides.story.savedTitle'.tr(), style: t.sectionTitle),
+          const SizedBox(height: PdlSpacing.chipGap),
+          if (story == null)
+            Text('rides.story.savedEmptied'.tr(), style: t.body)
+          else ...<Widget>[
+            RideStoryTexts(story: story),
+            const SizedBox(height: PdlSpacing.chipGap),
+            Text(
+              (story.authorIsLeader
+                      ? 'rides.story.byLeader'
+                      : 'rides.story.byOrganizer')
+                  .tr(
+                    namedArgs: <String, String>{
+                      'name': story.author.displayName,
+                    },
+                  ),
+              style: t.sub.copyWith(color: c.textDimmed),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final PdlColors c = context.pdl;
@@ -301,19 +368,24 @@ class _RideStorySheetState extends ConsumerState<_RideStorySheet>
       },
       child: PdlSheet(
         title: '${'rides.story.title'.tr()} · ${groupLabel(widget.group.name)}',
+        headerAction: PdlButton(
+          key: keys.rideStory.cancel,
+          label: 'common.cancel'.tr(),
+          variant: PdlButtonVariant.text,
+          size: PdlButtonSize.sm,
+          enabled: !_saving,
+          onPressed: _leave,
+        ),
+        // La feuille ne se glisse pas : pas de poignée.
+        showHandle: false,
         body: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: PdlSpacing.section),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              if (current != null) ...<Widget>[
-                PdlCard(
-                  key: keys.rideStory.saved,
-                  flat: true,
-                  padding: PdlCardPadding.tight,
-                  child: RideStoryTexts(story: current),
-                ),
+              if (_reread) ...<Widget>[
+                KeyedSubtree(key: _savedAnchor, child: _savedCard(current)),
                 const SizedBox(height: PdlSpacing.cardTight),
               ],
               _field(
@@ -344,23 +416,26 @@ class _RideStorySheetState extends ConsumerState<_RideStorySheet>
               ),
               if (_error != null) ...<Widget>[
                 const SizedBox(height: PdlSpacing.cardTight),
-                PdlBanner(
-                  key: keys.rideStory.error,
-                  tone: _errorCode?.startsWith('RIDE_STORY_') ?? false
-                      ? PdlBannerTone.warn
-                      : PdlBannerTone.danger,
-                  message: _error!,
-                  action: _errorCode == 'RIDE_STORY_CONFLICT'
-                      ? PdlButton(
-                          key: keys.rideStory.showSaved,
-                          label: 'rides.story.showSaved'.tr(),
-                          variant: PdlButtonVariant.outline,
-                          size: PdlButtonSize.sm,
-                          wrapLabel: true,
-                          loading: _reading,
-                          onPressed: _showSaved,
-                        )
-                      : null,
+                KeyedSubtree(
+                  key: _errorAnchor,
+                  child: PdlBanner(
+                    key: keys.rideStory.error,
+                    tone: _errorCode?.startsWith('RIDE_STORY_') ?? false
+                        ? PdlBannerTone.warn
+                        : PdlBannerTone.danger,
+                    message: _error!,
+                    action: _errorCode == 'RIDE_STORY_CONFLICT'
+                        ? PdlButton(
+                            key: keys.rideStory.showSaved,
+                            label: 'rides.story.showSaved'.tr(),
+                            variant: PdlButtonVariant.outline,
+                            size: PdlButtonSize.sm,
+                            wrapLabel: true,
+                            loading: _reading,
+                            onPressed: _showSaved,
+                          )
+                        : null,
+                  ),
                 ),
               ],
             ],
@@ -379,7 +454,7 @@ class _RideStorySheetState extends ConsumerState<_RideStorySheet>
               key: keys.rideStory.save,
               label: 'rides.editor.save'.tr(),
               loading: _saving,
-              enabled: !_tooLong && !_nothing,
+              enabled: _canSave,
               fullWidth: true,
               onPressed: _save,
             ),
