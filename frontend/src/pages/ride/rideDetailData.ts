@@ -1,6 +1,6 @@
 import { LIST_REQUEST } from '@/lib/listQuery'
 import { useMemo } from 'react'
-import type { QueryClient } from '@tanstack/react-query'
+import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { prefetchEntityTeam, useEntityTeam } from '@/lib/entityTeam'
 import {
   useGetRide,
@@ -10,6 +10,9 @@ import {
   prefetchGetRideWeatherQuery,
   getGetRideWeatherQueryKey,
   prefetchGetRideParticipantsQuery,
+  useGetRideStories,
+  getGetRideStoriesQueryKey,
+  prefetchGetRideStoriesQuery,
 } from '@/api/endpoints/rides/rides'
 import {
   listRideComments,
@@ -27,7 +30,7 @@ import { ownLeg, soloGroup } from '@/utils/soloGroup'
 import { useRoutesBulk } from '@/hooks/useRoutesBulk'
 import { prefetchMemberComments, prefetchRoutesBulkChunked } from '@/config/prefetchHelpers'
 import { useAuthStore } from '@/store/authStore'
-import type { RideDto, RideGroupDto, RouteDetailDto } from '@/api/dto'
+import { Status, type RideDto, type RideGroupDto, type RouteDetailDto } from '@/api/dto'
 import type { RouteParams } from '@/config/routes.types'
 import { underFormerTeamSlug } from '@/config/guardTeam'
 import { paths } from '@/config/paths'
@@ -94,6 +97,45 @@ export const allGroupsPath = (teamSlug: string, rideSlug: string) =>
  * says « unavailable, retry » in place, and a failing forecast must not shout over the ride.
  */
 export const WEATHER_REQUEST = { skipErrorToast: true } as const
+
+/** No toast: the section says it failed in place, and offers to read again. */
+export const STORIES_REQUEST = { skipErrorToast: true } as const
+
+/**
+ * Whether what was written after the ride may be shown (docs/LEDGER_*.md API-347): to who may see
+ * the names, on a published ride. No clock here: what the server rendered must hydrate as it is.
+ */
+export function showsStories(ride: RideDto | undefined): boolean {
+  return !!ride?.permissions.canSeeParticipants && ride.status === Status.PUBLISHED
+}
+
+/**
+ * Whether it is asked for: once a group has left too — the backend refuses everyone else. For the
+ * fetch and the prefetch only.
+ */
+export function readsStories(ride: RideDto | undefined, now: number): boolean {
+  return showsStories(ride) && (ride?.groups ?? []).some((g) => Date.parse(g.startAt) < now)
+}
+
+/**
+ * The ride page's own read, apart from {@link useRideDetailData}: the fullscreen maps share that one
+ * and show no text. What is already cached (the server's render) stays live even where the reader's
+ * clock, running behind, says no group has left.
+ */
+export function useRideStories(teamSlug?: string, rideSlug?: string, ride?: RideDto) {
+  const queryClient = useQueryClient()
+  const cached =
+    queryClient.getQueryData(getGetRideStoriesQueryKey(teamSlug!, rideSlug!)) !== undefined
+  return useGetRideStories(teamSlug!, rideSlug!, {
+    query: {
+      enabled:
+        !!teamSlug &&
+        !!rideSlug &&
+        (readsStories(ride, Date.now()) || (cached && showsStories(ride))),
+    },
+    request: STORIES_REQUEST,
+  })
+}
 
 /**
  * After the ride changes (time, groups, route, status), its forecast reads different passages:
@@ -205,6 +247,9 @@ export async function prefetchRideDetail(
       ride?.permissions.canComment
     ),
     prefetchRoutesBulkChunked(queryClient, teamSlug, rideRouteSlugs(ride)),
+    readsStories(ride, Date.now())
+      ? prefetchGetRideStoriesQuery(queryClient, teamSlug, rideSlug, { request: STORIES_REQUEST })
+      : Promise.resolve(queryClient),
     useAuthStore.getState().isAuthenticated
       ? prefetchGetAvailableServicesQuery(queryClient)
       : Promise.resolve(queryClient),

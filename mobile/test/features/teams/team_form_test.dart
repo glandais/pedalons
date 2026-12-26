@@ -123,6 +123,7 @@ void main() {
       expect(request.enableMemberDirectory, isFalse);
       expect(request.enableGroupCapacity, isTrue);
       expect(request.enableGroupLeader, isTrue);
+      expect(request.enableRideStories, isTrue);
       expect(request.postsAsTeamByDefault, isTrue);
     });
 
@@ -137,6 +138,14 @@ void main() {
 
       expect(request.enableGroupCapacity, isFalse);
       expect(request.enableGroupLeader, isFalse);
+    });
+
+    test('raconter la sortie se coupe et part', () {
+      final TeamRequest request = initial()
+          .copyWith(name: 'Club', enableRideStories: false)
+          .toRequest();
+
+      expect(request.enableRideStories, isFalse);
     });
 
     test('la position part en point GeoJSON [longitude, latitude]', () {

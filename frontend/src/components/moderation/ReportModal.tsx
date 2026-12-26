@@ -26,6 +26,8 @@ interface ReportModalProps {
   notificationId?: string
   /** The pending request to join a report of its author quotes; administrators only (API-341). */
   joinRequestId?: string
+  /** The group whose text, written after a ride, a report of its author quotes (API-347). */
+  rideGroupId?: string
   /** Called once the report is accepted, after the lists have been told to refetch. */
   onReported?: () => void
 }
@@ -45,6 +47,7 @@ export function ReportModal({
   targetId,
   notificationId,
   joinRequestId,
+  rideGroupId,
   onReported,
 }: ReportModalProps) {
   const { t } = useTranslation()
@@ -71,6 +74,7 @@ export function ReportModal({
           targetId,
           notificationId,
           joinRequestId,
+          rideGroupId,
           reason,
           message: trimmed ? trimmed : undefined,
         },
@@ -101,7 +105,9 @@ export function ReportModal({
       title={
         joinRequestId
           ? t('teams.joinRequests.report')
-          : t(`moderation.report.title.${targetType satisfies ReportTargetType}`)
+          : rideGroupId
+            ? t('rides.story.report')
+            : t(`moderation.report.title.${targetType satisfies ReportTargetType}`)
       }
       centered
     >

@@ -63,6 +63,13 @@ public enum ErrorCode {
    */
   RIDE_MESSAGE_RATE_LIMITED,
   /**
+   * The ride takes no after-ride text: the group has not left, the ride is not published, or the
+   * team turned the feature off — HTTP 409 (API-347).
+   */
+  RIDE_STORY_CLOSED,
+  /** Someone saved the group's after-ride text in the meantime — HTTP 409 (API-347). */
+  RIDE_STORY_CONFLICT,
+  /**
    * An update carried an {@code expectedVersion} that is no longer the ride's: someone saved it in
    * between (or it was published on schedule) — HTTP 409, nothing changed (docs/LEDGER_*.md WEB-253).
    */

@@ -15,6 +15,9 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog'
  * `release()` lets the next navigation through without asking: call it right before the
  * navigation that follows a save, or one that keeps the form (a slug change).
  *
+ * `passes` names navigations that keep the form, whoever starts them (the ride page's replaced
+ * address while « Après la sortie » is being written).
+ *
  * `beforeLeave` holds questions the page asks once leaving is decided (docs/LEDGER_*.md WEB-260: the
  * ride sheet's « Garder ce parcours ? » before its draft exists): a navigation is held when the page
  * has unsaved work *or* questions are `pending()`; after « Quitter » — or at once when only the
@@ -24,15 +27,20 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog'
  * Needs a data router (`createBrowserRouter`): use it in a page, never in a component a test mounts
  * without one.
  */
-export function useLeaveGuard(isDirty: () => boolean, options?: { beforeLeave?: LeaveQuestions }) {
+export function useLeaveGuard(
+  isDirty: () => boolean,
+  options?: { beforeLeave?: LeaveQuestions; passes?: BlockerFunction }
+) {
   const { t } = useTranslation()
   const dirtyProbe = useRef(isDirty)
   useEffect(() => {
     dirtyProbe.current = isDirty
   }, [isDirty])
   const beforeLeave = useRef(options?.beforeLeave)
+  const passes = useRef(options?.passes)
   useEffect(() => {
     beforeLeave.current = options?.beforeLeave
+    passes.current = options?.passes
   })
   // Why the last navigation was held: unsaved work asks « Quitter ? » first, questions alone do not
   const [heldByDirty, setHeldByDirty] = useState(false)
@@ -48,7 +56,9 @@ export function useLeaveGuard(isDirty: () => boolean, options?: { beforeLeave?: 
     ownPage.current = location.pathname + location.search
   }, [location.pathname, location.search])
 
-  const shouldBlock = useCallback<BlockerFunction>(({ currentLocation, nextLocation }) => {
+  const shouldBlock = useCallback<BlockerFunction>((args) => {
+    const { currentLocation, nextLocation } = args
+    if (passes.current?.(args)) return false
     if (currentLocation.pathname + currentLocation.search !== ownPage.current) return false
     if (released.current) {
       released.current = false

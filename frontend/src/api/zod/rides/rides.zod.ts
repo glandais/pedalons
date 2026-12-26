@@ -4168,6 +4168,68 @@ export const LeaveGroupParams = zod.object({
 export const LeaveGroupResponse = zod.void()
 
 /**
+ * Writes the whole after-ride text of one group, once it has left; both fields empty removes it. Organizers, or the group's capitaine while a member of the team.
+ * @summary Tell how a group's ride went
+ */
+export const SaveRideStoryParams = zod.object({
+  groupId: zod.string().describe('Group ID (TSID)'),
+  rideSlug: zod.string().describe('Ride URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const saveRideStoryBodyTurnoutMax = 120
+
+export const saveRideStoryBodyTextMax = 2000
+
+export const SaveRideStoryBody = zod
+  .object({
+    turnout: zod
+      .string()
+      .max(saveRideStoryBodyTurnoutMax)
+      .optional()
+      .describe('Who came, in words, up to 120 characters'),
+    text: zod
+      .string()
+      .max(saveRideStoryBodyTextMax)
+      .optional()
+      .describe('How the ride went, plain text, up to 2000 characters'),
+    expectedVersion: zod
+      .int()
+      .optional()
+      .describe(
+        'The version of the text being replaced; omitted when none was seen. A mismatch is a 409 RIDE_STORY_CONFLICT.'
+      ),
+  })
+  .describe('The whole text of one group: a field left out is emptied, both empty removes the text')
+
+export const SaveRideStoryResponse = zod
+  .object({
+    groupId: zod.string().describe('Group ID (TSID)'),
+    canEdit: zod.boolean().describe("Whether the caller may write this group's text"),
+    story: zod
+      .object({
+        turnout: zod.string().optional().describe('Free text, never a number to add up'),
+        text: zod.string().optional().describe('Plain text about the ride, no markdown'),
+        author: zod
+          .object({
+            id: zod.string().describe('User ID (TSID)'),
+            displayName: zod.string().describe('User display name'),
+            avatarUrl: zod.string().optional().describe('User avatar URL'),
+          })
+          .describe('The last person who wrote'),
+        authorIsLeader: zod
+          .boolean()
+          .describe("Whether they were the group's capitaine when they wrote"),
+        canReport: zod.boolean().describe('Whether the caller may report this text'),
+        updatedAt: zod.iso.datetime({ offset: true }),
+        version: zod.int().describe('To send back as expectedVersion'),
+      })
+      .optional()
+      .describe('The text; null when nothing is written'),
+  })
+  .describe("One group's place in what was written after a ride")
+
+/**
  * Moves the caller from their group of the ride to this one, in one transaction: on any refusal the registration stays where it was. The same checks as join for the group joined (full, already left, ride cancelled or not readable). Switching to the group already joined changes nothing (200). The organisers are told of the new group as of a join.
  * @summary Switch ride group
  */
@@ -6434,6 +6496,52 @@ export const ChangeRideStatusResponse = zod
       ),
   })
   .describe('Ride summary data')
+
+/**
+ * Who came and how it went, per group that has left. Team members and platform administrators only; never open to an application or a device.
+ * @summary What was written after a ride
+ */
+export const GetRideStoriesParams = zod.object({
+  rideSlug: zod.string().describe('Ride URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const GetRideStoriesResponse = zod
+  .object({
+    groups: zod
+      .array(
+        zod
+          .object({
+            groupId: zod.string().describe('Group ID (TSID)'),
+            canEdit: zod.boolean().describe("Whether the caller may write this group's text"),
+            story: zod
+              .object({
+                turnout: zod.string().optional().describe('Free text, never a number to add up'),
+                text: zod.string().optional().describe('Plain text about the ride, no markdown'),
+                author: zod
+                  .object({
+                    id: zod.string().describe('User ID (TSID)'),
+                    displayName: zod.string().describe('User display name'),
+                    avatarUrl: zod.string().optional().describe('User avatar URL'),
+                  })
+                  .describe('The last person who wrote'),
+                authorIsLeader: zod
+                  .boolean()
+                  .describe("Whether they were the group's capitaine when they wrote"),
+                canReport: zod.boolean().describe('Whether the caller may report this text'),
+                updatedAt: zod.iso.datetime({ offset: true }),
+                version: zod.int().describe('To send back as expectedVersion'),
+              })
+              .optional()
+              .describe('The text; null when nothing is written'),
+          })
+          .describe("One group's place in what was written after a ride")
+      )
+      .describe(
+        "The groups that have left and have a text the caller may read, or that the caller may write; in the ride's order. Empty when the team turned the feature off or the ride is not published."
+      ),
+  })
+  .describe('What was written after a ride, per group')
 
 /**
  * Restore a soft-deleted ride. Requires organizer permissions.

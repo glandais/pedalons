@@ -52,6 +52,7 @@ import fr.pedalons.repository.platform.DomainAliasRepository;
 import fr.pedalons.repository.platform.DomainRepository;
 import fr.pedalons.repository.post.PostRepository;
 import fr.pedalons.repository.ride.RideGroupRepository;
+import fr.pedalons.repository.ride.RideGroupStoryRepository;
 import fr.pedalons.repository.ride.RideParticipationRepository;
 import fr.pedalons.repository.ride.RideRepository;
 import fr.pedalons.repository.ridetemplate.RideTemplateGroupRepository;
@@ -112,6 +113,7 @@ public class TestDataService {
 
   @Inject RideRepository rideRepository;
   @Inject RideGroupRepository rideGroupRepository;
+  @Inject RideGroupStoryRepository rideGroupStoryRepository;
   @Inject RideParticipationRepository participationRepository;
   @Inject RouteRepository routeRepository;
   @Inject DomainRepository domainRepository;
@@ -583,6 +585,23 @@ public class TestDataService {
     group.setMaxParticipants(maxParticipants);
     rideGroupRepository.persistAndFlush(group);
     return group;
+  }
+
+  /** An after-ride text, written first by {@code creator} and last by {@code lastEditor}. */
+  @Transactional
+  public void createRideStory(
+      RideGroup group,
+      User creator,
+      User lastEditor,
+      @Nullable String turnout,
+      @Nullable String text) {
+    RideGroupStory story =
+        new RideGroupStory(
+            userRepository.findById(creator.getId()), rideGroupRepository.findById(group.getId()));
+    story.setLastEditor(userRepository.findById(lastEditor.getId()));
+    story.setTurnout(turnout);
+    story.setText(text);
+    rideGroupStoryRepository.persistAndFlush(story);
   }
 
   @Transactional

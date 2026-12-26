@@ -82,6 +82,16 @@ export function TeamFeatureFields({ form, disabled }: TeamFeatureFieldsProps) {
         data-testid="team-enable-group-leader"
       />
 
+      {/* What captains and organizers write once a group has left; off hides the texts, which are
+          kept (docs/LEDGER_*.md API-347). */}
+      <Checkbox
+        label={t('teams.create.form.enableRideStories.label')}
+        description={t('teams.create.form.enableRideStories.hint')}
+        {...form.getInputProps('enableRideStories', { type: 'checkbox' })}
+        disabled={disabled || !form.values.enableRides}
+        data-testid="team-enable-ride-stories"
+      />
+
       {/* Where a new post's « on behalf of the team » box starts; each post keeps its own value
           (docs/LEDGER_*.md API-6). On unless the team chooses to show its authors. */}
       <Checkbox

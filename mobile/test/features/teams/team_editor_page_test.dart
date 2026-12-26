@@ -417,6 +417,35 @@ void main() {
     expect(sent.enableGroupLeader, isFalse);
   });
 
+  testWidgets('raconter la sortie : allumé au départ, éteint à la demande', (
+    WidgetTester tester,
+  ) async {
+    await open(tester);
+
+    expect(switchOf(tester, keys.teamEditor.enableRideStories).value, isTrue);
+    await tester.ensureVisible(find.byKey(keys.teamEditor.enableRideStories));
+    await tester.tap(find.byKey(keys.teamEditor.enableRideStories));
+    await tester.pump();
+    await tester.enterText(find.byKey(keys.teamEditor.nameField), 'Club');
+    await save(tester);
+
+    expect(teams.created.single.enableRideStories, isFalse);
+  });
+
+  testWidgets('sans les sorties, raconter la sortie est grisé', (
+    WidgetTester tester,
+  ) async {
+    await open(tester);
+
+    await tester.tap(find.byKey(keys.teamEditor.enableRides));
+    await tester.pump();
+
+    expect(
+      switchOf(tester, keys.teamEditor.enableRideStories).onChanged,
+      isNull,
+    );
+  });
+
   testWidgets('sans publications, la signature par défaut est grisée, et '
       'les autres interrupteurs partent', (WidgetTester tester) async {
     await open(tester);

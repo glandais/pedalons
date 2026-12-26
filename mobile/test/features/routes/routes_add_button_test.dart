@@ -255,6 +255,7 @@ TeamDetailDto _team({bool planner = true, bool quotaSpent = false}) =>
       enableMemberDirectory: false,
       enableGroupCapacity: true,
       enableGroupLeader: true,
+      enableRideStories: true,
       postsAsTeamByDefault: true,
       enableRoutePlanner: planner,
       memberCount: 40,

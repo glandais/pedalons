@@ -60,6 +60,10 @@ enum ErrorCode {
   rideMessageNoRecipient('RIDE_MESSAGE_NO_RECIPIENT'),
   @JsonValue('RIDE_MESSAGE_RATE_LIMITED')
   rideMessageRateLimited('RIDE_MESSAGE_RATE_LIMITED'),
+  @JsonValue('RIDE_STORY_CLOSED')
+  rideStoryClosed('RIDE_STORY_CLOSED'),
+  @JsonValue('RIDE_STORY_CONFLICT')
+  rideStoryConflict('RIDE_STORY_CONFLICT'),
   @JsonValue('RIDE_VERSION_CONFLICT')
   rideVersionConflict('RIDE_VERSION_CONFLICT'),
   @JsonValue('TRIP_VERSION_CONFLICT')

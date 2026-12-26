@@ -6,6 +6,7 @@ Each person has one role per team: Member, Organizer or Administrator (shown as 
 
 - Comment, sign up for rides and trips, publish an ad.
 - See the list of members, if the team has opened its directory.
+- As the captain of a ride group, [tell how the ride went](/help/edit-or-cancel-a-ride) for that group, after it has left.
 
 ### Organizer
 

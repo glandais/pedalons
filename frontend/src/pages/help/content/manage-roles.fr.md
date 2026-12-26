@@ -6,6 +6,7 @@ Chaque personne a un seul rôle par équipe : Membre, Organisateur ou Administra
 
 - Commenter, s'inscrire aux sorties et aux voyages, publier une annonce.
 - Voir la liste des membres, si l'équipe a ouvert le trombinoscope.
+- En tant que capitaine d'un groupe d'une sortie, [raconter la sortie](/aide/modifier-ou-annuler-une-sortie) pour ce groupe, après son départ.
 
 ### Organisateur
 

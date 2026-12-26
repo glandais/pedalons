@@ -448,7 +448,9 @@
       "useLocationTitle": "Utiliser ce lieu comme localisation ?",
       "useLocationMessage": "Le lieu de départ « {place} » n'est pas à la localisation de l'équipe. Voulez-vous la déplacer là ?",
       "useLocationKeep": "Garder la localisation",
-      "useLocationConfirm": "Utiliser ce lieu"
+      "useLocationConfirm": "Utiliser ce lieu",
+      "enableRideStories": "Raconter la sortie",
+      "enableRideStoriesHint": "Après la sortie, les capitaines et l'organisation indiquent combien de personnes étaient là et comment elle s'est passée. Désactivé, les textes déjà écrits sont conservés."
     },
     "about": "À propos",
     "tabs": {
@@ -1338,6 +1340,33 @@
       },
       "rateLimited": "Trop de messages envoyés pour le moment. Réessayez plus tard.",
       "rateLimitedIn": "Trop de messages envoyés. Réessayez dans {delay}."
+    },
+    "story": {
+      "title": "Après la sortie",
+      "signups": {
+        "zero": "{} inscription",
+        "one": "{} inscription",
+        "other": "{} inscriptions"
+      },
+      "turnout": "Personnes présentes",
+      "turnoutHint": {
+        "zero": "Personne n'avait rejoint le groupe. Comptez les personnes venues sans le rejoindre.",
+        "one": "Une personne avait rejoint le groupe. Comptez aussi celles qui sont venues sans le rejoindre.",
+        "other": "{} personnes avaient rejoint le groupe. Comptez aussi celles qui sont venues sans le rejoindre."
+      },
+      "text": "Comment s'est passée la sortie ?",
+      "textHint": "Visible par les membres de l'équipe.",
+      "optional": "Les deux champs sont facultatifs et restent modifiables.",
+      "add": "Raconter la sortie",
+      "edit": "Modifier",
+      "byLeader": "{name}, capitaine",
+      "byOrganizer": "{name}, organisation",
+      "saved": "Texte enregistré.",
+      "showSaved": "Voir le texte enregistré",
+      "loadError": "Impossible d'afficher ce qui a été écrit après la sortie.",
+      "report": "Signaler ce texte",
+      "savedTitle": "Texte enregistré",
+      "savedEmptied": "Le texte enregistré a été vidé entre-temps."
     }
   },
   "posts": {
@@ -2969,7 +2998,9 @@
       "ROUTE_IN_USE": "Ce parcours sert encore à des sorties ou des voyages : il ne peut pas être supprimé définitivement.",
       "RIDE_MESSAGE_CLOSED": "On ne peut pas écrire aux personnes inscrites : la sortie n'est pas publiée, ou le départ est passé.",
       "RIDE_MESSAGE_NO_RECIPIENT": "Aucune autre personne inscrite pour le moment.",
-      "RIDE_MESSAGE_RATE_LIMITED": "Trop de messages envoyés pour le moment. Réessayez plus tard."
+      "RIDE_MESSAGE_RATE_LIMITED": "Trop de messages envoyés pour le moment. Réessayez plus tard.",
+      "RIDE_STORY_CLOSED": "On ne peut pas raconter cette sortie : elle n'est pas partie, elle est annulée, ou l'équipe a coupé cette fonction.",
+      "RIDE_STORY_CONFLICT": "Une autre personne a enregistré un texte entre-temps. Votre saisie est conservée ici."
     },
     "outdated": {
       "title": "Mise à jour requise",

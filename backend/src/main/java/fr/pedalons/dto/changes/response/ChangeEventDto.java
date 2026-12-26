@@ -38,7 +38,8 @@ public record ChangeEventDto(
     @Schema(
             description =
                 "What happened: CREATED, EDITED, STATUS, TRACK, ELEVATION_HD, DELETED, RESTORED,"
-                    + " WEATHER, THUMBNAIL. Unknown values must be ignored.",
+                    + " WEATHER, THUMBNAIL, STORY (a text written after a ride, since 23.5.0)."
+                    + " Unknown values must be ignored.",
             required = true)
         List<String> natures,
     @Nullable

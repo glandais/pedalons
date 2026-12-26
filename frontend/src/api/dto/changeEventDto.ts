@@ -12,7 +12,7 @@ export interface ChangeEventDto {
   slug?: string
   /** API identifier of the object: the TSID for a route, ride or trip, the public UUID for a GPX preview */
   id: string
-  /** What happened: CREATED, EDITED, STATUS, TRACK, ELEVATION_HD, DELETED, RESTORED, WEATHER, THUMBNAIL. Unknown values must be ignored. */
+  /** What happened: CREATED, EDITED, STATUS, TRACK, ELEVATION_HD, DELETED, RESTORED, WEATHER, THUMBNAIL, STORY (a text written after a ride, since 23.5.0). Unknown values must be ignored. */
   natures: string[]
   /** The object's slug before this change, when the change gave it a new one (always with EDITED): a page open under the old address reads it again there, the server resolving the old slug */
   previousSlug?: string

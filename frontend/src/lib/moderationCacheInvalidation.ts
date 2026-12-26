@@ -23,6 +23,8 @@ const MODERATED_LIST_KEYS: readonly RegExp[] = [
   /^\/api\/teams\/[^/]+\/(publications|classifieds|routes|calendar\/events)(\/count|\/bounds)?$/,
   // A team dashboard: its sections are short pages of those same lists, plus the open-report tile.
   /^\/api\/teams\/[^/]+\/dashboard$/,
+  // What was written after a ride: a blocked person's text is left out of it (API-347).
+  /^\/api\/teams\/[^/]+\/rides\/[^/]+\/stories$/,
   // Every comment thread (top-level pages and expanded replies share this prefix).
   /^\/api\/teams\/[^/]+\/(rides|posts|trips|routes)\/[^/]+\/comments$/,
 ]

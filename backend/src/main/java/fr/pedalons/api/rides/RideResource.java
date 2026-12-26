@@ -12,12 +12,14 @@ import fr.pedalons.dto.weather.response.RideWeatherDto;
 import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.calendar.PublicationIcsService;
 import fr.pedalons.service.ride.RideService;
+import fr.pedalons.service.ride.RideStoryService;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.EntityTag;
@@ -43,6 +45,7 @@ public class RideResource {
 
   @Inject RideService rideService;
   @Inject PublicationIcsService publicationIcsService;
+  @Inject RideStoryService rideStoryService;
 
   @POST
   @RequiresScope(OAuthScope.CONTENT)
@@ -403,6 +406,90 @@ public class RideResource {
       @Parameter(description = "Ride URL slug") @PathParam("rideSlug") String rideSlug,
       @Valid RideMessageRequest request) {
     return Response.ok(rideService.sendMessage(teamSlug, rideSlug, request)).build();
+  }
+
+  // ── After the ride (docs/LEDGER_*.md API-347) ─────────────────────────────────────────────
+
+  @GET
+  @MemberSessionOnly
+  @Path("/{rideSlug}/stories")
+  @Operation(
+      operationId = "getRideStories",
+      summary = "What was written after a ride",
+      description =
+          "Who came and how it went, per group that has left. Team members and platform"
+              + " administrators only; never open to an application or a device.")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "The groups' texts",
+        content = @Content(schema = @Schema(implementation = RideStoriesResponse.class))),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description = "Not a member of the team",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "Team or ride not found",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  @RolesAllowed("user")
+  public Response getStories(
+      @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
+      @Parameter(description = "Ride URL slug") @PathParam("rideSlug") String rideSlug) {
+    return Response.ok(rideStoryService.list(teamSlug, rideSlug))
+        .header(HttpHeaders.CACHE_CONTROL, "private, no-store")
+        .build();
+  }
+
+  @PUT
+  @MemberSessionOnly
+  @Path("/{rideSlug}/groups/{groupId}/story")
+  @Operation(
+      operationId = "saveRideStory",
+      summary = "Tell how a group's ride went",
+      description =
+          "Writes the whole after-ride text of one group, once it has left; both fields empty"
+              + " removes it. Organizers, or the group's capitaine while a member of the team.")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "Text saved",
+        content = @Content(schema = @Schema(implementation = RideGroupStoryDto.class))),
+    @APIResponse(
+        responseCode = "400",
+        description = "Too long, or CONTENT_REJECTED",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description = "Neither an organizer nor the group's capitaine",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "Team or ride not found, or the group is not one of this ride",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "409",
+        description = "RIDE_STORY_CLOSED or RIDE_STORY_CONFLICT",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  @RolesAllowed("user")
+  public Response saveStory(
+      @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
+      @Parameter(description = "Ride URL slug") @PathParam("rideSlug") String rideSlug,
+      @Parameter(description = "Group ID (TSID)") @PathParam("groupId") String groupId,
+      @NotNull @Valid RideStoryRequest request) {
+    return Response.ok(
+            rideStoryService.save(teamSlug, rideSlug, TsidUtils.toLong(groupId), request))
+        .build();
   }
 
   // ── Status alone, and calendar file (docs/LEDGER_DONE.md WEB-33) ──────────────────────────

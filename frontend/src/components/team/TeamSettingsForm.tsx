@@ -20,6 +20,7 @@ import { paths } from '@/config/paths'
 import { useLeaveGuard } from '@/hooks/useLeaveGuard'
 import { zodFormValidator } from '@/lib/formUtils'
 import { invalidateTeamDashboard, invalidateTeamEventTimes } from '@/lib/teamDashboardCache'
+import { invalidateTeamRideStories } from '@/lib/rideStoryCache'
 import { ConfirmDialog } from '../common/ConfirmDialog'
 import { TeamSettingsActions } from './TeamSettingsActions'
 import { TimezoneChangePreview } from './TimezoneChangePreview'
@@ -51,6 +52,7 @@ const SUBJECT_FIELDS = {
     'enableMemberDirectory',
     'enableGroupCapacity',
     'enableGroupLeader',
+    'enableRideStories',
     'postsAsTeamByDefault',
   ],
 } as const satisfies Record<FormSubject, readonly (keyof TeamRequest)[]>
@@ -74,6 +76,7 @@ const SUBJECT_SCHEMAS = {
     enableMemberDirectory: true,
     enableGroupCapacity: true,
     enableGroupLeader: true,
+    enableRideStories: true,
     postsAsTeamByDefault: true,
   }),
 } as const satisfies Record<FormSubject, unknown>
@@ -147,6 +150,8 @@ export function TeamSettingsForm({ team, subject }: TeamSettingsFormProps) {
       invalidateTeamDashboard(queryClient, saved.slug)
       // The backend rewrote the instants of the team's place-less rendezvous.
       if ('timezone' in changes) invalidateTeamEventTimes(queryClient, saved.slug)
+      // Its texts written after a ride are hidden or back (API-347).
+      if ('enableRideStories' in changes) invalidateTeamRideStories(queryClient, saved.slug)
       // Every piece of its content went « Équipe » with it (decision D3): nothing cached of the
       // team's rides, routes, posts or trips still holds.
       if (changes.visibility === Visibility.TEAM) void queryClient.invalidateQueries()

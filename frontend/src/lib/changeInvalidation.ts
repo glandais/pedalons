@@ -7,7 +7,7 @@ import {
   getListPublicationsQueryKey,
 } from '@/api/endpoints/publications/publications'
 import { getGetEventsQueryKey, getGetTeamEventsQueryKey } from '@/api/endpoints/calendar/calendar'
-import { getGetRideWeatherQueryKey } from '@/api/endpoints/rides/rides'
+import { getGetRideStoriesQueryKey, getGetRideWeatherQueryKey } from '@/api/endpoints/rides/rides'
 import { getGetTeamDashboardQueryKey } from '@/api/endpoints/teams/teams'
 import { getGetTripWeatherQueryKey } from '@/api/endpoints/trips/trips'
 import { getListMyParticipationsQueryKey } from '@/api/endpoints/users/users'
@@ -28,6 +28,7 @@ const Nature = {
   RESTORED: 'RESTORED',
   WEATHER: 'WEATHER',
   THUMBNAIL: 'THUMBNAIL',
+  STORY: 'STORY',
 } as const
 type NatureName = (typeof Nature)[keyof typeof Nature]
 
@@ -135,7 +136,13 @@ function publicationTargets(
       )
     )
   }
-  const content = [...natures].some((n) => n !== Nature.WEATHER && n !== Nature.THUMBNAIL)
+  // A text written after a ride: its own read, nothing else of the ride moved (API-347).
+  if (natures.has(Nature.STORY) && kind === 'rides') {
+    targets.push(slug ? byKey(getGetRideStoriesQueryKey(team, slug)) : childrenOf(list, '/stories'))
+  }
+  const content = [...natures].some(
+    (n) => n !== Nature.WEATHER && n !== Nature.THUMBNAIL && n !== Nature.STORY
+  )
   if (content) {
     // The object with everything under it, every view of the team's publications, and the routes'
     // « Utilisé dans », which names the rides and trips with their date.
@@ -243,6 +250,7 @@ function targetsOfSlug(change: ChangeEventDto): Target[] | 'computed' {
  *   everything under them and the publications; for `EDITED`, `STATUS` or `THUMBNAIL`, only the
  *   details of the rides and trips and « Ma prochaine sortie », which embed the route.
  * - `RIDE` / `TRIP`, `WEATHER`: only the weather of the object.
+ * - `RIDE`, `STORY`: only what was written after the ride (`…/stories`).
  * - `RIDE` / `TRIP`, `THUMBNAIL`: the object's detail and what shows its thumbnail (publication
  *   lists, calendars, « Ma prochaine sortie », dashboard).
  * - `RIDE` / `TRIP`, anything else: the object with everything under it, the publications with

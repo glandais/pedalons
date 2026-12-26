@@ -1,9 +1,12 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { QueryClient } from '@tanstack/react-query'
+import { createElement, type ReactNode } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { renderHook } from '@testing-library/react'
 import type { RideDto, RideGroupDto, RideWeatherDto } from '@/api/dto'
 import {
   getGetRideParticipantsQueryKey,
   getGetRideQueryKey,
+  getGetRideStoriesQueryKey,
   getGetRideWeatherQueryKey,
 } from '@/api/endpoints/rides/rides'
 import { getGetTeamQueryKey } from '@/api/endpoints/teams/teams'
@@ -36,6 +39,9 @@ import {
   ownLeg,
   prefetchRideDetail,
   prefetchRideMap,
+  readsStories,
+  showsStories,
+  useRideStories,
   shownGroup,
   soloGroup,
 } from './rideDetailData'
@@ -80,6 +86,79 @@ describe('ownLeg: the leg the ride page unrolls (WEB-79)', () => {
     expect(ownLeg(ride([g('g1')]), weather([weatherLeg('g9')]))).toBeUndefined()
     expect(ownLeg(ride([g('g1'), g('g2')]), okWeather)).toBeUndefined()
     expect(ownLeg(ride([g('g1')]), undefined)).toBeUndefined()
+  })
+})
+
+describe('readsStories: what was written after the ride (API-347)', () => {
+  const now = Date.parse('2026-12-26T12:00:00Z')
+  const at = (id: string, startAt: string) => ({ ...g(id), startAt })
+  const LEFT = at('g1', '2026-12-26T08:00:00Z')
+  const TO_COME = at('g2', '2026-12-26T14:00:00Z')
+  const published = (groups: RideGroupDto[], permissions: object = MEMBER) =>
+    ({ ...ride(groups, permissions), status: 'PUBLISHED' }) as RideDto
+
+  it('is read once one group has left, by who may see the names', () => {
+    expect(readsStories(published([LEFT, TO_COME]), now)).toBe(true)
+    expect(readsStories(published([LEFT]), now)).toBe(true)
+  })
+
+  it('is never read by a visitor or a reader outside the team', () => {
+    expect(readsStories(published([LEFT], OUTSIDER), now)).toBe(false)
+  })
+
+  it('is not read before a group has left, nor without groups or a ride', () => {
+    expect(readsStories(published([TO_COME]), now)).toBe(false)
+    expect(readsStories(published([]), now)).toBe(false)
+    expect(readsStories(undefined, now)).toBe(false)
+  })
+
+  it.each(['CANCELLED', 'DRAFT'])('is not read on a %s ride', (status) => {
+    expect(readsStories({ ...published([LEFT]), status } as RideDto, now)).toBe(false)
+  })
+
+  it('is shown whatever the clock says: what was rendered hydrates as it is', () => {
+    expect(showsStories(published([TO_COME]))).toBe(true)
+    expect(showsStories(published([LEFT], OUTSIDER))).toBe(false)
+    expect(showsStories({ ...published([LEFT]), status: 'CANCELLED' } as RideDto)).toBe(false)
+  })
+
+  describe('useRideStories', () => {
+    const later = published([at('g1', '2999-01-01T08:00:00Z')])
+    const render = (queryClient: QueryClient, dto: RideDto) =>
+      renderHook(() => useRideStories('np', 'sortie', dto), {
+        wrapper: ({ children }: { children: ReactNode }) =>
+          createElement(QueryClientProvider, { client: queryClient }, children),
+      })
+
+    it('keeps the server’s read, and reads it again, on a clock running behind', () => {
+      requests.urls = []
+      const queryClient = new QueryClient()
+      queryClient.setQueryData(getGetRideStoriesQueryKey('np', 'sortie'), { groups: [] })
+      const { result } = render(queryClient, later)
+      expect(result.current.data).toEqual({ groups: [] })
+      expect(requests.urls.filter((u) => u.endsWith('/stories'))).toHaveLength(1)
+    })
+
+    it('asks nothing before a group has left, with nothing cached', () => {
+      requests.urls = []
+      render(new QueryClient(), later)
+      expect(requests.urls).toHaveLength(0)
+    })
+  })
+
+  it('is prefetched under the same rule', async () => {
+    const url = new URL('https://pedalons.fr/equipes/np/sorties/sortie')
+    requests.responses['/api/teams/np'] = { slug: 'np' }
+    for (const [dto, expected] of [
+      [published([LEFT], MEMBER), 1],
+      [published([LEFT], OUTSIDER), 0],
+      [{ ...published([LEFT], MEMBER), status: 'CANCELLED' }, 0],
+    ] as const) {
+      requests.urls = []
+      requests.responses['/api/teams/np/rides/sortie'] = dto
+      await prefetchRideDetail(new QueryClient(), 'np', 'sortie', url)
+      expect(requests.urls.filter((u) => u.endsWith('/stories'))).toHaveLength(expected)
+    }
   })
 })
 

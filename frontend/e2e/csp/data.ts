@@ -127,6 +127,7 @@ export const team = (member: boolean): TeamDetailDto => ({
   enableMemberDirectory: false,
   enableGroupCapacity: false,
   enableGroupLeader: false,
+  enableRideStories: false,
   postsAsTeamByDefault: false,
   joinable: true,
   memberCount: 3,

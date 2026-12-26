@@ -28,6 +28,7 @@ export function teamToRequest(team: TeamDetailDto): FullRequest {
     defaultEndPlaceId: team.defaultEndPlace?.id,
     enableGroupCapacity: team.enableGroupCapacity,
     enableGroupLeader: team.enableGroupLeader,
+    enableRideStories: team.enableRideStories,
   }
 }
 

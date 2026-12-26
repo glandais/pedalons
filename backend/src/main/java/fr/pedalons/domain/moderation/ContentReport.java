@@ -84,7 +84,7 @@ public class ContentReport {
   private @Nullable String message;
 
   /** The reported text as it was, so the moderator reads what was reported even if it changed. */
-  @Column(name = "excerpt", length = 1000)
+  @Column(name = "excerpt", length = 3000)
   private @Nullable String excerpt;
 
   /**

@@ -44,7 +44,26 @@ public record ReportRequest(
                     + " user (not a member). Team administrators only; the report, which quotes the"
                     + " request's message, is seen by them alone. Not with notificationId. Since"
                     + " 23.4.0")
-        String joinRequestId) {
+        String joinRequestId,
+    @Nullable
+        @Schema(
+            description =
+                "For a MEMBER report only: ID of a ride group whose after-ride text that user wrote"
+                    + " last, of the same team. The moderators then read the text. Not with"
+                    + " notificationId nor joinRequestId. Since 23.5.0")
+        String rideGroupId) {
+
+  /** A report that quotes no after-ride text. */
+  public ReportRequest(
+      String teamSlug,
+      ReportTargetType targetType,
+      String targetId,
+      ReportReason reason,
+      @Nullable String message,
+      @Nullable String notificationId,
+      @Nullable String joinRequestId) {
+    this(teamSlug, targetType, targetId, reason, message, notificationId, joinRequestId, null);
+  }
 
   /** A report that quotes no message. */
   public ReportRequest(
@@ -53,7 +72,7 @@ public record ReportRequest(
       String targetId,
       ReportReason reason,
       @Nullable String message) {
-    this(teamSlug, targetType, targetId, reason, message, null, null);
+    this(teamSlug, targetType, targetId, reason, message, null, null, null);
   }
 
   /** A report that quotes at most a message of a ride. */
@@ -64,6 +83,6 @@ public record ReportRequest(
       ReportReason reason,
       @Nullable String message,
       @Nullable String notificationId) {
-    this(teamSlug, targetType, targetId, reason, message, notificationId, null);
+    this(teamSlug, targetType, targetId, reason, message, notificationId, null, null);
   }
 }

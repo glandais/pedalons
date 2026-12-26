@@ -48,6 +48,8 @@ export interface TeamDetailDto {
   enableGroupCapacity: boolean
   /** Whether a ride group may have a capitaine. Clients hide the capitaine picker when false; RideGroupDto.leader is then null. Only the team's administrators change it (PUT /teams/{slug}). */
   enableGroupLeader: boolean
+  /** Whether captains and organizers may tell, after a ride, who came and how it went. Clients hide the after-ride section when false. Since 23.5.0 */
+  enableRideStories: boolean
   /** Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box. */
   postsAsTeamByDefault: boolean
   /**

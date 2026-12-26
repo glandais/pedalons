@@ -113,6 +113,7 @@ TeamDetailDto _team({String? role, bool enableTrips = true}) => TeamDetailDto(
   enableMemberDirectory: false,
   enableGroupCapacity: true,
   enableGroupLeader: true,
+  enableRideStories: true,
   postsAsTeamByDefault: true,
   enableRoutePlanner: false,
   memberCount: 40,

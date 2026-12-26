@@ -1,7 +1,15 @@
 import type { TraceLegendContent } from '@/lib/traceLegend'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import {
+  createMemoryRouter,
+  MemoryRouter,
+  Route,
+  RouterProvider,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { stubOnScreen } from '@/test/onScreen'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -30,6 +38,8 @@ const state = vi.hoisted(() => ({
   weather: undefined as unknown,
   join: (() => {}) as (groupId: string) => void,
   switchTo: (() => {}) as (groupId: string) => void,
+  stories: undefined as unknown,
+  rideError: null as unknown,
   map: {} as Record<string, unknown>,
   mapProps: {} as Record<string, unknown>,
   routes: new Map<string, unknown>(),
@@ -41,13 +51,20 @@ vi.mock('./rideDetailData', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./rideDetailData')>()
   return {
     ...actual,
+    useRideStories: () => ({ data: state.stories, isError: false, refetch: () => {} }),
     useRideDetailData: () => {
       const ride = state.ride as RideDto
       const weather = state.weather as RideWeatherDto | undefined
       const solo = actual.soloGroup(ride)
       return {
         team: { data: state.team, isLoading: false },
-        ride: { data: ride, isLoading: false, error: null, refetch: () => {} },
+        ride: {
+          data: ride,
+          isLoading: false,
+          isError: !!state.rideError,
+          error: state.rideError,
+          refetch: () => {},
+        },
         weather: { data: weather, isLoading: false, isFetching: false, refetch: () => {} },
         routes: { data: undefined },
         routesBySlug: state.routes,
@@ -295,6 +312,8 @@ const BOUCLE = { slug: 'boucle', tracks: [], waypoints: [] }
 beforeEach(() => {
   state.routes = new Map([['boucle', BOUCLE]])
   state.isAuthenticated = true
+  state.stories = undefined
+  state.rideError = null
   state.leave = vi.fn()
   state.switchTo = vi.fn()
 })
@@ -2201,5 +2220,123 @@ describe('RideDetailPage, the weather of a draft (WEB-371)', () => {
     state.ride = ride({ status: Status.DRAFT })
     renderPage()
     expect(screen.queryByTestId('draft-weather')).toBeNull()
+  })
+})
+
+describe('RideDetailPage — « Après la sortie » (API-347)', () => {
+  const story = (groupId: string, text: string) => ({
+    groupId,
+    canEdit: false,
+    story: {
+      text,
+      author: { id: 'u2', displayName: 'Camille Martin' },
+      authorIsLeader: true,
+      canReport: false,
+      updatedAt: '2026-10-09T08:00:00Z',
+      version: 0,
+    },
+  })
+  const two = [group(), group({ id: 'g2', name: 'Tranquille' })]
+
+  beforeEach(() => {
+    state.team = member
+    state.weather = undefined
+    state.ride = ride({ groups: two, dateTime: '2020-10-08T06:40:00Z' })
+    ;(state.ride as RideDto).groups.forEach((g) => (g.startAt = '2020-10-08T06:40:00Z'))
+    state.stories = { groups: [story('g1', 'Vent de face'), story('g2', 'Tranquille au retour')] }
+  })
+  afterEach(cleanup)
+
+  const cards = () => screen.queryAllByTestId('ride-story')
+
+  it('shows one card per group on « Tous »', () => {
+    renderPage(ALL)
+    expect(cards().map((c) => c.dataset.group)).toEqual(['g1', 'g2'])
+  })
+
+  it('shows the chosen group’s card alone', () => {
+    renderPage(groupUrl('g2'))
+    expect(cards().map((c) => c.dataset.group)).toEqual(['g2'])
+  })
+
+  it('shows nothing of what was cached once the ride is cancelled', () => {
+    state.ride = ride({ groups: two, status: Status.CANCELLED })
+    renderPage(ALL)
+    expect(cards()).toHaveLength(0)
+    expect(screen.queryByRole('heading', { name: 'Après la sortie' })).toBeNull()
+  })
+})
+
+// The dialog guards its text with `useLeaveGuard`: a data router, as the site has.
+describe('RideDetailPage — the text being written outlives the page’s states (API-347)', () => {
+  const RIDE_URL = paths.ride('np', 'sortie')
+
+  beforeEach(() => {
+    state.team = member
+    state.weather = undefined
+    state.ride = ride()
+    state.stories = { groups: [{ groupId: 'g1', canEdit: true }] }
+  })
+  afterEach(cleanup)
+
+  async function write() {
+    const element = <RideDetailPage />
+    const data = createMemoryRouter(
+      [
+        ...Object.values(pathVariants.ride(':teamSlug', ':rideSlug')).map((path) => ({
+          path,
+          element,
+        })),
+        { path: '/ailleurs', element: <p>ailleurs-page</p> },
+      ],
+      { initialEntries: ['/ailleurs', RIDE_URL], initialIndex: 1 }
+    )
+    render(
+      <MantineProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <RouterProvider router={data} />
+        </QueryClientProvider>
+      </MantineProvider>
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Raconter la sortie' }))
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Personnes présentes' }), {
+      target: { value: 'Huit' },
+    })
+    return data
+  }
+
+  const typed = () =>
+    (screen.getByRole('textbox', { name: 'Personnes présentes' }) as HTMLInputElement).value
+
+  it('keeps it when the ride goes into error or is gone, read again in the background', async () => {
+    const data = await write()
+    state.rideError = new Error('Network Error')
+    state.ride = undefined
+    // A replaced address: the page renders again, as a failed read would make it
+    await act(() => data.navigate(`${RIDE_URL}?vue=tous`, { replace: true }))
+    expect(screen.queryByTestId('ride-groups')).toBeNull()
+    expect(typed()).toBe('Huit')
+  })
+
+  it('lets the ride’s new address through, without asking', async () => {
+    const data = await write()
+    state.ride = ride({ slug: 'nouveau-nom' })
+    await act(() => data.navigate(paths.ride('np', 'nouveau-nom'), { replace: true }))
+    expect(data.state.location.pathname).toBe(paths.ride('np', 'nouveau-nom'))
+    expect(screen.queryByTestId('leave-guard')).toBeNull()
+    expect(typed()).toBe('Huit')
+  })
+
+  it('asks on Back, and keeps the text on « Rester »', async () => {
+    const data = await write()
+    await act(() => data.navigate(-1))
+    fireEvent.click(await screen.findByRole('button', { name: 'Rester' }))
+    expect(data.state.location.pathname).toBe(RIDE_URL)
+    expect(typed()).toBe('Huit')
+
+    await act(() => data.navigate(-1))
+    fireEvent.click(await screen.findByRole('button', { name: 'Quitter' }))
+    await screen.findByText('ailleurs-page')
+    expect(screen.queryByRole('textbox', { name: 'Personnes présentes' })).toBeNull()
   })
 })

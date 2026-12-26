@@ -43,6 +43,7 @@ export function CreateTeamPage() {
     postsAsTeamByDefault: true,
     enableGroupCapacity: true,
     enableGroupLeader: true,
+    enableRideStories: true,
   }
 
   return (

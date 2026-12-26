@@ -133,6 +133,7 @@ GET;/api/teams/{teamSlug}/ride-templates;CONTENT
 GET;/api/teams/{teamSlug}/rides/{entitySlug}/comments;READ
 GET;/api/teams/{teamSlug}/rides/{rideSlug}/ics;READ
 GET;/api/teams/{teamSlug}/rides/{rideSlug}/participants;READ
+GET;/api/teams/{teamSlug}/rides/{rideSlug}/stories;MSO
 GET;/api/teams/{teamSlug}/rides/{rideSlug}/weather;READ
 GET;/api/teams/{teamSlug}/rides/{rideSlug};READ
 GET;/api/teams/{teamSlug}/route-generator/catalog;CONTENT
@@ -324,6 +325,7 @@ PUT;/api/teams/{teamSlug}/pages/{pageSlug};TEAM_ADMIN
 PUT;/api/teams/{teamSlug}/places/{placeId};CONTENT
 PUT;/api/teams/{teamSlug}/posts/{postSlug};CONTENT
 PUT;/api/teams/{teamSlug}/ride-templates/{templateSlug};CONTENT
+PUT;/api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/story;MSO
 PUT;/api/teams/{teamSlug}/rides/{rideSlug};CONTENT
 PUT;/api/teams/{teamSlug}/routes/{routeSlug};CONTENT
 PUT;/api/teams/{teamSlug}/trips/{tripSlug};CONTENT

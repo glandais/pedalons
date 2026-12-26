@@ -39,6 +39,7 @@ TeamDetailDto fixtureRouteTeam({
   enableMemberDirectory: false,
   enableGroupCapacity: true,
   enableGroupLeader: true,
+  enableRideStories: true,
   postsAsTeamByDefault: true,
   enableRoutePlanner: enableRoutePlanner,
   plannerQuota: plannerQuota,
