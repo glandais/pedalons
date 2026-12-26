@@ -24,6 +24,7 @@ import '../../providers/team_change.dart';
 import '../../providers/team_dashboard_provider.dart';
 import '../../providers/team_membership_controller.dart';
 import '../../providers/team_providers.dart';
+import '../../domain/team_join.dart';
 import '../widgets/team_header.dart';
 import '../widgets/team_sections.dart';
 import '../widgets/team_sections_bar.dart';
@@ -415,7 +416,11 @@ class _MembershipBanner extends ConsumerWidget {
       teamMembershipControllerProvider(team.slug)
           .select((TeamMembershipState s) => s.failure),
     );
-    if (failure == null) return TeamFullNotice(team: team);
+    if (failure == null) {
+      return joinRequestDeclined(team)
+          ? TeamJoinDeclinedNotice(team: team)
+          : TeamFullNotice(team: team);
+    }
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(

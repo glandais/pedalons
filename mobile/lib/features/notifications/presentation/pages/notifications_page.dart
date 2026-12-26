@@ -16,6 +16,7 @@ import '../../../../keys.dart';
 import '../../../moderation/presentation/moderation_menu.dart';
 import '../../../teams/providers/team_providers.dart';
 import '../../providers/notifications_provider.dart';
+import '../../../teams/providers/team_change.dart';
 import '../notification_display.dart';
 import '../widgets/notification_tile.dart';
 import '../widgets/push_activation_banner.dart';
@@ -151,7 +152,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     _markReadInBackground(notifier, notification);
     if (path == null || !mounted) return;
     if (notification.subjectTypeEnum == NotificationSubjectType.team &&
-        notification.typeEnum == NotificationType.teamInvitation) {
+        notification.typeEnum == NotificationType.teamInvitation &&
+        notification.joinChange == null) {
       // Une invitation ouvre la liste des équipes, qui est la racine d'un
       // onglet : on y *va* plutôt que de l'empiler sur l'accueil, ce qui
       // fondrait les deux branches et laisserait l'onglet « Accueil » allumé.
@@ -159,6 +161,16 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       ref.invalidate(myInvitationsProvider);
       context.go(path);
       return;
+    }
+    final NotificationChange? join = notification.joinChange;
+    if (join == NotificationChange.joinAccepted ||
+        join == NotificationChange.joinDeclined) {
+      // La fiche déjà lue dit encore « Demande envoyée » : la relire.
+      notifyTeamChanged(
+        ProviderScope.containerOf(context, listen: false),
+        notification.teamSlug,
+        contentScopeChanged: join == NotificationChange.joinAccepted,
+      );
     }
     context.push(path);
   }

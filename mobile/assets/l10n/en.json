@@ -333,7 +333,7 @@
       "visibility": "Team visibility",
       "visibilityHint": "Controls who can find and view this team.",
       "joinable": "Let anyone join freely",
-      "joinableHint": "No invitation needed: anyone on the site can join the team.",
+      "joinableHint": "Otherwise, each person asks to join, and the team's administrators accept or decline.",
       "privateInfo": "The team's content can still be published by link, kept out of listings and search engines.",
       "goPrivate": {
         "title": "Make the team private?",
@@ -832,7 +832,41 @@
       "emptyHint": "The team's posts will show up here once published.",
       "searchPlaceholder": "Search posts…"
     },
-    "aboutTeam": "About the team"
+    "aboutTeam": "About the team",
+    "joinRequest": {
+      "open": "Ask to join",
+      "intro": "The administrators of {team} will see your name, your picture and your message, then accept or decline your request.",
+      "messageLabel": "Your message (optional)",
+      "messageHint": "280 characters at most",
+      "send": "Send the request",
+      "sending": "Sending…",
+      "sent": "Request sent.",
+      "sentButton": "Request sent",
+      "pending": "Request sent, awaiting an answer",
+      "withdraw": "Withdraw my request",
+      "withdrawConfirm": "The team will no longer see your request. You can send another one.",
+      "withdrawKeep": "Keep my request",
+      "withdrawn": "Request withdrawn.",
+      "declined": "Your request was not accepted. You can send another one from {date}."
+    },
+    "joinRequests": {
+      "title": {
+        "one": "{count} request",
+        "other": "{count} requests"
+      },
+      "places": {
+        "one": "{count} place left on the Essential plan.",
+        "other": "{count} places left on the Essential plan."
+      },
+      "noPlace": "No place left on the Essential plan.",
+      "accept": "Accept",
+      "decline": "Decline",
+      "accepted": "{name} is now in the team.",
+      "declined": "Request declined.",
+      "declineConfirm": "{name} will be told that the request was not accepted, with no other explanation, and can send another one in 30 days.",
+      "report": "Report this request",
+      "reportTo": "Only the team's administrators and the Pédalons team will see this report."
+    }
   },
   "rides": {
     "title": "Rides",
@@ -2566,7 +2600,7 @@
       "RIDE_GROUP_REMOVED": "Group removed from a ride",
       "RIDE_JOINED": "Someone joined your ride",
       "COMMENT_ON_MY_PUBLICATION": "Comment on your publication",
-      "TEAM_INVITATION": "Team invitation",
+      "TEAM_INVITATION": "Invitations and requests to join",
       "CONTENT_REPORTED": "Reported content"
     },
     "channel": {
@@ -2614,7 +2648,12 @@
     "startsAt": "Starts: {date}",
     "newDate": "New date: {date}",
     "joinedGroup": "Group “{group}”",
-    "settings": "Notification settings"
+    "settings": "Notification settings",
+    "join": {
+      "requested": "{actor} asks to join {team}",
+      "accepted": "Your request was accepted: welcome to {team}",
+      "declined": "Your request to join {team} was not accepted"
+    }
   },
   "apps": {
     "title": "Apps",

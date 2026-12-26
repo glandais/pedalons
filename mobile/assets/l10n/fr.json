@@ -333,7 +333,7 @@
       "visibility": "Visibilité de l'équipe",
       "visibilityHint": "Contrôle qui peut trouver et voir cette équipe.",
       "joinable": "Permettre à tout le monde de rejoindre librement",
-      "joinableHint": "Sans invitation : toute personne du site peut rejoindre l'équipe.",
+      "joinableHint": "Sinon, chaque personne demande à rejoindre, et l'administration de l'équipe accepte ou refuse.",
       "privateInfo": "Le contenu de l'équipe peut tout de même être publié par lien, hors des listes et des moteurs de recherche.",
       "goPrivate": {
         "title": "Rendre l'équipe privée ?",
@@ -832,7 +832,41 @@
       "emptyHint": "Les publications de l'équipe apparaîtront ici une fois publiées.",
       "searchPlaceholder": "Rechercher une publication…"
     },
-    "aboutTeam": "À propos de l'équipe"
+    "aboutTeam": "À propos de l'équipe",
+    "joinRequest": {
+      "open": "Demander à rejoindre",
+      "intro": "L'administration de l'équipe {team} verra votre nom, votre photo et votre message, puis acceptera ou non votre demande.",
+      "messageLabel": "Votre message (facultatif)",
+      "messageHint": "280 caractères au plus",
+      "send": "Envoyer la demande",
+      "sending": "Envoi…",
+      "sent": "Demande envoyée.",
+      "sentButton": "Demande envoyée",
+      "pending": "Demande envoyée, en attente de réponse",
+      "withdraw": "Retirer ma demande",
+      "withdrawConfirm": "L'équipe ne verra plus votre demande. Vous pourrez en envoyer une autre.",
+      "withdrawKeep": "Garder ma demande",
+      "withdrawn": "Demande retirée.",
+      "declined": "Votre demande n'a pas été acceptée. Vous pourrez en envoyer une autre à partir du {date}."
+    },
+    "joinRequests": {
+      "title": {
+        "one": "{count} demande",
+        "other": "{count} demandes"
+      },
+      "places": {
+        "one": "Il reste {count} place dans l'offre Essentielle.",
+        "other": "Il reste {count} places dans l'offre Essentielle."
+      },
+      "noPlace": "Il ne reste aucune place dans l'offre Essentielle.",
+      "accept": "Accepter",
+      "decline": "Refuser",
+      "accepted": "{name} fait maintenant partie de l'équipe.",
+      "declined": "Demande refusée.",
+      "declineConfirm": "{name} saura que sa demande n'a pas été acceptée, sans autre explication, et pourra en envoyer une autre dans 30 jours.",
+      "report": "Signaler cette demande",
+      "reportTo": "Seules les personnes ayant le rôle Administrateur dans l'équipe et l'équipe Pédalons verront ce signalement."
+    }
   },
   "rides": {
     "title": "Sorties",
@@ -2566,7 +2600,7 @@
       "RIDE_GROUP_REMOVED": "Groupe retiré d'une sortie",
       "RIDE_JOINED": "Inscription à votre sortie",
       "COMMENT_ON_MY_PUBLICATION": "Commentaire sur votre publication",
-      "TEAM_INVITATION": "Invitation dans une équipe",
+      "TEAM_INVITATION": "Invitations et demandes d'adhésion",
       "CONTENT_REPORTED": "Contenu signalé"
     },
     "channel": {
@@ -2614,7 +2648,12 @@
     "startsAt": "Départ : {date}",
     "newDate": "Nouvelle date : {date}",
     "joinedGroup": "Groupe « {group} »",
-    "settings": "Réglages des notifications"
+    "settings": "Réglages des notifications",
+    "join": {
+      "requested": "{actor} demande à rejoindre {team}",
+      "accepted": "Votre demande est acceptée : bienvenue dans {team}",
+      "declined": "Votre demande pour rejoindre {team} n'a pas été acceptée"
+    }
   },
   "apps": {
     "title": "Applications",

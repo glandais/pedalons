@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/legacy.dart';
 
 import '../../../api/generated/export.dart';
 import '../../../core/utils/api_error_handler.dart';
+import '../data/team_join_requests_repository.dart';
 import '../data/team_repository.dart';
 import 'membership_scoped_content.dart';
 import 'team_access_probe.dart';
@@ -115,6 +116,29 @@ class TeamMembershipController extends StateNotifier<TeamMembershipState> {
   Future<void> join() => _toggle(join: true);
 
   Future<void> leave() => _toggle(join: false);
+
+  /// Retire ma demande d'adhésion (ledger `API-341`). Sans bascule optimiste :
+  /// l'équipe est relue, et l'échec se dit dans le bandeau. `true` si le
+  /// retrait a réussi.
+  Future<bool> withdrawJoinRequest() async {
+    if (state.pending) return false;
+    state = state.copyWith(clearFailure: true);
+    final TeamJoinRequestsRepository requests = _ref.read(
+      teamJoinRequestsRepositoryProvider,
+    );
+    try {
+      await requests.withdraw(_teamSlug);
+      if (mounted) _ref.invalidate(teamDetailProvider(_teamSlug));
+      return true;
+    } catch (error, stackTrace) {
+      if (!mounted) return false;
+      state = state.copyWith(
+        failure: resolveApiError(error, stackTrace).message,
+      );
+      _ref.invalidate(teamDetailProvider(_teamSlug));
+      return false;
+    }
+  }
 
   Future<void> _toggle({required bool join}) async {
     final TeamDetailDto? team = state.team.value;

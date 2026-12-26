@@ -128,7 +128,9 @@ Future<ModerationOutcome?> showModerationMenu(
           PdlSettingRow(
             key: keys.moderation.reportAction,
             icon: PdlIcons.report,
-            title: subject.type == ReportTargetType.member
+            title: subject.joinRequestId != null
+                ? 'teams.joinRequests.report'.tr()
+                : subject.type == ReportTargetType.member
                 ? 'moderation.reportMember'.tr()
                 : 'moderation.report'.tr(),
             trailing: const SizedBox.shrink(),
@@ -174,7 +176,7 @@ Future<ModerationOutcome?> showModerationMenu(
       refreshAfterReport(container, subject.type);
       _confirm(
         messenger,
-        subject.type == ReportTargetType.member
+        subject.type == ReportTargetType.member && subject.joinRequestId == null
             ? 'moderation.memberReported'.tr()
             : 'moderation.reported'.tr(),
       );

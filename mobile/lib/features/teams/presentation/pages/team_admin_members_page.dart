@@ -22,18 +22,21 @@ import '../../../auth/providers/auth_provider.dart';
 import '../../../moderation/presentation/moderation_menu.dart';
 import '../../../profile/presentation/widgets/confirm_sheet.dart';
 import '../../data/team_invitations_repository.dart';
+import '../../data/team_join_requests_repository.dart';
 import '../../data/team_repository.dart';
 import '../../domain/member_filters.dart';
 import '../../domain/team_member_limit.dart';
 import '../../providers/team_access_probe.dart';
 import '../../providers/team_change.dart';
 import '../../providers/team_invitations_provider.dart';
+import '../../providers/team_join_requests_provider.dart';
 import '../../providers/team_members_provider.dart';
 import '../../providers/team_permission_providers.dart';
 import '../../providers/team_providers.dart';
 import '../widgets/team_full_banner.dart';
 import '../widgets/team_invite_link_sheet.dart';
 import '../widgets/team_invite_sheet.dart';
+import '../widgets/team_join_requests_section.dart';
 import '../widgets/team_role_sheet.dart';
 
 /// L'écran « Membres », feuille d'invitation ouverte : là où mène
@@ -152,7 +155,7 @@ class TeamAdminMembersPage extends ConsumerWidget {
 }
 
 /// Le corps de l'écran, rendu à qui administre l'équipe — et à lui seul :
-/// c'est lui qui écoute les membres et les invitations.
+/// c'est lui qui écoute les membres, les demandes et les invitations.
 class _AdminMembers extends ConsumerStatefulWidget {
   const _AdminMembers({
     super.key,
@@ -412,6 +415,75 @@ class _AdminMembersState extends ConsumerState<_AdminMembers> {
     if (done) _snack(messenger, 'teams.adminMembers.pending.revoked'.tr());
   }
 
+  /// Accepter ou refuser une demande d'adhésion (ledger `API-341`), puis
+  /// relire les demandes. Une demande close (409) périme la liste, une équipe
+  /// pleine périme son compteur.
+  Future<bool> _answerRequest(
+    ProviderContainer container,
+    Future<void> Function() answer,
+  ) => _write(() async {
+    try {
+      await answer();
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 409) {
+        container.invalidate(teamJoinRequestsProvider(_slug));
+        _membersChanged(container, TeamMembersChange.unknown(_slug));
+      }
+      rethrow;
+    }
+    container.invalidate(teamJoinRequestsProvider(_slug));
+    _membersChanged(container, TeamMembersChange.unknown(_slug));
+  });
+
+  Future<void> _acceptRequest(TeamJoinRequestDto request) async {
+    final TeamJoinRequestsRepository repository = ref.read(
+      teamJoinRequestsRepositoryProvider,
+    );
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final ProviderContainer container = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
+    final bool done = await _answerRequest(
+      container,
+      () => repository.accept(_slug, request.id),
+    );
+    if (done) {
+      _snack(
+        messenger,
+        'teams.joinRequests.accepted'.tr(
+          namedArgs: <String, String>{'name': request.user.displayName},
+        ),
+      );
+    }
+  }
+
+  Future<void> _declineRequest(TeamJoinRequestDto request) async {
+    final bool confirmed = await confirmDestructive(
+      context,
+      title: 'teams.joinRequests.decline'.tr(),
+      message: 'teams.joinRequests.declineConfirm'.tr(
+        namedArgs: <String, String>{'name': request.user.displayName},
+      ),
+      confirmLabel: 'teams.joinRequests.decline'.tr(),
+    );
+    if (!confirmed || !mounted) return;
+
+    final TeamJoinRequestsRepository repository = ref.read(
+      teamJoinRequestsRepositoryProvider,
+    );
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final ProviderContainer container = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
+    final bool done = await _answerRequest(
+      container,
+      () => repository.decline(_slug, request.id),
+    );
+    if (done) _snack(messenger, 'teams.joinRequests.declined'.tr());
+  }
+
   Future<void> _openMemberMenu(MemberDto member) async {
     final PublicUserDto user = member.user;
     final String? role = member.role;
@@ -466,15 +538,21 @@ class _AdminMembersState extends ConsumerState<_AdminMembers> {
         ref.watch(teamInvitationsProvider(_slug)).value ??
         const <TeamInvitationDto>[];
 
+    final AsyncValue<JoinRequestListResponse> requests = ref.watch(
+      teamJoinRequestsProvider(_slug),
+    );
+
     return PdlScreenScaffold(
       appBar: widget.appBar,
       onRefresh: () async {
+        ref.invalidate(teamJoinRequestsProvider(_slug));
         ref.invalidate(teamInvitationsProvider(_slug));
         ref.invalidate(teamDetailProvider(_slug));
         await notifier.refresh();
       },
       slivers: <Widget>[
         SliverToBoxAdapter(child: _header(context)),
+        ..._requestSlivers(requests),
         if (invitations.isNotEmpty)
           SliverToBoxAdapter(child: _pending(context, invitations)),
         PdlPinnedToolbar(child: _toolbar(filters)),
@@ -482,6 +560,52 @@ class _AdminMembersState extends ConsumerState<_AdminMembers> {
         const SliverPadding(padding: EdgeInsets.only(bottom: 32)),
       ],
     );
+  }
+
+  /// Les demandes d'adhésion ; rien sans demande. Un échec de lecture se dit,
+  /// sans masquer les membres.
+  List<Widget> _requestSlivers(AsyncValue<JoinRequestListResponse> requests) {
+    final JoinRequestListResponse? value = requests.value;
+    if (value == null) {
+      if (!requests.hasError || requests.isLoading) return const <Widget>[];
+      return <Widget>[
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              PdlSpacing.section,
+              PdlSpacing.section,
+              PdlSpacing.section,
+              0,
+            ),
+            child: PdlBanner(
+              key: keys.teamAdminMembers.joinRequestsError,
+              tone: PdlBannerTone.danger,
+              message: getErrorMessage(requests.error!),
+              action: PdlButton(
+                label: 'common.retry'.tr(),
+                variant: PdlButtonVariant.text,
+                size: PdlButtonSize.sm,
+                onPressed: () =>
+                    ref.invalidate(teamJoinRequestsProvider(_slug)),
+              ),
+            ),
+          ),
+        ),
+      ];
+    }
+    if (value.requests.isEmpty) return const <Widget>[];
+    return <Widget>[
+      SliverToBoxAdapter(
+        child: TeamJoinRequestsSection(
+          team: widget.team,
+          requests: value,
+          platformAdmin: widget.platformAdmin,
+          enabled: !_writing,
+          onAccept: _acceptRequest,
+          onDecline: _declineRequest,
+        ),
+      ),
+    ];
   }
 
   /// Le compteur « n / limite membres », « Inviter par e-mail », et la notice

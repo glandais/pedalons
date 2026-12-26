@@ -27,6 +27,7 @@ class ModerationSubject {
     this.teamName,
     this.memberName,
     this.notificationId,
+    this.joinRequestId,
   });
 
   final String teamSlug;
@@ -45,6 +46,10 @@ class ModerationSubject {
   /// La notification du message reçu qui motive le signalement d'un membre :
   /// les modérateurs en lisent alors le texte (ledger `NOTIF-33`).
   final String? notificationId;
+
+  /// La demande d'adhésion signalée (ledger `API-341`) : la personne n'est pas
+  /// membre, et seul le rôle Administrateur lira le signalement.
+  final String? joinRequestId;
 }
 
 /// Ouvre la feuille de signalement. `true` une fois le signalement accepté.
@@ -104,6 +109,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
             reason: reason,
             message: _message.text,
             notificationId: _subject.notificationId,
+            joinRequestId: _subject.joinRequestId,
           );
       if (!mounted) return;
       Navigator.of(context).pop(true);
@@ -194,7 +200,9 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
                   // Qui lira : les organisateurs de l'équipe et Pédalons.
                   // Jamais la personne signalée, qui n'est pas destinataire.
                   Text(
-                    teamName == null
+                    _subject.joinRequestId != null
+                        ? 'teams.joinRequests.reportTo'.tr()
+                        : teamName == null
                         ? 'moderation.recipientsNoTeam'.tr()
                         : 'moderation.recipients'.tr(
                             namedArgs: <String, String>{'team': teamName},

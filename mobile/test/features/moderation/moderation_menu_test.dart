@@ -23,6 +23,7 @@ class _FakeRepository implements ModerationRepository {
     required ReportReason reason,
     String? message,
     String? notificationId,
+    String? joinRequestId,
   }) async {
     reports.add(<String, Object?>{
       'teamSlug': teamSlug,
