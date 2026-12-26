@@ -121,6 +121,7 @@ export function TeamSettingsPage() {
             defaultStartPlaceId: team.defaultStartPlace?.id,
             defaultEndPlaceId: team.defaultEndPlace?.id,
           }}
+          plan={team}
           onSuccess={handleSuccess}
           create={false}
           onSlugChange={handleSlugChange}

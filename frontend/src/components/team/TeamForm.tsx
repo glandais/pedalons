@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
 import i18next from 'i18next'
-import { useEffect, useState } from 'react'
+import { lazy, useEffect, useState } from 'react'
 import {
   TextInput,
   Select,
@@ -41,23 +41,26 @@ import { SlugEditor } from '../common/SlugEditor'
 import { Visibility, TeamDetailDto, TeamRequest, GeoJsonPoint, TeamTier } from '@/api/dto'
 import { PlaceSelect } from '../common/PlaceSelect'
 import { useGetPlace } from '@/api/endpoints/places/places'
+import { LogoEditor } from '../common/LogoEditor'
 import { MediaEditor } from '../common/MediaEditor'
 import { GeocoderAutocomplete } from '../common/GeocoderAutocomplete'
+import { DeferredMap } from '../map/DeferredMap'
+import { sameCoordinates } from '@/lib/geoPoint'
 import { paths } from '@/config/paths'
 import { CreateTeamBody } from '@/api/zod/teams/teams.zod'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { TimezoneSelect } from '../common/TimezoneSelect'
 import { ConfirmDialog } from '../common/ConfirmDialog'
+import { TeamPlanSummary, type TeamPlan } from './TeamPlanSummary'
 import { TimezoneChangePreview } from './TimezoneChangePreview'
 import { useBrowserTimezone } from '@/utils/timezones'
 
 const teamSchema = CreateTeamBody
 
-function sameCoordinates(a?: GeoJsonPoint | null, b?: GeoJsonPoint | null): boolean {
-  const ca = a?.coordinates
-  const cb = b?.coordinates
-  return !!ca && !!cb && ca[0] === cb[0] && ca[1] === cb[1]
-}
+const TeamLocationMap = lazy(() =>
+  import('./TeamLocationMap').then((m) => ({ default: m.TeamLocationMap }))
+)
+const LOCATION_MAP_HEIGHT = 160
 
 interface TeamFormProps {
   teamSlug?: string
@@ -65,6 +68,8 @@ interface TeamFormProps {
   initialValues: TeamRequest & {
     tier?: TeamTier
   }
+  /** The plan the team's administration reads; the platform administration edits `tier` instead. */
+  plan?: TeamPlan
   onSuccess: (team: TeamDetailDto) => void
   create: boolean
   onSlugChange?: (newSlug: string) => Promise<void>
@@ -74,6 +79,7 @@ export function TeamForm({
   teamSlug,
   teamId,
   initialValues,
+  plan,
   onSuccess,
   create,
   onSlugChange,
@@ -143,6 +149,18 @@ export function TeamForm({
     startPlaceId !== dismissedStartPlaceId &&
     !!startPlaceGeometry?.coordinates &&
     !sameCoordinates(startPlaceGeometry, currentGeometry)
+
+  // The API stores the location's point, not its name (docs/LEDGER_*.md WEB-414): the address just
+  // picked names it, else the default start place when it is that very point, else a small map.
+  const [pickedLocation, setPickedLocation] = useState<{ point: GeoJsonPoint; name: string }>()
+  const locationName =
+    pickedLocation && sameCoordinates(pickedLocation.point, currentGeometry)
+      ? pickedLocation.name
+      : sameCoordinates(startPlaceGeometry, currentGeometry)
+        ? startPlaceQuery.data?.name
+        : undefined
+  // Not while the start place loads: the map would show, then give way to its name.
+  const showLocationMap = hasLocation && !locationName && !startPlaceQuery.isLoading
 
   // A new team starts in its creator's zone (plan §2.1), set once hydrated: useForm reads its
   // initial values only once, and the server rendering the page does not know the browser's zone.
@@ -289,6 +307,20 @@ export function TeamForm({
           {...form.getInputProps('name')}
         />
 
+        {/* With the name, not under « Description » (docs/LEDGER_*.md WEB-414). Merged into the
+            form's current media: the text may have changed during the upload. */}
+        {!create && teamSlug && (
+          <LogoEditor
+            logo={form.values.media.assets.logo}
+            onChange={(logo) => {
+              const media = form.getValues().media
+              form.setFieldValue('media', { ...media, assets: { ...media.assets, logo } })
+            }}
+            teamSlug={teamSlug}
+            disabled={mutation.isPending}
+          />
+        )}
+
         {!create && teamSlug && onSlugChange && (
           <SlugEditor currentSlug={teamSlug} baseUrl={paths.team('')} onSlugChange={onSlugChange} />
         )}
@@ -305,6 +337,7 @@ export function TeamForm({
             disabled={mutation.isPending}
             ariaLabel={t('teams.create.form.description.placeholder')}
             teamSlug={teamSlug}
+            hideLogo
           />
           <Text size="xs" c="dimmed">
             {t('form.charCount', {
@@ -314,13 +347,24 @@ export function TeamForm({
           </Text>
         </Stack>
 
-        <GeocoderAutocomplete
-          value={form.values.geometry as GeoJsonPoint | null | undefined}
-          onChange={(point) => form.setFieldValue('geometry', point ?? undefined)}
-          label={t('geocoder.label')}
-          disabled={mutation.isPending}
-          onResolvingChange={setGeocoding}
-        />
+        <Stack gap="xs">
+          <GeocoderAutocomplete
+            value={currentGeometry}
+            onChange={(point, name) => {
+              form.setFieldValue('geometry', point ?? undefined)
+              setPickedLocation(point && name ? { point, name } : undefined)
+            }}
+            label={t('geocoder.label')}
+            savedLabel={locationName ?? t('geocoder.savedPosition')}
+            disabled={mutation.isPending}
+            onResolvingChange={setGeocoding}
+          />
+          {showLocationMap && currentGeometry && (
+            <DeferredMap height={`${LOCATION_MAP_HEIGHT}px`}>
+              <TeamLocationMap point={currentGeometry} height={LOCATION_MAP_HEIGHT} />
+            </DeferredMap>
+          )}
+        </Stack>
 
         {create && hasLocation && (
           <Stack gap="xs">
@@ -526,7 +570,14 @@ export function TeamForm({
           disabled={!form.values.enablePosts}
         />
 
-        {!create && (
+        {!create && !isPlatformAdmin && plan && (
+          <>
+            <Divider mt="md" />
+            <TeamPlanSummary plan={plan} />
+          </>
+        )}
+
+        {!create && isPlatformAdmin && (
           <>
             <Divider mt="md" />
             <Stack gap="xs">
@@ -543,11 +594,11 @@ export function TeamForm({
                 ]}
                 value={tier}
                 allowDeselect={false}
-                disabled={!isPlatformAdmin || !teamId}
+                disabled={!teamId}
                 onChange={(value) => value && setTier(value as TeamTier)}
                 data-testid="team-tier"
               />
-              {isPlatformAdmin && teamId && (
+              {teamId && (
                 <Textarea
                   label={t('teams.settings.platformAdmin.tierNote')}
                   description={t('teams.settings.platformAdmin.tierNoteHint')}

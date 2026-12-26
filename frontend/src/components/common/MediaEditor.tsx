@@ -1,8 +1,9 @@
 import { useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Stack, Paper, Group, Text, Button, ActionIcon, Image, Center } from '@mantine/core'
-import { IconPaperclip, IconX, IconPlus, IconPhoto } from '@tabler/icons-react'
+import { Stack, Paper, Group, Text, Button, ActionIcon, Image } from '@mantine/core'
+import { IconPaperclip, IconX, IconPlus } from '@tabler/icons-react'
 import { MediaDto, AssetDto } from '@/api/dto'
+import { LogoEditor } from './LogoEditor'
 import { MarkdownEditor } from './MarkdownEditor'
 import { uploadAsset } from '@/api/endpoints/assets/assets'
 import { getImageSizeWidth } from '@/lib/assetMarkdown'
@@ -16,6 +17,8 @@ export interface MediaEditorProps {
   disabled?: boolean
   ariaLabel?: string
   teamSlug?: string
+  /** The form shows the logo elsewhere, with its own `LogoEditor` (docs/LEDGER_*.md WEB-414). */
+  hideLogo?: boolean
 }
 
 export function MediaEditor({
@@ -27,14 +30,12 @@ export function MediaEditor({
   disabled,
   ariaLabel,
   teamSlug,
+  hideLogo = false,
 }: MediaEditorProps) {
   const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const logoInputRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
-  const [logoUploading, setLogoUploading] = useState(false)
-  const [logoError, setLogoError] = useState<string | null>(null)
   const [imageUploading, setImageUploading] = useState(false)
   const [imageError, setImageError] = useState<string | null>(null)
 
@@ -71,27 +72,9 @@ export function MediaEditor({
     }
   }
 
-  const handleLogoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file || !teamSlug) return
-
-    setLogoUploading(true)
-    setLogoError(null)
-
-    try {
-      const asset = await uploadAsset(teamSlug, { file }, { assetType: 'LOGO' })
-      const current = valueRef.current
-      onChange({ ...current, assets: { ...current.assets, logo: asset } })
-    } catch {
-      setLogoError(t('error.loading'))
-    } finally {
-      setLogoUploading(false)
-      if (logoInputRef.current) logoInputRef.current.value = ''
-    }
-  }
-
-  const handleRemoveLogo = () => {
-    onChange({ ...value, assets: { ...value.assets, logo: undefined } })
+  const handleLogoChange = (logo: AssetDto | undefined) => {
+    const current = valueRef.current
+    onChange({ ...current, assets: { ...current.assets, logo } })
   }
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -145,83 +128,17 @@ export function MediaEditor({
   }
 
   const attachments = value.assets.attachments
-  const logo = value.assets.logo
   const canUpload = !!teamSlug && !disabled
 
   return (
     <Stack gap="sm">
-      {teamSlug && (
-        <Paper withBorder p="sm" bg="var(--mantine-color-body)">
-          <Group gap="xs" mb="sm">
-            <IconPhoto size={16} />
-            <Text size="sm" fw={500}>
-              {t('logo.title')}
-            </Text>
-          </Group>
-
-          <Group>
-            {logo?.imageUrl ? (
-              <Image
-                src={logo.imageUrl?.replace('{size}', String(getImageSizeWidth('thumbnail')))}
-                alt={t('logo.title')}
-                w={64}
-                h={64}
-                radius="md"
-                fit="cover"
-              />
-            ) : (
-              <Center
-                w={64}
-                h={64}
-                style={{
-                  border: '2px dashed var(--mantine-color-default-border)',
-                  borderRadius: 'var(--mantine-radius-md)',
-                }}
-              >
-                <IconPhoto size={32} color="var(--mantine-color-dimmed)" />
-              </Center>
-            )}
-
-            <Group gap="xs">
-              <input
-                ref={logoInputRef}
-                type="file"
-                accept="image/*,.heic,.heif"
-                onChange={handleLogoSelect}
-                disabled={!canUpload || logoUploading}
-                hidden
-              />
-              <Button
-                variant="default"
-                size="xs"
-                onClick={() => logoInputRef.current?.click()}
-                disabled={!canUpload || logoUploading}
-                loading={logoUploading}
-                leftSection={!logoUploading && !logo && <IconPlus size={14} />}
-              >
-                {logo ? t('logo.change') : t('logo.upload')}
-              </Button>
-              {logo && (
-                <Button
-                  variant="outline"
-                  size="xs"
-                  color="danger"
-                  onClick={handleRemoveLogo}
-                  disabled={disabled}
-                  leftSection={<IconX size={14} />}
-                >
-                  {t('logo.remove')}
-                </Button>
-              )}
-            </Group>
-          </Group>
-
-          {logoError && (
-            <Text size="sm" c="red" mt="xs">
-              {logoError}
-            </Text>
-          )}
-        </Paper>
+      {teamSlug && !hideLogo && (
+        <LogoEditor
+          logo={value.assets.logo}
+          onChange={handleLogoChange}
+          teamSlug={teamSlug}
+          disabled={disabled}
+        />
       )}
 
       <MarkdownEditor

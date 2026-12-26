@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { resolvePlace, useSearchPlaces } from '@/api/endpoints/geocode/geocode'
 import { ErrorCode } from '@/api/dto'
 import { ApiClientError } from '@/lib/apiError'
+import { sameCoordinates } from '@/lib/geoPoint'
 import { Autocomplete } from './Autocomplete'
 import type { GeocodeResultDto, GeoJsonPoint } from '@/api/dto'
 
@@ -35,6 +36,11 @@ export interface GeocoderAutocompleteProps {
   label?: string
   description?: string
   placeholder?: string
+  /**
+   * What to call a position the user did not pick here, a saved one for instance. Without it, the
+   * coordinates.
+   */
+  savedLabel?: string
   error?: string
   required?: boolean
   disabled?: boolean
@@ -50,6 +56,7 @@ export function GeocoderAutocomplete({
   label,
   description,
   placeholder,
+  savedLabel,
   error,
   required,
   disabled,
@@ -59,7 +66,9 @@ export function GeocoderAutocomplete({
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const [debouncedQuery, setDebouncedQuery] = useState('')
-  const [selectedName, setSelectedName] = useState<string | null>(null)
+  // The picked suggestion's name, with the point it names: the form may move the position without
+  // going through this field, and the name must not follow (docs/LEDGER_*.md WEB-414).
+  const [selected, setSelected] = useState<{ name: string; point: GeoJsonPoint } | null>(null)
   // The suggestion whose position is being fetched, and why the last fetch failed.
   const [resolving, setResolvingState] = useState<GeocodeResultDto | null>(null)
   const [resolveError, setResolveError] = useState<string | null>(null)
@@ -112,8 +121,9 @@ export function GeocoderAutocomplete({
 
   const emit = useCallback(
     (displayName: string, lat: number, lon: number) => {
-      onChange({ type: 'Point', coordinates: [lon, lat] }, displayName)
-      setSelectedName(displayName)
+      const point: GeoJsonPoint = { type: 'Point', coordinates: [lon, lat] }
+      onChange(point, displayName)
+      setSelected({ name: displayName, point })
     },
     [onChange]
   )
@@ -171,7 +181,7 @@ export function GeocoderAutocomplete({
     onChange(null)
     setQuery('')
     onQueryChange?.('')
-    setSelectedName(null)
+    setSelected(null)
   }, [onChange, onQueryChange, setResolving])
 
   const renderItem = useCallback(
@@ -188,7 +198,8 @@ export function GeocoderAutocomplete({
 
   const hasValue = value && value.coordinates && value.coordinates.length === 2
   const displayName =
-    selectedName ??
+    (selected && sameCoordinates(selected.point, value) ? selected.name : undefined) ??
+    savedLabel ??
     (hasValue ? `${value!.coordinates[1].toFixed(6)}, ${value!.coordinates[0].toFixed(6)}` : null)
 
   if (hasValue && displayName) {
