@@ -82,8 +82,8 @@ y serait plus risquée : elle déplacerait la vue native de la carte entre deux 
 ## 7. Limites
 
 - Données inventées et API simulée ; Chromium qui imite un téléphone, pas un vrai appareil. Ni Safari, ni thème sombre.
-- L'e2e ajouté à `ride-groups.e2e.ts` est **écrit, pas lancé** (pas de pile e2e cette nuit).
-- Si l'option 2 est retenue : lancer cet e2e, la voir sur un vrai téléphone, mettre à jour la page d'aide « Rejoindre une
+- L'e2e ajouté à `ride-groups.e2e.ts` est vert sur la pile e2e le 2026-12-26, au format téléphone de Playwright.
+- Si l'option 2 est retenue : la voir sur un vrai téléphone, mettre à jour la page d'aide « Rejoindre une
   sortie » et ses captures.
 
 ## 8. Reprendre une option
