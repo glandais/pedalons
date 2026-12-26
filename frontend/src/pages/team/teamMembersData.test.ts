@@ -3,7 +3,11 @@ import { QueryClient } from '@tanstack/react-query'
 
 vi.mock('@/lib/axiosInstance', () => ({ axiosMutator: vi.fn(() => Promise.resolve({})) }))
 
-import { prefetchTeamMembers } from './teamMembersData'
+import { getListJoinRequestsQueryKey } from '@/api/endpoints/team-join-requests/team-join-requests'
+import { getGetTeamQueryKey } from '@/api/endpoints/teams/teams'
+import type { UserDto } from '@/api/dto'
+import { useAuthStore } from '@/store/authStore'
+import { joinRequestsParams, prefetchTeamMembers } from './teamMembersData'
 
 describe('prefetchTeamMembers', () => {
   it('never reads the invitation link: its token would be written into the server HTML (API-340)', async () => {
@@ -15,5 +19,27 @@ describe('prefetchTeamMembers', () => {
       .map((query) => JSON.stringify(query.queryKey))
     expect(keys.length).toBeGreaterThan(0)
     expect(keys.join()).not.toContain('invite-link')
+  })
+
+  // The requests carry names and messages: only the server pages of those who may read them.
+  it.each([
+    ['the Administrateur role', 'ADMIN', undefined, true],
+    ['a platform admin', null, 'PLATFORM_ADMIN', true],
+    ['the Organisateur role', 'ORGANIZER', undefined, false],
+    ['a member', 'MEMBER', undefined, false],
+  ])('primes the join requests for %s: %s / %s -> %s', async (_, role, platformRole, expected) => {
+    useAuthStore.setState({
+      isAuthenticated: true,
+      user: { id: 'u1', displayName: 'Camille', platformRole } as UserDto,
+    })
+    const client = new QueryClient()
+    client.setQueryData<unknown>(getGetTeamQueryKey('club'), { slug: 'club', role })
+    client.setQueryDefaults(getGetTeamQueryKey('club'), { staleTime: Infinity })
+    await prefetchTeamMembers(client, 'club', new URL('https://example.org/x'))
+    const query = client
+      .getQueryCache()
+      .find({ queryKey: getListJoinRequestsQueryKey('club', joinRequestsParams), exact: true })
+    expect(!!query).toBe(expected)
+    useAuthStore.setState({ isAuthenticated: false, user: null })
   })
 })

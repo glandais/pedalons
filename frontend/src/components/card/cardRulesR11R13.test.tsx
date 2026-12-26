@@ -316,14 +316,29 @@ describe('R13 — actions', () => {
     expect(join.mutate).not.toHaveBeenCalled()
   })
 
-  it('team card: « Sur invitation » disabled when the team does not open, nothing for a member', () => {
-    wrap(<TeamCard team={{ ...GRAVEL_TEAM, role: undefined, joinable: false }} showRole />)
+  it('team card: « Sur invitation » disabled for a private team, nothing for a member', () => {
+    wrap(
+      <TeamCard
+        team={{ ...GRAVEL_TEAM, role: undefined, visibility: 'TEAM', joinable: false }}
+        showRole
+      />
+    )
     const button = screen.getByRole('button', { name: 'Sur invitation' })
     expect((button as HTMLButtonElement).disabled).toBe(true)
     cleanup()
     wrap(<TeamCard team={GRAVEL_TEAM} showRole />)
     expect(screen.queryByRole('button')).toBeNull()
     expect(text()).toContain('Organisateur')
+  })
+
+  it('team card: « Demander à rejoindre » opens the team page of a closed visible team', () => {
+    wrap(<TeamCard team={{ ...GRAVEL_TEAM, role: undefined, joinable: false }} showRole />)
+    expect(screen.queryByRole('button', { name: 'Sur invitation' })).toBeNull()
+    const link = screen.getByRole('link', { name: 'Demander à rejoindre' })
+    expect(link.getAttribute('href')).toBe(paths.team(GRAVEL_TEAM.slug))
+    fireEvent.click(link)
+    expect(screen.getByTestId('where').textContent).toBe(paths.team(GRAVEL_TEAM.slug))
+    expect(join.mutate).not.toHaveBeenCalled()
   })
 
   it('template card: « Créer une sortie » opens the ride form with the template', () => {

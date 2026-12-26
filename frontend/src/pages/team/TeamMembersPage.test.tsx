@@ -16,7 +16,11 @@ vi.mock('i18next', async () => {
   return { default: { t: frenchT } }
 })
 
-const state = vi.hoisted(() => ({ team: undefined as unknown, pending: 0 }))
+const state = vi.hoisted(() => ({
+  team: undefined as unknown,
+  pending: 0,
+  joinRequestReads: 0,
+}))
 
 vi.mock('@/api/endpoints/teams/teams', () => ({
   useGetTeam: () => ({ data: state.team, isLoading: false }),
@@ -27,6 +31,15 @@ vi.mock('@/api/endpoints/team-invitations/team-invitations', () => ({
   useListInvitations: () => ({ data: { total: state.pending } }),
   getListInvitationsQueryKey: (slug: string) => ['invitations', slug],
 }))
+vi.mock('@/api/endpoints/team-join-requests/team-join-requests', () => ({
+  useListJoinRequests: () => {
+    state.joinRequestReads += 1
+    return { data: { requests: [], total: 0 }, isError: false, refetch: vi.fn() }
+  },
+  useAcceptJoinRequest: () => ({ mutate: vi.fn(), isPending: false }),
+  useDeclineJoinRequest: () => ({ mutate: vi.fn(), isPending: false }),
+  getListJoinRequestsQueryKey: (slug: string) => ['join-requests', slug],
+}))
 vi.mock('../../components/team/TeamInviteLinkModal', () => ({ TeamInviteLinkModal: () => null }))
 vi.mock('@/api/endpoints/team-members/team-members', () => ({
   useUpdateMemberRole: () => ({ mutate: vi.fn(), isPending: false }),
@@ -34,6 +47,7 @@ vi.mock('@/api/endpoints/team-members/team-members', () => ({
   getGetMembersQueryKey: (slug: string) => ['members', slug],
 }))
 vi.mock('./teamMembersData', () => ({
+  joinRequestsParams: { size: 50 },
   useTeamMembersData: () => ({
     filters: { page: 0, size: 20 },
     setFilters: vi.fn(),
@@ -151,5 +165,24 @@ describe('TeamMembersPage member limit', () => {
     renderPage(team({ memberCount: 25 }))
     expect(inviteButton()).not.toBeDisabled()
     expect(screen.queryByText(/Équipe complète/)).toBeNull()
+  })
+})
+
+/** The requests to join carry names: only an administrator's page asks for them (API-341). */
+describe('TeamMembersPage join requests', () => {
+  beforeEach(() => {
+    useAuthStore.setState({ user: null })
+    state.joinRequestReads = 0
+  })
+  afterEach(cleanup)
+
+  it('asks for them for an administrator', () => {
+    renderPage(team())
+    expect(state.joinRequestReads).toBeGreaterThan(0)
+  })
+
+  it.each(['ORGANIZER', 'MEMBER'])('asks for none for the %s role', (role) => {
+    renderPage(team({ role }))
+    expect(state.joinRequestReads).toBe(0)
   })
 })

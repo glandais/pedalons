@@ -12,6 +12,7 @@ import {
   IconRoute,
   IconUserMinus,
   IconUserPlus,
+  IconUsers,
   IconUsersPlus,
 } from '@tabler/icons-react'
 import { NotificationChange, NotificationSubjectType, NotificationType } from '@/api/dto'
@@ -92,12 +93,42 @@ export function isReinstatement(notification: NotificationDto): boolean {
   )
 }
 
+export type JoinChange = 'requested' | 'accepted' | 'declined'
+
+/**
+ * A request to join a team and its answer (docs/LEDGER_*.md API-341): a `TEAM_INVITATION` by its
+ * type, told apart by its only change. `undefined` for an invitation.
+ */
+export function joinChange(notification: NotificationDto): JoinChange | undefined {
+  if (notification.type !== NotificationType.TEAM_INVITATION) return undefined
+  if (notification.changes.includes(NotificationChange.JOIN_REQUESTED)) return 'requested'
+  if (notification.changes.includes(NotificationChange.JOIN_ACCEPTED)) return 'accepted'
+  if (notification.changes.includes(NotificationChange.JOIN_DECLINED)) return 'declined'
+  return undefined
+}
+
+const JOIN_ICONS: Record<JoinChange, TablerIcon> = {
+  requested: IconUsersPlus,
+  accepted: IconUsersPlus,
+  declined: IconUsers,
+}
+
+const JOIN_COLORS: Record<JoinChange, string> = {
+  requested: 'primary',
+  accepted: 'success',
+  declined: 'gray',
+}
+
 export function notificationIcon(notification: NotificationDto): TablerIcon {
+  const join = joinChange(notification)
+  if (join) return JOIN_ICONS[join]
   if (isRideMessage(notification)) return IconMessageCircle
   return isReinstatement(notification) ? IconCalendarCheck : TYPE_ICONS[notification.type]
 }
 
 export function notificationColor(notification: NotificationDto): string {
+  const join = joinChange(notification)
+  if (join) return JOIN_COLORS[join]
   if (isRideMessage(notification)) return 'primary'
   return isReinstatement(notification) ? 'success' : TYPE_COLORS[notification.type]
 }
@@ -125,8 +156,13 @@ export function notificationPath(notification: NotificationDto): string {
     // team's own page would be one the invitee may not be allowed to see yet.
     // A cancellation on a team is a ride deleted or unpublished, whose page is gone: the team's
     // agenda (docs/LEDGER_*.md NOTIF-32).
-    case NotificationSubjectType.TEAM:
+    // A request to join waits on the members page; its answer is read on the team's.
+    case NotificationSubjectType.TEAM: {
+      const join = joinChange(notification)
+      if (join === 'requested') return paths.teamAdminMembers(teamSlug)
+      if (join) return paths.team(teamSlug)
       return type === NotificationType.RIDE_CANCELLED ? paths.teamAgenda(teamSlug) : paths.teams()
+    }
     // A report: the team's moderation queue, which a platform admin can open too. `subjectSlug`
     // is the team's slug here, same as `teamSlug`.
     case NotificationSubjectType.REPORT:

@@ -487,6 +487,14 @@
     "width": 1072,
     "height": 200
   },
+  "invite-members-requests.site.en": {
+    "width": 1088,
+    "height": 262
+  },
+  "invite-members-requests.site.fr": {
+    "width": 1088,
+    "height": 262
+  },
   "join-ride-climb-detail.site.en": {
     "width": 1071,
     "height": 636
@@ -566,6 +574,14 @@
   "join-team-list.site.fr": {
     "width": 1120,
     "height": 510
+  },
+  "join-team-request.site.en": {
+    "width": 472,
+    "height": 360
+  },
+  "join-team-request.site.fr": {
+    "width": 472,
+    "height": 360
   },
   "join-trip-climbs-all.site.en": {
     "width": 1056,

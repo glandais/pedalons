@@ -193,6 +193,8 @@ public class BiketeamMigrationService {
           // biketeam's src/main/resources/default-images/empty.png, unresized
           "b63f0a99a10ed3b8bdf36acc72f620a5");
 
+  @Inject fr.pedalons.service.team.JoinRequestSettler joinRequestSettler;
+
   @Inject BiketeamMigrationMapRepository mapRepo;
   @Inject EntityManager em;
 
@@ -442,6 +444,7 @@ public class BiketeamMigrationService {
     }
     UserTeam ut = new UserTeam(user, user, team, role);
     userTeamRepository.persist(ut);
+    joinRequestSettler.settle(team, user);
     // The acting user's role, which every @CheckAccess of the import reads from the request's
     // memo (docs/LEDGER_*.md API-177).
     pedalonsContext.invalidateTeamRoles();

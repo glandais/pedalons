@@ -343,29 +343,38 @@ describe('TeamForm — visibility and joining (docs/LEDGER_*.md API-228)', () =>
     ).toBeTruthy()
   })
 
-  it('says a private team can still publish by link, and offers no joinable switch', () => {
+  it('says a private team can still publish by link, and offers no way to join', () => {
     renderForm(TeamTier.FREE, { visibility: Visibility.TEAM })
 
     expect(screen.getByTestId('team-private-hint')).toBeTruthy()
     expect(screen.queryByTestId('team-joinable')).toBeNull()
   })
 
-  it('shows the joinable switch, and no private line, for a public team', () => {
+  const way = (name: 'free' | 'request') =>
+    screen.getByRole('radio', {
+      name: new RegExp(`teams\\.create\\.form\\.join\\.${name}$`),
+    }) as HTMLInputElement
+
+  it('offers the two ways to join, and no private line, for a public team', () => {
     renderForm(TeamTier.FREE, { visibility: Visibility.PUBLIC, joinable: false })
 
     expect(screen.queryByTestId('team-private-hint')).toBeNull()
-    const sw = screen.getByTestId('team-joinable') as HTMLInputElement
-    expect(sw.checked).toBe(false)
+    expect(screen.getByTestId('team-joinable')).toBeTruthy()
+    expect(way('request').checked).toBe(true)
+    expect(way('free').checked).toBe(false)
   })
 
-  it('sends the joinable value chosen with the team', async () => {
-    renderForm(TeamTier.FREE, { visibility: Visibility.PUBLIC_UNLISTED, joinable: false })
+  it.each([
+    ['free', false, true],
+    ['request', true, false],
+  ] as const)('sends joinable for « %s »', async (name, before, after) => {
+    renderForm(TeamTier.FREE, { visibility: Visibility.PUBLIC_UNLISTED, joinable: before })
 
-    fireEvent.click(screen.getByTestId('team-joinable'))
+    fireEvent.click(way(name))
     fireEvent.click(screen.getByText('actions.save'))
 
     await waitFor(() => expect(state.mutate).toHaveBeenCalled())
-    expect(state.mutate.mock.calls[0][0].data.joinable).toBe(true)
+    expect(state.mutate.mock.calls[0][0].data.joinable).toBe(after)
   })
 })
 

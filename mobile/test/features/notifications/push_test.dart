@@ -16,6 +16,7 @@ import 'package:pedalons/features/notifications/providers/notifications_provider
 import 'package:pedalons/features/notifications/providers/push_provider.dart';
 import 'package:pedalons/features/notifications/services/push_gateway.dart';
 import 'package:pedalons/features/teams/providers/team_providers.dart';
+import 'package:pedalons/features/teams/providers/team_join_requests_provider.dart';
 
 import '../../support/localization.dart';
 
@@ -430,6 +431,54 @@ void main() {
       expect(invitationLoads, 2);
     },
   );
+
+  test('un message d\'équipe, reçu ou tapé, périme la fiche, « Mes équipes » '
+      'et les demandes en attente', () async {
+    int details = 0;
+    int teams = 0;
+    int requests = 0;
+    final ProviderContainer scoped = ProviderContainer(
+      overrides: [
+        pushGatewayProvider.overrideWithValue(gateway),
+        pushDeviceRepositoryProvider.overrideWithValue(devices),
+        notificationsRepositoryProvider.overrideWithValue(notifications),
+        teamDetailProvider.overrideWith((Ref ref, String slug) {
+          details++;
+          return Completer<TeamDetailDto>().future;
+        }),
+        myTeamsProvider.overrideWith((Ref ref) async {
+          teams++;
+          return const <TeamDetailDto>[];
+        }),
+        teamJoinRequestsProvider.overrideWith((Ref ref, String slug) {
+          requests++;
+          return Completer<JoinRequestListResponse>().future;
+        }),
+      ],
+    );
+    addTearDown(scoped.dispose);
+    scoped.listen(teamDetailProvider('gaby'), (_, _) {});
+    scoped.listen(myTeamsProvider, (_, _) {});
+    scoped.listen(teamJoinRequestsProvider('gaby'), (_, _) {});
+    gateway.initial = PushAuthorization.granted;
+    await scoped.read(_controllerProvider.notifier).onAuthChanged(true);
+    const PushMessage message = PushMessage(
+      data: <String, String>{'subjectType': 'TEAM'},
+    );
+
+    for (final (int expected, StreamController<PushMessage> stream) in [
+      (2, gateway.foreground),
+      (3, gateway.tapped),
+    ]) {
+      stream.add(message);
+      await Future<void>.delayed(Duration.zero);
+      await scoped.pump();
+      expect(
+        <int>[details, teams, requests],
+        <int>[expected, expected, expected],
+      );
+    }
+  });
 
   test(
     'un message sans route n\'envoie nulle part, et reste marqué lu',

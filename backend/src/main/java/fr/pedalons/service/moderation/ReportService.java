@@ -10,6 +10,7 @@ import fr.pedalons.domain.post.Post;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.team.Team;
+import fr.pedalons.domain.team.TeamJoinRequest;
 import fr.pedalons.domain.team.UserTeam;
 import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.domain.user.User;
@@ -17,6 +18,7 @@ import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.moderation.request.ReportRequest;
 import fr.pedalons.enums.EntityType;
 import fr.pedalons.enums.ReportTargetType;
+import fr.pedalons.enums.TeamRole;
 import fr.pedalons.infrastructure.exception.NotFoundException;
 import fr.pedalons.repository.ad.AdRepository;
 import fr.pedalons.repository.comment.CommentRepository;
@@ -26,6 +28,7 @@ import fr.pedalons.repository.notification.NotificationRepository;
 import fr.pedalons.repository.post.PostRepository;
 import fr.pedalons.repository.ride.RideRepository;
 import fr.pedalons.repository.route.RouteRepository;
+import fr.pedalons.repository.team.TeamJoinRequestRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.repository.trip.TripRepository;
 import fr.pedalons.service.comment.CommentThreads;
@@ -72,6 +75,7 @@ public class ReportService {
   @Inject RouteRepository routeRepository;
   @Inject NotificationPublisher notificationPublisher;
   @Inject NotificationRepository notificationRepository;
+  @Inject TeamJoinRequestRepository joinRequestRepository;
 
   /** What a report is about, once proven readable by the reporter. */
   private record Target(
@@ -95,8 +99,16 @@ public class ReportService {
     ReportTargetType type = request.targetType();
     Long targetId = TsidUtils.toLong(request.targetId());
 
-    Target target = resolveTarget(team, reporter, type, targetId);
     String notificationId = request.notificationId();
+    String joinRequestId = request.joinRequestId();
+    if (joinRequestId != null && (notificationId != null || type != ReportTargetType.MEMBER)) {
+      throw new BadRequestException();
+    }
+    // Who asks to join is not a member: not the member's branch of resolveTarget.
+    Target target =
+        joinRequestId != null
+            ? joinRequestTarget(team, targetId, joinRequestId)
+            : resolveTarget(team, reporter, type, targetId);
     if (notificationId != null) {
       target = quotingMessage(target, team, reporter, type, notificationId);
     }
@@ -115,6 +127,7 @@ public class ReportService {
             request.reason(),
             blankToNull(request.message()),
             excerpt(target.excerpt()),
+            joinRequestId != null,
             Instant.now());
     if (reportId.isEmpty()) {
       return;
@@ -188,6 +201,28 @@ public class ReportService {
         yield new Target(entity.getCreatedBy(), excerpt, entity, null);
       }
     };
+  }
+
+  /**
+   * A report of someone asking to join (docs/LEDGER_*.md API-341): only who may read the request —
+   * an administrator of the team or the platform, signed in as themselves — may report it, and
+   * anyone else, an application included, is answered as for a member that does not exist.
+   */
+  private Target joinRequestTarget(Team team, Long targetId, String joinRequestId) {
+    TeamRole role = pedalonsContext.teamRole(team.getId());
+    if (pedalonsContext.isDelegated()
+        || (!pedalonsContext.isPlatformAdmin() && (role == null || !role.isAdmin()))) {
+      throw notFound(ReportTargetType.MEMBER, targetId);
+    }
+    TeamJoinRequest request =
+        joinRequestRepository
+            .findPendingById(team.getId(), TsidUtils.toLong(joinRequestId))
+            .filter(r -> r.getUser().getId().equals(targetId) && !r.getUser().isDeleted())
+            .orElseThrow(() -> notFound(ReportTargetType.MEMBER, targetId));
+    User user = request.getUser();
+    String message = request.getMessage();
+    String name = user.getDisplayName();
+    return new Target(user, message == null ? name : name + " — " + message, null, null);
   }
 
   /**

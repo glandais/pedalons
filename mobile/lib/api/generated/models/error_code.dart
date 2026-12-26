@@ -314,6 +314,14 @@ enum ErrorCode {
   teamInviteDeliveryFailed('TEAM_INVITE_DELIVERY_FAILED'),
   @JsonValue('TEAM_INVITE_LINK_RATE_LIMITED')
   teamInviteLinkRateLimited('TEAM_INVITE_LINK_RATE_LIMITED'),
+  @JsonValue('TEAM_JOIN_REQUEST_NOT_NEEDED')
+  teamJoinRequestNotNeeded('TEAM_JOIN_REQUEST_NOT_NEEDED'),
+  @JsonValue('TEAM_JOIN_REQUEST_TOO_SOON')
+  teamJoinRequestTooSoon('TEAM_JOIN_REQUEST_TOO_SOON'),
+  @JsonValue('TEAM_JOIN_REQUEST_RATE_LIMITED')
+  teamJoinRequestRateLimited('TEAM_JOIN_REQUEST_RATE_LIMITED'),
+  @JsonValue('TEAM_JOIN_REQUEST_CLOSED')
+  teamJoinRequestClosed('TEAM_JOIN_REQUEST_CLOSED'),
   @JsonValue('WEBHOOK_URL_INVALID')
   webhookUrlInvalid('WEBHOOK_URL_INVALID'),
   @JsonValue('REPORT_SELF')

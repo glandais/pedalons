@@ -3,11 +3,16 @@ package fr.pedalons.service.team;
 import fr.pedalons.common.Crons;
 import fr.pedalons.repository.team.TeamInvitationRepository;
 import fr.pedalons.repository.team.TeamInviteLinkRepository;
+import fr.pedalons.repository.team.TeamJoinRequestRepository;
+import fr.pedalons.service.notification.NotificationService;
 import io.quarkus.logging.Log;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
@@ -29,6 +34,16 @@ public class TeamInvitationScheduler {
 
   @Inject TeamInviteLinkRepository inviteLinkRepository;
 
+  @Inject TeamJoinRequestRepository joinRequestRepository;
+
+  @Inject NotificationService notificationService;
+
+  @ConfigProperty(name = "pedalons.teams.join-requests.retry-days", defaultValue = "30")
+  int joinRequestRetryDays;
+
+  @ConfigProperty(name = "pedalons.teams.join-requests.pending-days", defaultValue = "90")
+  int joinRequestPendingDays;
+
   @ConfigProperty(name = "pedalons.teams.invitations.retention-days", defaultValue = "365")
   int retentionDays;
 
@@ -37,10 +52,31 @@ public class TeamInvitationScheduler {
   void sweepInvitations() {
     // A lapsed link is already unusable; nothing is kept of it (docs/LEDGER_*.md API-340).
     inviteLinkRepository.deleteExpired();
+    sweepJoinRequests();
     long expired = invitationRepository.expireOverdue();
     long purged = invitationRepository.deleteOldTerminal(retentionDays);
     if (expired > 0 || purged > 0) {
       Log.infof("Invitation sweep: %d marked expired, %d old rows purged", expired, purged);
+    }
+  }
+
+  /** The retention of requests to join (docs/LEDGER_*.md API-341). */
+  private void sweepJoinRequests() {
+    Instant now = Instant.now();
+    long withdrawn = joinRequestRepository.deleteWithdrawnBefore(now.minus(1, ChronoUnit.DAYS));
+    long declined =
+        joinRequestRepository.deleteDeclinedBefore(
+            now.minus(joinRequestRetryDays, ChronoUnit.DAYS));
+    List<Long> overdue =
+        joinRequestRepository.findPendingIdsBefore(
+            now.minus(joinRequestPendingDays, ChronoUnit.DAYS));
+    long unanswered = joinRequestRepository.deletePendingByIds(overdue);
+    // The name leaves the administrators' inboxes with the request.
+    notificationService.forgetJoinRequests(overdue);
+    if (withdrawn + declined + unanswered > 0) {
+      Log.infof(
+          "Join request sweep: %d withdrawn, %d declined, %d unanswered deleted",
+          withdrawn, declined, unanswered);
     }
   }
 }

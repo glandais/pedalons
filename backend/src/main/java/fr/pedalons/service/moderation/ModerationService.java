@@ -91,7 +91,7 @@ public class ModerationService {
   public ModerationQueueResponse teamQueue(String teamSlug, @Nullable ReportQueueStatus status) {
     Team team = teamService.getTeam(teamSlug);
     User moderator = requireTeamModerator(team);
-    return queue(team.getId(), excludedTarget(moderator), status, false);
+    return queue(team.getId(), excludedTarget(moderator), seesAdminOnly(team), status, false);
   }
 
   /**
@@ -103,9 +103,10 @@ public class ModerationService {
     User moderator = requireTeamModerator(team);
     Long excluded = excludedTarget(moderator);
     Long domainId = pedalonsContext.getDomainId();
+    boolean adminOnly = seesAdminOnly(team);
     return TeamDashboardReportsDto.from(
-        reportRepository.countOpenTargets(domainId, team.getId(), excluded),
-        reportRepository.findLatestOpen(domainId, team.getId(), excluded).orElse(null));
+        reportRepository.countOpenTargets(domainId, team.getId(), excluded, adminOnly),
+        reportRepository.findLatestOpen(domainId, team.getId(), excluded, adminOnly).orElse(null));
   }
 
   /** Decides about one target of the team's queue. */
@@ -114,7 +115,7 @@ public class ModerationService {
   public void resolveTeamReports(String teamSlug, ModerationDecisionRequest request) {
     Team team = teamService.getTeam(teamSlug);
     User moderator = requireTeamModerator(team);
-    resolve(team.getId(), excludedTarget(moderator), request, moderator);
+    resolve(team.getId(), excludedTarget(moderator), seesAdminOnly(team), request, moderator);
   }
 
   // ------------------------------------------------------------------ platform queue
@@ -123,7 +124,7 @@ public class ModerationService {
   @Admin
   @Transactional
   public ModerationQueueResponse platformQueue(@Nullable ReportQueueStatus status) {
-    return queue(null, null, status, true);
+    return queue(null, null, true, status, true);
   }
 
   /**
@@ -135,7 +136,7 @@ public class ModerationService {
   public void resolvePlatformReports(ModerationDecisionRequest request) {
     String teamSlug = request.teamSlug();
     Long teamId = teamSlug == null ? null : teamService.getTeam(teamSlug).getId();
-    resolve(teamId, null, request, pedalonsContext.getUser());
+    resolve(teamId, null, true, request, pedalonsContext.getUser());
   }
 
   // ------------------------------------------------------------------ access
@@ -158,18 +159,37 @@ public class ModerationService {
     return pedalonsContext.isPlatformAdmin() ? null : moderator.getId();
   }
 
+  /**
+   * Whether the caller sees the reports kept to administrators (docs/LEDGER_*.md API-341): deciding
+   * without seeing them answers the usual 404. Never an application nor a device, whatever its
+   * member's role: the excerpt names someone asking to join.
+   */
+  private boolean seesAdminOnly(Team team) {
+    if (pedalonsContext.isDelegated()) {
+      return false;
+    }
+    TeamRole role = pedalonsContext.teamRole(team.getId());
+    return pedalonsContext.isPlatformAdmin() || (role != null && role.isAdmin());
+  }
+
   // ------------------------------------------------------------------ decisions
 
   private void resolve(
       @Nullable Long teamId,
       @Nullable Long excludedTargetUserId,
+      boolean includeAdminOnly,
       ModerationDecisionRequest request,
       User moderator) {
     ReportTargetType type = request.targetType();
     Long targetId = TsidUtils.toLong(request.targetId());
     List<ContentReport> reports =
         reportRepository.findOpenByTarget(
-            pedalonsContext.getDomainId(), teamId, excludedTargetUserId, type, targetId);
+            pedalonsContext.getDomainId(),
+            teamId,
+            excludedTargetUserId,
+            type,
+            targetId,
+            includeAdminOnly);
     if (reports.isEmpty()) {
       throw new NotFoundException(ErrorCode.NOT_FOUND);
     }
@@ -281,14 +301,16 @@ public class ModerationService {
   private ModerationQueueResponse queue(
       @Nullable Long teamId,
       @Nullable Long excludedTargetUserId,
+      boolean includeAdminOnly,
       @Nullable ReportQueueStatus status,
       boolean withReporters) {
     Long domainId = pedalonsContext.getDomainId();
     boolean resolved = status == ReportQueueStatus.RESOLVED;
     List<ContentReport> reports =
         resolved
-            ? reportRepository.findResolved(domainId, teamId, excludedTargetUserId, RESOLVED_LIMIT)
-            : reportRepository.findOpen(domainId, teamId, excludedTargetUserId);
+            ? reportRepository.findResolved(
+                domainId, teamId, excludedTargetUserId, includeAdminOnly, RESOLVED_LIMIT)
+            : reportRepository.findOpen(domainId, teamId, excludedTargetUserId, includeAdminOnly);
 
     Map<TargetKey, List<ContentReport>> byTarget = new LinkedHashMap<>();
     Set<Long> entityIds = new HashSet<>();

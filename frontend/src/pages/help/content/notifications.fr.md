@@ -11,6 +11,8 @@ Touchez la cloche, en haut de l'écran. Un badge compte les notifications non lu
 
 Une notification est conservée 90 jours.
 
+Si vous administrez une équipe, une demande pour la rejoindre vous est signalée ; la personne qui demande reçoit la réponse de la même façon. Ces notifications n'arrivent pas par e-mail, et se règlent avec la ligne **Invitations et demandes d'adhésion**.
+
 ## Régler ce que vous recevez en push
 
 1. Dans votre profil, ouvrez [Notifications](/profil/notifications). Depuis la boîte de réception, touchez **Gérer les notifications**, ou la roue dentée dans l'application.

@@ -30,6 +30,7 @@ class _StubModeration implements ModerationRepository {
     required ReportReason reason,
     String? message,
     String? notificationId,
+    String? joinRequestId,
   }) async => reports.add((targetType, targetId, notificationId));
 
   @override

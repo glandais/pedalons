@@ -288,12 +288,21 @@ public class NotificationTexts {
     // A new time is news enough to lead the title: RIDE_UPDATED.title.DATE_TIME over .title.
     // A ride back on comes first: it must never read as a modified one (NOTIF-32), nor must a
     // message (NOTIF-33).
+    // A request to join and its answer are alone in the list, and worded whole (API-341).
+    String joinVariant =
+        changes.stream()
+            .filter(NotificationChange::isJoinRequest)
+            .findFirst()
+            .map(change -> "." + change.name())
+            .orElse(null);
     String variant =
-        changes.contains(NotificationChange.MESSAGE)
-            ? ".MESSAGE"
-            : changes.contains(NotificationChange.REINSTATED)
-                ? ".REINSTATED"
-                : changes.contains(NotificationChange.DATE_TIME) ? ".DATE_TIME" : "";
+        joinVariant != null
+            ? joinVariant
+            : changes.contains(NotificationChange.MESSAGE)
+                ? ".MESSAGE"
+                : changes.contains(NotificationChange.REINSTATED)
+                    ? ".REINSTATED"
+                    : changes.contains(NotificationChange.DATE_TIME) ? ".DATE_TIME" : "";
     boolean noEnd = endDate == null;
     String abroadTag = abroad ? ".ABROAD" : "";
     String title =

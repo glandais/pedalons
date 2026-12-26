@@ -102,6 +102,13 @@ class TeamPageKeys {
   /// dit pourquoi (ledgers `MOB-194`, `MOB-211`).
   final fullButton = const _TeamPageKey('fullButton');
   final fullNotice = const _TeamPageKey('fullNotice');
+
+  /// « Demander à rejoindre » (désactivé après un refus), « Demande envoyée »,
+  /// « Retirer ma demande » et la notice d'un refus (ledger `API-341`).
+  final requestJoinButton = const _TeamPageKey('requestJoinButton');
+  final requestPending = const _TeamPageKey('requestPending');
+  final requestWithdraw = const _TeamPageKey('requestWithdraw');
+  final requestDeclinedNotice = const _TeamPageKey('requestDeclinedNotice');
   final leaveConfirmButton = const _TeamPageKey('leaveConfirmButton');
 
   /// La ligne d'une page libre, dans la section « À propos ».
@@ -550,6 +557,18 @@ class TeamAdminMembersKeys {
   ValueKey<String> roleOption(String role) =>
       _TeamAdminMembersKey('roleOption_$role');
 
+  // ── Demandes d'adhésion (ledger `API-341`) ──
+  final joinRequests = const _TeamAdminMembersKey('joinRequests');
+  final joinRequestsError = const _TeamAdminMembersKey('joinRequestsError');
+  ValueKey<String> joinRequest(String id) =>
+      _TeamAdminMembersKey('joinRequest_$id');
+  ValueKey<String> acceptRequest(String id) =>
+      _TeamAdminMembersKey('acceptRequest_$id');
+  ValueKey<String> declineRequest(String id) =>
+      _TeamAdminMembersKey('declineRequest_$id');
+  ValueKey<String> requestMore(String id) =>
+      _TeamAdminMembersKey('requestMore_$id');
+
   // ── Invitations en attente ──
   final pendingSection = const _TeamAdminMembersKey('pendingSection');
   ValueKey<String> invitation(String id) =>
@@ -580,4 +599,15 @@ class TeamAdminMembersKeys {
       _TeamAdminMembersKey('inviteRole_$role');
   final inviteErrorBanner = const _TeamAdminMembersKey('inviteErrorBanner');
   final inviteSubmit = const _TeamAdminMembersKey('inviteSubmit');
+}
+
+class _JoinRequestSheetKey extends ValueKey<String> {
+  const _JoinRequestSheetKey(String value) : super('joinRequestSheet_$value');
+}
+
+/// La feuille « Demander à rejoindre » (ledger `API-341`).
+class JoinRequestSheetKeys {
+  final message = const _JoinRequestSheetKey('message');
+  final send = const _JoinRequestSheetKey('send');
+  final error = const _JoinRequestSheetKey('error');
 }

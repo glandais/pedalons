@@ -39,9 +39,15 @@ extension NotificationDisplay on NotificationDto {
   /// modifiée » obligerait à l'ouvrir pour savoir s'il faut se lever plus tôt
   /// ou aller ailleurs.
   String title() {
-    final String key = typeEnum == NotificationType.rideUpdated
-        ? 'notifications.rideUpdated.${_rideUpdatedVariant()}'
-        : 'notifications.type.$type';
+    final String key = switch (joinChange) {
+      NotificationChange.joinRequested => 'notifications.join.requested',
+      NotificationChange.joinAccepted => 'notifications.join.accepted',
+      NotificationChange.joinDeclined => 'notifications.join.declined',
+      _ =>
+        typeEnum == NotificationType.rideUpdated
+            ? 'notifications.rideUpdated.${_rideUpdatedVariant()}'
+            : 'notifications.type.$type',
+    };
     return key.tr(
       namedArgs: <String, String>{
         'actor': actorName ?? teamName,
@@ -81,6 +87,21 @@ extension NotificationDisplay on NotificationDto {
   bool get isRideMessage =>
       typeEnum == NotificationType.rideUpdated &&
       changes.contains(NotificationChange.message);
+
+  /// Une demande pour rejoindre une équipe, ou sa réponse (ledger
+  /// `API-341`) : portées par le type d'une invitation. `null` pour une
+  /// invitation ordinaire, ou un changement que l'app ne connaît pas.
+  NotificationChange? get joinChange {
+    if (typeEnum != NotificationType.teamInvitation) return null;
+    for (final NotificationChange change in const <NotificationChange>[
+      NotificationChange.joinRequested,
+      NotificationChange.joinAccepted,
+      NotificationChange.joinDeclined,
+    ]) {
+      if (changes.contains(change)) return change;
+    }
+    return null;
+  }
 
   /// Une sortie qui a de nouveau lieu : une modification par son type, mais une
   /// bonne nouvelle, qui ne se lit ni comme une retouche ni comme une
@@ -159,7 +180,11 @@ extension NotificationDisplay on NotificationDto {
     NotificationType.rideGroupRemoved => PdlIcons.personRemove,
     NotificationType.rideJoined => PdlIcons.personAdd,
     NotificationType.commentOnMyPublication => PdlIcons.comment,
-    NotificationType.teamInvitation => PdlIcons.invitation,
+    NotificationType.teamInvitation => switch (joinChange) {
+      NotificationChange.joinRequested => PdlIcons.personAdd,
+      NotificationChange.joinDeclined => PdlIcons.notifications,
+      _ => PdlIcons.invitation,
+    },
     NotificationType.contentReported => PdlIcons.report,
     NotificationType.$unknown => PdlIcons.notifications,
   };
@@ -185,6 +210,14 @@ extension NotificationDisplay on NotificationDto {
     NotificationSubjectType.team
         when typeEnum == NotificationType.rideCancelled =>
       Paths.teamAgenda(teamSlug),
+    // Une demande d'adhésion se décide en tête de « Membres » ; sa réponse
+    // ouvre l'équipe (ledger `API-341`).
+    NotificationSubjectType.team
+        when joinChange == NotificationChange.joinRequested =>
+      Paths.teamAdminMembers(teamSlug),
+    NotificationSubjectType.team when joinChange != null => Paths.team(
+      teamSlug,
+    ),
     // Une invitation mène à la liste des équipes : c'est là que les
     // invitations en attente s'acceptent, et la page de l'équipe elle-même
     // peut être fermée à qui n'en est pas encore membre.

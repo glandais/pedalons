@@ -2,6 +2,7 @@ package fr.pedalons.dto.users.export;
 
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.ride.RideParticipation;
+import fr.pedalons.domain.team.TeamJoinRequest;
 import fr.pedalons.domain.team.UserTeam;
 import fr.pedalons.domain.trip.TripParticipation;
 import java.time.Instant;
@@ -29,6 +30,28 @@ public final class MembershipExport {
           ut.getRole().name(),
           ut.getJoinedAt(),
           ut.getCreatedAt());
+    }
+  }
+
+  /** {@code memberships/join-requests.json}: never who answered (docs/LEDGER_*.md API-341). */
+  public record JoinRequestEntry(
+      String id,
+      String teamSlug,
+      String teamName,
+      String status,
+      @Nullable String message,
+      Instant createdAt,
+      @Nullable Instant closedAt) {
+
+    public static JoinRequestEntry from(TeamJoinRequest request) {
+      return new JoinRequestEntry(
+          TsidUtils.toString(request.getId()),
+          request.getTeam().getSlug(),
+          request.getTeam().getName(),
+          request.getStatus().name(),
+          request.getMessage(),
+          request.getCreatedAt(),
+          request.getClosedAt());
     }
   }
 

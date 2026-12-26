@@ -62,8 +62,9 @@ export function TeamCard({ team, showRole = false }: TeamCardProps) {
 /**
  * The card's one action, at its foot (docs/LEDGER_*.md WEB-167, R13, the app's discovery card): to
  * a reader outside the team, « Rejoindre l'équipe » — the team page's call, « Adhésion… » while it
- * runs, the sign-in page first for an anonymous visitor —, or a disabled « Sur invitation » when the
- * team does not open to a button — a member's card gets none (`TeamCard`). Outside the card's link: a click joins, it
+ * runs, the sign-in page first for an anonymous visitor —, « Demander à rejoindre » (opens the
+ * team's page) for a visible team that does not open freely, or a disabled « Sur invitation » for
+ * a private team — a member's card gets none (`TeamCard`). Outside the card's link: a click joins, it
  * does not open the team.
  */
 function TeamCardJoin({ team }: { team: TeamDetailDto }) {
@@ -73,11 +74,19 @@ function TeamCardJoin({ team }: { team: TeamDetailDto }) {
   const { join, isPending } = useJoinTeamAction(team.slug)
 
   // `joinable` is what the server enforces (TeamLayout's rule); a private team never opens.
-  const open = team.visibility !== 'TEAM' && team.joinable
-  if (!open) {
+  if (team.visibility === 'TEAM') {
     return (
       <Button fullWidth variant="default" disabled>
         {t('teams.card.inviteOnly')}
+      </Button>
+    )
+  }
+  // On request (docs/LEDGER_*.md API-341): the team's page, where the request stands — the list
+  // does not say it. A full team takes requests too: the cap applies on acceptance.
+  if (!team.joinable) {
+    return (
+      <Button fullWidth component={PrefetchLink} to={paths.team(team.slug)}>
+        {t('teams.joinRequest.open')}
       </Button>
     )
   }

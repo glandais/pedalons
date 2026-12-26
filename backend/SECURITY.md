@@ -478,8 +478,8 @@ ledger `API-340`) names nobody: the team's name only, and its slug to a member.
 ### Nobody joins a team without a click of their own (SEC-43)
 
 A membership starts from the person: joining an open team (`POST …/members/join`), accepting an
-invitation, or joining by the team's invitation link (`POST /api/invitations/link/join`, ledger
-`API-340`). A team admin invites (`POST …/invitations`, bounded by the free plan's member cap only, ledger `API-228`) and cannot add
+invitation, joining by the team's invitation link (`POST /api/invitations/link/join`, ledger
+`API-340`), or asking to join, then accepted by an administrator (`API-341`: the request is that click). A team admin invites (`POST …/invitations`, bounded by the free plan's member cap only, ledger `API-228`) and cannot add
 anyone directly: `POST /api/teams/{slug}/members` answers 403 `FORBIDDEN` to everyone but a
 platform admin, for the platform's own tooling (screenshot seed, e2e, Patrol) and support.
 
@@ -492,6 +492,24 @@ revoked, replaced, another domain's and a deleted team's link answer the same
 `400 TEAM_INVITE_INVALID`, and past 20 of those in 15 minutes an address gets 429 instead
 (`InviteLinkGuard`); a usable link is never refused for that. The team's member cap applies, whoever made the link. A removed member may come
 back with a link still live: replace it after removing someone.
+
+### Requests to join a team (API-341)
+
+A visible team that is not `joinable` takes requests. What must hold:
+
+- **A private (`TEAM`) team is not revealed**: asking or withdrawing from outside answers, word for word, as an
+  unknown slug does.
+- **Exception to the member-names rule**: the name, picture and message of someone who is not a member are read by the
+  team's `ADMIN` members and platform admins only (`USER_TEAM/CREATE`, never `LIST`, which organizers hold). The
+  answer never says who decided.
+- **All five endpoints are `@MemberSessionOnly`**; an application or a device also gets no `joinRequest` on the team,
+  no `JOIN_REQUESTED` notification and no report of a request, so no MCP tool reaches these names.
+- **A report of a request** (`content_reports.admin_only`) is filed, listed, counted, decided and notified for
+  administrators only; organizers get the usual 404. It keeps its own copy of the name and message. See
+  [docs/OPERATIONS.md](../docs/OPERATIONS.md#rolling-updates-and-rollback) for the previous release, which ignores
+  the column.
+- The message goes into no notification, log or webhook; the publication filter applies to it. Ten requests a person
+  a day, one pending per person and team (team row lock, then the person's advisory lock), 30 days after a refusal.
 
 ### SQL Filtering Logic
 

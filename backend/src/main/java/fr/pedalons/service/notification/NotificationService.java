@@ -20,6 +20,7 @@ import fr.pedalons.dto.notifications.response.NotificationPreferencesDto;
 import fr.pedalons.dto.notifications.response.NotificationTeamPreferenceDto;
 import fr.pedalons.dto.notifications.response.UnreadCountDto;
 import fr.pedalons.dto.users.response.ProfileNotificationSummaryDto;
+import fr.pedalons.enums.NotificationChange;
 import fr.pedalons.enums.NotificationChannel;
 import fr.pedalons.enums.NotificationType;
 import fr.pedalons.repository.common.BaseRepository;
@@ -30,6 +31,7 @@ import fr.pedalons.repository.notification.NotificationSettingsRepository;
 import fr.pedalons.repository.notification.NotificationTeamMuteRepository;
 import fr.pedalons.repository.notification.PushDeviceRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
+import fr.pedalons.service.notification.event.TeamInvited;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.Logged;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -46,6 +48,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The current user's inbox and preferences. Everything is scoped to the caller and their domain:
@@ -81,16 +84,21 @@ public class NotificationService {
     int pageSize =
         size <= 0 ? BaseRepository.DEFAULT_PAGE_SIZE : Math.min(size, BaseRepository.MAX_PAGE_SIZE);
     int pageNumber = Math.max(page, 0);
+    // A request to join names its author: the person's own inbox shows it, not their applications'.
+    boolean hideJoinRequests = pedalonsContext.isDelegated();
     // One instant for the page and its counts: a row cannot expire between the two.
     Instant now = Instant.now();
     List<NotificationDto> items =
         notificationRepository
-            .page(userId, domainId, unreadOnly, now, pageNumber, pageSize)
+            .page(userId, domainId, unreadOnly, hideJoinRequests, now, pageNumber, pageSize)
             .stream()
             .map(notification -> NotificationDto.from(notification, now))
             .toList();
-    long unread = notificationRepository.count(userId, domainId, true, now);
-    long total = unreadOnly ? unread : notificationRepository.count(userId, domainId, false, now);
+    long unread = notificationRepository.count(userId, domainId, true, hideJoinRequests, now);
+    long total =
+        unreadOnly
+            ? unread
+            : notificationRepository.count(userId, domainId, false, hideJoinRequests, now);
     return new NotificationListResponse(items, total, unread, pageNumber, pageSize);
   }
 
@@ -99,7 +107,11 @@ public class NotificationService {
   public UnreadCountDto unreadCount() {
     return new UnreadCountDto(
         notificationRepository.count(
-            pedalonsContext.getUserId(), pedalonsContext.getDomainId(), true, Instant.now()));
+            pedalonsContext.getUserId(),
+            pedalonsContext.getDomainId(),
+            true,
+            pedalonsContext.isDelegated(),
+            Instant.now()));
   }
 
   @Logged
@@ -293,7 +305,28 @@ public class NotificationService {
     settingsRepository.deleteByUser(userId);
     pushDeviceRepository.deleteByUser(userId);
     deleteEvents(
-        eventRepository.findMessagesByActor(userId).stream()
+        Stream.concat(
+                eventRepository.findMessagesByActor(userId).stream(),
+                eventRepository.findJoinRequestsByActor(userId).stream())
+            .map(NotificationEventEntry::getId)
+            .toList());
+  }
+
+  /**
+   * Takes back what requests to join told the administrators, with the name it carries, from every
+   * inbox (docs/LEDGER_*.md API-341): for a request withdrawn or dropped. An answered one is merely
+   * expired, see {@code NotificationRepository.expireJoinRequest}.
+   */
+  @Transactional(Transactional.TxType.MANDATORY)
+  public void forgetJoinRequests(java.util.Collection<Long> requestIds) {
+    deleteEvents(
+        eventRepository
+            .findByDedupKeys(
+                requestIds.stream()
+                    .map(id ->
+                        TeamInvited.joinRequest(id, NotificationChange.JOIN_REQUESTED).dedupKey())
+                    .toList())
+            .stream()
             .map(NotificationEventEntry::getId)
             .toList());
   }

@@ -14,6 +14,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/push_location.dart';
 import '../../../../keys.dart';
 import '../../../visibility/presentation/visibility_badge.dart';
+import '../../domain/team_join.dart';
 import '../../domain/team_member_limit.dart';
 
 /// Débord du logo sous le bandeau, en pixels.
@@ -211,8 +212,10 @@ class TeamDiscoveryCard extends StatelessWidget {
 ///
 /// * `joinable` → « Rejoindre l'équipe », plein ;
 /// * appel en vol → contour grisé « Adhésion… » ;
-/// * `!joinable` → « Sur invitation », désactivé — l'équipe existe, elle ne
-///   se rejoint simplement pas d'un bouton, et le dire vaut mieux que de ne
+/// * visible et fermée → « Demander à rejoindre », qui ouvre l'équipe :
+///   l'état de la demande n'est pas dans la liste (ledger `API-341`) ;
+/// * privée et fermée → « Sur invitation », désactivé — l'équipe existe, elle
+///   ne se rejoint simplement pas d'un bouton, et le dire vaut mieux que de ne
 ///   rien montrer.
 ///
 /// **Rien pour une personne membre** (`role != null`) : son rôle est le badge
@@ -241,6 +244,14 @@ class _Action extends StatelessWidget {
         size: PdlButtonSize.sm,
         loading: true,
         loadingLabel: 'teams.discovery.joining'.tr(),
+      );
+    }
+
+    if (canRequestToJoin(team)) {
+      return PdlButton(
+        label: 'teams.joinRequest.open'.tr(),
+        size: PdlButtonSize.sm,
+        onPressed: () => pushLocation(context, Paths.team(team.slug)),
       );
     }
 

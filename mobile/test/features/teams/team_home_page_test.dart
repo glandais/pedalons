@@ -544,13 +544,30 @@ void main() {
       expect(find.text('Rejoindre'), findsNothing);
     });
 
-    testWidgets('non joignable : « Sur invitation », désactivé', (
+    testWidgets('publique et fermée : « Demander à rejoindre », actif', (
       WidgetTester tester,
     ) async {
       await openTeam(
         tester,
         repository: _StubTeamRepository(fixtureTeam(joinable: false)),
       );
+      final PdlButton button = tester.widget<PdlButton>(
+        find.widgetWithText(PdlButton, 'Demander à rejoindre'),
+      );
+      expect(button.enabled, isTrue);
+      expect(find.text('Sur invitation'), findsNothing);
+    });
+
+    testWidgets('privée et fermée : « Sur invitation », désactivé', (
+      WidgetTester tester,
+    ) async {
+      await openTeam(
+        tester,
+        repository: _StubTeamRepository(
+          fixtureTeam(joinable: false, visibility: 'TEAM'),
+        ),
+      );
+      expect(find.text('Demander à rejoindre'), findsNothing);
       final PdlButton button = tester.widget<PdlButton>(
         find.widgetWithText(PdlButton, 'Sur invitation'),
       );

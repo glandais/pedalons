@@ -1,6 +1,9 @@
 package fr.pedalons.enums;
 
-/** What a {@link NotificationType#RIDE_UPDATED} says changed. */
+/**
+ * What a {@link NotificationType#RIDE_UPDATED} says changed, or what a {@link
+ * NotificationType#TEAM_INVITATION} says of a request to join.
+ */
 public enum NotificationChange {
   /** The ride's date or start time. */
   DATE_TIME,
@@ -27,5 +30,21 @@ public enum NotificationChange {
    * derived from a diff. A value of this enum rather than a new {@link NotificationType}, which a
    * release still in service during a rolling deploy could not read at all.
    */
-  MESSAGE
+  MESSAGE,
+  /**
+   * On a {@link NotificationType#TEAM_INVITATION}: someone asks to join the team, told to its
+   * administrators (docs/LEDGER_*.md API-341). Like the two below, always alone in the list, and a
+   * value of this enum rather than a new type, which a release still in service during a rolling
+   * deploy could not read at all.
+   */
+  JOIN_REQUESTED,
+  /** The reader's request to join was accepted. */
+  JOIN_ACCEPTED,
+  /** The reader's request to join was declined. */
+  JOIN_DECLINED;
+
+  /** Whether this one speaks of a request to join a team. */
+  public boolean isJoinRequest() {
+    return this == JOIN_REQUESTED || this == JOIN_ACCEPTED || this == JOIN_DECLINED;
+  }
 }

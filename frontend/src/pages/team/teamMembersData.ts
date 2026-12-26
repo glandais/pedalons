@@ -7,7 +7,11 @@ import {
   prefetchGetMembersQuery,
 } from '@/api/endpoints/team-members/team-members'
 import { prefetchListInvitationsQuery } from '@/api/endpoints/team-invitations/team-invitations'
-import { InvitationStatus } from '@/api/dto'
+import { prefetchListJoinRequestsQuery } from '@/api/endpoints/team-join-requests/team-join-requests'
+import { getGetTeamQueryKey, prefetchGetTeamQuery } from '@/api/endpoints/teams/teams'
+import { InvitationStatus, type TeamDetailDto } from '@/api/dto'
+import { teamAccess } from '@/lib/teamAccess'
+import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamMemberFiltersSchema, teamMemberFiltersAlias } from '@/hooks/filters/teamMemberFilters'
 import { useUrlFilters, readUrlFilters } from '@/hooks/useUrlFilters'
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery'
@@ -16,8 +20,8 @@ import { LIST_QUERY, LIST_REQUEST } from '@/lib/listQuery'
 
 /**
  * `team-members` admin screen: the member list the page owns, plus the pending-invitations query
- * `TeamInvitationList` (a child it always mounts) owns. Both sides share the filter schema/alias
- * pair and the invitation params so the prefetch and the hooks land on the same query keys.
+ * `TeamInvitationList` (a child it always mounts) owns and, for an administrator, the join requests
+ * of `TeamJoinRequestList`. Both sides share the filter schema/alias pair and those params so the prefetch and the hooks land on the same query keys.
  *
  * The prefetch reads the request's query string through the same `teamMemberFilterOptions` the
  * page's `useUrlFilters` uses, then primes the page the URL asks for plus the neighbours
@@ -31,6 +35,9 @@ export const teamMemberFilterOptions = {
 
 /** Params for the pending-invitations query `TeamInvitationList` renders — part of its key. */
 export const pendingInvitationsParams = { status: InvitationStatus.PENDING } as const
+
+/** Params of the join requests `TeamJoinRequestList` renders — part of its key. */
+export const joinRequestsParams = { size: 50 } as const
 
 /**
  * The team's own member list: the filter state (the page needs the setters for its Select/
@@ -83,10 +90,18 @@ export async function prefetchTeamMembers(
   teamSlug: string,
   url: URL
 ): Promise<void> {
+  // Same condition as the component (Administrateur or platform admin, never Organisateur): anyone
+  // else is answered 403. The role comes with the team (the route's own prefetch, deduplicated).
+  await prefetchGetTeamQuery(queryClient, teamSlug)
+  const team = queryClient.getQueryData<TeamDetailDto>(getGetTeamQueryKey(teamSlug))
+  const isAdmin = teamAccess(team, selectIsPlatformAdmin(useAuthStore.getState())).isAdmin
   await Promise.all([
     prefetchTeamDirectory(queryClient, teamSlug, url),
     // Prefetched here because `TeamInvitationList` — a child the page always mounts — owns this
     // query itself; the page's own hooks never touch it.
     prefetchListInvitationsQuery(queryClient, teamSlug, pendingInvitationsParams),
+    isAdmin
+      ? prefetchListJoinRequestsQuery(queryClient, teamSlug, joinRequestsParams)
+      : Promise.resolve(),
   ])
 }

@@ -1,4 +1,4 @@
-import type { TeamInvitationListResponse } from '../../src/api/dto'
+import type { JoinRequestListResponse, TeamInvitationListResponse } from '../../src/api/dto'
 import { apiDelete, apiGet, apiPost, type AuthResponse } from '../support/api'
 import { hydrated, toasts } from '../support/ui'
 import { test } from './capture'
@@ -7,7 +7,7 @@ import { test } from './capture'
 const INVITEE = 'manon.leroy@example.com'
 
 /** The captures of « Inviter des membres » (content/invite-members.*.md). */
-test('invite-members', async ({ page, club, label, signInAs, shot, openInTeam }) => {
+test('invite-members', async ({ page, language, club, label, signInAs, shot, openInTeam }) => {
   const admin = await signInAs('julien')
   await cancelInvitations(admin, club.team)
 
@@ -53,6 +53,40 @@ test('invite-members', async ({ page, club, label, signInAs, shot, openInTeam })
     padding: 16,
   })
   await apiDelete(admin, `/api/teams/${club.team}/invite-link`)
+
+  // The demo club is private and takes no request: one is answered in place of the server, for
+  // this picture only. Dated from yesterday, so that it always reads the same.
+  await page.route(`**/api/teams/${club.team}/join-requests?*`, (route) =>
+    route.fulfill({
+      json: {
+        requests: [
+          {
+            id: '0h4a8xzk8jv80',
+            user: { id: '0h4a8xzk8jv81', displayName: 'Manon Leroy' },
+            message:
+              language === 'fr'
+                ? 'Je viens d’arriver à Annecy et je cherche un groupe pour le samedi.'
+                : 'I have just moved to Annecy and I am looking for a Saturday group.',
+            createdAt: new Date(Date.now() - 24 * 3600 * 1000).toISOString(),
+          },
+        ],
+        total: 1,
+        page: 0,
+        size: 50,
+      } satisfies JoinRequestListResponse,
+    })
+  )
+  await openInTeam('/admin/membres')
+  const request = page.getByTestId('join-request')
+  await request.waitFor()
+  await shot('invite-members-requests', {
+    region: page.locator('section').filter({ has: request }),
+    highlight: [
+      request.getByRole('button', { name: label('teams.joinRequests.accept') }),
+      request.getByRole('button', { name: label('teams.joinRequests.decline') }),
+    ],
+    padding: 16,
+  })
 })
 
 async function cancelInvitations(admin: AuthResponse, team: string) {

@@ -16,13 +16,20 @@ import '../../../../core/theme/pdl_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/share_link.dart';
 import '../../../../keys.dart';
+import '../../domain/team_join.dart';
 import '../../domain/team_permissions.dart';
 import '../../domain/team_member_limit.dart';
 import '../../providers/team_membership_controller.dart';
 import '../../providers/team_permission_providers.dart';
 import '../../providers/team_providers.dart';
 import 'my_teams_sheet.dart';
+import 'team_join_request_sheet.dart';
 import 'team_sections.dart';
+
+/// La largeur d'une icône de la barre, et le plancher de l'identité compacte
+/// (l'avatar et sa gouttière, plus la gouttière avant l'action).
+const double _kBarActionWidth = PdlMetrics.tapTarget + 4;
+const double _kMinIdentityWidth = 26 + 8 + 8;
 
 /// Hauteur de la barre — le plancher de l'en-tête rétracté.
 const double _kBarHeight = PdlMetrics.appBar;
@@ -160,71 +167,97 @@ class _Bar extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Row(
-        children: <Widget>[
-          PdlAppBarAction(
-            icon: PdlIcons.back,
-            semanticLabel: 'teams.title'.tr(),
-            onPressed: () => context.go(Paths.teams()),
+      // La place que les icônes et l'identité compacte laissent à l'action :
+      // « Demander à rejoindre » est long, et grandit avec le texte.
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints box) => _row(
+          context,
+          ref,
+          c,
+          ty,
+          canManage: canManage,
+          maxAction: math.max(
+            PdlMetrics.tapTarget,
+            box.maxWidth -
+                (canManage ? 3 : 2) * _kBarActionWidth -
+                _kMinIdentityWidth,
           ),
-          // L'identité compacte n'apparaît qu'en se rétractant : déployée,
-          // elle ferait doublon avec le titre de 20 px juste dessous.
-          Expanded(
-            child: _IdentityTap(
-              team: team,
-              switcher: switcher,
-              // Invisible tant que l'en-tête est déployé : on ne tape pas sur
-              // ce qu'on ne voit pas — le nom du bloc dessous y mène déjà.
-              enabled: t > 0.4,
-              child: Opacity(
-                opacity: ((t - 0.4) / 0.6).clamp(0, 1),
-                child: Row(
-                  children: <Widget>[
-                    PdlAvatar(
-                      name: team.name,
-                      imageUrl: team.logoUrl,
-                      size: 26,
+        ),
+      ),
+    );
+  }
+
+  Widget _row(
+    BuildContext context,
+    WidgetRef ref,
+    PdlColors c,
+    PdlTypography ty, {
+    required bool canManage,
+    required double maxAction,
+  }) {
+    return Row(
+      children: <Widget>[
+        PdlAppBarAction(
+          icon: PdlIcons.back,
+          semanticLabel: 'teams.title'.tr(),
+          onPressed: () => context.go(Paths.teams()),
+        ),
+        // L'identité compacte n'apparaît qu'en se rétractant : déployée,
+        // elle ferait doublon avec le titre de 20 px juste dessous.
+        Expanded(
+          child: _IdentityTap(
+            team: team,
+            switcher: switcher,
+            // Invisible tant que l'en-tête est déployé : on ne tape pas sur
+            // ce qu'on ne voit pas — le nom du bloc dessous y mène déjà.
+            enabled: t > 0.4,
+            child: Opacity(
+              opacity: ((t - 0.4) / 0.6).clamp(0, 1),
+              child: Row(
+                children: <Widget>[
+                  PdlAvatar(name: team.name, imageUrl: team.logoUrl, size: 26),
+                  const SizedBox(width: 8),
+                  // Flexible et non Expanded : le `▾` suit le nom.
+                  Flexible(
+                    child: Text(
+                      team.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ty.barTitle.copyWith(color: c.text),
                     ),
-                    const SizedBox(width: 8),
-                    // Flexible et non Expanded : le `▾` suit le nom.
-                    Flexible(
-                      child: Text(
-                        team.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: ty.barTitle.copyWith(color: c.text),
-                      ),
-                    ),
-                    if (switcher != null)
-                      Icon(PdlIcons.chevronDown, size: 18, color: c.textDimmed),
-                  ],
-                ),
+                  ),
+                  if (switcher != null)
+                    Icon(PdlIcons.chevronDown, size: 18, color: c.textDimmed),
+                ],
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          _MembershipAction(team: team),
-          // « Gérer » : le hub « Gestion de l'équipe », pour qui l'organise
-          // (docs/LEDGER_*.md MOB-165). Une icône : la barre porte déjà
-          // l'action d'adhésion en toutes lettres.
-          if (canManage)
-            PdlAppBarAction(
-              key: keys.team.manageButton,
-              icon: PdlIcons.settings,
-              semanticLabel: 'teams.manage.open'.tr(),
-              onPressed: () => context.push(Paths.teamAdmin(team.slug)),
-            ),
+        ),
+        const SizedBox(width: 8),
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxAction),
+          child: _MembershipAction(team: team),
+        ),
+        // « Gérer » : le hub « Gestion de l'équipe », pour qui l'organise
+        // (docs/LEDGER_*.md MOB-165). Une icône : la barre porte déjà
+        // l'action d'adhésion en toutes lettres.
+        if (canManage)
           PdlAppBarAction(
-            icon: PdlIcons.share,
-            semanticLabel: 'routes.share'.tr(),
-            onPressed: () => shareAppLink(
-              context,
-              title: team.name,
-              path: Paths.team(team.slug),
-            ),
+            key: keys.team.manageButton,
+            icon: PdlIcons.settings,
+            semanticLabel: 'teams.manage.open'.tr(),
+            onPressed: () => context.push(Paths.teamAdmin(team.slug)),
           ),
-        ],
-      ),
+        PdlAppBarAction(
+          icon: PdlIcons.share,
+          semanticLabel: 'routes.share'.tr(),
+          onPressed: () => shareAppLink(
+            context,
+            title: team.name,
+            path: Paths.team(team.slug),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -361,9 +394,11 @@ class _IdentityTap extends StatelessWidget {
 
 /// « Rejoindre » ou « Quitter », et rien tant que l'équipe n'est pas là.
 ///
-/// **Sur invitation** quand l'équipe n'est pas joignable et qu'on n'en est pas
-/// membre : le bouton reste, désactivé, plutôt que de disparaître — l'absence
-/// n'explique rien.
+/// Une équipe fermée qu'on voit se rejoint **sur demande** (ledger `API-341`) :
+/// « Demander à rejoindre », « Demande envoyée » ou, après un refus, le bouton
+/// désactivé — la date est dite sous l'en-tête ([TeamJoinDeclinedNotice]).
+/// **Sur invitation** pour une équipe privée : le bouton reste, désactivé,
+/// plutôt que de disparaître — l'absence n'explique rien.
 class _MembershipAction extends ConsumerWidget {
   const _MembershipAction({required this.team});
 
@@ -406,6 +441,25 @@ class _MembershipAction extends ConsumerWidget {
       );
     }
 
+    if (canRequestToJoin(team)) {
+      return switch (joinRequestStatusOf(team)) {
+        JoinRequestStatus.pending => PdlButton(
+          key: keys.team.requestPending,
+          label: 'teams.joinRequest.sentButton'.tr(),
+          variant: PdlButtonVariant.outline,
+          size: PdlButtonSize.sm,
+          onPressed: () => _withdraw(context, controller),
+        ),
+        final JoinRequestStatus? status => PdlButton(
+          key: keys.team.requestJoinButton,
+          label: 'teams.joinRequest.open'.tr(),
+          size: PdlButtonSize.sm,
+          enabled: status != JoinRequestStatus.declined,
+          onPressed: () => _request(context),
+        ),
+      };
+    }
+
     if (!team.joinable) {
       return PdlButton(
         key: keys.team.inviteOnlyButton,
@@ -440,6 +494,31 @@ class _MembershipAction extends ConsumerWidget {
       size: PdlButtonSize.sm,
       onPressed: controller.join,
     );
+  }
+
+  Future<void> _request(BuildContext context) async {
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final bool sent = await showTeamJoinRequestSheet(context, team: team);
+    if (sent) _snack(messenger, 'teams.joinRequest.sent'.tr());
+  }
+
+  Future<void> _withdraw(
+    BuildContext context,
+    TeamMembershipController controller,
+  ) async {
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    if (!await showPendingJoinRequestSheet(context)) return;
+    if (await controller.withdrawJoinRequest()) {
+      _snack(messenger, 'teams.joinRequest.withdrawn'.tr());
+    }
+  }
+
+  void _snack(ScaffoldMessengerState messenger, String message) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+      );
   }
 
   /// Une **question fermée** et sa conséquence, pas un « Êtes-vous sûr ? » nu.
@@ -522,6 +601,41 @@ class TeamFullNotice extends ConsumerWidget {
         tone: PdlBannerTone.info,
         message: teamFullMessageKey(team)
             .tr(namedArgs: <String, String>{'limit': '${team.memberLimit}'}),
+      ),
+    );
+  }
+}
+
+/// Sous l'en-tête, après un refus : la date à partir de laquelle redemander
+/// (ledger `API-341`).
+class TeamJoinDeclinedNotice extends StatelessWidget {
+  const TeamJoinDeclinedNotice({super.key, required this.team});
+
+  final TeamDetailDto team;
+
+  @override
+  Widget build(BuildContext context) {
+    final DateTime? retryAt = AppFormatters.tryParseDisplayTime(
+      team.joinRequest?.retryAt,
+    );
+    if (!joinRequestDeclined(team) || retryAt == null) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        PdlSpacing.section,
+        PdlSpacing.chipGap,
+        PdlSpacing.section,
+        0,
+      ),
+      child: PdlBanner(
+        key: keys.team.requestDeclinedNotice,
+        tone: PdlBannerTone.info,
+        message: 'teams.joinRequest.declined'.tr(
+          namedArgs: <String, String>{
+            'date': AppFormatters.formatLongDateWithoutWeekday(retryAt),
+          },
+        ),
       ),
     );
   }

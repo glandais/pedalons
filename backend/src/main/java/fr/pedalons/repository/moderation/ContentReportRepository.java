@@ -57,6 +57,7 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
       ReportReason reason,
       @Nullable String message,
       @Nullable String excerpt,
+      boolean adminOnly,
       Instant now) {
     long id = TSID.Factory.getTsid().toLong();
     int inserted =
@@ -65,10 +66,11 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
                 """
                 insert into content_reports
                   (id, domain_id, team_id, reporter_id, target_type, target_id, target_user_id,
-                   reason, message, excerpt, status, created_at)
+                   reason, message, excerpt, admin_only, status, created_at)
                 values
                   (:id, :domainId, :teamId, :reporterId, :targetType, :targetId, :targetUserId,
-                   :reason, cast(:message as varchar), cast(:excerpt as varchar), :status, :now)
+                   :reason, cast(:message as varchar), cast(:excerpt as varchar), :adminOnly,
+                   :status, :now)
                 on conflict (reporter_id, target_type, target_id) do nothing
                 """)
             .setParameter("id", id)
@@ -81,6 +83,7 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
             .setParameter("reason", reason.name())
             .setParameter("message", message)
             .setParameter("excerpt", excerpt)
+            .setParameter("adminOnly", adminOnly)
             .setParameter("status", ReportStatus.OPEN.name())
             .setParameter("now", Timestamp.from(now))
             .execute();
@@ -115,6 +118,21 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
    */
   public void lockReported(Object target) {
     getEntityManager().refresh(target, LockModeType.PESSIMISTIC_WRITE);
+  }
+
+  /**
+   * Whether every open report on this target in this team is for administrators only, in which case
+   * organizers are not told of it (docs/LEDGER_*.md API-341).
+   */
+  public boolean areAllOpenAdminOnly(Long teamId, ReportTargetType targetType, Long targetId) {
+    return count(
+            "team.id = ?1 and targetType = ?2 and targetId = ?3 and status = ?4"
+                + " and adminOnly = false",
+            teamId,
+            targetType,
+            targetId,
+            ReportStatus.OPEN)
+        == 0;
   }
 
   /** How many distinct members have an open report on this target — the auto-hide threshold. */
@@ -200,13 +218,15 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
       @Nullable Long teamId,
       @Nullable Long excludedTargetUserId,
       ReportTargetType targetType,
-      Long targetId) {
+      Long targetId,
+      boolean includeAdminOnly) {
     return query(
             " and r.status = :open and r.targetType = :type and r.targetId = :targetId",
             " order by r.createdAt asc, r.id asc",
             domainId,
             teamId,
-            excludedTargetUserId)
+            excludedTargetUserId,
+            includeAdminOnly)
         .setParameter("open", ReportStatus.OPEN)
         .setParameter("type", targetType)
         .setParameter("targetId", targetId)
@@ -215,13 +235,17 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
 
   /** Every open report of a queue, most recent first. A queue is short: no pagination. */
   public List<ContentReport> findOpen(
-      Long domainId, @Nullable Long teamId, @Nullable Long excludedTargetUserId) {
+      Long domainId,
+      @Nullable Long teamId,
+      @Nullable Long excludedTargetUserId,
+      boolean includeAdminOnly) {
     return query(
             " and r.status = :open",
             " order by r.createdAt desc, r.id desc",
             domainId,
             teamId,
-            excludedTargetUserId)
+            excludedTargetUserId,
+            includeAdminOnly)
         .setParameter("open", ReportStatus.OPEN)
         .getResultList();
   }
@@ -231,11 +255,15 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
    * into, without loading a single report. Report targets are TSIDs, unique across target types,
    * so counting the distinct ids counts the items of a team's queue.
    */
-  public long countOpenTargets(Long domainId, Long teamId, @Nullable Long excludedTargetUserId) {
+  public long countOpenTargets(
+      Long domainId, Long teamId, @Nullable Long excludedTargetUserId, boolean includeAdminOnly) {
     StringBuilder hql =
         new StringBuilder(
             "select count(distinct r.targetId) from ContentReport r where r.domain.id = :domainId"
                 + " and r.team.id = :teamId and r.status = :open");
+    if (!includeAdminOnly) {
+      hql.append(" and r.adminOnly = false");
+    }
     if (excludedTargetUserId != null) {
       hql.append(" and r.targetUser.id <> :excluded");
     }
@@ -253,13 +281,14 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
 
   /** The most recent open report of a team's queue, if any: one query, one row. */
   public Optional<ContentReport> findLatestOpen(
-      Long domainId, Long teamId, @Nullable Long excludedTargetUserId) {
+      Long domainId, Long teamId, @Nullable Long excludedTargetUserId, boolean includeAdminOnly) {
     return query(
             " and r.status = :open",
             " order by r.createdAt desc, r.id desc",
             domainId,
             teamId,
-            excludedTargetUserId)
+            excludedTargetUserId,
+            includeAdminOnly)
         .setParameter("open", ReportStatus.OPEN)
         .setMaxResults(1)
         .getResultStream()
@@ -271,7 +300,11 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
    * targets: two queries, however many reports each target gathered.
    */
   public List<ContentReport> findResolved(
-      Long domainId, @Nullable Long teamId, @Nullable Long excludedTargetUserId, int limit) {
+      Long domainId,
+      @Nullable Long teamId,
+      @Nullable Long excludedTargetUserId,
+      boolean includeAdminOnly,
+      int limit) {
     StringBuilder targets =
         new StringBuilder(
             "select r.targetId from ContentReport r where r.domain.id = :domainId"
@@ -281,6 +314,9 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
     }
     if (excludedTargetUserId != null) {
       targets.append(" and r.targetUser.id <> :excluded");
+    }
+    if (!includeAdminOnly) {
+      targets.append(" and r.adminOnly = false");
     }
     targets.append(" group by r.targetId order by max(r.resolvedAt) desc, r.targetId desc");
     TypedQuery<Long> targetQuery =
@@ -304,7 +340,8 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
             " order by r.resolvedAt desc, r.id desc",
             domainId,
             teamId,
-            excludedTargetUserId)
+            excludedTargetUserId,
+            includeAdminOnly)
         .setParameter("resolved", RESOLVED)
         .setParameter("targetIds", targetIds)
         .getResultList();
@@ -315,13 +352,17 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
       String order,
       Long domainId,
       @Nullable Long teamId,
-      @Nullable Long excludedTargetUserId) {
+      @Nullable Long excludedTargetUserId,
+      boolean includeAdminOnly) {
     StringBuilder hql = new StringBuilder(FETCHES).append(" where r.domain.id = :domainId");
     if (teamId != null) {
       hql.append(" and r.team.id = :teamId");
     }
     if (excludedTargetUserId != null) {
       hql.append(" and r.targetUser.id <> :excluded");
+    }
+    if (!includeAdminOnly) {
+      hql.append(" and r.adminOnly = false");
     }
     hql.append(where).append(order);
     TypedQuery<ContentReport> query =

@@ -9,6 +9,7 @@ import {
   isReinstatement,
   isRideMessage,
   isUnread,
+  joinChange,
   notificationColor,
   notificationIcon,
   notificationPath,
@@ -68,9 +69,12 @@ export function NotificationItem({ notification, onOpen, compact = false }: Noti
         ? rideUpdatedVariant(notification.changes)
         : undefined
   const startsAt = notification.type === NotificationType.RIDE_REMINDER || reinstated
-  const title = variant
-    ? t(`notifications.rideUpdated.${variant}`, params)
-    : t(`notifications.type.${notification.type satisfies NotificationType}`, params)
+  const join = joinChange(notification)
+  const title = join
+    ? t(`notifications.join.${join}`, params)
+    : variant
+      ? t(`notifications.rideUpdated.${variant}`, params)
+      : t(`notifications.type.${notification.type satisfies NotificationType}`, params)
 
   // The new date, for RIDE_UPDATED (`subjectDateTime` is already the new one); the new meeting
   // point needs no line, the title says it. A reminder carries no change but reads better with its

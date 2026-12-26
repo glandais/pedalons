@@ -23,6 +23,8 @@ Le compteur repart le 1er de chaque mois.
 
 Tous les rôles comptent. Les invitations en attente comptent aussi quand vous en envoyez une nouvelle. Le compte s'affiche dans **Membres** ; **Paramètres** montre aussi le nombre de membres, sans les invitations.
 
+Une demande pour rejoindre l'équipe ne prend pas de place, même envoyée à une équipe complète. L'accepter, si.
+
 ![La page Membres, avec le nombre de membres sur 25](plans-members)
 
 ## Dans les outils GPX

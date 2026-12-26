@@ -222,6 +222,11 @@ final teamInvitationsClientProvider = Provider<TeamInvitationsClient>((ref) {
   return ref.watch(apiClientProvider).teamInvitations;
 });
 
+/// Les demandes pour rejoindre une équipe (docs/LEDGER_*.md API-341).
+final teamJoinRequestsClientProvider = Provider<TeamJoinRequestsClient>((ref) {
+  return ref.watch(apiClientProvider).teamJoinRequests;
+});
+
 /// Le webhook sortant d'une équipe (docs/LEDGER_*.md MOB-166).
 final teamWebhookClientProvider = Provider<TeamWebhookClient>((ref) {
   return ref.watch(apiClientProvider).teamWebhook;

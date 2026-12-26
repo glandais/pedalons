@@ -19,6 +19,7 @@ import 'package:pedalons/features/auth/domain/auth_state.dart';
 import 'package:pedalons/features/auth/providers/auth_provider.dart';
 import 'package:pedalons/features/moderation/presentation/moderation_menu.dart';
 import 'package:pedalons/features/teams/data/team_invitations_repository.dart';
+import 'package:pedalons/features/teams/data/team_join_requests_repository.dart';
 import 'package:pedalons/features/teams/data/team_repository.dart';
 import 'package:pedalons/features/teams/domain/member_filters.dart';
 import 'package:pedalons/features/teams/presentation/pages/team_admin_members_page.dart';
@@ -171,6 +172,55 @@ class _Invitations implements TeamInvitationsRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _Requests implements TeamJoinRequestsRepository {
+  _Requests([this.pending = const <TeamJoinRequestDto>[]]);
+
+  List<TeamJoinRequestDto> pending;
+  Object? acceptError;
+  Object? listError;
+
+  int lists = 0;
+  final List<String> accepts = <String>[];
+  final List<String> declines = <String>[];
+
+  @override
+  Future<JoinRequestListResponse> listPending(String teamSlug) async {
+    lists++;
+    final Object? error = listError;
+    if (error != null) throw error;
+    return JoinRequestListResponse(
+      requests: pending,
+      total: pending.length,
+      page: 0,
+      size: 50,
+    );
+  }
+
+  @override
+  Future<void> accept(String teamSlug, String requestId) async {
+    final Object? error = acceptError;
+    if (error != null) throw error;
+    accepts.add(requestId);
+    pending = <TeamJoinRequestDto>[];
+  }
+
+  @override
+  Future<void> decline(String teamSlug, String requestId) async {
+    declines.add(requestId);
+    pending = <TeamJoinRequestDto>[];
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+const TeamJoinRequestDto _request = TeamJoinRequestDto(
+  id: 'req1',
+  user: PublicUserDto(id: 'u9', displayName: 'Léa Demande'),
+  message: '<b>Salut</b>\nJe roule le dimanche.',
+  createdAt: '2026-11-15T10:00:00Z',
+);
+
 class _NoAuth implements AuthRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -257,10 +307,14 @@ void main() {
     WidgetTester tester, {
     required _Teams teams,
     _Invitations? invitations,
+    _Requests? requests,
     bool platformAdmin = false,
+    Brightness brightness = Brightness.light,
+    double textScale = 1,
+    Size size = const Size(600, 2400),
     bool openInvite = false,
   }) async {
-    tester.view.physicalSize = const Size(600, 2400);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -288,12 +342,20 @@ void main() {
           teamInvitationsRepositoryProvider.overrideWithValue(
             invitations ?? _Invitations(),
           ),
+          teamJoinRequestsRepositoryProvider.overrideWithValue(
+            requests ?? _Requests(),
+          ),
           isPlatformAdminProvider.overrideWithValue(platformAdmin),
           authProvider.overrideWith((Ref ref) => _Me(ref)),
         ],
         child: MaterialApp.router(
-          theme: PedalonsTheme.build(Brightness.light),
+          theme: PedalonsTheme.build(brightness),
           routerConfig: router,
+          builder: (BuildContext context, Widget? child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
         ),
       ),
     );
@@ -307,6 +369,183 @@ void main() {
   bool enabled(WidgetTester tester, Key key) =>
       tester.widget<PdlButton>(find.byKey(key)).enabled;
 
+  group('demandes d\'adhésion (API-341)', () {
+    testWidgets('sans demande, pas de section', (WidgetTester tester) async {
+      final _Requests requests = _Requests();
+      await open(
+        tester,
+        teams: _Teams(role: 'ADMIN'),
+        requests: requests,
+      );
+
+      expect(requests.lists, 1);
+      expect(find.byKey(k.joinRequests), findsNothing);
+    });
+
+    testWidgets('en tête : le compte, les places, le message en texte brut ; '
+        'accepter envoie l\'id et relit', (WidgetTester tester) async {
+      final _Requests requests = _Requests(<TeamJoinRequestDto>[_request]);
+      final _Teams teams = _Teams(
+        role: 'ADMIN',
+        memberCount: 24,
+        memberLimit: 25,
+      );
+      await open(
+        tester,
+        teams: teams,
+        requests: requests,
+        invitations: _Invitations(<TeamInvitationDto>[_invitation]),
+      );
+
+      expect(find.text('1 demande'), findsOneWidget);
+      expect(
+        find.text('Il reste 1 place dans l\'offre Essentielle.'),
+        findsOneWidget,
+      );
+      expect(find.text('<b>Salut</b>\nJe roule le dimanche.'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(k.joinRequests)).dy,
+        lessThan(tester.getTopLeft(find.byKey(k.pendingSection)).dy),
+      );
+
+      final int reads = teams.teamReads;
+      await tester.tap(find.byKey(k.acceptRequest('req1')));
+      await settle(tester);
+
+      expect(requests.accepts, <String>['req1']);
+      expect(requests.lists, 2);
+      expect(teams.teamReads, greaterThan(reads));
+      expect(find.byKey(k.joinRequests), findsNothing);
+      expect(
+        find.text('Léa Demande fait maintenant partie de l\'équipe.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('refuser demande confirmation', (WidgetTester tester) async {
+      final _Requests requests = _Requests(<TeamJoinRequestDto>[_request]);
+      await open(
+        tester,
+        teams: _Teams(role: 'ADMIN'),
+        requests: requests,
+      );
+
+      await tester.tap(find.byKey(k.declineRequest('req1')));
+      await settle(tester);
+      expect(find.textContaining('dans 30 jours'), findsOneWidget);
+      await tester.tap(find.text('Annuler'));
+      await settle(tester);
+      expect(requests.declines, isEmpty);
+
+      await tester.tap(find.byKey(k.declineRequest('req1')));
+      await settle(tester);
+      await tester.tap(find.widgetWithText(PdlButton, 'Refuser').last);
+      await settle(tester);
+      expect(requests.declines, <String>['req1']);
+      expect(find.text('Demande refusée.'), findsOneWidget);
+    });
+
+    for (final bool platformAdmin in <bool>[false, true]) {
+      testWidgets('équipe complète, plateforme $platformAdmin : accepter', (
+        WidgetTester tester,
+      ) async {
+        await open(
+          tester,
+          teams: _Teams(role: 'ADMIN', memberCount: 25, memberLimit: 25),
+          requests: _Requests(<TeamJoinRequestDto>[_request]),
+          platformAdmin: platformAdmin,
+        );
+
+        expect(
+          find.text('Il ne reste aucune place dans l\'offre Essentielle.'),
+          findsOneWidget,
+        );
+        expect(enabled(tester, k.acceptRequest('req1')), platformAdmin);
+        expect(enabled(tester, k.declineRequest('req1')), isTrue);
+      });
+    }
+
+    testWidgets('demande close : le message, puis la liste relue', (
+      WidgetTester tester,
+    ) async {
+      final _Requests requests = _Requests(<TeamJoinRequestDto>[_request])
+        ..acceptError = _apiError(409, 'TEAM_JOIN_REQUEST_CLOSED');
+      await open(
+        tester,
+        teams: _Teams(role: 'ADMIN'),
+        requests: requests,
+      );
+
+      await tester.tap(find.byKey(k.acceptRequest('req1')));
+      await settle(tester);
+
+      expect(requests.lists, 2);
+      expect(
+        find.text('Cette demande n\'attend plus de réponse.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('lecture en échec : dite, les membres restent', (
+      WidgetTester tester,
+    ) async {
+      final _Requests requests = _Requests()
+        ..listError = _apiError(500, 'INTERNAL_ERROR');
+      await open(
+        tester,
+        teams: _Teams(role: 'ADMIN'),
+        requests: requests,
+      );
+
+      expect(find.byKey(k.joinRequestsError), findsOneWidget);
+      expect(find.text('Bob Simple'), findsOneWidget);
+    });
+
+    testWidgets('« Signaler cette demande » au menu', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        teams: _Teams(role: 'ADMIN'),
+        requests: _Requests(<TeamJoinRequestDto>[_request]),
+      );
+
+      await tester.tap(find.byKey(k.requestMore('req1')));
+      await settle(tester);
+      await tester.tap(find.text('Signaler cette demande'));
+      await settle(tester);
+
+      expect(
+        find.textContaining('Seules les personnes ayant le rôle'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'téléphone étroit, sombre, texte agrandi : pas de débordement',
+      (WidgetTester tester) async {
+        // Sans liste de membres : `PdlPersonRow` déborde déjà à cette taille,
+        // ce que ce test ne vise pas.
+        final _Teams teams = _Teams(
+          role: 'ADMIN',
+          memberCount: 24,
+          memberLimit: 25,
+        )..members = <MemberDto>[];
+        await open(
+          tester,
+          teams: teams,
+          requests: _Requests(<TeamJoinRequestDto>[_request]),
+          brightness: Brightness.dark,
+          textScale: 1.6,
+          size: const Size(360, 2400),
+        );
+
+        expect(find.byKey(k.acceptRequest('req1')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
+
   group('accès', () {
     for (final String? role in <String?>['MEMBER', 'ORGANIZER', null]) {
       testWidgets('rôle $role : un refus, et aucune requête de membres ni '
@@ -315,8 +554,16 @@ void main() {
         final _Invitations invitations = _Invitations(<TeamInvitationDto>[
           _invitation,
         ]);
-        await open(tester, teams: teams, invitations: invitations);
+        final _Requests requests = _Requests(<TeamJoinRequestDto>[_request]);
+        await open(
+          tester,
+          teams: teams,
+          invitations: invitations,
+          requests: requests,
+        );
 
+        expect(requests.lists, 0);
+        expect(find.text('Léa Demande'), findsNothing);
         expect(find.byKey(k.forbidden), findsOneWidget);
         expect(find.text('Réservé au rôle Administrateur'), findsOneWidget);
         expect(teams.memberCalls, isEmpty);

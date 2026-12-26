@@ -13,9 +13,9 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
 /**
- * The member cap of a team's tier, enforced on the five ways in (docs/LEDGER_*.md BILL-10): joining,
- * an addition by an administrator, sending an invitation, accepting one, and joining by the team's
- * invitation link (docs/LEDGER_*.md API-340). A cap only ever refuses an <i>arrival</i>: a team
+ * The member cap of a team's tier, enforced on the six ways in (docs/LEDGER_*.md BILL-10): joining,
+ * an addition by an administrator, sending an invitation, accepting one, joining by the team's
+ * invitation link (docs/LEDGER_*.md API-340), and an accepted request to join (API-341). A cap only ever refuses an <i>arrival</i>: a team
  * brought back to the free plan with more members than the cap keeps them all.
  *
  * <p>Each check locks the team row before counting, so two arrivals racing for the last place are

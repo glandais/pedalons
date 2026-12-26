@@ -46,6 +46,7 @@ import { searchFilter } from '../../components/common/filteredEmpty'
 import { ResultCount } from '../../components/common/ResultCount'
 import { TeamInvitationList } from '../../components/team/TeamInvitationList'
 import { TeamInviteLinkModal } from '../../components/team/TeamInviteLinkModal'
+import { TeamJoinRequestList } from '../../components/team/TeamJoinRequestList'
 import { SearchInput } from '../../components/common/SearchInput'
 import { InvitationStatus, TeamRole } from '@/api/dto'
 import { Pagination } from '../../components/common/Pagination'
@@ -238,6 +239,9 @@ export function TeamMembersPage() {
             />
           </Alert>
         )}
+
+        {/* Below the redirect above: only the team's administrators ever read the requests. */}
+        <TeamJoinRequestList team={team} />
 
         <Group align="flex-end" mb="lg">
           <SearchInput

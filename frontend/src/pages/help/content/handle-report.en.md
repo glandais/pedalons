@@ -8,6 +8,8 @@ You need the Organizer or Administrator role. Reports come from members, and fro
 
 Reports about you or your own content are not shown to you: they stay in the list of the other people who organize or administer the team.
 
+A report about a request to join the team is shown to the Administrator role only, the only role that sees requests: see [invite members](/help/invite-members).
+
 ## Handle a report
 
 1. Open **Reports**. The **To review** tab lists everything waiting for a decision, one card per content.

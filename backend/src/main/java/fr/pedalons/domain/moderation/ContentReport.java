@@ -87,6 +87,13 @@ public class ContentReport {
   @Column(name = "excerpt", length = 1000)
   private @Nullable String excerpt;
 
+  /**
+   * A report quoting a request to join: seen by the team's administrators and the platform, not by
+   * organizers, who do not see requests (docs/LEDGER_*.md API-341).
+   */
+  @Column(name = "admin_only", nullable = false)
+  private boolean adminOnly;
+
   @Enumerated(EnumType.STRING)
   @Column(name = "status", nullable = false, length = 20)
   private ReportStatus status = ReportStatus.OPEN;

@@ -43,6 +43,16 @@ final class NotificationLinks {
     return segment == null ? TEAMS_PATH : "/teams/" + teamSlug + "/" + segment + "/" + slug;
   }
 
+  /** A team's page: {@code team} in routes.yaml. */
+  static String teamPath(String teamSlug) {
+    return "/teams/" + teamSlug;
+  }
+
+  /** Where requests to join are answered: {@code teamAdminMembers} in routes.yaml. */
+  static String joinRequestsPath(String teamSlug) {
+    return "/teams/" + teamSlug + "/admin/members";
+  }
+
   /** The team's agenda: {@code teamAgenda} in routes.yaml. */
   static String agendaPath(String teamSlug) {
     return "/teams/" + teamSlug + "/agenda";

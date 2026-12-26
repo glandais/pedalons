@@ -20,6 +20,7 @@ import { TeamAvatar } from './TeamAvatar'
 import { TeamSwitcher } from './TeamSwitcher'
 import { invalidateTeamSwitcher } from './teamSwitcherData'
 import { useJoinTeamAction } from './useJoinTeamAction'
+import { JoinRequestAction } from './JoinRequestAction'
 import type { TeamDetailDto } from '@/api/dto'
 import { paths } from '@/config/paths'
 import { useTeamAccess } from '@/lib/teamAccess'
@@ -128,6 +129,8 @@ export function TeamLayout({
                     : t('teams.detail.actions.join')}
                 </Button>
               )}
+
+              <JoinRequestAction team={team} />
 
               {isMember &&
                 (isMobile ? (
