@@ -285,7 +285,7 @@ function CreateRideEditor({
   const template: RideTemplateDto | undefined =
     base.kind === 'stateTemplate' ? base.template : urlTemplate.data
   // Without a date, a template's ride falls on the day and hour of its last one (WEB-408)
-  const lastRides = useTemplateLastRides(teamSlug, date ? undefined : template?.name)
+  const lastRides = useTemplateLastRides(teamSlug, date ? undefined : template?.id)
 
   // An empty form the base then fills would race the first keystrokes: wait for it. A template or
   // a ride that cannot be read (deleted, renamed) leaves the plain form.

@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1189 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
+Index des **1190 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -301,6 +301,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-422`](ledger/WEB/WEB-422.md) Administration : une application supprimée pendant une recherche reste affichée — 2026-12-24
 - [x] [`WEB-421`](ledger/WEB/WEB-421.md) Lien d'invitation d'une équipe : e2e à lancer, capture de l'aide à prendre — 2026-12-24
 - [x] [`WEB-420`](ledger/WEB/WEB-420.md) Parcours et capitaine d'un modèle de sortie : e2e à lancer, captures de l'aide à refaire — 2026-12-24
+- [x] [`WEB-419`](ledger/WEB/WEB-419.md) Feuille de sortie : la dernière sortie d'un modèle renommé n'est plus retrouvée — 2026-12-26
 - [x] [`WEB-418`](ledger/WEB/WEB-418.md) Le footer du site range ses liens sous trois rubriques — 2026-12-24
 - [x] [`WEB-417`](ledger/WEB/WEB-417.md) Page d'une sortie ou d'un voyage : « Terminée » dès le départ, alors que la carte dit « En cours » — 2026-12-24
 - [x] [`WEB-416`](ledger/WEB/WEB-416.md) Texte écrit hors de l'éditeur : la première modification réunit deux lignes qui se suivent — 2026-12-26
