@@ -44,6 +44,7 @@ export function CreateTeamPage() {
     enableGroupCapacity: true,
     enableGroupLeader: true,
     enableRideStories: true,
+    enableRollCall: false,
   }
 
   return (

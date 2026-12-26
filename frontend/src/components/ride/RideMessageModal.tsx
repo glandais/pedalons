@@ -22,6 +22,8 @@ interface RideMessageModalProps {
   onClose: () => void
   teamSlug: string
   ride: RideDto
+  /** The group already chosen (the roll call's, docs/LEDGER_*.md API-348); everyone otherwise. */
+  initialGroupId?: string
 }
 
 interface Failure {
@@ -33,14 +35,19 @@ interface Failure {
  * Writes to the people registered in a ride, all of them or one group (docs/LEDGER_*.md NOTIF-33):
  * a short plain text, received in their notifications. Mounted only while open.
  */
-export function RideMessageModal({ onClose, teamSlug, ride }: RideMessageModalProps) {
+export function RideMessageModal({
+  onClose,
+  teamSlug,
+  ride,
+  initialGroupId,
+}: RideMessageModalProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [failure, setFailure] = useState<Failure | null>(null)
   const [openedAt] = useState(() => Date.now())
   // The choice outlives its option: a group that leaves meanwhile is still the one sent, and the
   // server refuses it — never everyone in its place.
-  const [recipients, setRecipients] = useState(EVERYONE)
+  const [recipients, setRecipients] = useState(initialGroupId ?? EVERYONE)
   // Every failure is rendered here: the global toast would duplicate it. Offline, the send fails at
   // once instead of being queued: a message that leaves later, unseen, would be sent twice.
   const mutation = useSendRideMessage({

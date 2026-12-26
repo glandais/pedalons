@@ -20,6 +20,7 @@ import { paths } from '@/config/paths'
 import { useLeaveGuard } from '@/hooks/useLeaveGuard'
 import { zodFormValidator } from '@/lib/formUtils'
 import { invalidateTeamDashboard, invalidateTeamEventTimes } from '@/lib/teamDashboardCache'
+import { invalidateTeamRollCall } from '@/lib/rollCallCache'
 import { invalidateTeamRideStories } from '@/lib/rideStoryCache'
 import { ConfirmDialog } from '../common/ConfirmDialog'
 import { TeamSettingsActions } from './TeamSettingsActions'
@@ -52,6 +53,7 @@ const SUBJECT_FIELDS = {
     'enableMemberDirectory',
     'enableGroupCapacity',
     'enableGroupLeader',
+    'enableRollCall',
     'enableRideStories',
     'postsAsTeamByDefault',
   ],
@@ -76,6 +78,7 @@ const SUBJECT_SCHEMAS = {
     enableMemberDirectory: true,
     enableGroupCapacity: true,
     enableGroupLeader: true,
+    enableRollCall: true,
     enableRideStories: true,
     postsAsTeamByDefault: true,
   }),
@@ -152,6 +155,8 @@ export function TeamSettingsForm({ team, subject }: TeamSettingsFormProps) {
       if ('timezone' in changes) invalidateTeamEventTimes(queryClient, saved.slug)
       // Its texts written after a ride are hidden or back (API-347).
       if ('enableRideStories' in changes) invalidateTeamRideStories(queryClient, saved.slug)
+      // Who may call the roll is said by each ride (API-348).
+      if ('enableRollCall' in changes) invalidateTeamRollCall(queryClient, saved.slug)
       // Every piece of its content went « Équipe » with it (decision D3): nothing cached of the
       // team's rides, routes, posts or trips still holds.
       if (changes.visibility === Visibility.TEAM) void queryClient.invalidateQueries()

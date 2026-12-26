@@ -29,7 +29,7 @@ import {
   routeToCome,
   teamUsesRoutes,
 } from './rideGroupData'
-import { ReportTargetType, Status, type RideGroupDto } from '@/api/dto'
+import { ReportTargetType, Status, type RideDto, type RideGroupDto } from '@/api/dto'
 import { useAuth } from '../../hooks/useAuth'
 import { hasRides } from '@/lib/teamModules'
 import { EmptyState } from '../../components/common/EmptyState'
@@ -95,6 +95,10 @@ import { PlaceNotesInfo } from '@/components/common/PlaceNotesInfo'
 import { PlacesLine } from '@/components/publication/PlacesLine'
 import { SaveAsTemplateModal } from '@/components/ridetemplate/SaveAsTemplateModal'
 import { RideMessageModal } from '@/components/ride/RideMessageModal'
+import { RollCallButton } from '@/components/ride/rollcall/RollCallButton'
+import { RollCallModal } from '@/components/ride/rollcall/RollCallModal'
+import { RollCallPending } from '@/components/ride/rollcall/RollCallPending'
+import { useRollCallSync } from '@/components/ride/rollcall/useRollCall'
 import { RideStories, type StoryEdit } from '@/components/ride/story/RideStories'
 import { RideStoryModal } from '@/components/ride/story/RideStoryModal'
 import { peopleToWarn } from '@/utils/rideRemoval'
@@ -107,23 +111,45 @@ import { readState } from '@/lib/listQuery'
  *  skeleton takes the same height so nothing shifts when the map bundle arrives. */
 
 /**
- * The ride's page, and « Après la sortie »'s dialog held above it (docs/LEDGER_*.md API-347): what
- * is typed outlives the page's loader and error states — a background read that fails, a ride
- * deleted or renamed meanwhile. It goes when the reader leaves (Back, a link, confirmed by the
- * dialog's own guard), not on a replaced address (the ride's new slug).
+ * A dialog held above the page's loader and error states, so that a background read that fails, or
+ * a ride deleted or renamed meanwhile, never drops it. It goes when the reader leaves (Back, a
+ * link), not on a replaced address (the ride's new slug).
+ */
+function useHeldDialog<T>(): [T | null, (value: T | null) => void] {
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  const [held, setHeld] = useState<{ value: T; at: string } | null>(null)
+  if (held && held.at !== location.key) {
+    setHeld(navigationType === 'REPLACE' ? { ...held, at: location.key } : null)
+  }
+  return [held?.value ?? null, (value) => setHeld(value && { value, at: location.key })]
+}
+
+/**
+ * The ride's page, and the two dialogs held above it: « Après la sortie » (docs/LEDGER_*.md
+ * API-347, what is typed, guarded by the dialog itself) and the roll call (API-348).
  */
 export function RideDetailPage() {
   const { teamSlug, rideSlug } = useParams<{ teamSlug: string; rideSlug: string }>()
-  const location = useLocation()
-  const navigationType = useNavigationType()
-  const [editing, setEditing] = useState<(StoryEdit & { at: string }) | null>(null)
-  if (editing && editing.at !== location.key) {
-    setEditing(navigationType === 'REPLACE' ? { ...editing, at: location.key } : null)
-  }
+  const [editing, setEditing] = useHeldDialog<StoryEdit>()
+  const [calling, setCalling] = useHeldDialog<{ ride: RideDto; group: RideGroupDto }>()
 
   return (
     <>
-      <RideDetailContent onEditStory={(edit) => setEditing({ ...edit, at: location.key })} />
+      <RideDetailContent
+        onEditStory={setEditing}
+        onRollCall={(ride, group) => setCalling({ ride, group })}
+      />
+      {calling && (
+        <RollCallModal
+          key={calling.group.id}
+          teamSlug={teamSlug!}
+          rideSlug={rideSlug!}
+          ride={calling.ride}
+          group={calling.group}
+          onClose={() => setCalling(null)}
+        />
+      )}
       {editing && (
         <RideStoryModal
           teamSlug={teamSlug!}
@@ -137,7 +163,13 @@ export function RideDetailPage() {
   )
 }
 
-function RideDetailContent({ onEditStory }: { onEditStory: (edit: StoryEdit) => void }) {
+function RideDetailContent({
+  onEditStory,
+  onRollCall,
+}: {
+  onEditStory: (edit: StoryEdit) => void
+  onRollCall: (ride: RideDto, group: RideGroupDto) => void
+}) {
   const { t } = useTranslation()
   const { teamSlug, rideSlug, groupId } = useParams<{
     teamSlug: string
@@ -167,6 +199,9 @@ function RideDetailContent({ onEditStory }: { onEditStory: (edit: StoryEdit) => 
   const { data: ride, error, refetch } = rideQuery
   const rideRead = readState(rideQuery)
   const stories = useRideStories(teamSlug, rideSlug, ride)
+  // Ticks made without a network wait for this page (API-348); the lists themselves are read by
+  // the dialog alone.
+  const rollCall = useRollCallSync(teamSlug!, rideSlug!, ride?.groups?.map((g) => g.id) ?? [])
 
   const statusActions = usePublicationStatusActions(
     teamSlug!,
@@ -517,6 +552,12 @@ function RideDetailContent({ onEditStory }: { onEditStory: (edit: StoryEdit) => 
           <RideMessageModal teamSlug={teamSlug!} ride={ride} onClose={() => setWriting(false)} />
         )}
 
+        <RollCallPending
+          pending={rollCall.pending}
+          inMemory={rollCall.inMemory}
+          onSend={rollCall.sendNow}
+        />
+
         {/* A group the ride no longer has (an old link, after an edit dropped it): all of them, said above the bar */}
         {groupNotFound && (
           <Alert
@@ -600,6 +641,9 @@ function RideDetailContent({ onEditStory }: { onEditStory: (edit: StoryEdit) => 
                             : undefined
                         }
                         gps={shown ? gpsButton : undefined}
+                        rollCall={
+                          <RollCallButton group={one} onOpen={() => onRollCall(ride, one)} />
+                        }
                         error={groupError?.groupId === one.id ? groupError.message : undefined}
                       />
                       <GroupStats

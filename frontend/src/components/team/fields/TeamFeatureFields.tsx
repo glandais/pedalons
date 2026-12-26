@@ -82,6 +82,16 @@ export function TeamFeatureFields({ form, disabled }: TeamFeatureFieldsProps) {
         data-testid="team-enable-group-leader"
       />
 
+      {/* Who was there when the group left; off by default, as it is personal data (docs/LEDGER_*.md
+          API-348). */}
+      <Checkbox
+        label={t('teams.create.form.enableRollCall.label')}
+        description={t('teams.create.form.enableRollCall.hint')}
+        {...form.getInputProps('enableRollCall', { type: 'checkbox' })}
+        disabled={disabled || !form.values.enableRides}
+        data-testid="team-enable-roll-call"
+      />
+
       {/* What captains and organizers write once a group has left; off hides the texts, which are
           kept (docs/LEDGER_*.md API-347). */}
       <Checkbox
