@@ -2503,6 +2503,7 @@
   "rides.detail.confirmations.unpublish": "Are you sure you want to unpublish this ride? It will return to draft status.",
   "rides.detail.finished": "Finished",
   "rides.detail.groups.actionFailed": "Your registration could not be saved. Please try again.",
+  "rides.detail.groups.choose": "Choose a group",
   "rides.detail.groups.empty": "No groups defined for this ride.",
   "rides.detail.groups.emptyTitle": "No groups",
   "rides.detail.groups.failure.exclusive": "You are already registered for this ride, in another group. Use “Switch to {{group}}” to change groups.",

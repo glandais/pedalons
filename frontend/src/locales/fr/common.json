@@ -2580,6 +2580,7 @@
   "rides.detail.confirmations.unpublish": "Voulez-vous vraiment dépublier cette sortie ? Elle repassera en brouillon.",
   "rides.detail.finished": "Terminée",
   "rides.detail.groups.actionFailed": "L'inscription n'a pas pu être enregistrée. Réessayez.",
+  "rides.detail.groups.choose": "Choisir un groupe",
   "rides.detail.groups.empty": "Aucun groupe défini pour cette sortie.",
   "rides.detail.groups.emptyTitle": "Aucun groupe",
   "rides.detail.groups.failure.exclusive": "Vous participez déjà à cette sortie, dans un autre groupe. Changez de groupe avec « Changer pour {{group}} ».",
