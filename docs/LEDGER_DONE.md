@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1201 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
+Index des **1202 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -299,6 +299,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-427`](ledger/WEB/WEB-427.md) Une redirection de loader au fil d'une navigation ne fait plus sauter la page quittée au retour — 2026-12-26
 - [x] [`WEB-426`](ledger/WEB/WEB-426.md) Domaines d'équipe : le footer mène au domaine principal — 2026-12-26
 - [x] [`WEB-425`](ledger/WEB/WEB-425.md) Icône de l'onglet : le logo de l'équipe remplace toutes celles du site — 2026-12-26
 - [x] [`WEB-422`](ledger/WEB/WEB-422.md) Administration : une application supprimée pendant une recherche reste affichée — 2026-12-24

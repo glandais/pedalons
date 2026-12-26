@@ -407,13 +407,11 @@ test.describe("the team's default places", () => {
     const { places } = await apiGet<PlaceListResponse>(owner, `/api/teams/${team.slug}/places`)
     expect(places.map((p) => p.id)).toEqual([end.id])
 
-    // Back to the agenda, then « Créer une sortie », the team still in the cache.
-    // One step at a time: a second step back before the first has landed would go past the agenda.
-    for (let step = 0; step < 3 && !/\/agenda$/.test(new URL(page.url()).pathname); step++) {
-      const here = page.url()
-      await page.goBack()
-      await expect(page).not.toHaveURL(here)
-    }
+    // Back to the agenda, then « Créer une sortie », the team still in the cache. « Gérer » redirected
+    // on the way in: it left the agenda behind it (docs/LEDGER_*.md WEB-427).
+    await page.goBack()
+    await expect(page).toHaveURL(/\/admin\/parametres$/)
+    await page.goBack()
     await expect(page).toHaveURL(/\/agenda$/)
     await create.click()
     await sheetReady(page)
