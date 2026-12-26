@@ -83,6 +83,23 @@ class PrivateTeamLogoResourceTest extends AbstractResourceTest {
     as(USER3).when().get(download("team", team2, logo)).then().statusCode(200);
   }
 
+  /**
+   * A public team that has been private: its about page was left {@code TEAM}, and its logo was
+   * refused to visitors where a private team's was not (docs/LEDGER_*.md API-350).
+   */
+  @Test
+  void theLogo_ofAPublicTeam_isDownloadableByAnyone_whateverItsAboutPage() {
+    Team reopened = dataService.createTeam(user1, "Reopened", "reopened-team", Visibility.PUBLIC);
+    Asset reopenedLogo = dataService.attachTeamLogo(reopened, user1);
+    Asset photo = dataService.attachToAboutPage(reopened, user1, AssetType.IMAGE, "photo.png");
+    dataService.setAboutPageVisibility(reopened, Visibility.TEAM);
+    for (String caller : OUTSIDERS) {
+      as(caller).when().get(download("team", reopened, reopenedLogo)).then().statusCode(200);
+      // The logo only: the rest still follows the about page.
+      as(caller).when().get(download("team", reopened, photo)).then().statusCode(403);
+    }
+  }
+
   @Test
   void anotherAssetOfTheAboutPage_staysClosed() {
     Asset photo = dataService.attachToAboutPage(team2, user1, AssetType.IMAGE, "photo.png");

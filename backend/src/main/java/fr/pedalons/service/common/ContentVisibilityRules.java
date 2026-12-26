@@ -69,17 +69,6 @@ public class ContentVisibilityRules {
     return team.getVisibility();
   }
 
-  /**
-   * Whether anyone, member or not, may download the logo of {@code team}, which otherwise follows
-   * its about page — {@code TEAM} in a private team (docs/LEDGER_*.md API-176, API-228). True for
-   * every private team: its content read by link embeds the team's logo ({@code
-   * TeamPublicationDto}), and nothing else of the about page is opened. Public and unlisted teams
-   * answer false: their logo follows the about page, as before.
-   */
-  public static boolean privateTeamLogoIsPublic(Team team) {
-    return team.getVisibility() == Visibility.TEAM;
-  }
-
   /** Whether {@code team} accepts {@code visibility} for content of {@code contentType}. */
   public boolean isAllowed(Team team, EntityType contentType, Visibility visibility) {
     return allowedVisibilities(team, contentType).contains(visibility);

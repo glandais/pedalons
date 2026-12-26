@@ -715,6 +715,22 @@ class TeamServiceTest extends AbstractBaseTest {
     assertEquals(Visibility.TEAM, dataService.getRide(ride.getId()).getVisibility());
   }
 
+  /** The about page alone follows the team back: nothing else can reopen it (API-350). */
+  @Test
+  void updateTeam_goingPrivateThenPublic_reopensTheAboutPage_andNothingElse() {
+    Team team = dataService.createTeam(user1, "Back Again", "back-again", Visibility.PUBLIC);
+    Instant when = Instant.now().plus(1, ChronoUnit.DAYS);
+    Ride ride = dataService.createRide(team, user1, "Ride", "ride", when, Visibility.PUBLIC);
+
+    queryContext.setUserForTest(user1);
+    teamService.updateTeam(team.getSlug(), requestWithVisibility("Back Again", Visibility.TEAM));
+    assertEquals(Visibility.TEAM, dataService.getAboutPageVisibility(team));
+
+    teamService.updateTeam(team.getSlug(), requestWithVisibility("Back Again", Visibility.PUBLIC));
+    assertEquals(Visibility.PUBLIC, dataService.getAboutPageVisibility(team));
+    assertEquals(Visibility.TEAM, dataService.getRide(ride.getId()).getVisibility());
+  }
+
   private static TeamRequest requestWithVisibility(String name, Visibility visibility) {
     return new TeamRequest(
         name,
