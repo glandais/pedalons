@@ -39,17 +39,14 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
           + " left join fetch r.reporter";
 
   /**
-   * Files a report unless this reporter already reported this target, and returns its id — empty
-   * when there was one already.
+   * Files a report unless this reporter already has one open on this target in this team, and
+   * returns its id — empty when there was one. Reported in another team, or decided since, the
+   * target can be reported again (docs/LEDGER_*.md MOD-7).
    *
    * <p>Native on purpose, like {@code NotificationEventRepository.insertIfAbsent}: a check followed
    * by a {@code persist} lets two identical requests at once (a double tap, a client retry) both pass
-   * the check, and the second would fail on {@code uk_content_reports_reporter_target} inside the
+   * the check, and the second would fail on {@code uk_content_reports_open} inside the
    * caller's transaction. {@code ON CONFLICT DO NOTHING} makes the duplicate a no-op, race included.
-   *
-   * <p>No conflict target, on purpose: the next release replaces that constraint with a partial
-   * index on open reports per team, and during its rolling deploy this statement must work with
-   * either one (docs/LEDGER_*.md MOD-7).
    */
   public Optional<Long> insertIfAbsent(
       Long domainId,
@@ -139,14 +136,21 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
         == 0;
   }
 
-  /** How many distinct members have an open report on this target — the auto-hide threshold. */
+  /**
+   * How many distinct members have an open report on this target — the auto-hide threshold. Not
+   * those whose earlier report on it was dismissed: the moderators hear of the new one, but the same
+   * few people cannot hide again what was just shown again (docs/LEDGER_*.md MOD-7).
+   */
   public long countOpenReporters(Long domainId, ReportTargetType targetType, Long targetId) {
     return getEntityManager()
         .createQuery(
-            "select count(distinct r.reporter.id) from ContentReport r"
-                + " where r.domain.id = :domainId and r.targetType = :type"
-                + " and r.targetId = :targetId and r.status = :open",
+            "select count(distinct r.reporter.id) from ContentReport r where r.domain.id ="
+                + " :domainId and r.targetType = :type and r.targetId = :targetId and r.status ="
+                + " :open and not exists (select 1 from ContentReport d where d.reporter.id ="
+                + " r.reporter.id and d.targetType = r.targetType and d.targetId = r.targetId and"
+                + " d.status = :dismissed)",
             Long.class)
+        .setParameter("dismissed", ReportStatus.DISMISSED)
         .setParameter("domainId", domainId)
         .setParameter("type", targetType)
         .setParameter("targetId", targetId)

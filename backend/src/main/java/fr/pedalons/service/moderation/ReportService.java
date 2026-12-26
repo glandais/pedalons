@@ -85,7 +85,8 @@ public class ReportService {
       @Nullable Comment comment) {}
 
   /**
-   * Files a report. Idempotent: the same reporter reporting the same target again changes nothing.
+   * Files a report. Idempotent while it is open: the same reporter reporting the same target again in
+   * the same team changes nothing until the moderators decided.
    *
    * @throws NotFoundException the team, or the target, is not readable by the caller
    * @throws BadRequestException {@code REPORT_SELF} when the caller reports themselves or their own
@@ -115,7 +116,7 @@ public class ReportService {
     if (target.user().getId().equals(reporter.getId())) {
       throw new BadRequestException(ErrorCode.REPORT_SELF);
     }
-    // Idempotent, a double tap included: a second report by the same member is a no-op.
+    // Idempotent, a double tap included: a second one while the first is open is a no-op.
     Optional<Long> reportId =
         reportRepository.insertIfAbsent(
             pedalonsContext.getDomainId(),

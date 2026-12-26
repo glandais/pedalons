@@ -24,6 +24,10 @@ import org.jspecify.annotations.Nullable;
  * rather than by foreign key: a comment is hard-deleted when a moderator removes it, and the report
  * must outlive it.
  *
+ * <p>One open report per reporter, team and target: a partial unique index, {@code
+ * uk_content_reports_open}, which JPA cannot declare ({@code V156}, and {@code import-test.sql} for
+ * the tests). Decided ones are history and may be many.
+ *
  * <p>Always filed <em>in a team</em>, which decides who moderates it. The reporter is shown to
  * platform administrators only.
  */
@@ -32,11 +36,6 @@ import org.jspecify.annotations.Nullable;
 @Entity
 @Table(
     name = "content_reports",
-    uniqueConstraints = {
-      @UniqueConstraint(
-          name = "uk_content_reports_reporter_target",
-          columnNames = {"reporter_id", "target_type", "target_id"})
-    },
     indexes = {
       @Index(name = "idx_content_reports_team_status", columnList = "team_id, status, created_at"),
       @Index(
