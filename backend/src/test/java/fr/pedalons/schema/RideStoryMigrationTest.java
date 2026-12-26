@@ -33,7 +33,7 @@ class RideStoryMigrationTest extends AbstractBaseTest {
       Flyway.configure()
           .dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())
           .locations("classpath:db/migration")
-          .target("154")
+          .target("155")
           .load()
           .migrate();
       try (Connection connection =
