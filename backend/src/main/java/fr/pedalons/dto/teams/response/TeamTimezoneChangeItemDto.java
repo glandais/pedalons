@@ -17,6 +17,6 @@ public record TeamTimezoneChangeItemDto(
     @Schema(
             description =
                 "Start, as stored today: read it in the team's current zone for the wall time it"
-                    + " keeps",
+                    + " keeps. For a ride, the first departure of its groups",
             required = true)
         Instant dateTime) {}

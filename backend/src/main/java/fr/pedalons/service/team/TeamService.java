@@ -392,10 +392,12 @@ public class TeamService {
     ZoneId to = validZone(timezone);
     Instant now = Instant.now();
     List<TeamEntity> plan = teamTimezoneChange.plan(team, from, to);
+    // Upcoming by the entity's own time, as TeamTimezoneChange.apply decides what moves: a ride one
+    // of whose groups has left still counts here as long as its own time is ahead.
     List<TeamEntity> upcoming =
         plan.stream()
             .filter(entity -> !entity.getDateTime().isBefore(now))
-            .sorted(Comparator.comparing(TeamEntity::getDateTime))
+            .sorted(Comparator.comparing(TeamService::previewStart))
             .toList();
     return new TeamTimezoneChangePreviewDto(
         from.getId(),
@@ -423,7 +425,12 @@ public class TeamService {
         entity.getSlug(),
         entity.getName(),
         tripTitle,
-        entity.getDateTime());
+        previewStart(entity));
+  }
+
+  /** The start the preview shows and sorts by: a ride's first departure (docs/LEDGER_*.md API-345). */
+  private static Instant previewStart(TeamEntity entity) {
+    return entity instanceof Ride ride ? ride.firstStart() : entity.getDateTime();
   }
 
   private static ZoneId validZone(String timezone) {

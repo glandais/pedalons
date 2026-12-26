@@ -388,10 +388,11 @@ public class DeviceRouteService {
                 .teamSlug(ride.getTeam().getSlug())
                 .rideSlug(ride.getSlug())
                 .rideName(ride.getName())
-                // An absolute instant, as stored (docs/LEDGER_*.md API-78): the Karoo renders it
-                // in `timezone` below, the Garmin app in its own zone (API-191). No reading at
-                // the departure's local time here.
-                .startDateTime(ride.getDateTime())
+                // The first departure, the instant the window above reads (docs/LEDGER_*.md
+                // API-345). An absolute instant, as stored (docs/LEDGER_*.md API-78): the Karoo
+                // renders it in `timezone` below, the Garmin app in its own zone (API-191). No
+                // reading at the departure's local time here.
+                .startDateTime(ride.firstStart())
                 // The stored zone, the team's on a row an older backend wrote (docs/LEDGER_*.md
                 // API-60).
                 .timezone(ride.zone().getId())

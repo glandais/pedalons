@@ -20,7 +20,7 @@ mixin _$TeamTimezoneChangeItemDto {
  String get type;/// Event ID (TSID)
  String get id;/// Event URL slug
  String get slug;/// Event title; a stage's own name
- String get title;/// Start, as stored today: read it in the team's current zone for the wall time it keeps
+ String get title;/// Start, as stored today: read it in the team's current zone for the wall time it keeps. For a ride, the first departure of its groups
  String get dateTime;/// For a stage, the title of its trip
  String? get tripTitle;
 /// Create a copy of TeamTimezoneChangeItemDto
@@ -237,7 +237,7 @@ class _TeamTimezoneChangeItemDto implements TeamTimezoneChangeItemDto {
 @override final  String slug;
 /// Event title; a stage's own name
 @override final  String title;
-/// Start, as stored today: read it in the team's current zone for the wall time it keeps
+/// Start, as stored today: read it in the team's current zone for the wall time it keeps. For a ride, the first departure of its groups
 @override final  String dateTime;
 /// For a stage, the title of its trip
 @override final  String? tripTitle;

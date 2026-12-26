@@ -21,7 +21,7 @@ mixin _$DeviceRideDto {
  String get rideSlug;/// Ride name
  String get rideName;/// IANA zone of the ride, as RideDto.timezone: the Karoo renders the starts in it, the Garmin app ignores it and renders in its own zone
  String get timezone;/// Route entries for this ride
- List<DeviceRideEntryDto> get entries;/// Start date/time
+ List<DeviceRideEntryDto> get entries;/// When the ride leaves: the first departure of its groups. Each entry carries its own group's start.
  String? get startDateTime;
 /// Create a copy of DeviceRideDto
 /// with the given fields replaced by the non-null parameter values.
@@ -246,7 +246,7 @@ class _DeviceRideDto implements DeviceRideDto {
   return EqualUnmodifiableListView(_entries);
 }
 
-/// Start date/time
+/// When the ride leaves: the first departure of its groups. Each entry carries its own group's start.
 @override final  String? startDateTime;
 
 /// Create a copy of DeviceRideDto
