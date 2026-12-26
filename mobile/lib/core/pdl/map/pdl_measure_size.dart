@@ -5,8 +5,8 @@ import 'package:flutter/widgets.dart';
 /// en page ne dépend jamais de la valeur qu'elle produit, donc pas de boucle.
 /// Rien n'est remonté tant que la taille ne change pas.
 ///
-/// Interne à `core/pdl/map` : ce que le hero et le crédit posent sur la carte,
-/// et dont elle doit connaître la taille.
+/// Ce que le hero et le crédit posent sur la carte, et dont elle doit connaître
+/// la taille ; la légende d'une page, qui lui prend sa place.
 class PdlMeasureSize extends SingleChildRenderObjectWidget {
   const PdlMeasureSize({super.key, required this.onSize, super.child});
 

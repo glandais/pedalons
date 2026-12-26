@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/pdl_colors.dart';
 import '../../theme/pdl_tokens.dart';
 import '../../theme/pdl_typography.dart';
+import '../pdl_text_width.dart';
 import 'pdl_map_bottom_inset.dart';
 
 /// Une longueur que la barre d'échelle peut représenter : sa valeur au sol,
@@ -98,8 +99,6 @@ class PdlMapScaleBar extends StatelessWidget {
     final PdlMapScaleStep? step = scale.pick(metersPerPixel, maxWidth);
     if (step == null) return const SizedBox.shrink();
 
-    final PdlColors c = context.pdl;
-    final BorderSide line = BorderSide(color: c.text, width: 1.5);
     // Au-dessus de ce que le hero pose en bas de la carte (ledger
     // `docs/LEDGER_*.md MOB-129`) : la même enveloppe que le crédit.
     return PdlMapBottomInset.safeArea(
@@ -109,24 +108,77 @@ class PdlMapScaleBar extends StatelessWidget {
         alignment: alignment,
         // Une indication, pas une commande : les gestes passent à la carte.
         child: IgnorePointer(
-          child: Container(
+          child: PdlMapScaleRuler(
+            label: step.label,
             width: step.meters / metersPerPixel,
-            padding: const EdgeInsets.symmetric(
-              horizontal: PdlSpacing.badgeGap,
-            ),
-            decoration: BoxDecoration(
-              color: c.overlaySolid,
-              border: Border(left: line, right: line, bottom: line),
-            ),
-            child: Text(
-              step.label,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.visible,
-              style: context.pdlText.xs.copyWith(color: c.text),
-            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Le dessin de la barre, sans la caméra : [label] sur un trait de [width]
+/// pixels — la longueur **mesurée** au sol, qu'aucun libellé n'élargit.
+///
+/// Au texte agrandi, un libellé plus large que la barre passe au-dessus du
+/// trait, sur le même fond opaque (docs/LEDGER_*.md MOB-303).
+class PdlMapScaleRuler extends StatelessWidget {
+  const PdlMapScaleRuler({super.key, required this.label, required this.width});
+
+  /// Ce qui porte le trait, large de [width].
+  static const Key lineKey = ValueKey<String>('pdlMapScaleLine');
+
+  static const double _stroke = 1.5;
+
+  final String label;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final PdlColors c = context.pdl;
+    final BorderSide line = BorderSide(color: c.text, width: _stroke);
+    final Border bracket = Border(left: line, right: line, bottom: line);
+    final TextStyle style = context.pdlText.xs.copyWith(color: c.text);
+    final Widget text = Text(
+      label,
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.visible,
+      style: style,
+    );
+    const EdgeInsets padding = EdgeInsets.symmetric(
+      horizontal: PdlSpacing.badgeGap,
+    );
+
+    // À la taille normale, un libellé un peu long déborde comme avant.
+    final bool above =
+        MediaQuery.textScalerOf(context).scale(1) > 1 &&
+        pdlTextWidth(context, label, style) >
+            width - padding.horizontal - 2 * _stroke;
+    if (!above) {
+      return Container(
+        key: lineKey,
+        width: width,
+        padding: padding,
+        decoration: BoxDecoration(color: c.overlaySolid, border: bracket),
+        child: text,
+      );
+    }
+    return ColoredBox(
+      color: c.overlaySolid,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Padding(padding: padding, child: text),
+          Container(
+            key: lineKey,
+            width: width,
+            height: PdlSpacing.badgeGap,
+            decoration: BoxDecoration(border: bracket),
+          ),
+        ],
       ),
     );
   }

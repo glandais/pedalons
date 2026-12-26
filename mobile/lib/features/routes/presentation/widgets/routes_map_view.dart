@@ -74,6 +74,9 @@ class _RoutesMapViewState extends ConsumerState<RoutesMapView>
   String? _token;
   Object? _tokenError;
 
+  /// La hauteur relevée de la pilule du haut ; elle suit le texte agrandi.
+  double _pillHeight = 0;
+
   /// Le parcours touché, lu **dans la tuile**.
   _MassRoute? _selected;
 
@@ -196,6 +199,7 @@ class _RoutesMapViewState extends ConsumerState<RoutesMapView>
       return _MapPending(error: style.error, onRetry: _reloadConfig);
     }
 
+    final Widget? pill = _pill();
     final PdlMapCamera? view = widget.initialView;
     final PdlMapBox? proximity = _proximityBox();
     final PdlMapBox? fitBox = view == null
@@ -234,11 +238,21 @@ class _RoutesMapViewState extends ConsumerState<RoutesMapView>
               builder: (_) => RoutesHeatLegend(tone: resolved.tone),
             )
           : null,
-      pill: _pill(),
+      pill: pill == null
+          ? null
+          : PdlMeasureSize(
+              onSize: (Size size) {
+                if (mounted && size.height != _pillHeight) {
+                  setState(() => _pillHeight = size.height);
+                }
+              },
+              child: pill,
+            ),
       floatingCard: _floatingCard(),
+      boundFloatingCard: _SelectedRouteCard.isCompact(context),
       // « Autour de moi », sous la rangée du haut — « Fermer » (44 px, en haut
-      // à gauche du plein écran) et la pilule, centrée et haute de 44 px au
-      // plus — : rien ne s'y chevauche. Pleine largeur : la colonne de
+      // à gauche du plein écran) et la pilule, centrée, plus haute au texte
+      // agrandi — : rien ne s'y chevauche. Pleine largeur : la colonne de
       // boutons est en bas à droite (ledger `docs/LEDGER_*.md MOB-129`). La
       // zone sûre haute est celle de la page (sous la barre d'outils encastrée,
       // `SafeArea` de la page plein écran).
@@ -246,7 +260,7 @@ class _RoutesMapViewState extends ConsumerState<RoutesMapView>
         left: PdlSpacing.sectionTightV,
         top:
             PdlSpacing.sectionTightV +
-            PdlMetrics.tapTarget +
+            math.max(PdlMetrics.tapTarget, pill == null ? 0 : _pillHeight) +
             PdlSpacing.chipGap,
         right: PdlSpacing.sectionTightV,
         child: Column(
@@ -402,8 +416,18 @@ class _MassRoute {
 /// Elle se contente de ce que la tuile porte : **aucun appel** n'est fait au
 /// tap. C'est aussi pourquoi il n'y a pas de vignette — la tuile n'en transporte
 /// pas, et la chercher coûterait la requête qu'on vient d'économiser.
+///
+/// Au-delà de [_fullLayoutTextScale], ni vignette ni bouton : ils ne laissaient
+/// au texte que quelques lettres par ligne. Un chevron dit que la carte entière
+/// mène à la fiche (docs/LEDGER_*.md MOB-303).
 class _SelectedRouteCard extends ConsumerWidget {
   const _SelectedRouteCard({required this.route});
+
+  /// « accessibility-medium » d'iOS (28 / 17), où tout tient encore.
+  static const double _fullLayoutTextScale = 1.65;
+
+  static bool isCompact(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(1) > _fullLayoutTextScale;
 
   final _MassRoute route;
 
@@ -412,13 +436,20 @@ class _SelectedRouteCard extends ConsumerWidget {
     final PdlColors c = context.pdl;
     final PdlTypography t = context.pdlText;
     final UnitSystem units = ref.watch(unitSystemProvider);
+    final bool compact = isCompact(context);
 
-    return PdlMapFloatingCard(
+    final Widget card = PdlMapFloatingCard(
+      // Pas à la taille normale : un défilement sépare, pour un lecteur
+      // d'écran, la carte touchable de ses textes.
+      scrollable: compact,
+      semanticLabel: compact ? 'common.open'.tr() : null,
       onTap: () => context.push(Paths.route(route.teamSlug, route.slug)),
       child: Row(
         children: <Widget>[
-          PdlThumb(size: PdlMetrics.thumbSm, fallbackIcon: PdlIcons.route),
-          const SizedBox(width: PdlSpacing.cardTight),
+          if (!compact) ...<Widget>[
+            PdlThumb(size: PdlMetrics.thumbSm, fallbackIcon: PdlIcons.route),
+            const SizedBox(width: PdlSpacing.cardTight),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -442,13 +473,29 @@ class _SelectedRouteCard extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: PdlSpacing.chipGap),
-          PdlButton(
-            size: PdlButtonSize.sm,
-            label: 'common.open'.tr(),
-            onPressed: () =>
-                context.push(Paths.route(route.teamSlug, route.slug)),
-          ),
+          if (compact)
+            Icon(PdlIcons.chevronRight, size: 20, color: c.textDimmed)
+          else
+            PdlButton(
+              size: PdlButtonSize.sm,
+              label: 'common.open'.tr(),
+              onPressed: () =>
+                  context.push(Paths.route(route.teamSlug, route.slug)),
+            ),
         ],
+      ),
+    );
+    if (!compact) return card;
+    // Sur une carte basse, elle en laisse une bande : y toucher la referme.
+    return LayoutBuilder(
+      builder: (_, BoxConstraints constraints) => ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: math.max(
+            PdlMetrics.tapTarget,
+            constraints.maxHeight - PdlMetrics.tapTarget,
+          ),
+        ),
+        child: card,
       ),
     );
   }

@@ -531,7 +531,13 @@ class _RoutesPageState extends ConsumerState<RoutesPage> {
 /// Pas de `CustomScrollView` ici — une carte ne défile pas —, donc pas de
 /// `PdlPinnedToolbar` non plus : la barre est simplement posée au-dessus, ce
 /// qui revient au même puisque rien ne passe dessous.
-class _MapBody extends ConsumerWidget {
+///
+/// Au texte agrandi, la légende de la chaleur quitte la page quand elle
+/// prendrait à la carte plus de [_maxLegendShare] de sa hauteur : le bouton
+/// « Légende » du plein écran la montre (docs/LEDGER_*.md MOB-303). La décision
+/// ne dépend que de hauteurs qu'elle ne change pas, sans quoi la légende
+/// clignoterait.
+class _MapBody extends ConsumerStatefulWidget {
   const _MapBody({
     required this.toolbar,
     required this.viewSwitch,
@@ -548,11 +554,87 @@ class _MapBody extends ConsumerWidget {
 
   static const double _wideWidth = 560;
   static const double _legendWidth = 320;
+  static const double _legendGap = 4;
+  static const double _maxLegendShare = 1 / 3;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_MapBody> createState() => _MapBodyState();
+}
+
+/// Ce dont dépend la hauteur de la légende : une mesure prise dans un autre
+/// contexte ne vaut plus rien.
+typedef _LegendContext = ({
+  double textScale,
+  bool boldText,
+  double width,
+  Locale? locale,
+});
+
+/// La place de la légende : sur la page, à mesurer d'abord (montée sans être
+/// vue), ou laissée au plein écran.
+enum _LegendPlace { page, measuring, fullscreen }
+
+class _MapBodyState extends ConsumerState<_MapBody> {
+  double _toolbarHeight = 0;
+  double _switchHeight = 0;
+  double _legendHeight = 0;
+  _LegendContext? _legendMeasuredIn;
+
+  /// La hauteur de la page, clavier fermé.
+  double? _restingHeight;
+
+  _LegendPlace _legendPlace(
+    double height,
+    _LegendContext current, {
+    required bool wide,
+  }) {
+    // À la taille normale, la page ne change jamais.
+    if (current.textScale <= 1) return _LegendPlace.page;
+    // Pas encore mesurée : elle attend une image plutôt que de déborder.
+    if (_legendMeasuredIn != current) return _LegendPlace.measuring;
+    // Large, la bascule n'a pas la même hauteur avec et sans la légende : c'est
+    // la hauteur minimale de la ligne qui compte.
+    final double row = wide ? PdlMetrics.tapTarget : _switchHeight;
+    final double shared = height - _toolbarHeight - row;
+    final double taken = wide
+        // À côté de la bascule, elle ne coûte que ce qui la dépasse.
+        ? _legendHeight - row
+        : _legendHeight + _MapBody._legendGap;
+    return taken <= shared * _MapBody._maxLegendShare
+        ? _LegendPlace.page
+        : _LegendPlace.fullscreen;
+  }
+
+  /// La hauteur dont dépend la légende : le clavier de la recherche n'y compte
+  /// pas, sinon elle partirait et reviendrait pendant son animation.
+  double _heightWithoutKeyboard(BuildContext context, double height) {
+    if (View.of(context).viewInsets.bottom > 0) return _restingHeight ?? height;
+    return _restingHeight = height;
+  }
+
+  Widget _measuredLegend(
+    Widget legend,
+    _LegendContext current, {
+    required bool shown,
+  }) => Offstage(
+    offstage: !shown,
+    child: PdlMeasureSize(
+      key: ValueKey<_LegendContext>(current),
+      onSize: (Size size) {
+        if (!mounted) return;
+        setState(() {
+          _legendHeight = size.height;
+          _legendMeasuredIn = current;
+        });
+      },
+      child: legend,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
     final PdlColors c = context.pdl;
-    final String? teamSlug = filters.teamSlug;
+    final String? teamSlug = widget.filters.teamSlug;
     final PdlMassStyle? style = teamSlug == null
         ? null
         : ref.watch(routesMapStyleProvider(teamSlug));
@@ -560,82 +642,118 @@ class _MapBody extends ConsumerWidget {
     final MapTone? tone = style == PdlMassStyle.heat
         ? ref.watch(mapStyleProvider(Theme.of(context).brightness)).value?.tone
         : null;
-    final Widget? legend = tone == null ? null : RoutesHeatLegend(tone: tone);
     // Large — un téléphone à l'horizontale, une tablette —, la légende tient à
     // côté de la bascule, comme au site : dessous, elle prenait à une carte
     // déjà basse presque toute sa hauteur.
-    final bool wide = MediaQuery.sizeOf(context).width >= _wideWidth;
-    return Column(
-      children: <Widget>[
-        Material(
-          color: c.overlaySolid,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: PdlMetrics.toolbarPadding,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                toolbar,
-                ListCountRow(
-                  leading: teamSlug == null || style == null
-                      ? null
-                      : wide && legend != null
-                      ? Row(
-                          children: <Widget>[
-                            SizedBox(
-                              width: 200,
-                              child: RoutesMapStyleSwitch(teamSlug: teamSlug),
-                            ),
-                            const SizedBox(width: PdlSpacing.section),
-                            Flexible(
-                              child: ConstrainedBox(
-                                // Plus large que dessous : la note tient sur
-                                // une ligne en texte agrandi.
-                                constraints: const BoxConstraints(
-                                  maxWidth: 420,
-                                ),
-                                child: legend,
-                              ),
-                            ),
-                          ],
-                        )
-                      : RoutesMapStyleSwitch(teamSlug: teamSlug),
-                  viewSwitch: viewSwitch,
+    final bool wide = MediaQuery.sizeOf(context).width >= _MapBody._wideWidth;
+    final _LegendContext current = (
+      textScale: MediaQuery.textScalerOf(context).scale(1),
+      boldText: MediaQuery.boldTextOf(context),
+      width: MediaQuery.sizeOf(context).width,
+      locale: Localizations.maybeLocaleOf(context),
+    );
+    final Widget? styleSwitch = teamSlug == null || style == null
+        ? null
+        : PdlMeasureSize(
+            onSize: (Size size) {
+              if (mounted) setState(() => _switchHeight = size.height);
+            },
+            child: RoutesMapStyleSwitch(teamSlug: teamSlug),
+          );
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final _LegendPlace place = _legendPlace(
+          _heightWithoutKeyboard(context, constraints.maxHeight),
+          current,
+          wide: wide,
+        );
+        final bool shown = place == _LegendPlace.page;
+        final Widget? legend = tone == null || place == _LegendPlace.fullscreen
+            ? null
+            : RoutesHeatLegend(tone: tone);
+        return Column(
+          children: <Widget>[
+            Material(
+              color: c.overlaySolid,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: PdlMetrics.toolbarPadding,
                 ),
-                if (!wide && legend != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      PdlSpacing.section,
-                      4,
-                      PdlSpacing.section,
-                      0,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    PdlMeasureSize(
+                      onSize: (Size size) {
+                        if (mounted) {
+                          setState(() => _toolbarHeight = size.height);
+                        }
+                      },
+                      child: widget.toolbar,
                     ),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxWidth: _legendWidth,
+                    ListCountRow(
+                      leading: styleSwitch != null && wide && legend != null
+                          ? Row(
+                              children: <Widget>[
+                                SizedBox(width: 200, child: styleSwitch),
+                                const SizedBox(width: PdlSpacing.section),
+                                Flexible(
+                                  child: ConstrainedBox(
+                                    // Plus large que dessous : la note tient
+                                    // sur une ligne en texte agrandi.
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 420,
+                                    ),
+                                    child: _measuredLegend(
+                                      legend,
+                                      current,
+                                      shown: shown,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : styleSwitch,
+                      viewSwitch: widget.viewSwitch,
+                    ),
+                    if (!wide && legend != null)
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          PdlSpacing.section,
+                          shown ? _MapBody._legendGap : 0,
+                          PdlSpacing.section,
+                          0,
                         ),
-                        child: legend,
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: _MapBody._legendWidth,
+                            ),
+                            child: _measuredLegend(
+                              legend,
+                              current,
+                              shown: shown,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-              ],
+                  ],
+                ),
+              ),
             ),
-          ),
-        ),
-        Divider(height: 1, color: c.borderSubtle),
-        Expanded(
-          child: RoutesMapView(
-            key: keys.routes.mapView,
-            filters: filters,
-            onChanged: onChanged,
-            initialView: initialView,
-          ),
-        ),
-      ],
+            Divider(height: 1, color: c.borderSubtle),
+            Expanded(
+              child: RoutesMapView(
+                key: keys.routes.mapView,
+                filters: widget.filters,
+                onChanged: widget.onChanged,
+                initialView: widget.initialView,
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
