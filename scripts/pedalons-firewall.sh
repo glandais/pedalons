@@ -1,6 +1,6 @@
 #!/bin/sh
-# Host firewall of a Swarm host: only Caddy may reach traefik, and the swarm's own ports and the
-# monitoring stack's stay off the Internet. Install once per host, with
+# Host firewall of a Swarm host: only Caddy may reach traefik, and the swarm's own ports the
+# monitoring stack's and the tile server's stay off the Internet. Install once per host, with
 # scripts/pedalons-firewall.service (docs/OPERATIONS.md, "Only Caddy may reach traefik"):
 #
 #   install -m 755 scripts/pedalons-firewall.sh /usr/local/sbin/pedalons-firewall.sh
@@ -20,6 +20,9 @@ TRAEFIK_PORTS="${TRAEFIK_PORTS:-8089 8090}"
 # The monitoring stack's Grafana (GRAFANA_PORT), published by Swarm the same way: reached through an
 # SSH tunnel, never from outside.
 MONITORING_PORTS="${MONITORING_PORTS:-3300}"
+# The shared stack's `versatiles` (VERSATILES_PORT): Caddy exposes its contour tiles alone, the street
+# tiles stay inside (docs/OPERATIONS.md, "The contour tiles").
+TILES_PORTS="${TILES_PORTS:-8092}"
 # Ports the host itself listens on for the monitoring stack, on every interface: Caddy's metrics
 # endpoint (`:2020 { metrics }`), which Prometheus reaches through docker_gwbridge.
 HOST_PORTS="${HOST_PORTS:-2020}"
@@ -34,7 +37,7 @@ for t in iptables ip6tables; do
   "$t" -N DOCKER-USER 2>/dev/null || true
   # --ctorigdstport: the port the client asked for, before the routing mesh rewrites it. Caddy comes
   # in over the loopback, which this leaves alone.
-  for p in $TRAEFIK_PORTS $MONITORING_PORTS; do
+  for p in $TRAEFIK_PORTS $MONITORING_PORTS $TILES_PORTS; do
     add "$t" DOCKER-USER -i "$PUBLIC_IF" -p tcp -m conntrack --ctorigdstport "$p" -j DROP
     # IPv6 never reaches DOCKER-USER: the routing mesh has no IPv6 NAT, so Docker serves a published
     # port on [::] through a docker-proxy that listens on the host itself — INPUT — then relays over
