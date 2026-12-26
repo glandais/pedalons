@@ -6,8 +6,8 @@ group: "Mémoire, disque et temps de réponse des services"
 kind: externe
 priority: P2
 e2e: none
-recette: prod:done
-verified: 2026-11-29
+recette: prod:todo
+verified: 2026-12-26
 ---
 
 ## Reste à faire
@@ -57,3 +57,14 @@ matin), dans l'attendu ; `BackendHeapFull` n'a pas sonné, et `ContainerNearMemo
 osm-route-details et le tileserver de la pile partagée, jamais pour le backend. Le plateau est donc vu ; restent
 les gestes sur l'hôte (le dump, `BACKEND_MEMORY`, `JAVA_MAX_MEM_RATIO`), à faire avec l'accord du
 propriétaire.
+
+**Dimensionnement du 26 décembre 2026** (Prometheus, du 11 au 26 décembre, lecture seule) : heap vivant après un GC complet
+**448 MiB** au plus, non-heap 292 MiB au plus, working set 1,8 GiB en moyenne et 3,2 GiB au plus, avec un heap utilisé jusqu'à
+2,7 GiB fait surtout de déchets. **Cible : `BACKEND_MEMORY=3G`, sans `JAVA_MAX_MEM_RATIO`**, soit 1,8 GiB de heap (old gen de
+1,2 GiB, occupée à 37 % au plus par le vivant) et 1,2 GiB pour le reste. Plutôt que les 2G envisagés plus haut : les pics
+passagers d'un gros import ne se lisent pas dans un heap de 4 GiB, donc la marge reste.
+
+**Appliqué en production le 26 décembre 2026 à 14:03 UTC**, avec le commit `109bdba5` : limite de 3 GiB, heap max de 1,8 GiB,
+`JAVA_MAX_MEM_RATIO` à 60 dans le conteneur ; 633 MiB occupés neuf minutes après le démarrage, ni redémarrage ni OOM.
+**Reste** : vérifier vers le 2 janvier 2027 que `ContainerNearMemoryLimit` et `BackendHeapFull` n'ont pas sonné pour le backend
+de la prod, puis clore ; lire ou supprimer le dump du 14 novembre s'il est toujours là.

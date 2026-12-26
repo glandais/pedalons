@@ -9,6 +9,7 @@ import fr.pedalons.infrastructure.openmeteo.OpenMeteoException;
 import fr.pedalons.infrastructure.openmeteo.OpenMeteoForecast;
 import fr.pedalons.infrastructure.openmeteo.OpenMeteoGateway;
 import fr.pedalons.infrastructure.openmeteo.OpenMeteoGateway.Location;
+import fr.pedalons.infrastructure.openmeteo.OpenMeteoMetrics;
 import fr.pedalons.repository.weather.WeatherCellRepository;
 import fr.pedalons.repository.weather.WeatherDailyRepository;
 import fr.pedalons.repository.weather.WeatherHourlyMeteofranceRepository;
@@ -87,6 +88,7 @@ public class WeatherFetchWorker {
 
   @Inject OpenMeteoGateway gateway;
   @Inject OpenMeteoCircuitBreaker breaker;
+  @Inject OpenMeteoMetrics metrics;
   @Inject WeatherCellRepository cellRepository;
   @Inject WeatherHourlyRepository hourlyRepository;
   @Inject WeatherHourlyMeteofranceRepository meteofranceRepository;
@@ -283,21 +285,30 @@ public class WeatherFetchWorker {
                     c.eleBand() == null ? null : c.eleBand().doubleValue(),
                     c.meteofrance()))
             .toList();
+    int calls = locations.stream().mapToInt(l -> OpenMeteoGateway.weight(l.meteofrance())).sum();
     List<OpenMeteoForecast> forecasts;
+    long started = System.nanoTime();
     try {
-      breaker.recordCalls(
-          locations.stream().mapToInt(l -> OpenMeteoGateway.weight(l.meteofrance())).sum(), now);
+      breaker.recordCalls(calls, now);
+      metrics.called(calls);
       forecasts = gateway.forecast(locations);
     } catch (OpenMeteoException e) {
+      metrics.answered(
+          e.isRateLimited()
+              ? OpenMeteoMetrics.Outcome.RATE_LIMITED
+              : OpenMeteoMetrics.Outcome.FAILED,
+          since(started));
       fail(ids, e.getMessage(), e.isRateLimited());
       return 0;
     } catch (RuntimeException e) {
+      metrics.answered(OpenMeteoMetrics.Outcome.FAILED, since(started));
       fail(
           ids,
           e.getClass().getSimpleName() + ": " + OpenMeteoGateway.redact(e.getMessage()),
           false);
       return 0;
     }
+    metrics.answered(OpenMeteoMetrics.Outcome.SUCCESS, since(started));
     breaker.recordSuccess();
     try {
       Instant fetchedAt = Instant.now();
@@ -325,6 +336,10 @@ public class WeatherFetchWorker {
                   Instant.now()));
       return 0;
     }
+  }
+
+  private static Duration since(long startedNanos) {
+    return Duration.ofNanos(System.nanoTime() - startedNanos);
   }
 
   private void store(Claimed cell, OpenMeteoForecast forecast, Instant fetchedAt) {

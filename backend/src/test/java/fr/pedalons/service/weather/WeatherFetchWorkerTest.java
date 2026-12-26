@@ -38,6 +38,7 @@ import fr.pedalons.service.weather.WeatherFetchWorker.Claimed;
 import fr.pedalons.service.weather.WeatherObjectIndex.ObjectRef;
 import fr.pedalons.util.TestDataCleaner;
 import fr.pedalons.util.TestDataService;
+import io.micrometer.core.instrument.MeterRegistry;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
@@ -82,6 +83,7 @@ class WeatherFetchWorkerTest extends AbstractBaseTest {
   @InjectSpy ContentChanges contentChanges;
   @Inject WeatherObjectIndex objectIndex;
   @Inject WeatherFetchWorker worker;
+  @Inject MeterRegistry registry;
   @Inject WeatherCellRepository cellRepository;
   @Inject WeatherHourlyRepository hourlyRepository;
   @Inject WeatherDailyRepository dailyRepository;
@@ -196,6 +198,46 @@ class WeatherFetchWorkerTest extends AbstractBaseTest {
     assertEquals(1, worker.fetchDue());
 
     assertNotNull(cell(a).getFetchedAt());
+  }
+
+  // --- metrics (docs/LEDGER_*.md OPS-104) --------------------------------------------------------
+
+  private double billedCalls() {
+    return registry.get("pedalons.open_meteo.calls").counter().count();
+  }
+
+  private long requests(String outcome) {
+    return registry.get("pedalons.open_meteo.requests").tag("outcome", outcome).timer().count();
+  }
+
+  @Test
+  void fetchDue_shouldCountTheBilledCalls_notTheRequests() {
+    double calls = billedCalls();
+    long successes = requests("success");
+    // Two places in one request, Météo-France asked for besides ECMWF: two calls each
+    seedDue(45.76, 4.83, null, Duration.ofHours(2));
+    seedDue(45.86, 4.83, null, Duration.ofHours(3));
+
+    assertEquals(2, worker.fetchDue());
+
+    assertEquals(2 * OpenMeteoGateway.weight(true), billedCalls() - calls);
+    assertEquals(1, requests("success") - successes);
+  }
+
+  @Test
+  void fetchDue_onARateLimit_shouldCountItApartFromTheFailures() {
+    double calls = billedCalls();
+    long rateLimited = requests("rate_limited");
+    long failed = requests("failed");
+    seedDue(45.76, 4.83, null, Duration.ofHours(2));
+    doThrow(new OpenMeteoException("429", true)).when(gateway).forecast(anyList());
+
+    worker.fetchDue();
+
+    assertEquals(1, requests("rate_limited") - rateLimited);
+    assertEquals(0, requests("failed") - failed);
+    // Billed all the same, as the breaker counts it
+    assertEquals(OpenMeteoGateway.weight(true), billedCalls() - calls);
   }
 
   // --- claim ------------------------------------------------------------------------------------

@@ -64,22 +64,44 @@ public class OpenMeteoCircuitBreaker {
    * the last hour's and of the last minute's.
    */
   public synchronized int remainingBudget(Instant now) {
-    rollDay(now);
-    forgetBefore(now.minus(Duration.ofHours(1)));
-    int lastHour = 0;
-    int lastMinute = 0;
-    Instant minuteAgo = now.minus(Duration.ofMinutes(1));
-    for (Calls calls : recent) {
-      lastHour += calls.count();
-      if (calls.at().isAfter(minuteAgo)) {
-        lastMinute += calls.count();
-      }
-    }
     int left =
         Math.min(
-            dailyCallBudget - callsToday,
-            Math.min(hourlyCallBudget - lastHour, perMinuteCallBudget - lastMinute));
+            dailyCallBudget - callsToday(now),
+            Math.min(
+                hourlyCallBudget - callsLastHour(now), perMinuteCallBudget - callsLastMinute(now)));
     return Math.max(0, left);
+  }
+
+  /** The calls made since midnight UTC, by this backend and since it started. */
+  public synchronized int callsToday(Instant now) {
+    rollDay(now);
+    return callsToday;
+  }
+
+  /** The calls of the last sliding hour. */
+  public synchronized int callsLastHour(Instant now) {
+    return callsSince(now.minus(Duration.ofHours(1)));
+  }
+
+  /** The calls of the last sliding minute. */
+  public synchronized int callsLastMinute(Instant now) {
+    return callsSince(now.minus(Duration.ofMinutes(1)));
+  }
+
+  private int callsSince(Instant cutoff) {
+    return recent.stream().filter(c -> c.at().isAfter(cutoff)).mapToInt(Calls::count).sum();
+  }
+
+  public int budgetPerDay() {
+    return dailyCallBudget;
+  }
+
+  public int budgetPerHour() {
+    return hourlyCallBudget;
+  }
+
+  public int budgetPerMinute() {
+    return perMinuteCallBudget;
   }
 
   /**

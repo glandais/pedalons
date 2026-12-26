@@ -148,7 +148,7 @@ groups:
         annotations:
           summary: "{{ $labels.env }}: {{ $value | humanizePercentage }} of the heap is live after GC (raise BACKEND_MEMORY?)."
 
-      # Requests waiting for a database connection: the 20 pooled ones are all taken.
+      # Requests waiting for a database connection: the 30 pooled ones are all taken.
       - alert: BackendConnectionPoolExhausted
         expr: max by (env) (agroal_awaiting_count) > 0
         for: 5m
@@ -169,8 +169,8 @@ groups:
         annotations:
           summary: "{{ $labels.env }}: PostgreSQL does not answer its exporter."
 
-      # Every client counted, the backend's pool of 20 per task included: two tasks during a rolling
-      # update already hold 40 of the default 100.
+      # Every client counted, the backend's pool of 30 per task included: two tasks during a rolling
+      # update can hold 60 of the default 100.
       - alert: PostgresConnectionsHigh
         expr: |
           sum by (env) (pg_stat_database_numbackends)

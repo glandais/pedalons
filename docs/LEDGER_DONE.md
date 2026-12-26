@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1195 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
+Index des **1196 entrées livrées**, et des 50 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -61,6 +61,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-255`](ledger/MOB/MOB-255.md) Lieux : une seule adresse (recherche + texte modifiable) et notes internes en feuille — 2026-12-16
 - [x] [`MOB-254`](ledger/MOB/MOB-254.md) Le Patrol du générateur échoue au sein de la suite complète, jamais seul — 2026-12-16
 - [x] [`MOB-253`](ledger/MOB/MOB-253.md) Une feuille tombe sur un encart de clavier aberrant — 2026-12-15
+- [x] [`MOB-252`](ledger/MOB/MOB-252.md) Courbes de niveau dans l'application, servies par notre serveur de tuiles — en partie, le reste est ouvert
 - [x] [`MOB-251`](ledger/MOB/MOB-251.md) Une activation ou une réinitialisation commencée sur le site d'une équipe et ouverte dans l'app ne ramène pas sur ce site — 2026-12-19
 - [x] [`MOB-250`](ledger/MOB/MOB-250.md) Le refresh token de l'app survit à une désinstallation sur iOS — en partie, le reste est ouvert
 - [x] [`MOB-249`](ledger/MOB/MOB-249.md) L'app demande toujours l'API en français, quelle que soit sa langue — 2026-12-12
@@ -987,6 +988,8 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## OPS — Exploitation
 
+- [x] [`OPS-105`](ledger/OPS/OPS-105.md) Le pool JDBC du backend est fixé à 30 connexions — 2026-12-26
+- [x] [`OPS-104`](ledger/OPS/OPS-104.md) Métriques des appels facturés par Open-Meteo — en partie, le reste est ouvert
 - [x] [`OPS-103`](ledger/OPS/OPS-103.md) Moteur : la classe de route de chaque segment (API 1.20), puis son déploiement — 2026-12-24
 - [x] [`OPS-98`](ledger/OPS/OPS-98.md) Déployer osm-route-details avec le recalage de trace (API 1.19), staging puis production — 2026-12-23
 - [x] [`OPS-97`](ledger/OPS/OPS-97.md) Journaux de l'hôte et reliquats vérifiés, secret du proxy Strava renouvelé — 2026-12-21
