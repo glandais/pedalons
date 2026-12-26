@@ -24,6 +24,7 @@ class ModerationRepository {
     required ReportReason reason,
     String? message,
     String? notificationId,
+    String? joinRequestId,
   }) {
     final String? text = message?.trim();
     return _client.reportContent(
@@ -34,6 +35,7 @@ class ModerationRepository {
         reason: reason.toJson(),
         message: text == null || text.isEmpty ? null : text,
         notificationId: notificationId,
+        joinRequestId: joinRequestId,
       ),
     );
   }

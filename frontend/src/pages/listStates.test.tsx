@@ -153,6 +153,7 @@ vi.mock('@/pages/ridetemplate/rideTemplateListData', async () => {
 vi.mock('@/pages/team/teamMembersData', async () => {
   const { teamMemberFiltersSchema } = await import('@/hooks/filters/teamMemberFilters')
   return {
+    joinRequestsParams: { size: 50 },
     useTeamMembersData: () => ({
       filters: { ...teamMemberFiltersSchema.parse({}), ...state.filters },
       setFilters: state.setFilters,

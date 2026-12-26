@@ -126,7 +126,18 @@ export const teamsSection: GallerySection = {
     },
     {
       id: 'equipe-sur-invitation',
-      label: 'Gravel Bretagne fermée à l’adhésion, personne non membre : « Sur invitation »',
+      label: 'Gravel Bretagne privée, personne non membre : « Sur invitation »',
+      layout: 'grid',
+      render: () => (
+        <TeamCard
+          team={{ ...GRAVEL_TEAM, role: undefined, visibility: 'TEAM', joinable: false }}
+          showRole
+        />
+      ),
+    },
+    {
+      id: 'equipe-sur-demande',
+      label: 'Gravel Bretagne sur demande, personne non membre : « Demander à rejoindre »',
       layout: 'grid',
       render: () => (
         <TeamCard team={{ ...GRAVEL_TEAM, role: undefined, joinable: false }} showRole />

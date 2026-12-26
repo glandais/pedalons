@@ -96,6 +96,18 @@ class NotificationEventTest {
         event, objectMapper.treeToValue(objectMapper.valueToTree(event), RideUpdated.class));
   }
 
+  /** docs/LEDGER_*.md API-341: an invitation queued before the change component still reads. */
+  @Test
+  void anInvitationPayloadOfThePreviousRelease_reads() throws Exception {
+    TeamInvited invited = objectMapper.readValue("{\"invitationId\":42}", TeamInvited.class);
+    assertEquals(new TeamInvited(42), invited);
+    assertEquals("TEAM_INVITATION:42", invited.dedupKey());
+    assertEquals(
+        "TEAM_INVITATION:JOIN:42:JOIN_REQUESTED",
+        TeamInvited.joinRequest(42, fr.pedalons.enums.NotificationChange.JOIN_REQUESTED)
+            .dedupKey());
+  }
+
   /**
    * An event queued by the release before docs/LEDGER_*.md NOTIF-13 has neither the groups'
    * previous starts nor the removed group's start: it still reads, with them null — the resolver

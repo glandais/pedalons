@@ -4,7 +4,7 @@ import * as api from './zod.js'
 import { reshapeInput } from '../tools/schema.js'
 import type { ToolDefinition } from '../tools/types.js'
 
-export const CONTRACT_VERSION = '23.2.2'
+export const CONTRACT_VERSION = '23.3.0'
 
 // defaults.drop of tools.yaml: what a model never reads (geometries, thumbnails).
 const DEFAULT_DROP = [
@@ -53,7 +53,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'list_teams',
     title: 'List teams',
     description:
-      'Lists every team the person can see, including public teams they have not joined: role is absent when they are not a member, and minRole=MEMBER keeps only their own teams. joinable=true keeps the teams that accept join requests. Every other tool needs a teamSlug taken from here.',
+      'Lists every team the person can see, including public teams they have not joined: role is absent when they are not a member, and minRole=MEMBER keeps only their own teams. joinable=true keeps the teams anyone can join freely. Every other tool needs a teamSlug taken from here.',
     operationId: 'listTeams',
     scope: 'read',
     method: 'GET',
@@ -80,6 +80,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         'teams[].about',
         'teams[].pages',
         'teams[].allowedContentVisibilities',
+        'teams[].joinRequest',
       ],
       keep: null,
       pick: {},
@@ -109,7 +110,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     },
     carry: null,
     links: [{ at: '', by: null, kinds: { '': { template: '/equipes/{slug}', own: true } } }],
-    response: { drop: [...DEFAULT_DROP], keep: null, pick: {} },
+    response: { drop: [...DEFAULT_DROP, 'joinRequest'], keep: null, pick: {} },
     timeoutMs: 30000,
   },
   {
@@ -1024,7 +1025,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'list_my_notifications',
     title: 'List my notifications',
     description:
-      "Lists the person's notifications, newest first: what was published, changed or cancelled, replies and comments, invitations. unreadOnly=true keeps the unread ones. Each is structured, not worded: type says what happened, subjectType and subjectName what it is about, changes what moved (DATE_TIME, START_PLACE, ROUTE, ROUTE_CHANGED, or REINSTATED for a called-off ride that is on again; MESSAGE, alone, is a message actorName wrote to the people registered to the ride, its text in excerpt), actorName who did it. Reading them here does not mark them as read.",
+      "Lists the person's notifications, newest first: what was published, changed or cancelled, replies and comments, invitations. A TEAM_INVITATION whose changes are JOIN_ACCEPTED or JOIN_DECLINED is not an invitation: it is the team's answer to the person's own request to join, accepted or refused. unreadOnly=true keeps the unread ones. Each is structured, not worded: type says what happened, subjectType and subjectName what it is about, changes what moved (DATE_TIME, START_PLACE, ROUTE, ROUTE_CHANGED, or REINSTATED for a called-off ride that is on again; MESSAGE, alone, is a message actorName wrote to the people registered to the ride, its text in excerpt), actorName who did it. Reading them here does not mark them as read.",
     operationId: 'listMyNotifications',
     scope: 'read',
     method: 'GET',

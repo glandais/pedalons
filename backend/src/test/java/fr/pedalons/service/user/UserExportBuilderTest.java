@@ -82,6 +82,7 @@ class UserExportBuilderTest extends AbstractBaseTest {
           "account/reports.json",
           "account/feedback.json",
           "memberships/teams.json",
+          "memberships/join-requests.json",
           "participations/rides.json",
           "participations/trips.json",
           "notifications/inbox.json",
@@ -187,6 +188,25 @@ class UserExportBuilderTest extends AbstractBaseTest {
       // The surrounding metadata must still be there, or the redaction went too far.
       String sessions = ZipReader.text(ZipReader.readAll(zip), "account/sessions.json");
       assertTrue(sessions.contains("expiresAt"), "session metadata should still be exported");
+    } finally {
+      Files.deleteIfExists(zip);
+    }
+  }
+
+  /** docs/LEDGER_*.md API-341: the person's own requests, and nobody else's name. */
+  @Test
+  void build_shouldWriteTheOwnersRequestsToJoin() throws IOException {
+    User admin = dataService.createUser(domain, "other@example.com", "Somebody Else");
+    var team =
+        dataService.createTeam(admin, "Équipe", "equipe", fr.pedalons.enums.Visibility.PUBLIC);
+    dataService.createJoinRequest(team, user, "Je roule le dimanche");
+
+    Path zip = builder.build(ctx);
+    try {
+      String exported = ZipReader.text(ZipReader.readAll(zip), "memberships/join-requests.json");
+      assertTrue(exported.contains("Je roule le dimanche"), exported);
+      assertTrue(exported.contains("equipe") && exported.contains("PENDING"), exported);
+      assertFalse(exported.contains("Somebody Else"), exported);
     } finally {
       Files.deleteIfExists(zip);
     }

@@ -17,6 +17,7 @@ import fr.pedalons.domain.feedback.FeedbackReport;
 import fr.pedalons.domain.gps.GpsOAuthState;
 import fr.pedalons.domain.gps.GpsRouteSync;
 import fr.pedalons.domain.gps.GpsServiceConnection;
+import fr.pedalons.domain.team.TeamJoinRequest;
 import fr.pedalons.domain.team.UserTeam;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.repository.comment.CommentRepository;
@@ -104,6 +105,9 @@ public class AccountErasureService {
           // Before the connections: the tracking rows of the routes sent to them (API-120).
           GpsRouteSync.class,
           GpsServiceConnection.class,
+          // Before the memberships: an acceptance holds the request's row, so the erasure waits
+          // for it and then deletes the membership it created (docs/LEDGER_*.md API-341).
+          TeamJoinRequest.class,
           UserTeam.class);
 
   @Inject EntityManager em;

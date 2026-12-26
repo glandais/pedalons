@@ -31,6 +31,9 @@ abstract class ReportRequest with _$ReportRequest {
 
     /// For a MEMBER report only: ID of a notification of the reporter carrying a message that member wrote to the people registered to a ride (changes MESSAGE), of the same team. The moderators then read the message. Since 22.13.0
     String? notificationId,
+
+    /// For a MEMBER report only: ID of a pending request to join the team, made by that user (not a member). Team administrators only; the report, which quotes the request's message, is seen by them alone. Not with notificationId. Since 23.3.0
+    String? joinRequestId,
   }) = _ReportRequest;
 
   factory ReportRequest.fromJson(Map<String, Object?> json) =>

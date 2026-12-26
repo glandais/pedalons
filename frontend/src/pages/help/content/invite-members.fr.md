@@ -34,6 +34,19 @@ Les **Invitations en attente** s'affichent sur la même page. Une invitation est
 
 ![Une invitation en attente, avec les boutons pour la renvoyer et pour l'annuler](invite-members-pending)
 
+## Répondre aux demandes
+
+Une équipe visible réglée sur **Sur demande** reçoit des demandes (voyez [créer et régler une équipe](/aide/creer-une-equipe)). Le rôle Administrateur en est prévenu par une notification, et les retrouve en haut de **Membres**, avec le message de chaque personne.
+
+- **Accepter** fait entrer la personne avec le rôle Membre.
+- **Refuser** demande une confirmation. La personne est prévenue, sans motif ni nom, et peut redemander 30 jours plus tard.
+
+![Une demande en attente, avec les boutons pour l'accepter et la refuser](invite-members-requests)
+
+En offre Essentielle, les places restantes sont affichées au-dessus des demandes. Quand l'équipe est complète, **Accepter** est désactivé et la demande reste en attente.
+
+Un message inacceptable se signale depuis le menu de la demande, avec **Signaler cette demande**. Seuls le rôle Administrateur et l'équipe Pédalons voient ce signalement.
+
 ## Si l'invitation n'aboutit pas
 
 ### La personne n'a rien reçu

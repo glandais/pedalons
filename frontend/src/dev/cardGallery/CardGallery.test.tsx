@@ -64,6 +64,7 @@ const BRIEF: Record<string, string[]> = {
     'equipe-decouverte',
     'equipe-decouverte-membre',
     'equipe-sur-invitation',
+    'equipe-sur-demande',
     'equipe-photo',
     'invitations',
     'membre',
@@ -112,6 +113,7 @@ const CONTENT: Record<string, string> = {
   'etape-lieux': 'Autun → Château-Chinon',
   'equipe-decouverte': "Rejoindre l'équipe",
   'equipe-sur-invitation': 'Sur invitation',
+  'equipe-sur-demande': 'Demander à rejoindre',
   'annonce-vente': 'Vélo de route carbone taille M',
 }
 

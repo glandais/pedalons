@@ -8,7 +8,7 @@ dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 
 75 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (6) et par surface de [recette](#recettes-à-faire) (60) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (7) et par surface de [recette](#recettes-à-faire) (61) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -25,6 +25,7 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
+- [ ] **P2** [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : captures d'aide, Patrol à lancer et constat sur appareil (S)
 - [ ] **P2** [`MOB-307`](ledger/MOB/MOB-307.md) Lien d'invitation d'une équipe : l'ouvrir dans l'app (XS) · *externe*
 - [ ] **P2** [`MOB-298`](ledger/MOB/MOB-298.md) App : un rafraîchissement raté garde la fiche d'un voyage, et un bandeau dit l'échec sur les fiches sortie, voyage et équipe (S) · *recette*
 - [ ] **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive (XS) · *recette*
@@ -144,7 +145,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 ### Évaluation du site par un regard d'administration d'équipe (23 décembre 2026)
 
-- [ ] **P2** [`API-341`](ledger/API/API-341.md) Demander à rejoindre une équipe, avec validation par son administration (M)
 - [ ] **P3** [`API-342`](ledger/API/API-342.md) Exporter la liste des membres d'une équipe (S)
 
 ### Évaluation du site par un regard d'organisation de sorties (23 décembre 2026)
@@ -432,6 +432,10 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P3** [`API-275`](ledger/API/API-275.md) OAuth : reconnexion forcée (prompt=login, max_age, auth_time)
 - **P3** [`API-8`](ledger/API/API-8.md) Voisins de publication (`prev`/`next`) — absents de tout le contrat `11.5.1` (balayage de tous les schémas le…
 
+### Mobile (Patrol, `mobile/patrol_test/`) : écrits, pas encore verts (`mobile:written`)
+
+- **P2** [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : captures d'aide, Patrol à lancer et constat sur appareil
+
 ## Recettes à faire
 
 Le champ `recette` des entrées ouvertes : ce qui reste à constater à la main, surface par surface.
@@ -456,6 +460,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Application Android (`android`)
 
+- **P2** [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : captures d'aide, Patrol à lancer et constat sur appareil
 - **P2** [`MOB-298`](ledger/MOB/MOB-298.md) App : un rafraîchissement raté garde la fiche d'un voyage, et un bandeau dit l'échec sur les fiches sortie, voyage et équipe
 - **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive
 - **P2** [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander
@@ -474,6 +479,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Application iOS (`ios`)
 
+- **P2** [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : captures d'aide, Patrol à lancer et constat sur appareil
 - **P2** [`MOB-298`](ledger/MOB/MOB-298.md) App : un rafraîchissement raté garde la fiche d'un voyage, et un bandeau dit l'échec sur les fiches sortie, voyage et équipe
 - **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive
 - **P2** [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander

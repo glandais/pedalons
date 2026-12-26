@@ -228,7 +228,14 @@ public record TeamDetailDto(
         @Schema(
             description =
                 "Default end place of a new ride. Same visibility rule as defaultStartPlace.")
-        PlaceDetailDto defaultEndPlace) {
+        PlaceDetailDto defaultEndPlace,
+    @Nullable
+        @Schema(
+            description =
+                "Where the caller's own request to join stands, for a signed-in non-member:"
+                    + " PENDING, or DECLINED with the date from which they may ask again. Null"
+                    + " otherwise. Read on a single team only. Since 23.3.0")
+        JoinRequestDto joinRequest) {
   public static TeamDetailDto from(
       TeamAndRole teamAndRole,
       TeamPermissionsDto permissions,
@@ -283,7 +290,8 @@ public record TeamDetailDto(
         memberCountByRole,
         limits,
         plannerQuota,
-        false);
+        false,
+        null);
   }
 
   /**
@@ -299,7 +307,8 @@ public record TeamDetailDto(
       @Nullable MemberCountByRoleDto memberCountByRole,
       TeamLimits limits,
       @Nullable PlannerQuotaDto plannerQuota,
-      boolean withPlaces) {
+      boolean withPlaces,
+      @Nullable JoinRequestDto joinRequest) {
     Team team = teamAndRole.team();
     List<TeamPageSummaryDto> pages =
         team.getAdditionalPages().stream()
@@ -358,7 +367,8 @@ public record TeamDetailDto(
             : null,
         withPlaces && team.getDefaultEndPlace() != null
             ? PlaceDetailDto.from(team.getDefaultEndPlace())
-            : null);
+            : null,
+        joinRequest);
   }
 
   /**

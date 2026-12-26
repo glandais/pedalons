@@ -39,6 +39,6 @@ export interface NotificationDto {
   subjectTimezone?: string
   /** A short quote: the comment, for COMMENT_REPLY and COMMENT_ON_MY_PUBLICATION; the name of the group joined, for RIDE_JOINED; the whole message, as plain text, for a RIDE_UPDATED whose changes are MESSAGE */
   excerpt?: string
-  /** What changed, for RIDE_UPDATED; empty otherwise. MESSAGE, always alone, is not a change: the person named by actorName wrote to the people registered, and excerpt is their text */
+  /** What changed, for RIDE_UPDATED. MESSAGE, always alone, is not a change: the person named by actorName wrote to the people registered, and excerpt is their text. On a TEAM_INVITATION about a request to join: JOIN_REQUESTED (actorName asks to join), JOIN_ACCEPTED or JOIN_DECLINED (the reader's request), always alone, since 23.3.0. Empty otherwise */
   changes: NotificationChange[]
 }

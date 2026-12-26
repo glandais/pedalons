@@ -39,6 +39,7 @@ import 'clients/teams_client.dart';
 import 'clients/assets_client.dart';
 import 'clients/ads_client.dart';
 import 'clients/team_invitations_client.dart';
+import 'clients/team_join_requests_client.dart';
 import 'clients/team_members_client.dart';
 import 'clients/team_pages_client.dart';
 import 'clients/places_client.dart';
@@ -60,7 +61,7 @@ import 'clients/android_beta_client.dart';
 import 'clients/o_auth_applications_client.dart';
 import 'clients/server_version_client.dart';
 
-/// Pedalons API `v23.2.2`.
+/// Pedalons API `v23.3.0`.
 ///
 /// API for Pedalons Cycling Team Management Platform.
 class PedalonsApiClient {
@@ -73,7 +74,7 @@ class PedalonsApiClient {
   final Dio _dio;
   final String? _baseUrl;
 
-  static String get version => '23.2.2';
+  static String get version => '23.3.0';
 
   OAuthClient? _oAuth;
   AdminAndroidBetaClient? _adminAndroidBeta;
@@ -110,6 +111,7 @@ class PedalonsApiClient {
   AssetsClient? _assets;
   AdsClient? _ads;
   TeamInvitationsClient? _teamInvitations;
+  TeamJoinRequestsClient? _teamJoinRequests;
   TeamMembersClient? _teamMembers;
   TeamPagesClient? _teamPages;
   PlacesClient? _places;
@@ -231,6 +233,9 @@ class PedalonsApiClient {
 
   TeamInvitationsClient get teamInvitations =>
       _teamInvitations ??= TeamInvitationsClient(_dio, baseUrl: _baseUrl);
+
+  TeamJoinRequestsClient get teamJoinRequests =>
+      _teamJoinRequests ??= TeamJoinRequestsClient(_dio, baseUrl: _baseUrl);
 
   TeamMembersClient get teamMembers =>
       _teamMembers ??= TeamMembersClient(_dio, baseUrl: _baseUrl);

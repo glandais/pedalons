@@ -45,6 +45,8 @@ public class TeamMembershipService {
 
   @Inject TeamMemberLimit memberLimit;
 
+  @Inject JoinRequestSettler joinRequestSettler;
+
   /**
    * The team's roster, graded by what the caller is entitled to see.
    *
@@ -154,6 +156,7 @@ public class TeamMembershipService {
     memberLimit.requireRoomForInvitedMember(team, invitation.getCreatedBy());
     UserTeam membership = new UserTeam(invitation.getCreatedBy(), user, team, invitation.getRole());
     userTeamRepository.persist(membership);
+    joinRequestSettler.settle(team, user);
     pedalonsContext.invalidateTeamRoles();
     return MemberDto.from(membership);
   }
@@ -170,6 +173,21 @@ public class TeamMembershipService {
     memberLimit.requireRoomForMember(team);
     UserTeam membership = new UserTeam(linkCreator, user, team, TeamRole.MEMBER);
     userTeamRepository.persist(membership);
+    joinRequestSettler.settle(team, user);
+    pedalonsContext.invalidateTeamRoles();
+    return MemberDto.from(membership);
+  }
+
+  /**
+   * The sixth way in (docs/LEDGER_*.md API-341): a request an administrator accepted. The
+   * membership's {@code createdBy} is whoever accepted. No authorization of its own.
+   */
+  @Transactional
+  public MemberDto addMemberFromRequest(Team team, User user, User acceptedBy) {
+    memberLimit.requireRoomForMember(team);
+    UserTeam membership = new UserTeam(acceptedBy, user, team, TeamRole.MEMBER);
+    userTeamRepository.persist(membership);
+    joinRequestSettler.settle(team, user);
     pedalonsContext.invalidateTeamRoles();
     return MemberDto.from(membership);
   }
@@ -190,6 +208,7 @@ public class TeamMembershipService {
     // Create new membership
     UserTeam membership = new UserTeam(creator, user, team, role);
     userTeamRepository.persist(membership);
+    joinRequestSettler.settle(team, user);
     pedalonsContext.invalidateTeamRoles();
 
     return MemberDto.from(membership);
@@ -239,6 +258,9 @@ public class TeamMembershipService {
     requireNotLastAdmin(team, targetMembership);
 
     userTeamRepository.delete(targetMembership);
+    // A request left pending while they were in (the previous release lets people in without
+    // closing it) must not come back to the administrators (docs/LEDGER_*.md API-341).
+    joinRequestSettler.settle(team, targetUser);
     pedalonsContext.invalidateTeamRoles();
   }
 

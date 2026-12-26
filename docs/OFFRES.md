@@ -90,15 +90,17 @@ Aucun prix n'existe : on passe d'une offre à l'autre à la main (RG-3). La fact
   | Accepter une invitation | membres < 25 (une invitation envoyée sous la limite peut buter si d'autres sont entrés entre-temps) | `TeamMembershipService.addMemberFromInvitation` |
   | Ajouter un membre directement | membres < 25 | `TeamMembershipService` — réservé à l'administration de la plateforme depuis `SEC-43`, donc jamais refusé |
   | Rejoindre par le lien d'invitation de l'équipe | membres < 25, même si le lien a été créé par l'administration de la plateforme (`API-340`) | `TeamMembershipService.addMemberFromLink` |
+  | Accepter une demande d'adhésion | membres < 25 ; refusée, la demande reste en attente. La demande elle-même est permise à une équipe complète et ne prend pas de place (`API-341`) | `TeamMembershipService.addMemberFromRequest` |
 
 - **RG-12 — Le refus.** `409 TEAM_MEMBER_LIMIT_REACHED`, `details` : `limit`, `current`. Rien n'est créé.
-- **RG-13 — Concurrence.** Les cinq chemins verrouillent la ligne `teams` (`select … for update`) avant de
+- **RG-13 — Concurrence.** Les six chemins verrouillent la ligne `teams` (`select … for update`) avant de
   compter : deux arrivées simultanées sur une équipe à 24 n'en laissent passer qu'une.
 - **RG-14 — Exemptions.** L'administration de la plateforme, et l'import biketeam. Une invitation envoyée par
   l'administration de la plateforme l'est aussi quand la personne invitée l'accepte (`API-225`).
 - **RG-15 — Ce que les clients montrent.** « 24 / 25 membres » quand une limite existe ; l'invitation fermée à la
   limite ; « Rejoindre » remplacé par un message qui dit **pourquoi** (l'offre Essentielle) et qui contacter (une
-  personne qui administre l'équipe ; pour elle, un lien vers le support).
+  personne qui administre l'équipe ; pour elle, un lien vers le support). La page Membres affiche, au-dessus des demandes d'adhésion,
+  les places restantes, et ferme « Accepter » à la limite (`API-341`).
   Le compteur de la page Membres ajoute les invitations en cours, comptées pour bloquer « Inviter » (`WEB-224`,
   `MOB-194`) ; site et mobile remplacent « Rejoindre » d'avance. L'acceptation par lien sur le site dit « Équipe complète », avec la limite, et
   rappelle que l'invitation reste valable (`WEB-223`).

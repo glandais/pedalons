@@ -152,7 +152,7 @@ test.describe('a private team publishes by link', () => {
         'toute personne qui a le lien'
       )
 
-      // The team form: no platform-admin checkbox, the information line, no free-joining switch.
+      // The team form: no platform-admin checkbox, the information line, no way to join to choose.
       await ownerPage.goto(`/equipes/${team.slug}/admin/parametres`)
       await hydrated(main(ownerPage).getByRole('textbox', { name: "Nom de l'équipe" }))
       const form = main(ownerPage)
@@ -162,9 +162,8 @@ test.describe('a private team publishes by link', () => {
       await expect(
         form.getByRole('switch', { name: 'Autoriser le contenu public par lien' })
       ).toHaveCount(0)
-      await expect(
-        form.getByRole('switch', { name: 'Permettre à tout le monde de rejoindre librement' })
-      ).toHaveCount(0)
+      await expect(form.getByRole('radio', { name: 'Libre', exact: true })).toHaveCount(0)
+      await expect(form.getByRole('radio', { name: 'Sur demande', exact: true })).toHaveCount(0)
     } finally {
       await organizerContext.close()
       await ownerContext.close()

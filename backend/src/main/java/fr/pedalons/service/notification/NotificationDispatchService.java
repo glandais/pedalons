@@ -10,6 +10,7 @@ import fr.pedalons.domain.notification.TeamWebhookDelivery;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.team.Team;
+import fr.pedalons.domain.team.TeamJoinRequest;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.NotificationChange;
 import fr.pedalons.enums.NotificationChannel;
@@ -36,6 +37,7 @@ import fr.pedalons.service.notification.event.CommentReplied;
 import fr.pedalons.service.notification.event.FoldedEdit;
 import fr.pedalons.service.notification.event.NotificationEvent;
 import fr.pedalons.service.notification.event.RideUpdated;
+import fr.pedalons.service.notification.event.TeamInvited;
 import io.hypersistence.tsid.TSID;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -240,6 +242,34 @@ public class NotificationDispatchService {
     deliver(entry, event, resolver.resolveMessage(ride, riders, text), List.of(), now);
   }
 
+  /**
+   * Tells of a request to join a team, or of its answer (docs/LEDGER_*.md API-341), the whole
+   * pipeline in the caller's transaction as {@link #sendRideMessage}: a release without the {@code
+   * JOIN_*} changes must never find the event waiting. In the inbox and on the phone, never by
+   * e-mail nor on the team's webhook.
+   */
+  @Transactional(Transactional.TxType.MANDATORY)
+  public void sendJoinRequest(TeamJoinRequest request, NotificationChange change) {
+    Instant now = Instant.now();
+    TeamInvited event = TeamInvited.joinRequest(request.getId(), change);
+    Team team = request.getTeam();
+    // Only the question is signed: an answer never says who decided.
+    Long actorId = change == NotificationChange.JOIN_REQUESTED ? request.getUser().getId() : null;
+    eventRepository.insertIfAbsent(
+        team.getDomain().getId(),
+        event.type(),
+        event.dedupKey(),
+        objectMapper.writeValueAsString(event),
+        actorId,
+        team.getId(),
+        now);
+    NotificationEventEntry entry =
+        eventRepository.find("dedupKey", event.dedupKey()).singleResult();
+    eventRepository.claim(entry.getId(), now);
+    eventRepository.getEntityManager().refresh(entry);
+    deliver(entry, event, resolver.resolveJoinRequest(request, change), List.of(), now);
+  }
+
   /** The rest of a fan-out, once who receives what is known: rows, deliveries, DONE. */
   private void deliver(
       NotificationEventEntry entry,
@@ -260,7 +290,8 @@ public class NotificationDispatchService {
     available.addAll(channels.available());
     // A message is read in the inbox and on the phone, never by e-mail, wherever e-mail is on
     // (docs/LEDGER_*.md NOTIF-33).
-    if (resolution.changes().contains(NotificationChange.MESSAGE)) {
+    if (resolution.changes().contains(NotificationChange.MESSAGE)
+        || resolution.changes().stream().anyMatch(NotificationChange::isJoinRequest)) {
       available.remove(NotificationChannel.EMAIL);
     }
     Map<Long, Map<NotificationChannel, Boolean>> overrides =

@@ -10,7 +10,8 @@ import { QueryStateBoundary } from '@/components/common/QueryStateBoundary'
 import { OutOfRangeState } from '@/components/common/OutOfRangeState'
 import { ResultCount } from '@/components/common/ResultCount'
 import { NotificationItem } from '@/components/notification/NotificationItem'
-import { isRideMessage, isUnread } from '@/components/notification/notificationDisplay'
+import { isRideMessage } from '@/components/notification/notificationDisplay'
+import { useOpenNotification } from '@/components/notification/useOpenNotification'
 import { ContentActionsMenu } from '@/components/moderation/ContentActionsMenu'
 import { useNotificationActions } from '@/hooks/useNotifications'
 import { useScrollToListTop } from '@/hooks/useScrollToListTop'
@@ -23,7 +24,8 @@ import { ReportTargetType } from '@/api/dto'
 export function NotificationListPage() {
   const { t } = useTranslation()
   const { filters, setFilters, notifications, totalPages } = useNotificationListData()
-  const { markRead, markAllRead, isMarkingAllRead } = useNotificationActions()
+  const { markAllRead, isMarkingAllRead } = useNotificationActions()
+  const openNotification = useOpenNotification()
   const { listTopRef, scrollToListTop } = useScrollToListTop()
 
   const { data, refetch, isPlaceholderData } = notifications
@@ -115,7 +117,7 @@ export function NotificationListPage() {
                 <NotificationItem
                   key={notification.id}
                   notification={notification}
-                  onOpen={(entry) => markRead(entry.id, !isUnread(entry))}
+                  onOpen={openNotification}
                 />
               )
               if (!isRideMessage(notification) || !actorId || !actorName) return item

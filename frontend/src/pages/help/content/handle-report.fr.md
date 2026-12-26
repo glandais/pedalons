@@ -8,6 +8,8 @@ Il faut le rôle Organisateur ou Administrateur. Les signalements viennent des m
 
 Les signalements qui vous visent, vous ou votre propre contenu, ne vous sont pas montrés : ils restent dans la liste des autres personnes qui organisent ou administrent l'équipe.
 
+Le signalement d'une demande pour rejoindre l'équipe n'est montré qu'au rôle Administrateur, qui seul voit les demandes : voyez [inviter des membres](/aide/inviter-des-membres).
+
 ## Traiter un signalement
 
 1. Ouvrez **Signalements**. L'onglet **À traiter** liste, une carte par contenu, tout ce qui attend une décision.

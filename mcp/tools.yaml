@@ -79,18 +79,19 @@ tools:
     title: List teams
     description: >
       Lists every team the person can see, including public teams they have not joined: role is absent when they are
-      not a member, and minRole=MEMBER keeps only their own teams. joinable=true keeps the teams that accept join
-      requests. Every other tool needs a teamSlug taken from here.
+      not a member, and minRole=MEMBER keeps only their own teams. joinable=true keeps the teams anyone can join
+      freely. Every other tool needs a teamSlug taken from here.
     params:
       size: { int: { min: 1, max: 50, default: 20 } }
     links: [{ at: 'teams[]', route: team }]
-    drop: ['teams[].about', 'teams[].pages', 'teams[].allowedContentVisibilities']
+    drop: ['teams[].about', 'teams[].pages', 'teams[].allowedContentVisibilities', 'teams[].joinRequest']
 
   - operationId: getTeam
     name: get_team
     title: Get a team
     description: Returns one team by its slug (name, about, enabled features, member and upcoming counts, the person's role in it).
     links: [{ at: '', route: team }]
+    drop: ['joinRequest']
 
   - operationId: getMembers
     name: list_team_members
@@ -329,7 +330,8 @@ tools:
     title: List my notifications
     description: >
       Lists the person's notifications, newest first: what was published, changed or cancelled, replies and comments,
-      invitations. unreadOnly=true keeps the unread ones. Each is structured, not worded: type says what happened,
+      invitations. A TEAM_INVITATION whose changes are JOIN_ACCEPTED or JOIN_DECLINED is not an invitation: it is the
+      team's answer to the person's own request to join, accepted or refused. unreadOnly=true keeps the unread ones. Each is structured, not worded: type says what happened,
       subjectType and subjectName what it is about, changes what moved (DATE_TIME, START_PLACE, ROUTE,
       ROUTE_CHANGED, or REINSTATED for a called-off ride that is on again; MESSAGE, alone, is a message actorName wrote
       to the people registered to the ride, its text in excerpt), actorName who did it. Reading them here

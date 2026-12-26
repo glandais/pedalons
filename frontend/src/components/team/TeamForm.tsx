@@ -13,7 +13,6 @@ import {
   TextInput,
   Select,
   Checkbox,
-  Switch,
   Button,
   Group,
   Stack,
@@ -23,6 +22,7 @@ import {
   Loader,
   Textarea,
   Alert,
+  Radio,
 } from '@mantine/core'
 import {
   useCreateTeam,
@@ -467,8 +467,8 @@ export function TeamForm({
           error={form.errors.timezone}
         />
 
-        {/* The team's admins always choose its visibility and whether anyone may join a public or
-            unlisted team (docs/LEDGER_*.md API-228). */}
+        {/* The team's admins always choose its visibility and how a public or unlisted
+            team is joined (docs/LEDGER_*.md API-228). */}
         <Select
           label={t('teams.create.form.visibility.label')}
           description={t('teams.create.form.visibility.hint')}
@@ -486,13 +486,25 @@ export function TeamForm({
             {t('teams.create.form.visibility.privateHint')}
           </Text>
         ) : (
-          <Switch
-            label={t('teams.create.form.joinable.label')}
-            description={t('teams.create.form.joinable.hint')}
-            checked={form.values.joinable ?? create}
-            onChange={(e) => form.setFieldValue('joinable', e.currentTarget.checked)}
+          <Radio.Group
+            label={t('teams.create.form.join.label')}
+            value={(form.values.joinable ?? create) ? 'free' : 'request'}
+            onChange={(value) => form.setFieldValue('joinable', value === 'free')}
             data-testid="team-joinable"
-          />
+          >
+            <Stack gap="xs" mt="xs">
+              <Radio
+                value="free"
+                label={t('teams.create.form.join.free')}
+                description={t('teams.create.form.join.freeHint')}
+              />
+              <Radio
+                value="request"
+                label={t('teams.create.form.join.request')}
+                description={t('teams.create.form.join.requestHint')}
+              />
+            </Stack>
+          </Radio.Group>
         )}
 
         <Checkbox

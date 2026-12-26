@@ -24,6 +24,8 @@ interface ReportModalProps {
   targetId: string
   /** The ride message a report of a member quotes: the server copies its text (NOTIF-33). */
   notificationId?: string
+  /** The pending request to join a report of its author quotes; administrators only (API-341). */
+  joinRequestId?: string
   /** Called once the report is accepted, after the lists have been told to refetch. */
   onReported?: () => void
 }
@@ -42,6 +44,7 @@ export function ReportModal({
   targetType,
   targetId,
   notificationId,
+  joinRequestId,
   onReported,
 }: ReportModalProps) {
   const { t } = useTranslation()
@@ -67,6 +70,7 @@ export function ReportModal({
           targetType,
           targetId,
           notificationId,
+          joinRequestId,
           reason,
           message: trimmed ? trimmed : undefined,
         },
@@ -94,7 +98,11 @@ export function ReportModal({
       closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
       opened={opened}
       onClose={close}
-      title={t(`moderation.report.title.${targetType satisfies ReportTargetType}`)}
+      title={
+        joinRequestId
+          ? t('teams.joinRequests.report')
+          : t(`moderation.report.title.${targetType satisfies ReportTargetType}`)
+      }
       centered
     >
       <Stack>
@@ -127,7 +135,9 @@ export function ReportModal({
         />
 
         <Text size="sm" c="dimmed">
-          {t('moderation.report.recipients', { team: teamName, appName })}
+          {joinRequestId
+            ? t('teams.joinRequests.reportTo')
+            : t('moderation.report.recipients', { team: teamName, appName })}
         </Text>
 
         <Group justify="flex-end">

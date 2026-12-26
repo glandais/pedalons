@@ -23,6 +23,8 @@ The count starts again on the 1st of each month.
 
 Every role counts. Pending invitations also count when you send a new one. The count is shown in **Members**; **Settings** also shows the number of members, without the invitations.
 
+A request to join takes no place, even sent to a full team. Accepting it does.
+
 ![The Members page, with the number of members out of 25](plans-members)
 
 ## In the GPX tools

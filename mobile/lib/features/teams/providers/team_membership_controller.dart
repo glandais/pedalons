@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/legacy.dart';
 
 import '../../../api/generated/export.dart';
 import '../../../core/utils/api_error_handler.dart';
+import '../data/team_join_requests_repository.dart';
 import '../data/team_repository.dart';
 import 'membership_scoped_content.dart';
 import 'team_access_probe.dart';
+import 'team_dashboard_provider.dart';
 import 'team_providers.dart';
 
 /// L'état d'adhésion à **une** équipe, du point de vue de sa page.
@@ -115,6 +117,44 @@ class TeamMembershipController extends StateNotifier<TeamMembershipState> {
   Future<void> join() => _toggle(join: true);
 
   Future<void> leave() => _toggle(join: false);
+
+  /// Retire ma demande d'adhésion (ledger `API-341`). Sans bascule optimiste :
+  /// l'équipe est relue, et l'échec se dit dans le bandeau. `true` si la
+  /// demande est bien retirée : le serveur répond aussi un succès quand elle
+  /// venait d'être acceptée, ce que seule la relecture dit.
+  Future<bool> withdrawJoinRequest() async {
+    if (state.pending) return false;
+    state = state.copyWith(clearFailure: true);
+    final TeamJoinRequestsRepository requests = _ref.read(
+      teamJoinRequestsRepositoryProvider,
+    );
+    try {
+      await requests.withdraw(_teamSlug);
+      if (!mounted) return true;
+      if (await _rereadRole() == null) return true;
+      if (!mounted) return false;
+      _ref.invalidate(myTeamsProvider);
+      _ref.invalidate(teamDashboardProvider(_teamSlug));
+      invalidateMembershipScopedContent((p) => _ref.invalidate(p));
+      return false;
+    } catch (error, stackTrace) {
+      if (!mounted) return false;
+      state = state.copyWith(
+        failure: resolveApiError(error, stackTrace).message,
+      );
+      _ref.invalidate(teamDetailProvider(_teamSlug));
+      return false;
+    }
+  }
+
+  /// Mon rôle, relu au serveur ; `null` aussi si la relecture échoue.
+  Future<String?> _rereadRole() async {
+    try {
+      return (await _ref.refresh(teamDetailProvider(_teamSlug).future)).role;
+    } catch (_) {
+      return null;
+    }
+  }
 
   Future<void> _toggle({required bool join}) async {
     final TeamDetailDto? team = state.team.value;

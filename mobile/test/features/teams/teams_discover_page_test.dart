@@ -210,11 +210,25 @@ void main() {
           fixtureTeam(slug: 'a', name: 'A', joinable: true),
           fixtureTeam(slug: 'b', name: 'B', joinable: false),
           fixtureTeam(slug: 'c', name: 'C', joinable: true, role: 'ORGANIZER'),
+          fixtureTeam(
+            slug: 'd',
+            name: 'D',
+            joinable: false,
+            visibility: 'TEAM',
+          ),
         ],
       ),
     );
 
     expect(find.text('Rejoindre l\'équipe'), findsOneWidget);
+    // Visible et fermée : on demande ; privée : sur invitation (`API-341`).
+    expect(
+      find.descendant(
+        of: find.byKey(keys.teamsDiscover.card('b')),
+        matching: find.widgetWithText(PdlButton, 'Demander à rejoindre'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Sur invitation'), findsOneWidget);
     // Plus de « Voir l'équipe » ni de « Membre » générique : le rôle réel, et
     // toucher la carte ouvre l'équipe.

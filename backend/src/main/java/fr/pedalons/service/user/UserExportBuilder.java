@@ -47,6 +47,7 @@ import fr.pedalons.repository.ride.RideParticipationRepository;
 import fr.pedalons.repository.ridetemplate.RideTemplateRepository;
 import fr.pedalons.repository.route.RouteRepository;
 import fr.pedalons.repository.team.TeamInviteLinkRepository;
+import fr.pedalons.repository.team.TeamJoinRequestRepository;
 import fr.pedalons.repository.team.TeamPageRepository;
 import fr.pedalons.repository.team.TeamRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
@@ -114,6 +115,7 @@ public class UserExportBuilder {
   @Inject UserRepository userRepository;
   @Inject AssetRepository assetRepository;
   @Inject UserTeamRepository userTeamRepository;
+  @Inject TeamJoinRequestRepository teamJoinRequestRepository;
   @Inject AuthSessionRepository authSessionRepository;
   @Inject PasskeyRepository passkeyRepository;
   @Inject CalendarTokenRepository calendarTokenRepository;
@@ -202,6 +204,7 @@ public class UserExportBuilder {
       writeSection(zip, "account/feedback.json", counts, () -> feedback(ctx));
 
       writeSection(zip, "memberships/teams.json", counts, () -> memberships(ctx));
+      writeSection(zip, "memberships/join-requests.json", counts, () -> joinRequests(ctx));
       writeSection(zip, "participations/rides.json", counts, () -> rideParticipations(ctx));
       writeSection(zip, "participations/trips.json", counts, () -> tripParticipations(ctx));
 
@@ -397,6 +400,12 @@ public class UserExportBuilder {
     return userTeamRepository.findByUserId(ctx.userId()).stream()
         .filter(ut -> ut.getTeam().getDomain().getId().equals(ctx.domainId()))
         .map(MembershipExport.Membership::from)
+        .toList();
+  }
+
+  private List<MembershipExport.JoinRequestEntry> joinRequests(ExportJobContext ctx) {
+    return teamJoinRequestRepository.findByUser(ctx.domainId(), ctx.userId()).stream()
+        .map(MembershipExport.JoinRequestEntry::from)
         .toList();
   }
 
@@ -631,7 +640,7 @@ public class UserExportBuilder {
                         notifications push, inscription au test de l'application Android,
                         membres que vous avez bloqués et signalements que vous avez
                         faits.
-      memberships/      Les équipes dont vous êtes membre.
+      memberships/      Les équipes dont vous êtes membre, et vos demandes pour en rejoindre une.
       participations/   Les sorties et voyages auxquels vous participez.
       notifications/    Les notifications reçues ces derniers mois, et pour chacune les
                         envois par e-mail ou push qu'elle a donnés.

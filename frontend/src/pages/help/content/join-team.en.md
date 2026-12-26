@@ -1,4 +1,4 @@
-You need an account. You can freely join a team that is open to join; the others are joined by invitation.
+You need an account. You can freely join a team that is open to join; the others are joined on request or by invitation.
 
 ## Join an open team
 
@@ -9,6 +9,22 @@ You need an account. You can freely join a team that is open to join; the others
 ![An open team found by the search, with the button to join it](join-team-list)
 
 The list shows public teams only. An unlisted team that is open can be joined from its link.
+
+## Ask to join a team
+
+A visible team that is not open to join takes requests. To find it in the list, leave **Open to join** unchecked.
+
+1. On the team's page, tap **Ask to join**. From the list of teams, the same button first opens its page.
+2. Add a message if you like, 280 characters at most.
+3. Tap **Send the request**.
+
+![The request dialog: the optional message and the send button](join-team-request)
+
+The team's administrators, and the Pédalons team, see your name, your picture and your message. The other members do not.
+
+The answer arrives in your notifications, without the name of the person who decided. If accepted, you enter with the Member role.
+
+While the request is waiting, **Withdraw my request** cancels it (in the app, first tap **Request sent**). A request left unanswered is deleted after 90 days. After a refusal, the team's page shows the date from which you can ask again, 30 days later.
 
 ## Accept an invitation
 
@@ -40,7 +56,7 @@ On the team's page, tap **Leave team** (**Leave** in the app), then confirm. You
 
 ### By invitation
 
-The team shows **By invitation** (**Invitation only** in the app): it is not open. Ask a person who administers it to invite you.
+The team shows **By invitation** (**Invitation only** in the app): it is private and takes no requests. Ask a person who administers it to invite you.
 
 ### Team full
 

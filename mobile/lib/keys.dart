@@ -47,6 +47,7 @@ class Keys {
   final teamPosts = TeamPostsKeys();
   final teamAdmin = TeamAdminKeys();
   final teamAdminMembers = TeamAdminMembersKeys();
+  final joinRequestSheet = JoinRequestSheetKeys();
   final teamPlaces = TeamPlacesKeys();
   final teamPages = TeamPagesAdminKeys();
   final teamPageEditor = TeamPageEditorKeys();

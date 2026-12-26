@@ -659,6 +659,21 @@ export const ListTeamsResponse = zod
               .describe(
                 'Default end place of a new ride. Same visibility rule as defaultStartPlace.'
               ),
+            joinRequest: zod
+              .object({
+                status: zod
+                  .enum(['PENDING', 'DECLINED', 'WITHDRAWN'])
+                  .describe('PENDING or DECLINED'),
+                createdAt: zod.iso.datetime({ offset: true }).describe('When the request was sent'),
+                retryAt: zod.iso
+                  .datetime({ offset: true })
+                  .optional()
+                  .describe('When the person may ask again, for DECLINED only'),
+              })
+              .optional()
+              .describe(
+                "Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.3.0"
+              ),
           })
           .describe('Detailed team information')
       )
@@ -1732,6 +1747,19 @@ export const CreateTeamResponse = zod
       })
       .optional()
       .describe('Default end place of a new ride. Same visibility rule as defaultStartPlace.'),
+    joinRequest: zod
+      .object({
+        status: zod.enum(['PENDING', 'DECLINED', 'WITHDRAWN']).describe('PENDING or DECLINED'),
+        createdAt: zod.iso.datetime({ offset: true }).describe('When the request was sent'),
+        retryAt: zod.iso
+          .datetime({ offset: true })
+          .optional()
+          .describe('When the person may ask again, for DECLINED only'),
+      })
+      .optional()
+      .describe(
+        "Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.3.0"
+      ),
   })
   .describe('Detailed team information')
 
@@ -2802,6 +2830,19 @@ export const UpdateTeamResponse = zod
       })
       .optional()
       .describe('Default end place of a new ride. Same visibility rule as defaultStartPlace.'),
+    joinRequest: zod
+      .object({
+        status: zod.enum(['PENDING', 'DECLINED', 'WITHDRAWN']).describe('PENDING or DECLINED'),
+        createdAt: zod.iso.datetime({ offset: true }).describe('When the request was sent'),
+        retryAt: zod.iso
+          .datetime({ offset: true })
+          .optional()
+          .describe('When the person may ask again, for DECLINED only'),
+      })
+      .optional()
+      .describe(
+        "Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.3.0"
+      ),
   })
   .describe('Detailed team information')
 
@@ -3427,6 +3468,19 @@ export const GetTeamResponse = zod
       })
       .optional()
       .describe('Default end place of a new ride. Same visibility rule as defaultStartPlace.'),
+    joinRequest: zod
+      .object({
+        status: zod.enum(['PENDING', 'DECLINED', 'WITHDRAWN']).describe('PENDING or DECLINED'),
+        createdAt: zod.iso.datetime({ offset: true }).describe('When the request was sent'),
+        retryAt: zod.iso
+          .datetime({ offset: true })
+          .optional()
+          .describe('When the person may ask again, for DECLINED only'),
+      })
+      .optional()
+      .describe(
+        "Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.3.0"
+      ),
   })
   .describe('Detailed team information')
 
@@ -4131,6 +4185,19 @@ export const GetTeamDashboardResponse = zod
           })
           .optional()
           .describe('Default end place of a new ride. Same visibility rule as defaultStartPlace.'),
+        joinRequest: zod
+          .object({
+            status: zod.enum(['PENDING', 'DECLINED', 'WITHDRAWN']).describe('PENDING or DECLINED'),
+            createdAt: zod.iso.datetime({ offset: true }).describe('When the request was sent'),
+            retryAt: zod.iso
+              .datetime({ offset: true })
+              .optional()
+              .describe('When the person may ask again, for DECLINED only'),
+          })
+          .optional()
+          .describe(
+            "Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.3.0"
+          ),
       })
       .describe(
         'The team, as GET /api/teams/{teamSlug} returns it — header, feature flags, memberCount; memberCountByRole is filled for an administrator.'
@@ -28105,6 +28172,19 @@ export const ChangeTeamSlugResponse = zod
       })
       .optional()
       .describe('Default end place of a new ride. Same visibility rule as defaultStartPlace.'),
+    joinRequest: zod
+      .object({
+        status: zod.enum(['PENDING', 'DECLINED', 'WITHDRAWN']).describe('PENDING or DECLINED'),
+        createdAt: zod.iso.datetime({ offset: true }).describe('When the request was sent'),
+        retryAt: zod.iso
+          .datetime({ offset: true })
+          .optional()
+          .describe('When the person may ask again, for DECLINED only'),
+      })
+      .optional()
+      .describe(
+        "Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.3.0"
+      ),
   })
   .describe('Detailed team information')
 

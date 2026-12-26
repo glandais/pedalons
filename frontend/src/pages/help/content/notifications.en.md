@@ -11,6 +11,8 @@ Tap the bell at the top of the screen. A badge counts the unread notifications. 
 
 A notification is kept for 90 days.
 
+If you administer a team, a request to join it is notified to you; the person asking receives the answer the same way. These notifications are not sent by e-mail, and follow the **Invitations and requests to join** line.
+
 ## Choose what you receive as push
 
 1. In your profile, open [Notifications](/profile/notifications). From the inbox, tap **Manage notifications**, or the gear in the app.
