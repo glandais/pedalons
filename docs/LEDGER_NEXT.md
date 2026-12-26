@@ -2,11 +2,11 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **122 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **124 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-75 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+73 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (5) et par surface de [recette](#recettes-à-faire) (58) : ce qui reste à faire.
 
@@ -139,8 +139,13 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 ### Évaluation du site par un regard d'administration d'équipe (23 décembre 2026)
 
-- [ ] **P2** [`API-341`](ledger/API/API-341.md) Demander à rejoindre une équipe, avec validation par son administration (M) · *decision*
+- [ ] **P2** [`API-341`](ledger/API/API-341.md) Demander à rejoindre une équipe, avec validation par son administration (M)
 - [ ] **P3** [`API-342`](ledger/API/API-342.md) Exporter la liste des membres d'une équipe (S)
+
+### Évaluation du site par un regard d'organisation de sorties (23 décembre 2026)
+
+- [ ] **P2** [`API-347`](ledger/API/API-347.md) Après la sortie : un texte libre et le nombre de personnes présentes, par groupe (M)
+- [ ] **P3** [`API-348`](ledger/API/API-348.md) Pointage au départ, activé par l'administration de l'équipe (M)
 
 ### Extension Karoo : ce que le découpage de novembre 2026 a figé sans le corriger
 
@@ -228,7 +233,7 @@ Contexte du domaine : [`ledger/NOTIF/README.md`](ledger/NOTIF/README.md).
 
 ### Évaluation du site par un regard d'administration d'équipe (23 décembre 2026)
 
-- [ ] **P3** [`NOTIF-34`](ledger/NOTIF/NOTIF-34.md) Dire à l'administration d'une équipe combien de membres reçoivent les notifications push (S) · *decision*
+- [ ] **P3** [`NOTIF-34`](ledger/NOTIF/NOTIF-34.md) Dire à l'administration d'une équipe combien de membres reçoivent les notifications push (S)
 
 ## MOD — Modération et signalement de contenu
 
@@ -395,11 +400,9 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 ### Attend une décision (`decision`)
 
-- **P2** [`API-341`](ledger/API/API-341.md) Demander à rejoindre une équipe, avec validation par son administration
 - **P2** [`API-336`](ledger/API/API-336.md) Catalogue nocturne : une boucle sur deux ne part pas vers le cap annoncé
 - **P3** [`API-271`](ledger/API/API-271.md) OAuth : un consentement limité à certaines équipes
 - **P3** [`OPS-54`](ledger/OPS/OPS-54.md) Images Docker publiées sur un registry public, construites par la CI (étude)
-- **P3** [`NOTIF-34`](ledger/NOTIF/NOTIF-34.md) Dire à l'administration d'une équipe combien de membres reçoivent les notifications push
 - **P2** [`LEGAL-35`](ledger/LEGAL/LEGAL-35.md) Politique de confidentialité : une équipe supprimée n'est plus visible de son administration
 - **P3** [`MCP-10`](ledger/MCP/MCP-10.md) Inscrire le serveur MCP à l'annuaire de connecteurs de Claude (Connectors Directory)
 
