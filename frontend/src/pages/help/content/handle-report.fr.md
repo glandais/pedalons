@@ -28,6 +28,10 @@ Quand trois personnes différentes ont signalé un même contenu, il est masqué
 
 ![la carte d'un contenu signalé et masqué aux membres](handle-report-hidden)
 
+## Un texte écrit après une sortie
+
+Il arrive comme le signalement d'un membre, avec le nom de la sortie, du groupe et le texte entier. Pour le retirer, ouvrez la sortie, touchez **Modifier** sur la carte du groupe, videz les deux champs (ou corrigez-les) et enregistrez ; il faut le rôle Organisateur ou Administrateur, ou être capitaine du groupe. Rejetez ensuite le signalement pour le clore. Le texte n'est pas masqué automatiquement, même après plusieurs signalements.
+
 ## Si l'opération est refusée
 
 ### Signalements n'apparaît pas

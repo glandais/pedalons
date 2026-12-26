@@ -28,6 +28,10 @@ When three different people have reported the same content, it is hidden from me
 
 ![the card of a reported content that is hidden from members](handle-report-hidden)
 
+## A text written after a ride
+
+It arrives as a report about a member, with the ride's name, the group and the whole text. To remove it, open the ride, tap **Edit** on the group's card, empty both fields (or correct them) and save; you need the Organizer or Administrator role, or to captain the group. Then dismiss the report to close it. The text is not hidden automatically, even after several reports.
+
 ## If the action is refused
 
 ### Reports does not appear

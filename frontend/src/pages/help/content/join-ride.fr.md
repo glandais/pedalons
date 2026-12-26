@@ -54,6 +54,10 @@ Elle reste visible, mais n'accepte plus d'inscription.
 
 Rejoignez-la d'abord.
 
+## Lire comment s'est passée la sortie
+
+Après le départ, les membres de l'équipe lisent dans **Après la sortie** les personnes présentes et le récit de chaque groupe, quand quelqu'un [les a écrits](/aide/modifier-ou-annuler-une-sortie).
+
 ## Emporter le parcours
 
 Sur le site, le bouton **GPS** est à côté du nom du groupe choisi ; sous **Tous**, il est en haut de la page, pour votre groupe. Dans l'application, c'est une icône en forme de flèche, en haut de l'écran, pour le groupe choisi. Il propose, sous l'intitulé **Vers un appareil**, vos services, puis **Fichier GPX**. Si le groupe affiche **Parcours à venir**, aucun parcours n'est encore choisi.
