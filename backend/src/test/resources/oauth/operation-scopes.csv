@@ -8,6 +8,7 @@ DELETE;/api/teams/{teamSlug}/classifieds/{slug}/permanent;MSO
 DELETE;/api/teams/{teamSlug}/classifieds/{slug};PARTICIPATE
 DELETE;/api/teams/{teamSlug}/invitations/{invitationId};MSO
 DELETE;/api/teams/{teamSlug}/invite-link;MSO
+DELETE;/api/teams/{teamSlug}/join-requests/mine;MSO
 DELETE;/api/teams/{teamSlug}/members/{memberId};MSO
 DELETE;/api/teams/{teamSlug}/pages/{pageSlug}/permanent;MSO
 DELETE;/api/teams/{teamSlug}/pages/{pageSlug};TEAM_ADMIN
@@ -116,6 +117,7 @@ GET;/api/teams/{teamSlug}/classifieds;READ
 GET;/api/teams/{teamSlug}/dashboard;READ
 GET;/api/teams/{teamSlug}/invitations;MSO
 GET;/api/teams/{teamSlug}/invite-link;MSO
+GET;/api/teams/{teamSlug}/join-requests;MSO
 GET;/api/teams/{teamSlug}/members;READ
 GET;/api/teams/{teamSlug}/pages/{pageSlug};READ
 GET;/api/teams/{teamSlug}/pages;READ
@@ -260,6 +262,9 @@ POST;/api/teams/{teamSlug}/classifieds/{slug}/undelete;PARTICIPATE
 POST;/api/teams/{teamSlug}/classifieds;PARTICIPATE
 POST;/api/teams/{teamSlug}/invitations;MSO
 POST;/api/teams/{teamSlug}/invite-link;MSO
+POST;/api/teams/{teamSlug}/join-requests/{requestId}/accept;MSO
+POST;/api/teams/{teamSlug}/join-requests/{requestId}/decline;MSO
+POST;/api/teams/{teamSlug}/join-requests;MSO
 POST;/api/teams/{teamSlug}/members/join;PARTICIPATE
 POST;/api/teams/{teamSlug}/members/leave;PARTICIPATE
 POST;/api/teams/{teamSlug}/members;MSO

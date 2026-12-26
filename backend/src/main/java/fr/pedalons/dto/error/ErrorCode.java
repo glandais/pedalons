@@ -389,6 +389,14 @@ public enum ErrorCode {
    * Retry-After (docs/LEDGER_*.md API-340).
    */
   TEAM_INVITE_LINK_RATE_LIMITED,
+  /** A request to join a team that anyone can join directly — HTTP 409 (docs/LEDGER_*.md API-341). */
+  TEAM_JOIN_REQUEST_NOT_NEEDED,
+  /** The last request was declined too recently — HTTP 409. */
+  TEAM_JOIN_REQUEST_TOO_SOON,
+  /** Too many requests to join sent today — HTTP 429 with a Retry-After. */
+  TEAM_JOIN_REQUEST_RATE_LIMITED,
+  /** The request no longer awaits an answer — HTTP 409. */
+  TEAM_JOIN_REQUEST_CLOSED,
   // Team webhook
   /** Not an https URL, or one that points at a private or local address. */
   WEBHOOK_URL_INVALID,

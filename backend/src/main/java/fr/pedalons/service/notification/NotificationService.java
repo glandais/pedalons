@@ -46,6 +46,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The current user's inbox and preferences. Everything is scoped to the caller and their domain:
@@ -293,7 +294,9 @@ public class NotificationService {
     settingsRepository.deleteByUser(userId);
     pushDeviceRepository.deleteByUser(userId);
     deleteEvents(
-        eventRepository.findMessagesByActor(userId).stream()
+        Stream.concat(
+                eventRepository.findMessagesByActor(userId).stream(),
+                eventRepository.findJoinRequestsByActor(userId).stream())
             .map(NotificationEventEntry::getId)
             .toList());
   }

@@ -100,9 +100,11 @@ public record NotificationDto(
         @Nullable String excerpt,
     @Schema(
             description =
-                "What changed, for RIDE_UPDATED; empty otherwise. MESSAGE, always alone, is not a"
-                    + " change: the person named by actorName wrote to the people registered, and"
-                    + " excerpt is their text",
+                "What changed, for RIDE_UPDATED. MESSAGE, always alone, is not a change: the person"
+                    + " named by actorName wrote to the people registered, and excerpt is their"
+                    + " text. On a TEAM_INVITATION about a request to join: JOIN_REQUESTED"
+                    + " (actorName asks to join), JOIN_ACCEPTED or JOIN_DECLINED (the reader's"
+                    + " request), always alone, since 23.3.0. Empty otherwise",
             required = true)
         List<NotificationChange> changes) {
 

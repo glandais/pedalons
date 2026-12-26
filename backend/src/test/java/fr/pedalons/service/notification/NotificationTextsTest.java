@@ -2,6 +2,7 @@ package fr.pedalons.service.notification;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.pedalons.enums.NotificationChange;
@@ -505,5 +506,42 @@ class NotificationTextsTest {
     assertTrue(excerpt.startsWith("a b c"));
     assertEquals(NotificationRecipientResolver.EXCERPT_LENGTH, excerpt.length());
     assertTrue(excerpt.endsWith("…"));
+  }
+
+  /** docs/LEDGER_*.md API-341: a request to join and its answers never read as an invitation. */
+  @Test
+  void aRequestToJoin_andItsAnswers_areWordedAsSuch_inEveryLanguage() {
+    for (String language : NotificationTexts.languages()) {
+      String invitation =
+          render(texts, NotificationType.TEAM_INVITATION, language, null, List.of()).title();
+      for (NotificationChange change :
+          List.of(
+              NotificationChange.JOIN_REQUESTED,
+              NotificationChange.JOIN_ACCEPTED,
+              NotificationChange.JOIN_DECLINED)) {
+        NotificationTexts.Rendered rendered =
+            render(texts, NotificationType.TEAM_INVITATION, language, null, List.of(change));
+        assertNotEquals(invitation, rendered.title(), language + " " + change);
+        assertFalse(rendered.body().contains("{"), rendered.body());
+      }
+    }
+    assertEquals(
+        "Alice demande à rejoindre l'équipe Le Club.",
+        render(
+                texts,
+                NotificationType.TEAM_INVITATION,
+                "fr",
+                null,
+                List.of(NotificationChange.JOIN_REQUESTED))
+            .body());
+    assertEquals(
+        "Your request to join the team Le Club was not accepted.",
+        render(
+                texts,
+                NotificationType.TEAM_INVITATION,
+                "en",
+                null,
+                List.of(NotificationChange.JOIN_DECLINED))
+            .body());
   }
 }

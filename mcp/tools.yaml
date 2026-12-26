@@ -79,18 +79,19 @@ tools:
     title: List teams
     description: >
       Lists every team the person can see, including public teams they have not joined: role is absent when they are
-      not a member, and minRole=MEMBER keeps only their own teams. joinable=true keeps the teams that accept join
-      requests. Every other tool needs a teamSlug taken from here.
+      not a member, and minRole=MEMBER keeps only their own teams. joinable=true keeps the teams anyone can join
+      freely. Every other tool needs a teamSlug taken from here.
     params:
       size: { int: { min: 1, max: 50, default: 20 } }
     links: [{ at: 'teams[]', route: team }]
-    drop: ['teams[].about', 'teams[].pages', 'teams[].allowedContentVisibilities']
+    drop: ['teams[].about', 'teams[].pages', 'teams[].allowedContentVisibilities', 'teams[].joinRequest']
 
   - operationId: getTeam
     name: get_team
     title: Get a team
     description: Returns one team by its slug (name, about, enabled features, member and upcoming counts, the person's role in it).
     links: [{ at: '', route: team }]
+    drop: ['joinRequest']
 
   - operationId: getMembers
     name: list_team_members

@@ -20,6 +20,7 @@ import fr.pedalons.dto.common.PedalonsPage;
 import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.limits.response.PlannerQuotaDto;
 import fr.pedalons.dto.teams.request.TeamRequest;
+import fr.pedalons.dto.teams.response.JoinRequestDto;
 import fr.pedalons.dto.teams.response.MemberCountByRoleDto;
 import fr.pedalons.dto.teams.response.TeamDetailDto;
 import fr.pedalons.dto.teams.response.TeamListResponse;
@@ -36,6 +37,7 @@ import fr.pedalons.enums.Visibility;
 import fr.pedalons.infrastructure.exception.*;
 import fr.pedalons.repository.migration.BiketeamMigrationMapRepository;
 import fr.pedalons.repository.place.PlaceRepository;
+import fr.pedalons.repository.team.TeamJoinRequestRepository;
 import fr.pedalons.repository.team.TeamQuery;
 import fr.pedalons.repository.team.TeamRepository;
 import fr.pedalons.repository.team.TeamStatsRepository;
@@ -61,10 +63,12 @@ import jakarta.transaction.Transactional;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jspecify.annotations.Nullable;
 
 @ApplicationScoped
@@ -99,6 +103,13 @@ public class TeamService {
   @Inject PlaceRepository placeRepository;
 
   @Inject CallerSession callerSession;
+
+  @Inject JoinRequestSettler joinRequestSettler;
+
+  @Inject TeamJoinRequestRepository joinRequestRepository;
+
+  @ConfigProperty(name = "pedalons.teams.join-requests.retry-days", defaultValue = "30")
+  int joinRequestRetryDays;
 
   /**
    * Resolves a team by slug.
@@ -212,7 +223,8 @@ public class TeamService {
         planLimits.forTeam(team),
         plannerQuota.teamQuota(team),
         // The creator administers the team, so lists its places: the default ones show.
-        true);
+        true,
+        null);
   }
 
   @Transactional
@@ -310,7 +322,24 @@ public class TeamService {
         planLimits.forTeam(team),
         plannerQuota,
         // Places are organizer-only data.
-        securityVerifier.canAccess(EntityType.PLACE, ActionType.LIST, List.of(teamSlug)));
+        securityVerifier.canAccess(EntityType.PLACE, ActionType.LIST, List.of(teamSlug)),
+        myJoinRequest(team, teamAndRole));
+  }
+
+  /**
+   * Where the caller's request to join stands: one query, for this one team, and only for someone
+   * signed in who is not a member (docs/LEDGER_*.md API-341).
+   */
+  private @Nullable JoinRequestDto myJoinRequest(Team team, TeamAndRole teamAndRole) {
+    Long userId = pedalonsContext.getUserIdNullable();
+    if (userId == null || teamAndRole.teamRole() != null) {
+      return null;
+    }
+    return joinRequestRepository
+        .findCurrent(
+            team.getId(), userId, Instant.now().minus(joinRequestRetryDays, ChronoUnit.DAYS))
+        .map(request -> JoinRequestDto.from(request, joinRequestRetryDays))
+        .orElse(null);
   }
 
   /**
@@ -336,6 +365,7 @@ public class TeamService {
     team.setName(request.name());
     if (team.getVisibility() != Visibility.TEAM && request.visibility() == Visibility.TEAM) {
       makeContentTeamOnly(team);
+      joinRequestSettler.settleAll(team);
     }
     team.setVisibility(request.visibility());
     if (request.joinable() != null) {

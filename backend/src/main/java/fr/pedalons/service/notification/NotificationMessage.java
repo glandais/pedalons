@@ -57,6 +57,13 @@ public record NotificationMessage(
     if (isWithdrawnRide()) {
       return NotificationLinks.agendaPath(teamSlug);
     }
+    // A request to join, or its answer (docs/LEDGER_*.md API-341): not the invitations list.
+    if (changes.contains(NotificationChange.JOIN_REQUESTED)) {
+      return NotificationLinks.joinRequestsPath(teamSlug);
+    }
+    if (changes.stream().anyMatch(NotificationChange::isJoinRequest)) {
+      return NotificationLinks.teamPath(teamSlug);
+    }
     return NotificationLinks.notificationPath(subjectType, teamSlug, subjectSlug, stageSlug);
   }
 

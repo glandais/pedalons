@@ -4,7 +4,7 @@ import * as api from './zod.js'
 import { reshapeInput } from '../tools/schema.js'
 import type { ToolDefinition } from '../tools/types.js'
 
-export const CONTRACT_VERSION = '23.2.2'
+export const CONTRACT_VERSION = '23.3.0'
 
 // defaults.drop of tools.yaml: what a model never reads (geometries, thumbnails).
 const DEFAULT_DROP = [
@@ -53,7 +53,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: 'list_teams',
     title: 'List teams',
     description:
-      'Lists every team the person can see, including public teams they have not joined: role is absent when they are not a member, and minRole=MEMBER keeps only their own teams. joinable=true keeps the teams that accept join requests. Every other tool needs a teamSlug taken from here.',
+      'Lists every team the person can see, including public teams they have not joined: role is absent when they are not a member, and minRole=MEMBER keeps only their own teams. joinable=true keeps the teams anyone can join freely. Every other tool needs a teamSlug taken from here.',
     operationId: 'listTeams',
     scope: 'read',
     method: 'GET',
@@ -80,6 +80,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         'teams[].about',
         'teams[].pages',
         'teams[].allowedContentVisibilities',
+        'teams[].joinRequest',
       ],
       keep: null,
       pick: {},
@@ -109,7 +110,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     },
     carry: null,
     links: [{ at: '', by: null, kinds: { '': { template: '/equipes/{slug}', own: true } } }],
-    response: { drop: [...DEFAULT_DROP], keep: null, pick: {} },
+    response: { drop: [...DEFAULT_DROP, 'joinRequest'], keep: null, pick: {} },
     timeoutMs: 30000,
   },
   {

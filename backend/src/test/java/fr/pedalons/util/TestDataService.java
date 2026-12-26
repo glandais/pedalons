@@ -30,6 +30,7 @@ import fr.pedalons.domain.tag.Tag;
 import fr.pedalons.domain.tag.TeamEntityTag;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.team.TeamInvitation;
+import fr.pedalons.domain.team.TeamJoinRequest;
 import fr.pedalons.domain.team.TeamPage;
 import fr.pedalons.domain.team.TeamSlugRedirect;
 import fr.pedalons.domain.team.UserTeam;
@@ -38,6 +39,7 @@ import fr.pedalons.domain.trip.TripParticipation;
 import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.*;
+import fr.pedalons.enums.JoinRequestStatus;
 import fr.pedalons.infrastructure.storage.StorageService;
 import fr.pedalons.repository.ad.AdRepository;
 import fr.pedalons.repository.asset.AssetRepository;
@@ -334,6 +336,53 @@ public class TestDataService {
             token,
             expiresAt));
     return token;
+  }
+
+  /** A request to join as stored, detached (docs/LEDGER_*.md API-341). */
+  public record JoinRequestRow(
+      Long id, Long userId, JoinRequestStatus status, String message, Instant closedAt) {}
+
+  @Transactional
+  public java.util.List<JoinRequestRow> joinRequests(Team team) {
+    return teamJoinRequestRepository
+        .list("team.id = ?1 order by createdAt, id", team.getId())
+        .stream()
+        .map(r ->
+            new JoinRequestRow(
+                r.getId(), r.getUser().getId(), r.getStatus(), r.getMessage(), r.getClosedAt()))
+        .toList();
+  }
+
+  /** A pending request written directly, past the endpoint's rules. */
+  @Transactional
+  public Long createJoinRequest(Team team, User user, String message) {
+    TeamJoinRequest request =
+        new TeamJoinRequest(
+            teamRepository.findById(team.getId()), userRepository.findById(user.getId()), message);
+    teamJoinRequestRepository.persistAndFlush(request);
+    return request.getId();
+  }
+
+  /** A request already declined or withdrawn now. */
+  @Transactional
+  public void createClosedJoinRequest(Team team, User user, JoinRequestStatus outcome) {
+    Long id = createJoinRequest(team, user, "m");
+    teamJoinRequestRepository.findById(id).close(outcome, Instant.now());
+  }
+
+  /** As if every request to join of the team had been made and closed {@code age} earlier. */
+  @Transactional
+  public void ageJoinRequests(Team team, java.time.Duration age) {
+    teamJoinRequestRepository
+        .getEntityManager()
+        .createNativeQuery(
+            "update team_join_requests set"
+                + " created_at = created_at - cast(:secs || ' seconds' as interval),"
+                + " closed_at = closed_at - cast(:secs || ' seconds' as interval)"
+                + " where team_id = :teamId")
+        .setParameter("secs", String.valueOf(age.toSeconds()))
+        .setParameter("teamId", team.getId())
+        .executeUpdate();
   }
 
   @Transactional
@@ -1016,6 +1065,8 @@ public class TestDataService {
   }
 
   @Inject PlaceRepository placeRepository;
+
+  @Inject fr.pedalons.repository.team.TeamJoinRequestRepository teamJoinRequestRepository;
 
   @Transactional
   public Place createPlace(Team team, User createdBy, String name) {

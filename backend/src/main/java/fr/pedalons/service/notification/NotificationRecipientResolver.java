@@ -10,6 +10,7 @@ import fr.pedalons.domain.ride.RideParticipation;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.team.TeamInvitation;
+import fr.pedalons.domain.team.TeamJoinRequest;
 import fr.pedalons.domain.team.UserTeam;
 import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.domain.trip.TripStage;
@@ -370,7 +371,11 @@ public class NotificationRecipientResolver {
           resolveJoin(rideParticipationRepository.findById(e.participationId()), now);
       case CommentOnPublication e ->
           resolveCommentOnPublication(commentRepository.findById(e.commentId()));
-      case TeamInvited e -> resolveInvitation(invitationRepository.findById(e.invitationId()));
+      // A request to join is never queued: see resolveJoinRequest.
+      case TeamInvited e ->
+          e.change() != null
+              ? Optional.empty()
+              : resolveInvitation(invitationRepository.findById(e.invitationId()));
       case ContentReported e -> resolveReport(e);
     };
   }
@@ -426,6 +431,32 @@ public class NotificationRecipientResolver {
         List.of(),
         null,
         null);
+  }
+
+  /**
+   * A request to join a team (docs/LEDGER_*.md API-341): the administrators — not the organizers,
+   * not the platform — for a new one, the person for its answer. No excerpt: their message is in no
+   * notification and on no lock screen.
+   */
+  Resolution resolveJoinRequest(TeamJoinRequest request, NotificationChange change) {
+    Team team = request.getTeam();
+    List<User> recipients =
+        change == NotificationChange.JOIN_REQUESTED
+            ? userTeamRepository.findModerators(team.getId()).stream()
+                .filter(membership -> membership.getRole().isAdmin())
+                .map(UserTeam::getUser)
+                .toList()
+            : List.of(request.getUser());
+    return new Resolution(
+        team,
+        NotificationSubjectType.TEAM,
+        team.getSlug(),
+        team.getName(),
+        null,
+        null,
+        null,
+        List.of(change),
+        recipients);
   }
 
   /** The registered riders whose own group has not left yet (docs/LEDGER_*.md API-343). */
@@ -932,9 +963,14 @@ public class NotificationRecipientResolver {
     List<UserTeam> moderators = userTeamRepository.findModerators(team.getId());
     boolean targetModerates =
         moderators.stream().anyMatch(ut -> ut.getUser().getId().equals(targetUserId));
+    // A report quoting a request to join is for administrators alone (docs/LEDGER_*.md API-341).
+    boolean adminsOnly =
+        targetModerates
+            || contentReportRepository.areAllOpenAdminOnly(
+                team.getId(), report.getTargetType(), report.getTargetId());
     List<User> recipients = new ArrayList<>();
     for (UserTeam moderator : moderators) {
-      if (!targetModerates || moderator.getRole().isAdmin()) {
+      if (!adminsOnly || moderator.getRole().isAdmin()) {
         recipients.add(moderator.getUser());
       }
     }

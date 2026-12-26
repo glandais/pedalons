@@ -1,6 +1,7 @@
 package fr.pedalons.repository.notification;
 
 import fr.pedalons.domain.notification.Notification;
+import fr.pedalons.enums.NotificationChange;
 import fr.pedalons.enums.NotificationType;
 import fr.pedalons.service.notification.event.TeamInvited;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
@@ -193,6 +194,26 @@ public class NotificationRepository implements PanacheRepository<Notification> {
             """)
         .setParameter("now", Timestamp.from(now))
         .setParameter("dedupKey", new TeamInvited(invitationId).dedupKey())
+        .execute();
+  }
+
+  /**
+   * A request to join was answered, withdrawn or dropped: what it asked the administrators stops
+   * counting as unread (docs/LEDGER_*.md API-341).
+   */
+  public int expireJoinRequest(Long requestId, Instant now) {
+    return getEntityManager()
+        .createNativeStatement(
+            """
+            update notifications n set expires_at = :now
+            from notification_events e
+            where n.event_id = e.id and e.dedup_key = :dedupKey
+              and (n.expires_at is null or n.expires_at > :now)
+            """)
+        .setParameter("now", Timestamp.from(now))
+        .setParameter(
+            "dedupKey",
+            TeamInvited.joinRequest(requestId, NotificationChange.JOIN_REQUESTED).dedupKey())
         .execute();
   }
 
