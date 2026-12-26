@@ -329,7 +329,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    # shared_buffers stays at its 128 MB default; the rest is the backend's 20 pooled connections
+    # shared_buffers stays at its 128 MB default; the rest is the backend's 30 pooled connections
+    # at most, 60 during a rolling update
     # (work_mem 4 MB each, per sort) and autovacuum. The page cache counts toward the limit, but the
     # kernel reclaims it before it kills anything.
     deploy:
