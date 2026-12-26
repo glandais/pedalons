@@ -65,6 +65,7 @@ class ListGalleryPage extends StatefulWidget {
     this.now,
     this.onApi,
     this.scoped = true,
+    this.brightness = Brightness.light,
   });
 
   final String? sectionId;
@@ -86,6 +87,9 @@ class ListGalleryPage extends StatefulWidget {
   /// Faux quand le conteneur du cas est déjà posé au-dessus de l'application
   /// ([ListCaseScope]) : le cas n'en ouvre pas un second.
   final bool scoped;
+
+  /// Clair pour les captures de référence ; sombre pour celles de `MOB-20`.
+  final Brightness brightness;
 
   @override
   State<ListGalleryPage> createState() => _ListGalleryPageState();
@@ -157,7 +161,7 @@ class _ListGalleryPageState extends State<ListGalleryPage> {
     final ListSection? section = listSection(widget.sectionId);
     final ListCase? item = listCase(widget.sectionId, widget.caseId);
     return Theme(
-      data: PedalonsTheme.build(Brightness.light),
+      data: PedalonsTheme.build(widget.brightness),
       child: Builder(
         builder: (BuildContext context) {
           if (item != null) {

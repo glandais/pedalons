@@ -808,7 +808,9 @@ seconds needs a reload). It keeps allowing the old host for 24 hours, as browser
 style document for a day (`max-age=86400`, `MapStyleResource`). That memory is the process's: if a
 deploy replaces the frontend during that day, put the old host in `CSP_CONNECT_SRC_EXTRA` for a day.
 
-**Going to enforce**: leave report-only in place on staging and prod long enough to see every page
+**Going to enforce**: run `pnpm e2e:csp` in `frontend/` first (the main pages under the enforced policy,
+on a local build; what it does not see is in [e2e/README.md](../frontend/e2e/README.md#the-csp-check-pnpm-e2ecsp)).
+Then leave report-only in place on staging and prod long enough to see every page
 and basemap used, read the reports (an empty week, or only browser extensions — `blockedURL` of
 `chrome-extension`, `moz-extension` — is the signal), then set `CSP_MODE=enforce` in `.env` and
 `scripts/deploy.sh`. Rolling back is the same variable set back. **Check once deployed**:

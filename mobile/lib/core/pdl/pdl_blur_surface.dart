@@ -3,6 +3,43 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/pdl_tokens.dart';
+import 'pdl_blur_group.dart';
+
+/// Les trois rendus du flou que `MOB-20` compare sur un téléphone, choisis à
+/// la compilation : `--dart-define=PDL_BLUR=<nom>`.
+///
+/// Outillage de mesure : l'app livrée reste sur [blur], et l'interrupteur
+/// part avec les variantes écartées une fois le choix fait.
+enum PdlBlurVariant {
+  /// Un `BackdropFilter` par surface.
+  blur,
+
+  /// Aucun `BackdropFilter` : la couleur du voile, pleine.
+  opaque,
+
+  /// Les surfaces d'un même [PdlBlurGroup] partagent la capture du fond.
+  grouped;
+
+  /// Une valeur inconnue lève une erreur : un repli muet ferait mesurer [blur]
+  /// sous une autre étiquette.
+  static PdlBlurVariant parse(String name) =>
+      values.asNameMap()[name] ??
+      (throw ArgumentError.value(
+        name,
+        'PDL_BLUR',
+        'Valeurs admises : ${values.map((v) => v.name).join(', ')}',
+      ));
+
+  static final PdlBlurVariant _compiled = parse(
+    const String.fromEnvironment('PDL_BLUR', defaultValue: 'blur'),
+  );
+
+  /// Impose une variante dans un test, qui la remet à `null` en partant.
+  @visibleForTesting
+  static PdlBlurVariant? debugOverride;
+
+  static PdlBlurVariant get current => debugOverride ?? _compiled;
+}
 
 /// A19 — Surface floutée : `ClipRect` + `BackdropFilter`.
 ///
@@ -39,19 +76,30 @@ class PdlBlurSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final PdlBlurVariant variant = PdlBlurVariant.current;
+    final Widget veil = DecoratedBox(
+      decoration: BoxDecoration(
+        color: variant == PdlBlurVariant.opaque
+            ? color.withValues(alpha: 1)
+            : color,
+        borderRadius: borderRadius,
+        border: border,
+      ),
+      child: child,
+    );
     return ClipRRect(
       borderRadius: borderRadius ?? BorderRadius.zero,
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: borderRadius,
-            border: border,
-          ),
-          child: child,
-        ),
-      ),
+      child: variant == PdlBlurVariant.opaque ? veil : _blurred(context, veil),
     );
+  }
+
+  Widget _blurred(BuildContext context, Widget veil) {
+    final ui.ImageFilter filter = ui.ImageFilter.blur(
+      sigmaX: sigma,
+      sigmaY: sigma,
+    );
+    return PdlBlurGroup.sigmaOf(context) == sigma
+        ? BackdropFilter.grouped(filter: filter, child: veil)
+        : BackdropFilter(filter: filter, child: veil);
   }
 }

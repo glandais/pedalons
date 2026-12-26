@@ -35,11 +35,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -55,6 +57,10 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Before any timing, at every volume, both tiles are decoded and must carry the same {@code
  * rides} for the same routes, and both forms must agree route by route outside any tile.
+ *
+ * <p>{@code -Dheatbench.plans=true} measures something else instead: the <em>ordinary</em> tile and
+ * the bounds under PostgreSQL's three {@code plan_cache_mode} (docs/LEDGER_*.md API-309), into
+ * {@code target/route-tile-plan-bench.md}. See {@link #plans(User)}.
  */
 @QuarkusTest
 @TestProfile(HeatTileBenchProfile.class)
@@ -147,9 +153,15 @@ class HeatTileBench extends AbstractBaseTest {
             + RUNS
             + " (« établi ») ; médianes en ms");
 
+    if (Boolean.getBoolean("heatbench.plans")) {
+      plans(owner);
+      finish("route-tile-plan-bench.md");
+      return;
+    }
+
     if (Boolean.getBoolean("heatbench.quick")) {
       quick();
-      finish();
+      finish("heat-tile-bench.md");
       return;
     }
 
@@ -194,7 +206,7 @@ class HeatTileBench extends AbstractBaseTest {
     line("");
     zoomTable(timesFiveRows);
 
-    finish();
+    finish("heat-tile-bench.md");
   }
 
   /**
@@ -214,8 +226,8 @@ class HeatTileBench extends AbstractBaseTest {
     line("| " + SWEEP_ZOOM + " | " + cells(measureTile(SWEEP_ZOOM)) + " |");
   }
 
-  private void finish() throws IOException {
-    Path out = Path.of("target", "heat-tile-bench.md");
+  private void finish(String file) throws IOException {
+    Path out = Path.of("target", file);
     Files.writeString(out, report);
     System.out.println("\n" + report + "\nWritten to " + out.toAbsolutePath());
   }
@@ -347,14 +359,366 @@ class HeatTileBench extends AbstractBaseTest {
   }
 
   private static int tileX(int z) {
-    return (int) Math.floor((START_LON + 180.0) / 360.0 * (1 << z));
+    return tileX(z, START_LON);
   }
 
   private static int tileY(int z) {
-    double lat = Math.toRadians(START_LAT);
+    return tileY(z, START_LAT);
+  }
+
+  private static int tileX(int z, double lon) {
+    return (int) Math.floor((lon + 180.0) / 360.0 * (1 << z));
+  }
+
+  private static int tileY(int z, double latitude) {
+    double lat = Math.toRadians(latitude);
     return (int)
         Math.floor(
             (1.0 - Math.log(Math.tan(lat) + 1.0 / Math.cos(lat)) / Math.PI) / 2.0 * (1 << z));
+  }
+
+  // ==================== The ordinary tile under each plan ====================
+
+  private static final int PLAN_ROUNDS = 3;
+  private static final int PLAN_WARM_UP = 12;
+  private static final int PLAN_RUNS = 10;
+
+  /** {@code RouteRepository.MVT_SHAPE}. */
+  private static final QueryShape ORDINARY_SHAPE =
+      new QueryShape(
+          "route_mvt(gt.geometry, :z, :x, :y, te.slug, te.name, te.team.slug, te.distance,"
+              + " te.elevationGain)",
+          "GpxTrack gt join gt.route te",
+          false);
+
+  /** {@code RouteRepository.BOUNDS_SHAPE}. */
+  private static final QueryShape ORDINARY_BOUNDS_SHAPE =
+      new QueryShape(
+          "min(st_xmin(gt.geometry)), min(st_ymin(gt.geometry)), max(st_xmax(gt.geometry)),"
+              + " max(st_ymax(gt.geometry))",
+          "GpxTrack gt join gt.route te",
+          false);
+
+  /** What the backend gets today, heatTile()'s setting, and the worst case. */
+  private enum PlanMode {
+    AUTO("auto"),
+    CUSTOM("force_custom_plan"),
+    GENERIC("force_generic_plan");
+
+    private final String setting;
+
+    PlanMode(String setting) {
+      this.setting = setting;
+    }
+  }
+
+  /** A team of a data set; where its routes start is an SQL expression of {@code n}. */
+  private record PlanTeam(int routes, String lon, String lat, Visibility visibility) {}
+
+  private record PlanSet(String name, List<PlanTeam> teams, double lon, double lat) {}
+
+  /** One of the two statements, for a caller; the salt keeps its server-side statement its own. */
+  private interface PlanQuery {
+    Object run(int salt);
+  }
+
+  /**
+   * The ordinary tile and the bounds under the three modes, on the data sets of {@code
+   * scripts/route-tile-plan-bench.sh}, but through the real HQL, Hibernate and the JDBC driver.
+   * {@code -Dheatbench.plans.sets=realiste,concentre} restricts the sets.
+   *
+   * <p>The statements are this bench's copy of {@code mvtTile} and {@code bounds}: were the setting
+   * ever added there, « auto » must go on measuring what it replaced. {@code auto} runs outside a
+   * transaction, as those methods do; {@code force_custom_plan} counts the transaction it needs.
+   */
+  private void plans(User owner) {
+    List<String> only =
+        Arrays.asList(
+            System.getProperty("heatbench.plans.sets", "realiste,concentre,disperse,concentre-x5")
+                .split(","));
+    line(
+        "- plans : "
+            + PLAN_ROUNDS
+            + " tours entrelacés, "
+            + PLAN_WARM_UP
+            + " exécutions de chauffe puis "
+            + PLAN_RUNS
+            + " mesurées ; médianes en ms");
+    int teamNumber = 0;
+    for (PlanSet set : planSets()) {
+      if (!only.contains(set.name())) {
+        continue;
+      }
+      wipe();
+      List<Team> teams = new ArrayList<>();
+      for (PlanTeam planTeam : set.teams()) {
+        teamNumber++;
+        Team created =
+            dataService.createTeam(
+                owner,
+                "Bench Plan " + teamNumber,
+                "bench-plan-" + teamNumber,
+                planTeam.visibility());
+        dataService.addUserToTeam(member, created, TeamRole.MEMBER);
+        teams.add(created);
+      }
+      fillPlanSet(set, teams);
+      measurePlanSet(set, teams);
+    }
+  }
+
+  private static List<PlanSet> planSets() {
+    String lon = String.valueOf(START_LON);
+    String lat = String.valueOf(START_LAT);
+    String anywhereLon = "(-1.5 + 8 * " + draw("n", 0.7548776662) + ")";
+    String anywhereLat = "(44 + 5 * " + draw("n", 0.5698402910) + ")";
+    List<PlanTeam> realistic = new ArrayList<>();
+    // Production's volumes of 2026-12-20; the towns and the private teams are a hypothesis.
+    double[][] towns = {
+      {2780, -1.55, 47.2}, {484, 2.35, 48.85}, {200, -1.68, 48.11}, {150, 4.84, 45.76},
+      {110, 1.44, 43.60}, {80, -0.58, 44.84}, {60, 3.06, 50.63}, {50, 7.75, 48.57},
+      {40, -1.55, 47.2}, {30, 5.72, 45.19}, {25, 0.69, 47.39}, {15, 3.88, 43.61},
+      {10, -4.49, 48.39}, {6, 6.18, 48.69}
+    };
+    Set<Integer> privateTeams = Set.of(150, 60, 25);
+    for (double[] town : towns) {
+      realistic.add(
+          new PlanTeam(
+              (int) town[0],
+              around(town[1], 0.04, 3, 0.7548776662),
+              around(town[2], 0.03, 2, 0.5698402910),
+              privateTeams.contains((int) town[0]) ? Visibility.TEAM : Visibility.PUBLIC));
+    }
+    return List.of(
+        new PlanSet("realiste", realistic, START_LON, START_LAT),
+        planSet("concentre", 1, lon, lat, START_LON, START_LAT),
+        planSet("disperse", 1, anywhereLon, anywhereLat, 2.5, 46.5),
+        planSet("concentre-x5", 5, lon, lat, START_LON, START_LAT));
+  }
+
+  private static PlanSet planSet(
+      String name, int scale, String lon, String lat, double tileLon, double tileLat) {
+    return new PlanSet(
+        name,
+        List.of(
+            new PlanTeam(PROD.routes() * scale, lon, lat, Visibility.PUBLIC),
+            new PlanTeam(PROD.otherRoutes() * scale, lon, lat, Visibility.PUBLIC),
+            new PlanTeam(40, lon, lat, Visibility.PUBLIC)),
+        tileLon,
+        tileLat);
+  }
+
+  /** Four routes in five start by the team's town, the others anywhere in a wide box around it. */
+  private static String around(double center, double near, double far, double step) {
+    return "("
+        + center
+        + " + (case when "
+        + ownDraw("n")
+        + " < 0.8 then "
+        + near
+        + " else "
+        + far
+        + " end) * ("
+        + draw("n", step)
+        + " - 0.5))";
+  }
+
+  /** A draw in [0, 1) that depends on {@code n} only. */
+  private static String draw(String n, double step) {
+    return "((" + n + " * " + step + ") - floor(" + n + " * " + step + "))";
+  }
+
+  private void fillPlanSet(PlanSet set, List<Team> teams) {
+    inTransaction(() -> {
+      int before = 0;
+      for (int i = 0; i < teams.size(); i++) {
+        PlanTeam planTeam = set.teams().get(i);
+        String route = ROUTES + " + " + before + " + n";
+        clone(
+            "team_entities",
+            samples.route(),
+            planTeam.routes(),
+            Map.of(
+                "id",
+                route,
+                "team_id",
+                String.valueOf(teams.get(i).getId()),
+                "slug",
+                "'bench-p' || (" + before + " + n)",
+                "name",
+                "'Parcours ' || (" + before + " + n)",
+                "visibility",
+                "realiste".equals(set.name())
+                    ? "case when "
+                        + draw("n", 0.8191725134)
+                        + " < 0.4 then 'TEAM'"
+                        + " else 'PUBLIC' end"
+                    : "'PUBLIC'"));
+        clone(
+            "gpx_tracks",
+            samples.track(),
+            planTeam.routes(),
+            Map.of(
+                "id",
+                TRACKS + " + " + before + " + n",
+                "route_id",
+                route,
+                "geometry",
+                loop("(n + " + before + ")", planTeam.lon(), planTeam.lat())));
+        before += planTeam.routes();
+      }
+      return null;
+    });
+    analyze();
+  }
+
+  private void measurePlanSet(PlanSet set, List<Team> teams) {
+    line("");
+    line("## Jeu « " + set.name() + " »");
+    line("");
+    line("| Requête | Appelant | Tuile | Parcours | `auto` | Valeurs | Générique | Écart |");
+    line("|---|---|---|---|---|---|---|---|");
+    Team big = teams.getFirst();
+    // The team of forty routes: in « realiste », it lives in the big one's town.
+    Team small = teams.get(set.teams().size() == 3 ? 2 : 8);
+    Map<String, RouteQuery> callers = new LinkedHashMap<>();
+    callers.put("équipe, membre", planQuery(member.getId(), Set.of(big.getId())));
+    callers.put("toutes, membre", planQuery(member.getId(), null));
+    callers.put("toutes, anonyme", planQuery(null, null));
+    callers.put("petite équipe, membre", planQuery(member.getId(), Set.of(small.getId())));
+    callers.forEach((caller, query) -> {
+      for (int z : new int[] {6, 8, 11, 13}) {
+        measurePlanTile(caller, query, "z" + z, z, tileX(z, set.lon()), tileY(z, set.lat()));
+      }
+      // Some 25 km east of the start, at the edge of the loops; then the open Atlantic.
+      int edge = tileX(13, set.lon() + 0.33);
+      measurePlanTile(caller, query, "bordure z13", 13, edge, tileY(13, set.lat()));
+      measurePlanTile(caller, query, "vide z11", 11, tileX(11, -30), tileY(11, 45));
+      if (query.userId() != null) {
+        planRow("bounds", caller, "—", "—", salt -> Arrays.toString(ordinaryBounds(query, salt)));
+      }
+    });
+  }
+
+  private void measurePlanTile(String caller, RouteQuery query, String tile, int z, int x, int y) {
+    Set<String> slugs = null;
+    for (PlanMode mode : PlanMode.values()) {
+      Set<String> own =
+          MvtDecoder.routeSlugs(
+              (byte[]) runUnder(mode, salt -> ordinaryTile(query, z, x, y, salt), nextSalt()));
+      if (slugs != null) {
+        assertEquals(slugs, own, caller + ", " + tile + ": the modes disagree");
+      }
+      slugs = own;
+    }
+    String count = String.valueOf(slugs == null ? 0 : slugs.size());
+    planRow("mvtTile", caller, tile, count, salt -> ordinaryTile(query, z, x, y, salt));
+  }
+
+  private void planRow(String name, String caller, String tile, String count, PlanQuery query) {
+    Map<PlanMode, List<Double>> times = new LinkedHashMap<>();
+    for (PlanMode mode : PlanMode.values()) {
+      times.put(mode, new ArrayList<>());
+    }
+    PlanMode[] modes = PlanMode.values();
+    for (int round = 0; round < PLAN_ROUNDS; round++) {
+      // Another mode opens each round: a drift of the machine weighs on the three alike.
+      for (int i = 0; i < modes.length; i++) {
+        PlanMode mode = modes[(round + i) % modes.length];
+        int salt = nextSalt();
+        for (int run = 0; run < PLAN_WARM_UP; run++) {
+          runUnder(mode, query, salt);
+        }
+        for (int run = 0; run < PLAN_RUNS; run++) {
+          long start = System.nanoTime();
+          runUnder(mode, query, salt);
+          times.get(mode).add((System.nanoTime() - start) / 1_000_000.0);
+        }
+      }
+    }
+    double auto = middle(times.get(PlanMode.AUTO));
+    double custom = middle(times.get(PlanMode.CUSTOM));
+    line(
+        String.format(
+            Locale.FRENCH,
+            "| `%s` | %s | %s | %s | %.1f | %.1f | %.1f | %+.0f %% |",
+            name,
+            caller,
+            tile,
+            count,
+            auto,
+            custom,
+            middle(times.get(PlanMode.GENERIC)),
+            (auto / custom - 1) * 100));
+  }
+
+  private static double middle(List<Double> values) {
+    List<Double> sorted = values.stream().sorted().toList();
+    int half = sorted.size() / 2;
+    return sorted.size() % 2 == 1
+        ? sorted.get(half)
+        : (sorted.get(half - 1) + sorted.get(half)) / 2;
+  }
+
+  private Object runUnder(PlanMode mode, PlanQuery query, int salt) {
+    if (mode == PlanMode.AUTO) {
+      return query.run(salt);
+    }
+    return inTransaction(() -> {
+      em.createNativeQuery("set local plan_cache_mode = " + mode.setting).executeUpdate();
+      return query.run(salt);
+    });
+  }
+
+  private int salts;
+
+  /**
+   * A new statement text for each series. A pooled connection keeps its server-side statements, and
+   * PostgreSQL chooses their plan on the cost of all their past executions: without it, a series
+   * would inherit the choice of the one before.
+   */
+  private int nextSalt() {
+    return ++salts;
+  }
+
+  /** {@link #query()} for any caller and any teams, null being all of them. */
+  private RouteQuery planQuery(@Nullable Long userId, @Nullable Set<Long> teamIds) {
+    return RouteQuery.builder()
+        .domainId(domain.getId())
+        .userId(userId)
+        .teamIds(teamIds)
+        .includeDeleted(false)
+        .platformAdmin(false)
+        .build();
+  }
+
+  /** {@code RouteRepository.mvtTile} as of 2026-12-26, plus the salt. */
+  private byte[] ordinaryTile(RouteQuery query, int z, int x, int y, int salt) {
+    PedalonsQuery pedalonsQuery = routeRepository.getPedalonsQuery(query, true, ORDINARY_SHAPE);
+    pedalonsQuery
+        .and(
+            "st_intersects(gt.geometry, :tileEnvelope) = true",
+            Map.of("tileEnvelope", TileUtils.tileEnvelope4326(z, x, y)))
+        .and("te.id <> -" + salt, Map.of())
+        .addParam("z", z)
+        .addParam("x", x)
+        .addParam("y", y);
+    TypedQuery<byte[]> typedQuery = em.createQuery(pedalonsQuery.getStringQuery(), byte[].class);
+    pedalonsQuery.getParams().forEach(typedQuery::setParameter);
+    byte[] tile = typedQuery.getSingleResult();
+    return tile == null ? new byte[0] : tile;
+  }
+
+  /** {@code RouteRepository.bounds} as of 2026-12-26, plus the salt. */
+  private Object[] ordinaryBounds(RouteQuery query, int salt) {
+    PedalonsQuery pedalonsQuery =
+        routeRepository
+            .getPedalonsQuery(query, true, ORDINARY_BOUNDS_SHAPE)
+            .and("te.id <> -" + salt, Map.of());
+    TypedQuery<Object[]> typedQuery =
+        em.createQuery(pedalonsQuery.getStringQuery(), Object[].class);
+    pedalonsQuery.getParams().forEach(typedQuery::setParameter);
+    return typedQuery.getSingleResult();
   }
 
   // ==================== Same counts ====================
@@ -564,6 +928,11 @@ class HeatTileBench extends AbstractBaseTest {
    * size and its wobble set by {@code n}.
    */
   private static String loop(String n) {
+    return loop(n, String.valueOf(START_LON), String.valueOf(START_LAT));
+  }
+
+  /** The same loop from another start, {@code lon} and {@code lat} being SQL expressions. */
+  private static String loop(String n, String lon, String lat) {
     String theta = "(" + n + " * 2.399963)";
     String t = "(2 * pi() * k / 683.0)";
     String radius =
@@ -577,7 +946,7 @@ class HeatTileBench extends AbstractBaseTest {
             + t
             + ")))";
     return "(select st_setsrid(st_makeline(st_makepoint("
-        + START_LON
+        + lon
         + " + 1.47 * "
         + radius
         + " * (cos("
@@ -587,7 +956,7 @@ class HeatTileBench extends AbstractBaseTest {
         + ") - cos("
         + theta
         + ")), "
-        + START_LAT
+        + lat
         + " + "
         + radius
         + " * (sin("
