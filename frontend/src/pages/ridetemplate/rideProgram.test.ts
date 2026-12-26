@@ -6,10 +6,12 @@ import {
   defaultUnchecked,
   firstProgrammeDate,
   programmeColumns,
+  programmeColumnSpeeds,
   programmeDates,
   programmePublication,
   programmeRouteSlugs,
   programmeRow,
+  programmeRowState,
   programmedDays,
 } from './rideProgram'
 
@@ -198,6 +200,73 @@ describe('the table: columns, cells, other groups', () => {
         ]),
       ])
     ).toEqual(['lac', 'monts'])
+  })
+})
+
+describe('the figures of the table (WEB-254)', () => {
+  it('gives the template’s speeds in the order of the columns', () => {
+    const template = {
+      groups: [
+        { name: 'B', sortOrder: 1 },
+        { name: 'A', sortOrder: 0, averageSpeed: 28 },
+      ],
+    } as never
+    expect(programmeColumns(template)).toEqual(['A', 'B'])
+    expect(programmeColumnSpeeds(template)).toEqual([28, undefined])
+  })
+
+  it('carries a route’s figures once for a shared cell, and those of the other groups', () => {
+    const figures = { routeSlug: 'monts', distance: 80000, elevationGain: 0 }
+    const groups = [
+      { name: 'A', sortOrder: 0, ...figures },
+      { name: 'B', sortOrder: 1, ...figures },
+      { name: 'Découverte', sortOrder: 2, averageSpeed: 20, ...figures },
+    ]
+    const row = programmeRow(ride(groups), ['A', 'B'])
+    expect(row.cells).toHaveLength(1)
+    expect(row.cells[0]).toMatchObject({ distance: 80000, elevationGain: 0 })
+    expect(row.others[0]).toMatchObject({ averageSpeed: 20, distance: 80000, elevationGain: 0 })
+  })
+})
+
+describe('programmeRowState (WEB-254)', () => {
+  const routes = new Map([
+    ['monts', { deleted: false }],
+    ['lac', { deleted: false }],
+    ['perdu', { deleted: true }],
+  ])
+  const publishAt = '2026-02-24T17:00:00Z'
+  const stateOf = (slugs: (string | undefined)[], over: object = {}, known = routes) =>
+    programmeRowState(
+      {
+        ...ride(slugs.map((routeSlug, i) => ({ name: `${i}`, routeSlug, sortOrder: i }))),
+        status: 'DRAFT',
+        finished: false,
+        permissions: { canEdit: true },
+        ...over,
+      } as unknown as RideDto,
+      known
+    )
+  const full = ['monts', 'lac']
+  const partial = ['monts', undefined, undefined]
+
+  it.each([
+    ['a draft', {}, 2, true],
+    ['a scheduled draft', { publishAt }, 2, false],
+    ['a published ride', { status: 'PUBLISHED' }, 2, false],
+    ['a cancelled ride', { status: 'CANCELLED' }, 0, false],
+    ['a ride already gone', { finished: true }, 0, false],
+    ['a draft the reader may not edit', { permissions: { canEdit: false } }, 2, false],
+  ])('%s', (_case, over, missingRoutes, ready) => {
+    expect(stateOf(partial, over)).toEqual({ missingRoutes, ready: false })
+    expect(stateOf(full, over)).toEqual({ missingRoutes: 0, ready })
+  })
+
+  it('is not ready without a group, nor on a deleted or unread route, and counts neither', () => {
+    const silent = { missingRoutes: 0, ready: false }
+    expect(stateOf([])).toEqual(silent)
+    expect(stateOf(['monts', 'perdu'])).toEqual(silent)
+    expect(stateOf(full, {}, new Map())).toEqual(silent)
   })
 })
 
