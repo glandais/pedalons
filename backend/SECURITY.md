@@ -544,6 +544,23 @@ A short text per ride group: who came, and how it went. It may name people, so:
   whether or not the team still has the setting on; `AccountErasureService` erases it at once. The ticked person's
   own export holds the time.
 
+### How many people a push reaches (NOTIF-34)
+
+`GET …/rides/{rideSlug}/cancellation-reach` and `GET /api/teams/{teamSlug}/members/push-reach` answer
+`available`, `total` and `reachable`. They are derived from personal settings (devices, preferences, mutes).
+
+- **Rights**: the first follows the right to cancel (`RIDE/UPDATE`: organizers, administrators, platform admins), the
+  second the right to manage members (`USER_TEAM/CREATE`: **organizers are refused**). Both are
+  `@MemberSessionOnly`: no OAuth application, device or MCP tool.
+- **Never who**: no identifier, name, reason or breakdown, nothing stored or logged. The exact count of reachable
+  people never leaves `PushReachService`.
+- **Threshold, applied by the server** (`PushReachService.shown`): a number only from 10 people, with at least 3
+  reachable and at least 3 not, **rounded down to ten**; `reachable` is null otherwise, without saying why. The
+  figures are written in the privacy policy: change both together.
+- **No number at cancellation once a group with someone registered has left**: moving a start back and forth would
+  otherwise count any set of people apart.
+- **Residual limit**: comparing two readings can still show that one person is reachable when the count crosses a ten.
+
 
 #### Anonymous Users (not authenticated)
 

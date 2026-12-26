@@ -314,6 +314,7 @@ export 'models/publication_when.dart';
 export 'models/push_device_registration.dart';
 export 'models/push_device_unregistration.dart';
 export 'models/push_platform.dart';
+export 'models/push_reach_dto.dart';
 export 'models/reason.dart';
 export 'models/register_request.dart';
 export 'models/relative_wind.dart';

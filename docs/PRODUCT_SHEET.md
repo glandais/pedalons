@@ -96,7 +96,7 @@
 - **Comments**: Threaded discussions on rides, routes, posts, trips and trip stages
 - **Places directory**: Meeting points with geolocation
 - **Unified feed**: Combined publication stream across teams
-- **Notifications**: In-app inbox, mobile push and web push (in the browser, or the site installed as an app), with per-type preferences; the e-mail channel is built but not yet switched on in production
+- **Notifications**: In-app inbox, mobile push and web push (in the browser, or the site installed as an app), with per-type preferences; the e-mail channel is built but not yet switched on in production; before cancelling a ride, and on the members page for administrators, the team sees at least how many people get push notifications (a rounded number, never who), with a message to paste elsewhere
 - **Moderation**: Reporting of content and members, blocking, publication filter for abusive terms
 - **Problem reports**: "Report a problem" and automatic error reports, filed as issues in a private GitHub repository
 

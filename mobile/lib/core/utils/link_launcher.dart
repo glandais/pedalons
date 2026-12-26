@@ -359,6 +359,11 @@ Future<bool> openExternally(Uri url) async {
   }
 }
 
+/// L'adresse absolue de la page [path] du site : celle qu'[openWebPage]
+/// ouvre, et celle qu'on copie pour la partager.
+String webPageUrl(String path) =>
+    '${AppConfig.deepLinkScheme}://${AppConfig.deepLinkHost}$path';
+
 /// Ouvre une page **du site** que l'app ne sait pas afficher — la file de
 /// signalements d'une équipe, par exemple.
 ///
@@ -374,9 +379,7 @@ Future<bool> openExternally(Uri url) async {
 /// sous iOS, l'AASA exclut ces pages (`NOT …`, `generate-routes.mjs`).
 /// `false` si le système a refusé, ce que l'appelant peut dire.
 Future<bool> openWebPage(String path) async {
-  final Uri url = Uri.parse(
-    '${AppConfig.deepLinkScheme}://${AppConfig.deepLinkHost}$path',
-  );
+  final Uri url = Uri.parse(webPageUrl(path));
   try {
     return await (debugLinkOpener ?? _launchInBrowser)(url);
   } on Object catch (error) {

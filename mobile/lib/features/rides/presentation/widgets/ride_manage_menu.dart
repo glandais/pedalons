@@ -17,6 +17,7 @@ import '../../data/ride_repository.dart';
 import '../../providers/ride_changes.dart';
 import '../../providers/ride_detail_provider.dart';
 import '../../domain/ride_removal.dart';
+import 'ride_cancel_reach.dart';
 import 'ride_message_sheet.dart';
 import 'ride_removal_confirm.dart';
 
@@ -185,6 +186,12 @@ Future<void> runRideManageAction(
       // qu'il garde (docs/LEDGER_*.md MOB-206).
       cancelLabel: action == RideManageAction.cancel
           ? 'rides.manage.cancelKeep'.tr()
+          : null,
+      // Combien de personnes recevront l'annulation, et de quoi prévenir les
+      // autres (ledger `NOTIF-34`) — seulement s'il y a quelqu'un à prévenir.
+      details:
+          action == RideManageAction.cancel && rideRegisteredToWarn(ride) > 0
+          ? RideCancelReach(ride: ride)
           : null,
     );
     if (!ok || !context.mounted) return;

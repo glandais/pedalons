@@ -22,4 +22,13 @@ Future<void> editRide(HelpCapture capture) async {
           .first,
     ],
   );
+
+  // The confirmation and its figures (answered by answers.ts). Left open: nothing is confirmed.
+  await capture.$(keys.rideManage.cancel).tap();
+  await capture.$(keys.rideManage.cancelReach).waitUntilVisible();
+  await capture.$(keys.rideManage.copyMessage).waitUntilVisible();
+  await capture.shot(
+    'edit-ride-cancel',
+    highlight: [find.byKey(keys.rideManage.copyMessage)],
+  );
 }

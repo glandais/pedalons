@@ -24,6 +24,9 @@ import '../../../../keys.dart';
 /// « Annuler le voyage » côte à côte ne disent plus lequel garde le voyage. Le
 /// bouton dit alors ce qu'il garde : « Garder le voyage » (docs/LEDGER_*.md
 /// MOB-206).
+///
+/// [details] ajoute, sous le message, ce qu'il est utile de savoir avant de
+/// répondre ; le corps de la feuille défile alors, les boutons restent.
 Future<bool> confirmDestructive(
   BuildContext context, {
   required String title,
@@ -31,6 +34,7 @@ Future<bool> confirmDestructive(
   required String confirmLabel,
   String? cancelLabel,
   Widget? leading,
+  Widget? details,
 }) async =>
     await confirmDestructiveOr(
       context,
@@ -39,6 +43,7 @@ Future<bool> confirmDestructive(
       confirmLabel: confirmLabel,
       cancelLabel: cancelLabel,
       leading: leading,
+      details: details,
     ) ==
     ConfirmChoice.confirm;
 
@@ -55,6 +60,7 @@ Future<ConfirmChoice> confirmDestructiveOr(
   required String confirmLabel,
   String? cancelLabel,
   Widget? leading,
+  Widget? details,
   String? alternativeLabel,
 }) async {
   final ConfirmChoice? choice = await PdlSheet.show<ConfirmChoice>(
@@ -62,34 +68,36 @@ Future<ConfirmChoice> confirmDestructiveOr(
     builder: (BuildContext sheetContext) {
       final PdlColors c = sheetContext.pdl;
       final PdlTypography t = sheetContext.pdlText;
+      final Widget content = Padding(
+        padding: const EdgeInsets.fromLTRB(
+          PdlSpacing.section,
+          8,
+          PdlSpacing.section,
+          0,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (leading != null) ...<Widget>[
+              leading,
+              const SizedBox(height: PdlSpacing.chipGap),
+            ],
+            Text(
+              message,
+              key: keys.profile.confirmDestructiveMessage,
+              style: t.sub,
+            ),
+            ?details,
+          ],
+        ),
+      );
       return PdlSheet(
         header: Text(
           title,
           style: t.sectionTitle.copyWith(color: c.dangerOnSoft),
         ),
-        body: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            PdlSpacing.section,
-            8,
-            PdlSpacing.section,
-            0,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (leading != null) ...<Widget>[
-                leading,
-                const SizedBox(height: PdlSpacing.chipGap),
-              ],
-              Text(
-                message,
-                key: keys.profile.confirmDestructiveMessage,
-                style: t.sub,
-              ),
-            ],
-          ),
-        ),
+        body: details == null ? content : SingleChildScrollView(child: content),
         footer: SafeArea(
           top: false,
           child: Padding(

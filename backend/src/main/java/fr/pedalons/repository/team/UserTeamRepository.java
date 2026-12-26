@@ -403,6 +403,20 @@ public class UserTeamRepository implements BaseRepository<UserTeam> {
   }
 
   /**
+   * The ids of the members whose account is live, as {@link #findActiveMemberUsers} without loading
+   * them (docs/LEDGER_*.md NOTIF-34).
+   */
+  public List<Long> findMemberUserIds(Long teamId) {
+    return getEntityManager()
+        .createQuery(
+            "select u.id from UserTeam ut join ut.user u"
+                + " where ut.team.id = :teamId and u.deleted = false",
+            Long.class)
+        .setParameter("teamId", teamId)
+        .getResultList();
+  }
+
+  /**
    * The live organizers and administrators of a team, users loaded in the same query — who hears of
    * a report filed in it.
    */

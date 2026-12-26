@@ -870,6 +870,13 @@
       "declineConfirm": "{name} saura que sa demande n'a pas été acceptée, sans autre explication, et pourra en envoyer une autre dans 30 jours.",
       "report": "Signaler cette demande",
       "reportTo": "Seules les personnes ayant le rôle Administrateur dans l'équipe et l'équipe Pédalons verront ce signalement."
+    },
+    "reach": {
+      "title": "Au moins {reachable} membres sur {total} reçoivent les notifications push",
+      "hint": "Les autres n'ont pas activé le push, ou ont coupé les annonces de l'équipe ou les annulations.",
+      "copyHelp": "Copier le lien d'aide",
+      "copiedHelp": "Lien copié",
+      "copyFailed": "Copie impossible : sélectionnez l'adresse pour la copier."
     }
   },
   "rides": {
@@ -1397,6 +1404,16 @@
       "report": "Signaler ce texte",
       "savedTitle": "Texte enregistré",
       "savedEmptied": "Le texte enregistré a été vidé entre-temps."
+    },
+    "reach": {
+      "push": "Au moins {reachable} personnes sur {total} devraient recevoir une notification push.",
+      "others": "Les autres ne le verront qu'en ouvrant le site ou l'app.",
+      "hidden": "Les personnes qui n'ont pas activé les notifications push ne le verront qu'en ouvrant le site ou l'app.",
+      "elsewhere": "Prévenir aussi ailleurs",
+      "message": "La sortie « {name} » ({date}) est annulée.",
+      "copy": "Copier ce message",
+      "copied": "Message copié",
+      "copyFailed": "Copie impossible : sélectionnez le message pour le copier."
     }
   },
   "posts": {

@@ -36,6 +36,7 @@ vi.mock('@/components/team/TeamAdminLayout', () => ({
   TeamAdminLayout: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }))
 vi.mock('@/components/team/TeamInvitationList', () => ({ TeamInvitationList: () => null }))
+vi.mock('@/components/team/MembersPushReach', () => ({ MembersPushReach: () => null }))
 vi.mock('@/components/tag', () => ({
   TagFilter: () => null,
   TagPicker: () => null,

@@ -19,6 +19,7 @@ import {
   useUpdateTrip,
 } from '@/api/endpoints/trips/trips'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { RideCancelMessage } from '@/components/ride/RideCancelMessage'
 import { RideRemovalMessage } from '@/components/ride/RideRemovalMessage'
 import { paths } from '@/config/paths'
 import { apiErrorCode } from '@/lib/apiError'
@@ -230,7 +231,18 @@ export function usePublicationStatusActions(
         onClose={close}
         onConfirm={() => changeStatus(Status.CANCELLED, t(labels.cancelled))}
         title={t(labels.cancelAction)}
-        message={t(labels.confirmCancel)}
+        message={
+          publication?.kind === 'ride' && toWarn > 0 ? (
+            <RideCancelMessage
+              message={t(labels.confirmCancel)}
+              teamSlug={teamSlug}
+              ride={publication.dto}
+              registered={toWarn}
+            />
+          ) : (
+            t(labels.confirmCancel)
+          )
+        }
         confirmText={t(labels.cancelAction)}
         cancelText={t(labels.cancelKeep)}
         variant="warning"

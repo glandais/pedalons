@@ -25,4 +25,9 @@ public class PushDeviceTestData {
   public void seed(User user, PushPlatform platform, String token) {
     deviceRepository.persist(new PushDevice(user, platform, token, Instant.now()));
   }
+
+  @Transactional
+  public void clear(User user) {
+    deviceRepository.deleteByUser(user.getId());
+  }
 }

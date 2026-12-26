@@ -45,7 +45,9 @@ vi.mock('@/api/endpoints/team-members/team-members', () => ({
   useUpdateMemberRole: () => ({ mutate: vi.fn(), isPending: false }),
   useRemoveMember: () => ({ mutate: vi.fn(), isPending: false }),
   getGetMembersQueryKey: (slug: string) => ['members', slug],
+  getGetMembersPushReachQueryKey: (slug: string) => ['push-reach', slug],
 }))
+vi.mock('../../components/team/MembersPushReach', () => ({ MembersPushReach: () => null }))
 vi.mock('./teamMembersData', () => ({
   joinRequestsParams: { size: 50 },
   useTeamMembersData: () => ({

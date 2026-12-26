@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -65,6 +66,23 @@ class _Teams implements TeamRepository {
   final List<String> memberSlugs = <String>[];
 
   int teamReads = 0;
+
+  PushReachDto reach = const PushReachDto(
+    available: true,
+    total: 38,
+    reachable: 30,
+  );
+  Object? reachError;
+  int reachReads = 0;
+
+  @override
+  Future<PushReachDto> membersPushReach(String slug) async {
+    reachReads++;
+    final Object? error = reachError;
+    if (error != null) throw error;
+    return reach;
+  }
+
   final List<({String? search, TeamRole? role, int page})> memberCalls =
       <({String? search, TeamRole? role, int page})>[];
   final List<({String slug, String userId, TeamRole role})> roleUpdates =
@@ -368,6 +386,140 @@ void main() {
 
   bool enabled(WidgetTester tester, Key key) =>
       tester.widget<PdlButton>(find.byKey(key)).enabled;
+
+  group('qui reçoit le push (NOTIF-34)', () {
+    String? copied;
+    setUp(() {
+      copied = null;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (
+            MethodCall call,
+          ) async {
+            if (call.method == 'Clipboard.setData') {
+              copied =
+                  (call.arguments as Map<Object?, Object?>)['text'] as String?;
+            }
+            return null;
+          });
+    });
+    tearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+
+    testWidgets('le bloc après les demandes, et le lien d\'aide copié', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        teams: _Teams(role: 'ADMIN'),
+        requests: _Requests(<TeamJoinRequestDto>[_request]),
+      );
+
+      expect(
+        find.text(
+          'Au moins 30 membres sur 38 reçoivent les notifications push',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.getTopLeft(find.byKey(k.pushReach)).dy,
+        greaterThan(tester.getTopLeft(find.byKey(k.joinRequests)).dy),
+      );
+      await tester.tap(find.byKey(k.copyHelp));
+      await settle(tester);
+      expect(copied, endsWith('/aide/regler-ses-notifications'));
+      expect(copied, startsWith('https://'));
+      expect(find.text('Lien copié'), findsOneWidget);
+    });
+
+    testWidgets('presse-papiers refusé : c\'est dit, et l\'adresse se lit', (
+      WidgetTester tester,
+    ) async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (
+            MethodCall call,
+          ) async {
+            if (call.method == 'Clipboard.setData') {
+              throw PlatformException(code: 'refused');
+            }
+            return null;
+          });
+      await open(tester, teams: _Teams(role: 'ADMIN'));
+      expect(find.byType(SelectableText), findsNothing);
+
+      await tester.tap(find.byKey(k.copyHelp));
+      await settle(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.text('Copie impossible : sélectionnez l\'adresse pour la copier.'),
+        findsOneWidget,
+      );
+      expect(find.text('Lien copié'), findsNothing);
+      expect(
+        tester.widget<SelectableText>(find.byType(SelectableText)).data,
+        allOf(
+          startsWith('https://'),
+          endsWith('/aide/regler-ses-notifications'),
+        ),
+      );
+    });
+
+    for (final (String name, PushReachDto? answer) in <(String, PushReachDto?)>[
+      ('nombre retenu', const PushReachDto(available: true, total: 4)),
+      (
+        'push absent du serveur',
+        const PushReachDto(available: false, total: 38),
+      ),
+      ('échec de lecture', null),
+    ]) {
+      testWidgets('$name : aucun bloc, les membres restent', (
+        WidgetTester tester,
+      ) async {
+        final _Teams teams = _Teams(role: 'ADMIN');
+        if (answer == null) {
+          teams.reachError = _apiError(404, 'NOT_FOUND');
+        } else {
+          teams.reach = answer;
+        }
+        await open(tester, teams: teams);
+
+        expect(teams.reachReads, 1);
+        expect(find.byKey(k.pushReach), findsNothing);
+        expect(find.textContaining('push'), findsNothing);
+        expect(find.text('Bob Simple'), findsOneWidget);
+      });
+    }
+
+    for (final String role in <String>['MEMBER', 'ORGANIZER']) {
+      testWidgets('$role : aucun appel', (WidgetTester tester) async {
+        final _Teams teams = _Teams(role: role);
+        await open(tester, teams: teams);
+
+        expect(teams.reachReads, 0);
+        expect(find.byKey(k.pushReach), findsNothing);
+      });
+    }
+
+    // Sans ligne de membre : celles-ci débordent déjà à cette taille de
+    // texte, ce que ce test ne juge pas.
+    testWidgets('grand texte, sombre, 390 × 844', (WidgetTester tester) async {
+      await open(
+        tester,
+        teams: _Teams(role: 'ADMIN')..members = <MemberDto>[],
+        brightness: Brightness.dark,
+        textScale: 2,
+        size: const Size(390, 844),
+      );
+
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.byKey(k.copyHelp));
+      await settle(tester);
+      expect(find.byKey(k.pushReach), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
 
   group('demandes d\'adhésion (API-341)', () {
     testWidgets('sans demande, pas de section', (WidgetTester tester) async {
