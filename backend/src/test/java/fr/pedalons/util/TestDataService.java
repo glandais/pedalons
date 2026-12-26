@@ -1286,6 +1286,17 @@ public class TestDataService {
     return attachAsset(managed.getAboutPage(), createdBy, type, fileName);
   }
 
+  /** Puts a team's about page out of step with its team, a state no endpoint writes. */
+  @Transactional
+  public void setAboutPageVisibility(Team team, Visibility visibility) {
+    teamRepository.findById(team.getId()).getAboutPage().setVisibility(visibility);
+  }
+
+  @Transactional
+  public Visibility getAboutPageVisibility(Team team) {
+    return teamRepository.findById(team.getId()).getAboutPage().getVisibility();
+  }
+
   /** Gives any team entity a markdown body — what {@code excerpt} and {@code view} are about. */
   @Transactional
   public void setMarkdown(TeamEntity entity, String markdown) {

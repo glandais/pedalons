@@ -338,6 +338,10 @@ public class TeamService {
       makeContentTeamOnly(team);
     }
     team.setVisibility(request.visibility());
+    // The about page has no visibility of its own: no endpoint sets it, GET team serves its text to
+    // whoever reads the team. It follows the team both ways, or a team reopened after having been
+    // private keeps its about page's images closed (docs/LEDGER_*.md API-350).
+    team.getAboutPage().setVisibility(request.visibility());
     if (request.joinable() != null) {
       team.setJoinable(request.joinable());
     }
@@ -467,7 +471,8 @@ public class TeamService {
    *
    * <p>A private team may still publish an item by link only ({@link
    * fr.pedalons.service.common.ContentVisibilityRules}, docs/LEDGER_*.md API-228), item by item.
-   * The reverse move changes nothing: making content public is a decision per item.
+   * The reverse move leaves the content as it is: making it public is a decision per item. Only the
+   * about page follows the team back ({@link #updateTeam}, docs/LEDGER_*.md API-350).
    */
   private void makeContentTeamOnly(Team team) {
     for (String entity : List.of("TeamEntity", "RideTemplate")) {
