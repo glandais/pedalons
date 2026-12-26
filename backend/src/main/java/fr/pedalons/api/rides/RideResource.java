@@ -4,6 +4,7 @@ import fr.pedalons.common.TsidUtils;
 import fr.pedalons.dto.common.request.SlugChangeRequest;
 import fr.pedalons.dto.common.request.StatusChangeRequest;
 import fr.pedalons.dto.error.ErrorResponse;
+import fr.pedalons.dto.notifications.response.PushReachDto;
 import fr.pedalons.dto.rides.request.*;
 import fr.pedalons.dto.rides.response.*;
 import fr.pedalons.dto.users.response.ParticipantListResponse;
@@ -356,6 +357,42 @@ public class RideResource {
       @Parameter(description = "Ride URL slug") @PathParam("rideSlug") String rideSlug) {
     rideService.purgeRide(teamSlug, rideSlug);
     return Response.noContent().build();
+  }
+
+  @GET
+  @MemberSessionOnly
+  @Path("/{rideSlug}/cancellation-reach")
+  @Operation(
+      operationId = "getRideCancellationReach",
+      summary = "Who a cancellation can reach by push, counted",
+      description =
+          "How many of the people a cancellation would notify (registered members whose group has"
+              + " not left, the caller left out) can get it as a push notification. A number only,"
+              + " and none when it could point at someone. Zero people for a ride that is not"
+              + " published. Requires the right to edit the ride. Since 23.7.0.")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "The count",
+        content = @Content(schema = @Schema(implementation = PushReachDto.class))),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description = "Not allowed to edit the ride",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "Team or ride not found",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  @RolesAllowed("user")
+  public Response getCancellationReach(
+      @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
+      @Parameter(description = "Ride URL slug") @PathParam("rideSlug") String rideSlug) {
+    return Response.ok(rideService.cancellationReach(teamSlug, rideSlug)).build();
   }
 
   @POST

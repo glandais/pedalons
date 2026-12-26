@@ -20,6 +20,7 @@ import fr.pedalons.dto.common.EventDateTime;
 import fr.pedalons.dto.common.PedalonsPage;
 import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.dto.error.ErrorCode;
+import fr.pedalons.dto.notifications.response.PushReachDto;
 import fr.pedalons.dto.rides.request.GroupRequest;
 import fr.pedalons.dto.rides.request.RideMessageRequest;
 import fr.pedalons.dto.rides.request.RideRequest;
@@ -68,6 +69,7 @@ import fr.pedalons.service.common.TeamEntityService;
 import fr.pedalons.service.gps.sync.GpsSyncLookup;
 import fr.pedalons.service.notification.NotificationDispatchService;
 import fr.pedalons.service.notification.NotificationPublisher;
+import fr.pedalons.service.notification.PushReachService;
 import fr.pedalons.service.notification.event.RideCancelled;
 import fr.pedalons.service.notification.event.RideGroupRemoved;
 import fr.pedalons.service.notification.event.RideJoined;
@@ -127,6 +129,8 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
   @Inject MemberNamesVisibility memberNamesVisibility;
 
   @Inject NotificationPublisher notificationPublisher;
+
+  @Inject PushReachService pushReachService;
 
   @Inject TagService tagService;
 
@@ -967,6 +971,29 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     }
     contentChanges.emit(ChangeType.RIDE, ride.getId(), ChangeNature.RESTORED);
     return toDto(ride);
+  }
+
+  /**
+   * How many of the people a cancellation would tell can be reached by push (docs/LEDGER_*.md
+   * NOTIF-34): the audience of the notification — registered members whose group has not left, the
+   * caller left out. Those who muted the team count: a cancellation reaches them.
+   */
+  @CheckAccess(entityType = EntityType.RIDE, action = ActionType.UPDATE)
+  public PushReachDto cancellationReach(String teamSlug, String rideSlug) {
+    Team team = teamService.getTeam(teamSlug);
+    Ride ride = findBySlug(team, rideSlug);
+    if (ride.isDeleted() || ride.getStatus() != Status.PUBLISHED) {
+      return pushReachService.of(List.of(), null);
+    }
+    Instant now = Instant.now();
+    Long callerId = pedalonsContext.getUser().getId();
+    return pushReachService.of(
+        participationRepository.findRegisteredMemberStarts(ride.getId()).stream()
+            .filter(rider -> rider.startAt().isAfter(now))
+            .map(rider -> rider.user().getId())
+            .filter(id -> !id.equals(callerId))
+            .toList(),
+        null);
   }
 
   /**

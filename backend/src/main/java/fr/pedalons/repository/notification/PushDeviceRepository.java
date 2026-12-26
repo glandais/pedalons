@@ -7,11 +7,16 @@ import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 @ApplicationScoped
 public class PushDeviceRepository implements PanacheRepository<PushDevice> {
+
+  /** Keeps each {@code IN} list well below PostgreSQL's bind-parameter ceiling. */
+  private static final int CHUNK = 1000;
 
   /**
    * Registers a token for a user, or moves and refreshes it if it is already known.
@@ -53,6 +58,22 @@ public class PushDeviceRepository implements PanacheRepository<PushDevice> {
         .setParameter("appVersion", appVersion)
         .setParameter("now", Timestamp.from(now))
         .execute();
+  }
+
+  /** Who, in an audience, has at least one device — one query per thousand people. */
+  public Set<Long> findUserIdsWithDevice(List<Long> userIds) {
+    Set<Long> found = new HashSet<>();
+    for (int from = 0; from < userIds.size(); from += CHUNK) {
+      List<Long> chunk = userIds.subList(from, Math.min(from + CHUNK, userIds.size()));
+      found.addAll(
+          getEntityManager()
+              .createQuery(
+                  "select distinct d.user.id from PushDevice d where d.user.id in :userIds",
+                  Long.class)
+              .setParameter("userIds", chunk)
+              .getResultList());
+    }
+    return found;
   }
 
   /** The devices to push to, oldest first so the order of a member's devices is stable. */

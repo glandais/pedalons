@@ -20,6 +20,7 @@ import type {
   GetMembersParams,
   MemberDto,
   MemberListResponse,
+  PushReachDto,
   UpdateMemberRoleRequest,
 } from '../../dto'
 
@@ -469,6 +470,181 @@ export const useLeaveTeam = <TError = ErrorType<ErrorResponse | void>, TContext 
 > => {
   return useMutation(getLeaveTeamMutationOptions(options), queryClient)
 }
+/**
+ * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, and none when it could point at someone. Administrators only. Since 23.7.0.
+ * @summary Members who get push notifications, counted
+ */
+export const getMembersPushReach = (
+  teamSlug: string,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<PushReachDto>(
+    { url: `/api/teams/${teamSlug}/members/push-reach`, method: 'GET', signal },
+    options
+  )
+}
+
+export const getGetMembersPushReachQueryKey = (teamSlug: string) => {
+  const queryKey = [`/api/teams/${teamSlug}/members/push-reach`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getMembersPushReach>>,
+    ErrorType<ErrorResponse>
+  >
+}
+
+export const getGetMembersPushReachQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMembersPushReach>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMembersPushReach>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getGetMembersPushReachQueryKey(teamSlug)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMembersPushReach>>> = ({ signal }) =>
+    getMembersPushReach(teamSlug, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: teamSlug !== null && teamSlug !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getMembersPushReach>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMembersPushReach>>, TError>
+  }
+}
+
+export type GetMembersPushReachQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMembersPushReach>>
+>
+export type GetMembersPushReachQueryError = ErrorType<ErrorResponse>
+
+/**
+ * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, and none when it could point at someone. Administrators only. Since 23.7.0.
+ * @summary Members who get push notifications, counted
+ */
+export function useGetMembersPushReach<
+  TData = Awaited<ReturnType<typeof getMembersPushReach>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMembersPushReach>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMembersPushReach>>,
+          TError,
+          Awaited<ReturnType<typeof getMembersPushReach>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMembersPushReach>>, TError>
+}
+/**
+ * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, and none when it could point at someone. Administrators only. Since 23.7.0.
+ * @summary Members who get push notifications, counted
+ */
+export function useGetMembersPushReach<
+  TData = Awaited<ReturnType<typeof getMembersPushReach>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMembersPushReach>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMembersPushReach>>,
+          TError,
+          Awaited<ReturnType<typeof getMembersPushReach>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMembersPushReach>>, TError>
+}
+/**
+ * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, and none when it could point at someone. Administrators only. Since 23.7.0.
+ * @summary Members who get push notifications, counted
+ */
+export function useGetMembersPushReach<
+  TData = Awaited<ReturnType<typeof getMembersPushReach>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMembersPushReach>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMembersPushReach>>, TError>
+}
+/**
+ * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, and none when it could point at someone. Administrators only. Since 23.7.0.
+ * @summary Members who get push notifications, counted
+ */
+export function useGetMembersPushReach<
+  TData = Awaited<ReturnType<typeof getMembersPushReach>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMembersPushReach>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMembersPushReach>>, TError>
+} {
+  const queryOptions = getGetMembersPushReachQueryOptions(teamSlug, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMembersPushReach>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, and none when it could point at someone. Administrators only. Since 23.7.0.
+ * @summary Members who get push notifications, counted
+ */
+export const prefetchGetMembersPushReachQuery = async <
+  TData = Awaited<ReturnType<typeof getMembersPushReach>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  queryClient: QueryClient,
+  teamSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMembersPushReach>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  }
+): Promise<QueryClient> => {
+  const queryOptions = getGetMembersPushReachQueryOptions(teamSlug, options)
+
+  await queryClient.query(queryOptions).catch(() => {})
+
+  return queryClient
+}
+
 /**
  * Update a team member's role. Requires ADMIN role.
  * @summary Update member role
