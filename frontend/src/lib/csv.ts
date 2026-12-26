@@ -6,8 +6,9 @@
 const BOM = '\uFEFF'
 
 // A spreadsheet runs a cell that starts with one of these, full-width forms included, even after
-// spaces or inside quotes; a leading tab or line break is skipped the same way.
-const FORMULA_START = /^(?:[\t\r\n]|\s*[=+\-@＝＋－＠])/
+// spaces or invisible characters (zero-width, soft hyphen, control) or inside quotes; a leading
+// tab or line break is skipped the same way.
+const FORMULA_START = /^(?:[\t\r\n]|[\s\p{C}]*[=+\-@＝＋－＠])/u
 
 /** One quoted field: a would-be formula gets an apostrophe, line breaks become spaces. */
 export function csvCell(value: string): string {

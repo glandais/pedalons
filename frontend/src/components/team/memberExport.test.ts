@@ -87,6 +87,14 @@ describe('fetchAllMembers', () => {
     expect(await exportAll()).toHaveLength(2)
   })
 
+  it('gives no list when one membership is swapped at every reading, the total unmoved', async () => {
+    let requests = 0
+    serve(() => [...roster(200), member(1000 + requests++)])
+    await expect(exportAll()).rejects.toThrow('kept changing')
+    // Three attempts, each two readings of three pages.
+    expect(pagesAsked()).toHaveLength(18)
+  })
+
   it('fails after three readings of a list that never settles', async () => {
     let total = 0
     api.getMembers.mockImplementation(async (_slug, params) => ({

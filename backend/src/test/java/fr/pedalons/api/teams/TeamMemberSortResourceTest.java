@@ -140,6 +140,21 @@ class TeamMemberSortResourceTest extends AbstractResourceTest {
         .statusCode(403);
   }
 
+  /** An open directory is open to the team's own members only. */
+  @Test
+  void joinedAt_asMemberOfAnotherTeam_withAnOpenDirectory_shouldBeRefused() {
+    String slug = namedTeam().slug();
+    dataService.setTeamEnableMemberDirectory(dataService.findTeamBySlug(domain, slug), true);
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER4))
+        .queryParam("sortBy", "JOINED_AT")
+        .when()
+        .get("/api/teams/" + slug + "/members")
+        .then()
+        .statusCode(403);
+  }
+
   /** Two pages of the largest size give the whole team, each membership once (API-342). */
   @Test
   void joinedAt_of201Members_shouldBeReadInTwoPagesWithoutOverlap() {

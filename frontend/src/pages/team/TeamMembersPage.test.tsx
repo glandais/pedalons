@@ -247,6 +247,30 @@ describe('TeamMembersPage export', () => {
     expect(button()).not.toBeDisabled()
   })
 
+  it.each([
+    ['answers', true],
+    ['fails', false],
+  ])('says and saves nothing when the page is left before the list %s', async (_, answers) => {
+    let settle!: () => void
+    const pending = new Promise((resolve, reject) => {
+      settle = () => (answers ? resolve(roster) : reject(new Error('canceled')))
+    })
+    state.getMembers.mockReturnValueOnce(pending).mockResolvedValue({ members: [], total: 1 })
+    renderPage(team({ timezone: 'Europe/Paris' }))
+    fireEvent.click(button())
+    const signal = state.getMembers.mock.calls[0][3] as AbortSignal
+    expect(signal.aborted).toBe(false)
+
+    cleanup()
+    expect(signal.aborted).toBe(true)
+    settle()
+    // Every continuation of the export has run by the next task.
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(createObjectURL).not.toHaveBeenCalled()
+    expect(state.notify).not.toHaveBeenCalled()
+  })
+
   it('is offered to a platform admin', () => {
     useAuthStore.setState({
       user: { id: 'me', platformRole: 'PLATFORM_ADMIN' } as unknown as UserDto,

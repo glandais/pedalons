@@ -12,6 +12,13 @@ describe('csvCell', () => {
     }
   )
 
+  it.each(['\u200B', '\u00AD', '\u202E', '\u0085', '\u0000', '\u0001', ' \u200B '])(
+    'sees the formula behind the invisible %j',
+    (hidden) => {
+      expect(read(csvCell(`${hidden}=1+1`))).toBe(`'${hidden}=1+1`)
+    }
+  )
+
   it.each([
     ['\rx', "' x"],
     ['\nx', "' x"],
