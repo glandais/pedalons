@@ -222,4 +222,46 @@ describe('GeocoderAutocomplete', () => {
     expect(screen.getByText('Le point de rendez-vous')).toBeInTheDocument()
     expect(screen.getByText('Position requise')).toBeInTheDocument()
   })
+
+  describe('the name of a saved position (docs/LEDGER_*.md WEB-414)', () => {
+    const at = (lon: number, lat: number): GeoJsonPoint => ({
+      type: 'Point',
+      coordinates: [lon, lat],
+    })
+    const field = (value: GeoJsonPoint, extra: Partial<GeocoderAutocompleteProps> = {}) => (
+      <MantineProvider>
+        <GeocoderAutocomplete value={value} onChange={vi.fn()} {...extra} />
+      </MantineProvider>
+    )
+
+    it('shows the coordinates without `savedLabel`, the label with it', () => {
+      const { rerender } = render(field(at(6.1, 45.9)))
+      expect(screen.getByText('45.900000, 6.100000')).toBeInTheDocument()
+      rerender(field(at(6.1, 45.9), { savedLabel: 'Parking du stade' }))
+      expect(screen.getByText('Parking du stade')).toBeInTheDocument()
+      expect(screen.queryByText('45.900000, 6.100000')).toBeNull()
+    })
+
+    it('drops the picked name once the form moves the position elsewhere', async () => {
+      state.results = [{ ...ANNECY, lat: 45.9, lon: 6.1 }]
+      function Harness() {
+        const [value, setValue] = useState<GeoJsonPoint | null>(null)
+        return (
+          <MantineProvider>
+            <GeocoderAutocomplete value={value} onChange={setValue} savedLabel="Position" />
+            <button type="button" onClick={() => setValue(at(2.5, 46.5))}>
+              move
+            </button>
+          </MantineProvider>
+        )
+      }
+      render(<Harness />)
+      await pick('Annecy, France')
+      expect(screen.getByText('Annecy, France')).toBeInTheDocument()
+
+      fireEvent.click(screen.getByText('move'))
+      expect(screen.queryByText('Annecy, France')).toBeNull()
+      expect(screen.getByText('Position')).toBeInTheDocument()
+    })
+  })
 })
