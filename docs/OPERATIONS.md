@@ -1382,10 +1382,10 @@ install -m 755 scripts/pedalons-firewall.sh /usr/local/sbin/pedalons-firewall.sh
 systemctl restart pedalons-firewall.service
 iptables -S DOCKER-USER | grep 8092 && ip6tables -S INPUT | grep 8092
 
-# 2. the file, named after its date; its address is in the list at https://download.versatiles.org/
+# 2. the file. Its address carries no date and its content may change: name it after the day it is downloaded
 df -h ~/shared/data/versatiles
 cd ~/shared/data/versatiles
-F=contour-vector.<date>.versatiles; U=<its address>
+F=contour-vector.<date>.versatiles; U=https://download.versatiles.org/contour-vector/contour-vector.versatiles
 #    then the download loop and the checksum of « The street tiles » above, with this F and this U
 
 # 3. VERSATILES_CONTOURS_FILE=<that name> in ~/shared/.env, then
@@ -1404,7 +1404,11 @@ basemap, then `systemctl reload caddy`:
 	# The contour lines, and nothing else of that server: not the street tiles, not its TileJSON.
 	@contours path_regexp ^/tiles/contours/\d+/\d+/\d+$
 	handle @contours {
-		reverse_proxy 127.0.0.1:8092
+		reverse_proxy 127.0.0.1:8092 {
+			# The site block already sets both: twice, a browser refuses the first.
+			header_down -Access-Control-Allow-Origin
+			header_down -Cache-Control
+		}
 	}
 ```
 
@@ -1418,8 +1422,8 @@ curl -s -o /dev/null -w '%{http_code}\n' $T/tiles/osm/12/2114/1468           # 4
 curl -m 5 http://<host>:8092/status                                         # must time out, over IPv6 too
 ```
 
-A tile without any line answers 204: normal in the plains and at sea. The answers are cacheable for four weeks
-(the server's default), so after a new file the phones keep the old lines for up to that long. To stop serving
+A tile without any line answers 204: normal in the plains and at sea. The answers are cacheable for one
+day (the site block's `Cache-Control`), so after a new file the phones keep the old lines for up to that long. To stop serving
 them, blank `VERSATILES_CONTOURS_FILE` and deploy the shared stack again.
 
 ### Elevation and surface along saved tracks
