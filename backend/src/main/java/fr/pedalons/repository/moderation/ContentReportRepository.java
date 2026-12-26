@@ -46,6 +46,10 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
    * by a {@code persist} lets two identical requests at once (a double tap, a client retry) both pass
    * the check, and the second would fail on {@code uk_content_reports_reporter_target} inside the
    * caller's transaction. {@code ON CONFLICT DO NOTHING} makes the duplicate a no-op, race included.
+   *
+   * <p>No conflict target, on purpose: the next release replaces that constraint with a partial
+   * index on open reports per team, and during its rolling deploy this statement must work with
+   * either one (docs/LEDGER_*.md MOD-7).
    */
   public Optional<Long> insertIfAbsent(
       Long domainId,
@@ -71,7 +75,7 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
                   (:id, :domainId, :teamId, :reporterId, :targetType, :targetId, :targetUserId,
                    :reason, cast(:message as varchar), cast(:excerpt as varchar), :adminOnly,
                    :status, :now)
-                on conflict (reporter_id, target_type, target_id) do nothing
+                on conflict do nothing
                 """)
             .setParameter("id", id)
             .setParameter("domainId", domainId)

@@ -111,7 +111,7 @@ log "postgres dump (encrypted): $DUMP_SIZE bytes"
 #
 # Small but decisive: without data/keys every session and passkey is void and push stops (the FCM
 # service account lives there too), and without ENCRYPTION_KEY the stored Karoo/Garmin tokens can
-# no longer be decrypted.
+# no longer be decrypted, nor the members' messages without MESSAGES_ENCRYPTION_KEY.
 # data/storage is included even though nothing writes there today — it is a few kilobytes.
 log "archiving secrets"
 SECRET_PATHS=(.env data/keys)

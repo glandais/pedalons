@@ -64,6 +64,7 @@ notifications alike. Rephrase rather than agree: « Vous participez » not « Vo
 | Reversing a route in the planner (« Inverser », « Aller-retour ») and re-fitting it on the engine's graph (`POST /v1/router/match`, then `POST /api/router/match`): matched regardless of direction, then only the forbidden stretches rerouted; a short one whose detour is too long is kept and flagged « à pied » | [docs/plans/archive/2026-12-21-inverser-recalage.md](docs/plans/archive/2026-12-21-inverser-recalage.md) (ledger `API-317`, `OPS-98`, `WEB-350`) |
 | Expected motor traffic on asphalt (four levels inside the « Revêtement » mode, from the OSM road class the engine gives as `segments[].road_class`; a hint, never a count) | [docs/plans/archive/2026-12-23-trafic-asphalte.md](docs/plans/archive/2026-12-23-trafic-asphalte.md) (ledger `OPS-103`, `API-337`, `WEB-403`, `MOB-305`) |
 | Splitting the team settings page: collapsed sections (in service), tabs and separate pages, drawn and measured; the choice was then revised to an index and one page per subject, delivered, described in the ledger entry | [docs/plans/archive/2026-12-26-decoupage-parametres-equipe.md](docs/plans/archive/2026-12-26-decoupage-parametres-equipe.md) (ledger `WEB-414`) |
+| Internal messaging (one `Conversation` for rides, teams, private and platform-wide channels; it replaces ride, trip and stage comments): the nine decisions, who reads what, encryption at rest, `seq`/`rev` sync over the existing SSE stream, a push that never carries the text, the lots. Approved; lot 0 (tables, access control, encryption, cursors) is coded, nothing visible yet | [docs/plans/2026-12-26-messagerie.md](docs/plans/2026-12-26-messagerie.md) (ledger `MSG-1` to `MSG-8`, `LEGAL-36`) |
 | The design brief the v2 came from (state *before* v2) | [docs/plans/archive/audit-ux/](docs/plans/archive/audit-ux/) |
 
 ### Task workflow: one file per ledger entry
@@ -73,7 +74,7 @@ its own file, `docs/ledger/<PREFIX>/<ID>.md`, with a small frontmatter (`id`, `t
 `status: open | done | out`, `kind` on every open entry, optional `size`, `group`, `e2e` and `recette`,
 `verified` or `done` dates). The prefix
 names the domain (`MOB`, `WEB`, `API`, `OPS`, `NOTIF`, `MOD`, `ISSUE`, `MIG`, `BRAND`, `SEC`, `AUD`,
-`LEGAL`, `BILL`, `MCP` — the table and the full rules are in [docs/ledger/README.md](docs/ledger/README.md)).
+`LEGAL`, `BILL`, `MCP`, `MSG` — the table and the full rules are in [docs/ledger/README.md](docs/ledger/README.md)).
 `docs/LEDGER_NEXT.md` and `docs/LEDGER_DONE.md` are **generated indexes — never hand-edit them**.
 References cite the **ID only**, never a title or a file: « ledger `WEB-3` » in docs,
 `docs/LEDGER_*.md WEB-14` in code comments (still right: both indexes name every ID).

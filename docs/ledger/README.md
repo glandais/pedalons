@@ -158,6 +158,7 @@ node scripts/ledger.mjs stale 30                               # entrées ouvert
 | `LEGAL` | Politique de confidentialité, CGU, déclarations des stores |
 | `BILL` | Monétisation : paliers, facturation Qonto, suivi des abonnements, droits par équipe ([`plans/2026-10-17-monetisation.md`](../plans/2026-10-17-monetisation.md)) |
 | `MCP` | Serveur MCP (`mcp/`) : outils générés depuis le contrat, skills, paquet npm et image ([`plans/2026-12-20-serveur-mcp.md`](../plans/2026-12-20-serveur-mcp.md)) |
+| `MSG` | Messagerie interne : conversations de sortie, d'équipe, privées et générales ([`plans/2026-12-26-messagerie.md`](../plans/2026-12-26-messagerie.md)) |
 
 Toute évolution d'API listée dans une entrée demande un bump de `pedalons.api.version` dans
 `backend/src/main/resources/application.properties`, puis la régénération des deux clients

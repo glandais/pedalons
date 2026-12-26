@@ -79,6 +79,12 @@ public class PedalonsQueryContext {
     invalidateUser();
   }
 
+  /** For tests: {@code user} through an external application or a paired device. */
+  public void setDelegatedUserForTest(User user) {
+    setUserForTest(user);
+    this.delegated = true;
+  }
+
   public Domain getDomain() {
     return domainResolver.getDomain();
   }

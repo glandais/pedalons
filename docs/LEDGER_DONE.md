@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1203 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
+Index des **1204 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -1104,6 +1104,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## MOD — Modération et signalement de contenu
 
+- [x] [`MOD-7`](ledger/MOD/MOD-7.md) Un second signalement du même membre par la même personne est perdu sans le dire — en partie, le reste est ouvert
 - [x] [`MOD-6`](ledger/MOD/MOD-6.md) Modération — 2026-09-24
 - [x] [`MOD-4`](ledger/MOD/MOD-4.md) Aucun signalant d'une rafale n'est notifié de son signalement — 2026-09-30
 - [x] [`MOD-3`](ledger/MOD/MOD-3.md) Seuil de masquage tenu sous concurrence — 2026-09-30
@@ -1298,3 +1299,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content) — en partie, le reste est ouvert
 - [x] [`MCP-2`](ledger/MCP/MCP-2.md) Entrée HTTP sans état : métadonnées de ressource, 401 et montée de scope — 2026-12-23
 - [x] [`MCP-1`](ledger/MCP/MCP-1.md) Paquet mcp/ : génération depuis le contrat, liste blanche tools.yaml, outils de lecture en stdio — 2026-12-20
+
+## MSG — Messagerie interne
+
+- [x] [`MSG-1`](ledger/MSG/MSG-1.md) Messagerie, lot 0 : tables, contrôle d'accès, chiffrement, curseurs — 2026-12-26
