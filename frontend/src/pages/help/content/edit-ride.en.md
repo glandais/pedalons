@@ -39,6 +39,25 @@ The message arrives in the inbox and, depending on each person's settings, as a 
 
 Only groups that have not left receive it. You cannot write about a draft, a cancelled ride, or a ride whose groups have all left. A ride takes 5 messages over 24 hours, and each person can send 20 over 24 hours.
 
+## Call the roll at the start
+
+If the team's administrators turned on **Call the roll at the start**, a group's list can be ticked when it is about to leave.
+
+- Who ticks: people with the Organizer or Administrator role, for every group, and the captain, even with the Member role, for their own group only.
+- When: from 3 hours before the group's start to 30 days after. The ride must be published.
+
+1. Open the ride and, when it has several groups, pick the group in the bar.
+2. Tap **Call the roll**.
+3. Tap each person who is there; tap again to remove the tick. Each tick is saved at once, with no button to confirm, and the counter says how many people are at the start.
+
+<!-- capture: edit-ride-roll-call — A group's roll call: one row per person, with the number present -->
+
+The list holds the people who joined the group. Those who came without joining it are not on it: note them after the start under "Tell how the ride went" (below). Only who may tick sees the list: other members, the ticked people included, do not. Several people can tick at the same time; on a same row, the last tick wins.
+
+Without a network, a tick is not lost: it stays on the device, and the screen says how many are waiting. It is sent when the network comes back; if it is not, open the ride again or tap **Send**. The list itself needs the network: open it before leaving coverage. If the roll call closed in the meantime, the screen says how many ticks could not be saved.
+
+The roll is erased 30 days after the group's start, and as soon as a person leaves the group. A postponed ride starts again without the ticks made more than 3 hours before the new start. When you may edit the ride, **Write to the group** sends, before the start, a message to the people registered (see below).
+
 ## Tell how the ride went
 
 After the start, each group can get a short account, in the **After the ride** section at the top of the ride.

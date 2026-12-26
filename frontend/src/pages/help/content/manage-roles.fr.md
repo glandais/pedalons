@@ -7,12 +7,14 @@ Chaque personne a un seul rôle par équipe : Membre, Organisateur ou Administra
 - Commenter, s'inscrire aux sorties et aux voyages, publier une annonce.
 - Voir la liste des membres, si l'équipe a ouvert le trombinoscope.
 - En tant que capitaine d'un groupe d'une sortie, [raconter la sortie](/aide/modifier-ou-annuler-une-sortie) pour ce groupe, après son départ.
+- En tant que capitaine d'un groupe d'une sortie, [pointer les personnes](/aide/modifier-ou-annuler-une-sortie) de ce groupe au départ, si l'équipe l'a activé.
 
 ### Organisateur
 
 Tout ce que permet le rôle Membre, et en plus :
 
 - Créer et modifier les sorties, voyages, parcours, publications, lieux et [modèles de sortie](/aide/utiliser-les-modeles-de-sortie).
+- [Pointer les personnes](/aide/modifier-ou-annuler-une-sortie) au départ de chaque groupe, si l'équipe l'a activé.
 - Modérer les commentaires et [traiter les signalements](/aide/traiter-un-signalement).
 - Voir la liste des membres même si le trombinoscope est fermé, mais alors sans leurs rôles.
 

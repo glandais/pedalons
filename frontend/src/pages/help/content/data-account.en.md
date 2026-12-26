@@ -10,6 +10,8 @@ Both actions are done from your profile, on the site and in the app. Deleting th
 
 You can make one request an hour.
 
+The archive also holds your roll-call tick at the start of a ride, while it is kept (30 days).
+
 ## Delete your account
 
 1. In your profile, open **My account**; in the app, tap the card with your name at the top of the profile (**Photo, name and account**).
@@ -20,6 +22,7 @@ You can make one request an hour.
 ## What is erased, what stays
 
 - Your personal data is erased at once: profile, teams, upcoming registrations, ads, comments and notifications.
+- Your roll-call tick is erased.
 - The messages you sent to the people registered in a ride are removed from their inboxes. The copy of your data holds them.
 - The rides, routes and posts created for a team stay online, credited to a former member.
 - A comment that received replies stays in place, empty.

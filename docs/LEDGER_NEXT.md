@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **133 entrées ouvertes** et des 101 entrées écartées. Chaque entrée a son fichier
+Index des **132 entrées ouvertes** et des 101 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -62,7 +62,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 ### Évaluation du site par un regard d'organisation de sorties (23 décembre 2026)
 
-- [ ] **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie dans l'app : captures d'aide, Patrol à lancer et constat sur appareil (S)
+- [ ] **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie et pointage au départ : captures d'aide, Patrol à lancer et constat sur appareil (S)
 
 ### Parcours dans l'app : planificateur, générateur, retouche, outils GPX
 
@@ -145,10 +145,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 ### Évaluation du site par un regard d'administration d'équipe (23 décembre 2026)
 
 - [ ] **P3** [`API-342`](ledger/API/API-342.md) Exporter la liste des membres d'une équipe (S)
-
-### Évaluation du site par un regard d'organisation de sorties (23 décembre 2026)
-
-- [ ] **P3** [`API-348`](ledger/API/API-348.md) Pointage au départ, activé par l'administration de l'équipe (M)
 
 ### Extension Karoo : ce que le découpage de novembre 2026 a figé sans le corriger
 
@@ -460,7 +456,7 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : écrits, pas encore verts (`mobile:written`)
 
-- **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie dans l'app : captures d'aide, Patrol à lancer et constat sur appareil
+- **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie et pointage au départ : captures d'aide, Patrol à lancer et constat sur appareil
 - **P2** [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : captures d'aide, Patrol à lancer et constat sur appareil
 
 ## Recettes à faire
@@ -480,7 +476,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Site sur un téléphone (`phone-web`)
 
-- **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie dans l'app : captures d'aide, Patrol à lancer et constat sur appareil
+- **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie et pointage au départ : captures d'aide, Patrol à lancer et constat sur appareil
 - **P3** [`WEB-407`](ledger/WEB/WEB-407.md) Page d'une sortie au téléphone, vue « Tous » : le premier « Rejoindre » est à plus de trois écrans
 - **P3** [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur
 - **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier »
@@ -488,7 +484,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Application Android (`android`)
 
-- **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie dans l'app : captures d'aide, Patrol à lancer et constat sur appareil
+- **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie et pointage au départ : captures d'aide, Patrol à lancer et constat sur appareil
 - **P2** [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : captures d'aide, Patrol à lancer et constat sur appareil
 - **P2** [`MOB-298`](ledger/MOB/MOB-298.md) App : un rafraîchissement raté garde la fiche d'un voyage, et un bandeau dit l'échec sur les fiches sortie, voyage et équipe
 - **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive
@@ -508,7 +504,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Application iOS (`ios`)
 
-- **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie dans l'app : captures d'aide, Patrol à lancer et constat sur appareil
+- **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie et pointage au départ : captures d'aide, Patrol à lancer et constat sur appareil
 - **P2** [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : captures d'aide, Patrol à lancer et constat sur appareil
 - **P2** [`MOB-298`](ledger/MOB/MOB-298.md) App : un rafraîchissement raté garde la fiche d'un voyage, et un bandeau dit l'échec sur les fiches sortie, voyage et équipe
 - **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive

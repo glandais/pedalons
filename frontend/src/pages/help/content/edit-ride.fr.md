@@ -39,6 +39,25 @@ Le message arrive dans la boîte de réception et, selon les réglages de chaque
 
 Seuls les groupes pas encore partis le reçoivent. On ne peut pas écrire pour un brouillon, une sortie annulée ou une sortie dont tous les groupes sont partis. Une sortie accepte 5 messages sur 24 heures, et chaque personne peut en envoyer 20 sur 24 heures.
 
+## Pointer les personnes au départ
+
+Si l'administration de l'équipe a activé **Pointer les personnes au départ**, la liste d'un groupe se coche au moment de partir.
+
+- Qui pointe : les personnes qui ont le rôle Organisateur ou Administrateur, pour tous les groupes, et la personne capitaine, même au rôle Membre, pour son seul groupe.
+- Quand : de 3 heures avant le départ du groupe à 30 jours après. La sortie doit être publiée.
+
+1. Ouvrez la sortie et, quand elle a plusieurs groupes, choisissez le groupe dans la barre.
+2. Touchez **Pointer les personnes**.
+3. Touchez chaque personne présente ; touchez de nouveau pour retirer la coche. Chaque coche est enregistrée aussitôt, sans bouton à valider, et le compteur dit combien de personnes sont au départ.
+
+<!-- capture: edit-ride-roll-call — Le pointage au départ d'un groupe : une ligne par personne, avec le nombre de présences -->
+
+La liste compte les personnes qui ont rejoint le groupe. Celles qui sont venues sans le rejoindre n'y figurent pas : notez-les après le départ dans « Raconter la sortie » (plus bas). La liste n'est visible que par qui peut pointer : les autres membres, y compris les personnes pointées, ne la voient pas. Plusieurs personnes peuvent pointer en même temps ; pour une même ligne, la dernière coche l'emporte.
+
+Sans réseau, une coche n'est pas perdue : elle reste sur l'appareil, et l'écran dit combien attendent. Elle part au retour du réseau ; si ce n'est pas le cas, rouvrez la sortie ou touchez **Envoyer**. La liste, elle, demande du réseau : ouvrez-la avant de quitter la couverture. Si le pointage a fermé entre-temps, l'écran dit combien de coches n'ont pas pu être enregistrées.
+
+Le pointage est effacé 30 jours après le départ du groupe, et dès qu'une personne quitte le groupe. Une sortie reportée repart sans les coches faites plus de 3 heures avant le nouveau départ. Quand on peut modifier la sortie, **Écrire au groupe** envoie, avant le départ, un message aux personnes inscrites (voir plus bas).
+
 ## Raconter la sortie
 
 Après le départ, chaque groupe peut recevoir un court bilan, dans la section **Après la sortie**, en tête de la sortie.
