@@ -547,7 +547,7 @@ limit is killed by the kernel (`OOMKilled` in `docker inspect`, `task: non-zero 
 | traefik | 256M | |
 | goatcounter | 128M | production only; 36 to 40 MiB at rest, the rest for CSV exports and the dashboard |
 | osm-route-details (shared) | 4G | 3G until 2026-12-08 (ledger `OPS-58`). Over the twelve days of one task, anonymous memory plus swap levelled off at 2.0 GiB by day and peaked at 2.75 GiB during the nightly overlay deposits; no leak seen, no OOM. The rest is page cache of the planet's graph, which fills any limit: judge it on `container_memory_rss + container_memory_swap`, never on the working set. Its two tile caches at 256 MB each (512 by default), the generator's budget at 800 MB, `MALLOC_ARENA_MAX=2` |
-| versatiles (shared) | 512M | the street tiles of osm-route-details; about 10 MB resident, the rest page cache |
+| versatiles (shared) | 512M | the street tiles of osm-route-details and the contour tiles of the app; about 10 MB resident with the street tiles alone, the rest page cache |
 | monitoring stack | 2G in all | see [Monitoring](#monitoring); ~1 GB resident |
 
 **The backend has no `-Xmx`.** The image's entrypoint (`run-java.sh`, from the Jib base image
@@ -632,10 +632,10 @@ install -m 644 scripts/pedalons-firewall.service /etc/systemd/system/pedalons-fi
 # "8089 8090") lists the HTTP_PORT of every environment.
 echo "PUBLIC_IF=$(ip -o route get 1.1.1.1 | sed -n 's/.* dev \([^ ]*\).*/\1/p')" > /etc/default/pedalons-firewall
 systemctl daemon-reload && systemctl enable --now pedalons-firewall.service
-iptables -S DOCKER-USER                                   # one DROP per environment port
+iptables -S DOCKER-USER                                   # one DROP per environment port, 3300 and 8092
 iptables -S FORWARD | head -3                             # -A FORWARD -j DOCKER-USER, first
 iptables -S INPUT | grep -E '2377|7946|4789'              # four DROP; ip6tables alike
-ip6tables -S INPUT | grep -E '8089|8090|3300'             # the IPv6 path, see above
+ip6tables -S INPUT | grep -E '8089|8090|3300|8092'        # the IPv6 path, see above
 curl -6 -m 4 http://[<host-ipv6>]:8090/                   # from another machine: must time out
 ```
 
@@ -1363,6 +1363,68 @@ waits for its surface like during any source outage. To go back to the public se
 holds 27 GB, 26 of them IGN tiles (0.26 MB each, two per place), and grows by less than 200 MB a week;
 importing the history of a team took 6.3 GB in one day. `DiskAlmostFull` warns long before it matters.
 Everything there but `generator/` (the team overlays) can be deleted, it is fetched again.
+
+### The contour tiles
+
+The contour lines of the mobile app (ledger `MOB-252`) are vector tiles made by VersaTiles
+([versatiles-org/elevation](https://github.com/versatiles-org/elevation), layer `contours`, zooms 4 to 13,
+50 m apart at best). The `versatiles` service of the shared stack serves them beside the street tiles, from
+`~/shared/data/versatiles/<VERSATILES_CONTOURS_FILE>` (24 GB, not backed up either), and Caddy exposes them at
+`https://tiles.pedalons.fr/tiles/contours/{z}/{x}/{y}`. The website does not use them: it computes finer lines
+in the browser (ledger `WEB-319`).
+
+**The firewall first**: Swarm publishes the service's port (`VERSATILES_PORT`, 8092) on every interface, as it does
+traefik's. If another port is chosen, name it in `TILES_PORTS` in `/etc/default/pedalons-firewall`.
+
+```bash
+# 1. as root, from ~/shared: the updated unit also drops 8092 (TILES_PORTS)
+install -m 755 scripts/pedalons-firewall.sh /usr/local/sbin/pedalons-firewall.sh
+systemctl restart pedalons-firewall.service
+iptables -S DOCKER-USER | grep 8092 && ip6tables -S INPUT | grep 8092
+
+# 2. the file. Its address carries no date and its content may change: name it after the day it is downloaded
+df -h ~/shared/data/versatiles
+cd ~/shared/data/versatiles
+F=contour-vector.<date>.versatiles; U=https://download.versatiles.org/contour-vector/contour-vector.versatiles
+#    then the download loop and the checksum of « The street tiles » above, with this F and this U
+
+# 3. VERSATILES_CONTOURS_FILE=<that name> in ~/shared/.env, then
+cd ~/shared && scripts/deploy.sh --shared
+docker service ps pedalons-shared_versatiles        # Running
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8092/tiles/contours/12/2114/1468   # 200
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8092/tiles/osm/12/2114/1468        # 200
+```
+
+`versatiles` restarts, so the street tiles are away for a few seconds (see « If `versatiles` is down » above).
+
+4\. In the host's Caddyfile, inside the existing `tiles.pedalons.fr` block, which also serves the Michelin
+basemap, then `systemctl reload caddy`:
+
+```caddyfile
+	# The contour lines, and nothing else of that server: not the street tiles, not its TileJSON.
+	@contours path_regexp ^/tiles/contours/\d+/\d+/\d+$
+	handle @contours {
+		reverse_proxy 127.0.0.1:8092 {
+			# The site block already sets both: twice, a browser refuses the first.
+			header_down -Access-Control-Allow-Origin
+			header_down -Cache-Control
+		}
+	}
+```
+
+A tile request carries the visitor's IP and the place they are looking at: give this site no access log.
+
+```bash
+# 5. from another machine
+T=https://tiles.pedalons.fr
+curl -s -o /dev/null -w '%{http_code}\n' $T/tiles/contours/12/2114/1468      # 200
+curl -s -o /dev/null -w '%{http_code}\n' $T/tiles/osm/12/2114/1468           # 404
+curl -m 5 http://<host>:8092/status                                         # must time out, over IPv6 too
+```
+
+A tile without any line answers 204: normal in the plains and at sea. The answers are cacheable for one
+day (the site block's `Cache-Control`), so after a new file the phones keep the old lines for up to that long. To stop serving
+them, blank `VERSATILES_CONTOURS_FILE` and deploy the shared stack again.
 
 ### Elevation and surface along saved tracks
 
