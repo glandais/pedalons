@@ -192,50 +192,62 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   }) {
     final List<_AgendaEntry> entries = _compose(month);
 
-    return Column(
-      children: <Widget>[
-        _grid(monthKey, month),
-        Expanded(
-          // Tirer pour rafraîchir porte sur l'agenda, pas sur la grille : c'est
-          // lui qui défile. Posé **sous** l'écouteur de défilement, qui replie
-          // la grille et doit continuer de voir passer les notifications.
-          child: entries.isEmpty
-              ? PdlRefresh(
-                  onRefresh: () => _refresh(monthKey),
-                  child: SingleChildScrollView(
-                    // Un mois vide ne déborde pas : sans cela il ne se tirerait
-                    // pas, et c'est justement lui qu'on veut relire.
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    child: Column(
-                      children: <Widget>[
-                        _emptyState(monthKey, typeFilter, monthHasEvents),
-                        CalendarSubscriptionCard(teamSlug: widget.teamSlug),
-                        const SizedBox(height: 32),
-                      ],
-                    ),
-                  ),
-                )
-              : NotificationListener<ScrollNotification>(
-                  onNotification: _onAgendaScroll,
-                  child: PdlRefresh(
+    final Widget grid = _grid(monthKey, month);
+
+    // La grille ne prend jamais plus que la place : sur un petit écran, ou sous
+    // le bandeau d'un rafraîchissement raté (docs/LEDGER_*.md MOB-298), elle
+    // défile, et sa poignée reste à portée.
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) => Column(
+        children: <Widget>[
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: constraints.maxHeight),
+            child: SingleChildScrollView(primary: false, child: grid),
+          ),
+          Expanded(
+            // Tirer pour rafraîchir porte sur l'agenda, pas sur la grille : c'est
+            // lui qui défile. Posé **sous** l'écouteur de défilement, qui replie
+            // la grille et doit continuer de voir passer les notifications.
+            child: entries.isEmpty
+                ? PdlRefresh(
                     onRefresh: () => _refresh(monthKey),
-                    child: ScrollablePositionedList.builder(
-                      itemScrollController: _agendaController,
+                    child: SingleChildScrollView(
+                      // Un mois vide ne déborde pas : sans cela il ne se tirerait
+                      // pas, et c'est justement lui qu'on veut relire.
                       physics: const AlwaysScrollableScrollPhysics(),
-                      // La liste ne pose **pas** de marge latérale : le bloc
-                      // d'abonnement, qui en est la dernière entrée, porte les
-                      // siennes et les doublerait.
-                      padding: const EdgeInsets.only(bottom: 32),
-                      itemCount: entries.length + 1,
-                      itemBuilder: (BuildContext context, int index) =>
-                          index == entries.length
-                          ? CalendarSubscriptionCard(teamSlug: widget.teamSlug)
-                          : _entry(entries[index]),
+                      child: Column(
+                        children: <Widget>[
+                          _emptyState(monthKey, typeFilter, monthHasEvents),
+                          CalendarSubscriptionCard(teamSlug: widget.teamSlug),
+                          const SizedBox(height: 32),
+                        ],
+                      ),
+                    ),
+                  )
+                : NotificationListener<ScrollNotification>(
+                    onNotification: _onAgendaScroll,
+                    child: PdlRefresh(
+                      onRefresh: () => _refresh(monthKey),
+                      child: ScrollablePositionedList.builder(
+                        itemScrollController: _agendaController,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        // La liste ne pose **pas** de marge latérale : le bloc
+                        // d'abonnement, qui en est la dernière entrée, porte les
+                        // siennes et les doublerait.
+                        padding: const EdgeInsets.only(bottom: 32),
+                        itemCount: entries.length + 1,
+                        itemBuilder: (BuildContext context, int index) =>
+                            index == entries.length
+                            ? CalendarSubscriptionCard(
+                                teamSlug: widget.teamSlug,
+                              )
+                            : _entry(entries[index]),
+                      ),
                     ),
                   ),
-                ),
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
 

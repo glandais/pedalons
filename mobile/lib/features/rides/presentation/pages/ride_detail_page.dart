@@ -21,6 +21,7 @@ import '../../../../core/widgets/detail_section.dart';
 import '../../../../core/widgets/detail_stat_tiles.dart';
 import '../../../../core/widgets/markdown_content.dart';
 import '../../../../core/widgets/media_attachments.dart';
+import '../../../../core/widgets/refresh_failure.dart';
 import '../../../../core/widgets/stable_section_sliver.dart';
 import '../../../../core/widgets/team_banner.dart';
 import '../../../../keys.dart';
@@ -576,23 +577,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
 
     return PdlScreenScaffold(
       scrollController: _scroll,
-      // Le détail **et** la météo : la prévision vit dans son propre provider,
-      // et un rafraîchissement qui ne la reprendrait pas laisserait une carte
-      // périmée sous un détail frais.
-      onRefresh: () async {
-        ref.invalidate(rideDetailProvider(rideKey));
-        ref.invalidate(rideWeatherProvider(rideKey));
-        ref.invalidate(departureWeatherProvider);
-        // La feuille des personnes inscrites relit sa liste à sa prochaine
-        // ouverture.
-        ref.invalidate(participantListProvider);
-        try {
-          await ref.read(rideDetailProvider(rideKey).future);
-        } catch (_) {
-          // La fiche déjà lue reste ; seul un refus (403, 404) la remplace
-          // (docs/LEDGER_*.md MOB-293).
-        }
-      },
+      onRefresh: _refresh,
       appBar: PdlAppBar(
         // Pas de titre : le corps le porte déjà en 22/700, juste dessous,
         // avec sa ligne d'équipe et ses badges. Le répéter en 17 dans la
@@ -647,12 +632,38 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
             ),
         ],
       ),
-      slivers: !multi
-          ? _singleSlivers(solo)
-          : view == null
-          ? _multiGroupSlivers(context)
-          : _groupSlivers(context, view),
+      slivers: <Widget>[
+        // Toujours là, vide sans échec : les voisins ne changent pas de rang.
+        SliverToBoxAdapter(
+          key: const ValueKey<String>('rideRefreshFailureSliver'),
+          child: RefreshFailureBanner(
+            detail: rideDetailProvider(rideKey),
+            onRetry: _refresh,
+          ),
+        ),
+        ...(!multi
+            ? _singleSlivers(solo)
+            : view == null
+            ? _multiGroupSlivers(context)
+            : _groupSlivers(context, view)),
+      ],
     );
+  }
+
+  /// Le geste, tirer ou « Réessayer ». Le détail **et** la météo : la prévision
+  /// vit dans son propre provider, et un rafraîchissement qui ne la reprendrait
+  /// pas laisserait une carte périmée sous un détail frais. La fiche déjà lue
+  /// reste, le bandeau dit l'échec ; seul un refus (403, 404) la remplace
+  /// (docs/LEDGER_*.md MOB-298).
+  Future<void> _refresh() {
+    ref.invalidate(rideWeatherProvider(rideKey));
+    ref.invalidate(departureWeatherProvider);
+    // La feuille des personnes inscrites relit sa liste à sa prochaine
+    // ouverture.
+    ref.invalidate(participantListProvider);
+    return ref
+        .read(refreshFailureProvider(rideDetailProvider(rideKey)).notifier)
+        .reread();
   }
 
   /// Partage la sortie, ou, sur la vue d'un groupe, l'adresse de ce groupe —
