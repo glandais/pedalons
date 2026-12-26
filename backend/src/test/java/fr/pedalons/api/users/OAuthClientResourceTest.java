@@ -313,6 +313,7 @@ class OAuthClientResourceTest extends AbstractResourceTest {
     approval.put("codeChallenge", challengeOf(VERIFIER));
     approval.put("codeChallengeMethod", "S256");
     approval.put("confirmed", true);
+    approval.put("scope", "openid profile email read participate content team_admin");
     String location =
         given()
             .auth()

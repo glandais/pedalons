@@ -95,7 +95,7 @@ export const OpenidConfigurationResponse = zod
   .describe('OpenID Connect discovery / OAuth 2.0 authorization server metadata')
 
 /**
- * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope comes from an app 1.0.0 to 1.3.5 and is granted every scope, without remembering it.
+ * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope is refused (OAUTH_SCOPE_INVALID).
  * @summary Approve an OAuth authorization request
  */
 export const oauthAuthorizeBodyClientIdMax = 255
@@ -153,7 +153,7 @@ export const OauthAuthorizeBody = zod
       .max(oauthAuthorizeBodyScopeMax)
       .optional()
       .describe(
-        'Space-separated scopes (scope): openid, profile, email, read, participate, content, team_admin, case sensitive. Required since 21.0.0 on /oauth/authorize; a body without it comes from an app 1.0.0 to 1.3.5 and is granted every scope, without remembering it. Present and unknown or empty: OAUTH_SCOPE_INVALID. With openid, the exchange also returns an id_token.'
+        'Space-separated scopes (scope): openid, profile, email, read, participate, content, team_admin, case sensitive. Must be sent, as on /oauth/authorize: absent, empty or unknown is refused with OAUTH_SCOPE_INVALID. With openid, the exchange also returns an id_token.'
       ),
     nonce: zod
       .string()

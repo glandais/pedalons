@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1188 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
+Index des **1189 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -750,6 +750,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-280`](ledger/API/API-280.md) Notes internes d'un lieu, réservées aux organisateurs et aux admins — 2026-12-16
 - [x] [`API-279`](ledger/API/API-279.md) Un bloc de permissions d'équipe qui reflète le scope — 2026-12-15
 - [x] [`API-278`](ledger/API/API-278.md) Contrat : le scope de chaque opération (x-oauth-scope) — 2026-12-17
+- [x] [`API-277`](ledger/API/API-277.md) OAuth : retirer l'accord sans scope des apps 1.0.0 à 1.3.5 — 2026-12-26
 - [x] [`API-274`](ledger/API/API-274.md) Fermer un flux de changements (SSE) à la révocation de sa session — 2026-12-26
 - [x] [`API-273`](ledger/API/API-273.md) Retirer l'ancienne forme des jetons et le réglage pedalons.auth.jwt.oidc-form (v3) — 2026-12-19
 - [x] [`API-272`](ledger/API/API-272.md) OAuth : la durée annoncée du refresh token (« 90 jours après le dernier usage ») n'est pas celle du code — 2026-12-12

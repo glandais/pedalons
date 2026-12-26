@@ -46,6 +46,8 @@ class OAuthFlowTest extends AbstractResourceTest {
   private static final String DEEP_LINK_QUERY = "com.example.app://callback?from=pedalons";
   private static final String VERIFIER = "a-verifier-of-at-least-forty-three-characters-0123456789";
   private static final String OTHER_HOST = "other.example.com";
+  private static final String ALL_SCOPES =
+      "openid profile email read participate content team_admin";
 
   @Inject fr.pedalons.service.oauth.ClientMetadataDocuments documents;
   @Inject OAuthAuthorizationCodeRepository authorizationCodeRepository;
@@ -86,6 +88,7 @@ class OAuthFlowTest extends AbstractResourceTest {
     body.put("codeChallengeMethod", "S256");
     body.put("state", "xyz 1&2");
     body.put("confirmed", true);
+    body.put("scope", ALL_SCOPES);
     return body;
   }
 
@@ -609,9 +612,7 @@ class OAuthFlowTest extends AbstractResourceTest {
 
   private JsonPath connectWith(String scope, String nonce) {
     Map<String, Object> body = approval(REDIRECT);
-    if (scope != null) {
-      body.put("scope", scope);
-    }
+    body.put("scope", scope);
     if (nonce != null) {
       body.put("nonce", nonce);
     }
@@ -672,9 +673,6 @@ class OAuthFlowTest extends AbstractResourceTest {
     }
   }
 
-  private static final String ALL_SCOPES =
-      "openid profile email read participate content team_admin";
-
   @Test
   void exchange_alwaysSaysTheScope_andGivesAnIdTokenOnlyWithOpenid() {
     JsonPath plain = connectWith("profile email", null);
@@ -688,13 +686,12 @@ class OAuthFlowTest extends AbstractResourceTest {
   }
 
   @Test
-  void exchange_aBodyOfTheAppsBefore14_getsEveryScopeAndAnIdTokenWithoutNonce() {
-    // The body of the apps 1.0.0 to 1.3.5: no scope, no nonce (docs/LEDGER_*.md API-270).
-    JsonPath old = connectWith(null, null);
+  void exchange_withOpenidAndNoNonce_returnsAnIdTokenWithoutNonce() {
+    JsonPath tokens = connectWith(ALL_SCOPES, null);
 
-    assertEquals(ALL_SCOPES, old.getString("scope"));
-    assertTrue(old.get("id_token") != null);
-    assertTrue(part(old.getString("id_token"), 1).get("nonce") == null);
+    assertEquals(ALL_SCOPES, tokens.getString("scope"));
+    assertTrue(tokens.get("id_token") != null);
+    assertTrue(part(tokens.getString("id_token"), 1).get("nonce") == null);
   }
 
   @Test
@@ -804,9 +801,8 @@ class OAuthFlowTest extends AbstractResourceTest {
   @Test
   void approve_writesTheClosedScopeOnTheCode_andRemembersTheConsent() {
     approve(USER1, REDIRECT);
-    // The body has no scope: the legacy path remembers nothing.
     assertEquals(
-        0L,
+        1L,
         QuarkusTransaction.requiringNew()
             .call(() ->
                 ((Number)

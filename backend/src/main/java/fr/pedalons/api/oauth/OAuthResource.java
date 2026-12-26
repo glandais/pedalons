@@ -191,8 +191,8 @@ public class OAuthResource {
               + " mints a single-use authorization code and returns the redirect_uri to send the"
               + " browser to. Not for applications — they send the browser to /oauth/authorize."
               + " Remembers what the member accepted from the application; with remembered=true,"
-              + " approves from that consent without a screen. A body without scope comes from an"
-              + " app 1.0.0 to 1.3.5 and is granted every scope, without remembering it.")
+              + " approves from that consent without a screen. A body without scope is"
+              + " refused (OAUTH_SCOPE_INVALID).")
   @APIResponses({
     @APIResponse(
         responseCode = "403",
@@ -214,7 +214,7 @@ public class OAuthResource {
         description =
             "Invalid request: an unknown client_id, a redirect_uri that is not one of the"
                 + " application's registered ones, a challenge that is not S256, no explicit"
-                + " confirmation, OAUTH_SCOPE_INVALID (a scope that is present and empty or"
+                + " confirmation, OAUTH_SCOPE_INVALID (a scope that is absent, empty or"
                 + " unknown), OAUTH_TARGET_INVALID (a resource the server does not know),"
                 + " OAUTH_CLIENT_METADATA_INVALID (the document of a client_id URL), or"
                 + " OAUTH_CONSENT_REQUIRED (remembered without a consent that covers"

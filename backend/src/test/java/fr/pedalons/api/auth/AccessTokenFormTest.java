@@ -276,6 +276,8 @@ class AccessTokenFormTest extends AbstractResourceTest {
                     "S256",
                     "state",
                     "s",
+                    "scope",
+                    "openid profile email read participate content team_admin",
                     "confirmed",
                     true))
             .when()

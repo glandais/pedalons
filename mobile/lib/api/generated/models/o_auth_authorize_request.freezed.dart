@@ -22,7 +22,7 @@ mixin _$OAuthAuthorizeRequest {
  String get codeChallenge;/// PKCE method (code_challenge_method): S256 only
  String get codeChallengeMethod;/// Must be true: the user confirmed, on this screen or, with remembered, on an earlier one that named the application, where the code goes and its scopes
  bool get confirmed;/// Opaque value given back to the application with the code (state)
- String? get state;/// Space-separated scopes (scope): openid, profile, email, read, participate, content, team_admin, case sensitive. Required since 21.0.0 on /oauth/authorize; a body without it comes from an app 1.0.0 to 1.3.5 and is granted every scope, without remembering it. Present and unknown or empty: OAUTH_SCOPE_INVALID. With openid, the exchange also returns an id_token.
+ String? get state;/// Space-separated scopes (scope): openid, profile, email, read, participate, content, team_admin, case sensitive. Must be sent, as on /oauth/authorize: absent, empty or unknown is refused with OAUTH_SCOPE_INVALID. With openid, the exchange also returns an id_token.
  String? get scope;/// Value copied into the id_token (nonce); only with the openid scope
  String? get nonce;/// True to approve without the consent screen (the decision ISSUE of GET /api/oauth/authorize): the server checks the member's remembered consent covers the scopes and that the return address is a plain https one, else OAUTH_CONSENT_REQUIRED. Absent or false: the member pressed « Autoriser », and the consent is remembered.
  bool? get remembered;/// The resource (RFC 8707) the access token is for, as sent to /oauth/authorize; one value at most, among the resources the server knows, else OAUTH_TARGET_INVALID
@@ -249,7 +249,7 @@ class _OAuthAuthorizeRequest implements OAuthAuthorizeRequest {
 @override final  bool confirmed;
 /// Opaque value given back to the application with the code (state)
 @override final  String? state;
-/// Space-separated scopes (scope): openid, profile, email, read, participate, content, team_admin, case sensitive. Required since 21.0.0 on /oauth/authorize; a body without it comes from an app 1.0.0 to 1.3.5 and is granted every scope, without remembering it. Present and unknown or empty: OAUTH_SCOPE_INVALID. With openid, the exchange also returns an id_token.
+/// Space-separated scopes (scope): openid, profile, email, read, participate, content, team_admin, case sensitive. Must be sent, as on /oauth/authorize: absent, empty or unknown is refused with OAUTH_SCOPE_INVALID. With openid, the exchange also returns an id_token.
 @override final  String? scope;
 /// Value copied into the id_token (nonce); only with the openid scope
 @override final  String? nonce;

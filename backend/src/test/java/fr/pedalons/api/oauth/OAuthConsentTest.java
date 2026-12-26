@@ -411,19 +411,23 @@ class OAuthConsentTest extends AbstractResourceTest {
   }
 
   @Test
-  void remembered_withoutAScope_isRefused_andNeverGetsEveryScope() {
+  void remembered_withoutAScope_isRefused_evenWithAConsentForEveryScope() {
     approve(REDIRECT, ALL_SCOPES).statusCode(200);
 
-    issue(REDIRECT, null).statusCode(400).body("code", equalTo("OAUTH_CONSENT_REQUIRED"));
+    issue(REDIRECT, null).statusCode(400).body("code", equalTo("OAUTH_SCOPE_INVALID"));
+
+    // Only the code of the approval above.
+    assertEquals(List.of(ALL_SCOPES), codeScopes());
   }
 
-  // --- The apps before 1.4 ---
+  // --- A body whose scope is missing or invalid ---
 
+  /** The apps 1.0.0 to 1.3.5 (138) sent none and got every scope (docs/LEDGER_*.md API-277). */
   @Test
-  void aBodyWithoutScope_getsEveryScope_andRemembersNothing() {
-    approve(REDIRECT, null).statusCode(200).body("redirectUri", containsString("code="));
+  void aBodyWithoutScope_isRefused_andNeitherACodeNorAConsentIsWritten() {
+    approve(REDIRECT, null).statusCode(400).body("code", equalTo("OAUTH_SCOPE_INVALID"));
 
-    assertEquals(List.of(ALL_SCOPES), codeScopes());
+    assertEquals(List.of(), codeScopes());
     assertEquals(0L, consentCount());
   }
 
