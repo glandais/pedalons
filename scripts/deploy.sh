@@ -117,7 +117,7 @@ if $MONITORING; then
 fi
 
 if $SHARED; then
-  # ORD_GRAPH_NAME and VERSATILES_FILE, beside the keys of the monitoring stack (--monitoring).
+  # ORD_GRAPH_NAME, VERSATILES_FILE and VERSATILES_CONTOURS_FILE, beside the keys of the monitoring stack (--monitoring).
   if [[ -f .env ]]; then
     set -a
     . ./.env
@@ -130,6 +130,16 @@ if $SHARED; then
   # surface (docs/OPERATIONS.md, « The street tiles »; docs/LEDGER_*.md OPS-58).
   [[ -n "${VERSATILES_FILE:-}" && -r "./data/versatiles/$VERSATILES_FILE" ]] \
     || die "VERSATILES_FILE must name in .env a file of $REPO_ROOT/data/versatiles (see docs/OPERATIONS.md, The street tiles)"
+  # The contour lines of the mobile app, a second file of the same service (docs/LEDGER_*.md MOB-252).
+  # Optional, but a name that leads to no file would take the street tiles down too.
+  if [[ -n "${VERSATILES_CONTOURS_FILE:-}" ]]; then
+    [[ -r "./data/versatiles/$VERSATILES_CONTOURS_FILE" ]] \
+      || die "VERSATILES_CONTOURS_FILE must name in .env a file of $REPO_ROOT/data/versatiles (see docs/OPERATIONS.md, The contour tiles)"
+    export VERSATILES_CONTOURS_SOURCE="/data/$VERSATILES_CONTOURS_FILE[contours]"
+  else
+    unset VERSATILES_CONTOURS_SOURCE
+    log "VERSATILES_CONTOURS_FILE is not set: no contour tiles are served"
+  fi
   log "deploying stack pedalons-shared"
   # --prune, like the other stacks: a service removed from the file leaves the stack (osm-surface,
   # docs/LEDGER_*.md OPS-58), instead of running on unnoticed.

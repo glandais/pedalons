@@ -167,18 +167,29 @@ services:
   # street here", so routes abroad would silently lose their surface.
   # VERSATILES_FILE in ~/shared/.env names the file under ./data/versatiles/; `deploy.sh --shared`
   # refuses to deploy without it. Getting and updating it: docs/OPERATIONS.md "The street tiles".
+  #
+  # It also serves the contour lines of the mobile app (docs/LEDGER_*.md MOB-252), from a second file
+  # beside the planet, VERSATILES_CONTOURS_FILE. Optional: `versatiles` exits at start on a file it
+  # cannot open, and on an empty argument, which would take the street tiles down with it. Hence
+  # VERSATILES_CONTOURS_SOURCE, which `deploy.sh --shared` sets only once it has seen the file
+  # (`docker stack` does not know `${VAR:+…}`), and a command written as one string, where an unset
+  # variable leaves no argument at all: do not turn it back into a list.
+  # The published port is for Caddy, which forwards /tiles/contours/ alone (docs/OPERATIONS.md « The
+  # contour tiles »). Swarm opens it on every interface: scripts/pedalons-firewall.sh, TILES_PORTS,
+  # keeps it off the Internet and must be installed first.
   versatiles:
     image: versatiles/versatiles:v5.18.1-alpine
     user: "65532:65532"
     read_only: true
     networks:
       - shared
-    # [osm] gives the path, /tiles/osm/, whatever the file's date.
-    command:
-      - serve
-      - --disable-api=true
-      - --minimal-recompression=true
-      - "/data/${VERSATILES_FILE:-absent.versatiles}[osm]"
+    ports:
+      - "${VERSATILES_PORT:-8092}:8080"
+    # [osm] gives the path, /tiles/osm/, whatever the file's date; [contours] likewise.
+    command: >-
+      serve --disable-api=true --minimal-recompression=true
+      /data/${VERSATILES_FILE:-absent.versatiles}[osm]
+      ${VERSATILES_CONTOURS_SOURCE:-}
     tmpfs:
       - /tmp
     volumes:
