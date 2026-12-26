@@ -17,6 +17,7 @@ import '../../../../core/utils/api_error_handler.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../keys.dart';
 import '../../../auth/providers/auth_provider.dart';
+import '../../../messaging/providers/outbox_provider.dart';
 import '../../data/profile_repository.dart';
 import 'confirm_sheet.dart';
 
@@ -333,9 +334,11 @@ class _DeleteAccountSectionState extends ConsumerState<DeleteAccountSection> {
     try {
       final String? userId = ref.read(authProvider).user?.id;
       await ref.read(profileRepositoryProvider).deleteAccount();
-      // Les coches jamais envoyées partent avec le compte (ledger `API-348`).
+      // Les coches et les messages jamais envoyés partent avec le compte
+      // (ledger `API-348`, `MSG-2`).
       if (userId != null) {
         await ref.read(rollCallQueueProvider).clear(userId);
+        await ref.read(outboxProvider.notifier).clear(userId);
       }
       await ref.read(authProvider.notifier).logout();
       if (mounted) context.go(Paths.login());

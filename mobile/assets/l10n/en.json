@@ -3050,7 +3050,9 @@
       "RIDE_MESSAGE_RATE_LIMITED": "Too many messages sent for now. Try again later.",
       "ROLL_CALL_CLOSED": "The roll call is closed for this group.",
       "RIDE_STORY_CLOSED": "This ride can't be told: it has not left, it is cancelled, or the team turned this off.",
-      "RIDE_STORY_CONFLICT": "Someone else saved a text in the meantime. What you typed is kept here."
+      "RIDE_STORY_CONFLICT": "Someone else saved a text in the meantime. What you typed is kept here.",
+      "MESSAGE_RATE_LIMITED": "That's a lot of messages in a short time. Try again in a minute.",
+      "MESSAGING_NOT_CONFIGURED": "Messaging is not configured on this server yet."
     },
     "outdated": {
       "title": "Update required",
@@ -3411,6 +3413,9 @@
       "hidden": "Hidden from members",
       "lastReported": "Last reported: {date}",
       "commentOn": "Comment on “{name}”",
+      "messageIn": "Message in the discussion of “{name}”",
+      "reportedMessage": "reported message",
+      "messageUnseen": "Message deleted or hidden at the time of the report",
       "contentGone": "The content no longer exists.",
       "author": "Author: {name}",
       "member": "Reported member: {name}",
@@ -3727,5 +3732,124 @@
     },
     "editSettings": "Change settings",
     "mapLabel": "Adjustment map"
+  },
+  "messages": {
+    "actions": {
+      "ariaLabel": "Actions on {name}'s message",
+      "ariaLabelOwn": "Actions on your message",
+      "edit": "Edit",
+      "reply": "Reply"
+    },
+    "closed": {
+      "byOrganizers": "The organizers closed this discussion. It can still be read.",
+      "over": "The ride was more than 30 days ago: the discussion can still be read, but takes no new messages."
+    },
+    "confirmDelete": {
+      "message": "Its text will be erased for everyone. The conversation will still say “Message deleted”.",
+      "title": "Delete this message?"
+    },
+    "edit": {
+      "label": "Edit the message",
+      "save": "Save",
+      "cancel": "Cancel the edit",
+      "title": "Editing your message"
+    },
+    "edited": "(edited)",
+    "empty": {
+      "description": "Discussions about your teams' rides will show up here.",
+      "group": "No messages in {group} yet. Start the discussion.",
+      "ride": "No messages yet. A question about the ride? Write to the team.",
+      "thread": "No messages yet.",
+      "title": "No conversations"
+    },
+    "form": {
+      "submit": "Send",
+      "toGroup": "Write in {group}",
+      "tooLong": "{max} characters at most.",
+      "toRide": "Write to the whole team"
+    },
+    "header": {
+      "otherUnread": "Messages, new messages in your teams",
+      "unread": {
+        "one": "Messages, {} unread",
+        "other": "Messages, {} unread"
+      }
+    },
+    "level": {
+      "ALL": "About every message",
+      "MENTIONS": "About replies to my messages",
+      "NONE": "Never"
+    },
+    "list": {
+      "mine": "My rides",
+      "seeRide": "See the ride"
+    },
+    "loadOlder": "Earlier messages",
+    "mask": {
+      "BLOCKED": "Message from someone you blocked",
+      "DELETED": "Message deleted",
+      "HIDDEN": "Message hidden",
+      "REPORTED": "Message you reported"
+    },
+    "menu": {
+      "ariaLabel": "Conversation options",
+      "close": "Close the discussion",
+      "notifications": "Notify me",
+      "reopen": "Reopen the discussion"
+    },
+    "noAccess": "This conversation is no longer available.",
+    "notFound": {
+      "title": "Conversation unavailable"
+    },
+    "pending": {
+      "discard": "Discard",
+      "failed": "The message was not sent.",
+      "retry": "Retry",
+      "sending": "Sending…",
+      "waiting": "Offline: the message will be sent once you are back online.",
+      "expired": "This message has been waiting for more than 24 hours. Is it still useful?"
+    },
+    "readers": {
+      "group": "{group} and the organizers can read this",
+      "groupCount": {
+        "one": "{group} and the organizers can read this ({} person)",
+        "other": "{group} and the organizers can read this ({} people)"
+      },
+      "team": "Everyone in the team can read this",
+      "teamCount": {
+        "one": "Everyone in the team can read this ({} person)",
+        "other": "Everyone in the team can read this ({} people)"
+      }
+    },
+    "reply": {
+      "cancel": "Cancel the reply",
+      "older": "In reply to an earlier message",
+      "to": "Replying to {name}"
+    },
+    "ride": {
+      "deletedGroup": "Deleted group",
+      "groupNotOpened": "This group's discussion is not open yet. Its leader or the organizers can open it.",
+      "groupTitle": "Discussion: {group}",
+      "nothing": "No messages.",
+      "reserved": {
+        "description": "Only the people in the group and the organizers read this discussion.",
+        "join": "Join the group to read its discussion and write in it.",
+        "title": "Reserved for {group}"
+      },
+      "title": "Ride discussion",
+      "wholeTeam": "Whole team",
+      "open": "Open the discussion",
+      "start": "Write the first message"
+    },
+    "title": "Messages",
+    "today": "Today",
+    "unreadCount": {
+      "one": "{} unread message",
+      "other": "{} unread messages"
+    },
+    "unreadFromHere": "New messages",
+    "settings": {
+      "title": "Discussion settings"
+    }
   }
 }

@@ -123,6 +123,9 @@ class Paths {
   }
 
   static String notifications() => '/notifications';
+  static String messages() => '/messages';
+  static String conversation(String conversationId) =>
+      '/messages/$conversationId';
   static String profilePreferences() {
     switch (getCurrentLocale()) {
       case 'fr':
@@ -741,6 +744,14 @@ class PathVariants {
   static Map<String, String> notifications() => {
     'en': '/notifications',
     'fr': '/notifications',
+  };
+  static Map<String, String> messages() => {
+    'en': '/messages',
+    'fr': '/messages',
+  };
+  static Map<String, String> conversation(String conversationId) => {
+    'en': '/messages/$conversationId',
+    'fr': '/messages/$conversationId',
   };
   static Map<String, String> profilePreferences() => {
     'en': '/profile/preferences',

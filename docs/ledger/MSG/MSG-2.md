@@ -4,14 +4,31 @@ title: "Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une
 status: open
 size: "L"
 group: "Messagerie interne (plan du 26 décembre 2026)"
-kind: code
+kind: recette
 priority: P2
-e2e: web:green mobile:todo
-recette: browser:todo phone-web:todo
+e2e: web:green mobile:written
+recette: browser:todo phone-web:todo android:todo ios:todo prod:todo
 verified: 2026-12-26
 ---
 
 ## Livré
+
+**App** (2026-12-26), seconde pull request, sans changement de contrat d'API :
+
+- **Fiche d'une sortie** : une carte « Discussion » à la place des commentaires, et celle du groupe montré au-dessus ; chacune s'ouvre plein écran. Page « Messages » depuis l'icône à côté de la cloche, absente tant qu'aucune équipe n'a la messagerie.
+- **Conversation** : `/messages/{id}` (lien partagé et push compris, `contracts/routes.yaml`), réponse citée, correction, suppression, signalement, blocage, réglage des notifications, ouverture et fermeture par l'organisation.
+- **Direct** : les événements `message` du flux déjà ouvert, regroupés ; relecture à chaque connexion et au retour au premier plan ; toutes les 30 secondes sans flux.
+- **Hors réseau** : un message part à l'écran tout de suite, repart seul au retour du réseau, même après un redémarrage de l'app, sous le même identifiant.
+- **Push** : le toucher ouvre la conversation ; app ouverte, pas de bannière si cette conversation est à l'écran.
+- **Modération** : un message signalé s'affiche dans la file de l'équipe avec ceux d'avant.
+
+**À ne pas défaire dans l'app**
+
+- **Les envois en attente sont dans le stockage chiffré du téléphone**, par compte, et effacés avec lui ; aucun texte dans un journal ni un rapport de crash.
+- **Tant que les équipes du membre ne sont pas chargées, la fiche ne montre ni commentaires ni discussion**, pour ne pas laisser écrire au mauvais endroit.
+- **La place de lecture est gardée quand un message arrive** (`_KeepPlacePhysics`) : la vue ne saute pas à la fin.
+
+**Tests** : `test/features/messaging/`, et des cas dans `change_stream_provider_test`, `push_test`, `deep_link_hierarchy_test`, `ride_detail_page_test`, `team_reports_page_test`. Patrol : `messaging_test`, écrit, jamais lancé.
 
 `MSG-2` **Messagerie, lot 1, serveur et site** (2026-12-26) — lot 1 du [plan du 2026-12-26](../../plans/2026-12-26-messagerie.md), §6, §7, §9, §11 et §12, sur `MSG-1`. API 23.8.0, migration `V158`. Éteint partout : un admin de la plateforme l'active équipe par équipe.
 
@@ -36,7 +53,7 @@ verified: 2026-12-26
 
 ## Reste à faire
 
-- **App** : les mêmes écrans et l'envoi hors réseau, dans une seconde pull request ; `contracts/routes.yaml` porte `messages` et `conversation` à `mobile: false` d'ici là, et un push ouvre la sortie, où l'app lit la discussion comme des commentaires.
-- **Pilote** : `MESSAGES_ENCRYPTION_KEY` dans le `.env` de chaque environnement, puis l'équipe de recette, puis N-Peloton quand le propriétaire le décide. Rien n'est activé avant l'app.
+- **Recette de l'app** sur un téléphone Android et un iPhone, et premier passage de `messaging_test`.
+- **Pilote** : publier d'abord une version de l'app avec ces écrans (une app plus ancienne reçoit les liens `/messages` sans savoir les ouvrir) ; puis `MESSAGES_ENCRYPTION_KEY` dans le `.env` de chaque environnement, puis l'équipe de recette, puis N-Peloton quand le propriétaire le décide.
 - **Aide** : l'article sur les discussions, et les mentions dans [signaler ou bloquer](../../../frontend/src/pages/help/content/report-block.fr.md) et [le webhook](../../../frontend/src/pages/help/content/webhook.fr.md) (celui des commentaires s'arrête pour une équipe activée), avant d'ouvrir au-delà du pilote, avec `LEGAL-36` : d'ici là, presque personne n'a la messagerie.
 - **Fin du pilote** : effacer les commentaires d'origine, gardés en clair pour le retour en arrière.

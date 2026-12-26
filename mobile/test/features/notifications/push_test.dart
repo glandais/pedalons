@@ -8,6 +8,8 @@ import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/config/router.dart';
 import 'package:pedalons/core/pagination/pagination.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
+import 'package:pedalons/api/pedalons_api_client.dart';
+import 'package:pedalons/features/messaging/providers/thread_provider.dart';
 import 'package:pedalons/features/notifications/data/notifications_repository.dart';
 import 'package:pedalons/features/notifications/data/push_device_repository.dart';
 import 'package:pedalons/features/notifications/domain/push_message.dart';
@@ -19,6 +21,7 @@ import 'package:pedalons/features/teams/providers/team_providers.dart';
 import 'package:pedalons/features/teams/providers/team_join_requests_provider.dart';
 
 import '../../support/localization.dart';
+import '../messaging/messaging_fixtures.dart';
 
 /// Le canal push côté appareil : le jeton, et ce qu'un message déclenche.
 ///
@@ -206,6 +209,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         pushGatewayProvider.overrideWithValue(gateway),
+        messagingClientProvider.overrideWithValue(FakeMessaging()),
         pushDeviceRepositoryProvider.overrideWithValue(devices),
         notificationsRepositoryProvider.overrideWithValue(notifications),
         myInvitationsProvider.overrideWith((Ref ref) async {
@@ -377,6 +381,46 @@ void main() {
       container.read(pendingPushRouteProvider),
       '/equipes/gaby/sorties/dimanche',
     );
+  });
+
+  test('taper un message ouvre sa conversation, pas la sortie', () async {
+    gateway.initial = PushAuthorization.granted;
+    final PushController controller = start();
+    await controller.onAuthChanged(true);
+
+    gateway.tapped.add(
+      const PushMessage(
+        data: <String, String>{
+          'conversationId': '0rj5xk2',
+          'path': '/equipes/gaby/sorties/dimanche',
+        },
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(notifications.markedRead, isEmpty);
+    expect(container.read(pendingPushRouteProvider), '/messages/0rj5xk2');
+  });
+
+  test('un message reçu app ouverte : une bannière, sauf si sa conversation '
+      'est sous les yeux', () async {
+    gateway.initial = PushAuthorization.granted;
+    final PushController controller = start();
+    await controller.onAuthChanged(true);
+    const PushMessage push = PushMessage(
+      title: 'Groupe B',
+      body: '1 nouveau message',
+      data: <String, String>{'conversationId': 'c1'},
+    );
+
+    gateway.foreground.add(push);
+    await Future<void>.delayed(Duration.zero);
+    expect(gateway.shown, hasLength(1));
+
+    container.listen(threadProvider('c1'), (_, _) {});
+    gateway.foreground.add(push);
+    await Future<void>.delayed(Duration.zero);
+    expect(gateway.shown, hasLength(1));
   });
 
   test(

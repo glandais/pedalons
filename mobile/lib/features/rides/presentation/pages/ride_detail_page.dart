@@ -34,6 +34,7 @@ import '../../../../screenshots/screenshot_mode.dart';
 import '../../../comments/data/comment_repository.dart';
 import '../../../comments/presentation/widgets/comment_thread.dart';
 import '../../../feedback/presentation/report_problem_button.dart';
+import '../../../messaging/presentation/widgets/ride_discussion_section.dart';
 import '../../../moderation/presentation/moderation_menu.dart';
 import '../../../participants/providers/participant_list_provider.dart';
 import '../../../participants/presentation/widgets/participants_sheet.dart';
@@ -46,6 +47,7 @@ import '../../../routes/domain/track_surfaces.dart';
 import '../../../routes/presentation/widgets/climb_detail_sheet.dart';
 import '../../../tags/presentation/content_tags.dart';
 import '../../../teams/domain/publication_timing.dart';
+import '../../../teams/providers/team_providers.dart';
 import '../../domain/group_start.dart';
 import '../../domain/group_title.dart';
 import '../../domain/ride_climb_columns.dart';
@@ -1042,19 +1044,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
             ),
           ),
         ),
-      // `commentCount` absent signifie « vous n'avez pas le droit de lire les
-      // commentaires » — un non-membre n'est même pas informé qu'il y en a
-      // zéro. On ne monte donc pas le fil.
-      if (ride.commentCount != null)
-        SliverPadding(
-          padding: block(top: PdlSpacing.detailSectionGap),
-          sliver: SliverToBoxAdapter(
-            child: KeyedSubtree(
-              key: keys.ride.commentsSection,
-              child: _comments(countAtEnd: true),
-            ),
-          ),
-        ),
+      ?_discussion(),
       const SliverToBoxAdapter(child: SizedBox(height: PdlSpacing.section)),
     ];
   }
@@ -1310,16 +1300,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
             ),
           ),
         ),
-      if (ride.commentCount != null)
-        SliverPadding(
-          padding: block(top: PdlSpacing.detailSectionGap),
-          sliver: SliverToBoxAdapter(
-            child: KeyedSubtree(
-              key: keys.ride.commentsSection,
-              child: _comments(countAtEnd: true),
-            ),
-          ),
-        ),
+      ?_discussion(),
       const SliverToBoxAdapter(child: SizedBox(height: PdlSpacing.section)),
     ];
   }
@@ -1509,16 +1490,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
             ),
           ),
         ),
-      if (ride.commentCount != null)
-        SliverPadding(
-          padding: block(top: PdlSpacing.detailSectionGap),
-          sliver: SliverToBoxAdapter(
-            child: KeyedSubtree(
-              key: keys.ride.commentsSection,
-              child: _comments(countAtEnd: true),
-            ),
-          ),
-        ),
+      ?_discussion(group: group),
       const SliverToBoxAdapter(child: SizedBox(height: PdlSpacing.section)),
     ];
   }
@@ -1721,15 +1693,66 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
   }
 
   // ── Commentaires ────────────────────────────────────────────────────────
-  Widget _comments({required bool countAtEnd}) {
-    return CommentThread(
-      target: CommentTarget(
-        entity: CommentEntity.ride,
-        teamSlug: ride.team.slug,
-        slug: ride.slug,
+  /// La discussion de la sortie là où l'équipe a la messagerie, sinon ses
+  /// commentaires (ledger `MSG-2`) — et ni l'une ni les autres tant qu'on ne
+  /// le sait pas : un fil de commentaires qui se change en discussion sous les
+  /// yeux ferait perdre ce qu'on y écrit.
+  Widget? _discussion({RideGroupDto? group}) {
+    // `commentCount` absent signifie « vous n'avez pas le droit de lire les
+    // commentaires » — un non-membre n'est même pas informé qu'il y en a
+    // zéro. On ne monte donc pas le fil.
+    if (ride.commentCount == null) return null;
+    final AsyncValue<List<TeamDetailDto>> teams = ref.watch(myTeamsProvider);
+    if (!teams.hasValue && !teams.hasError) return null;
+    final bool messaging =
+        teams.value?.any(
+          (TeamDetailDto t) => t.slug == ride.team.slug && t.messagingEnabled,
+        ) ??
+        false;
+    if (messaging) {
+      return SliverToBoxAdapter(
+        child: RideDiscussionSection(
+          rideKey: rideKey,
+          group: group,
+          joinAction:
+              group != null &&
+                  RideRegistrationControl.shows(
+                    ref,
+                    ride,
+                    group,
+                    now: widget.now,
+                  )
+              ? RideRegistrationControl(
+                  rideKey: rideKey,
+                  ride: ride,
+                  group: group,
+                  now: widget.now,
+                )
+              : null,
+        ),
+      );
+    }
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(
+        PdlSpacing.section,
+        PdlSpacing.detailSectionGap,
+        PdlSpacing.section,
+        0,
       ),
-      canComment: ride.permissions.canComment ?? false,
-      countAtEnd: countAtEnd,
+      sliver: SliverToBoxAdapter(
+        child: KeyedSubtree(
+          key: keys.ride.commentsSection,
+          child: CommentThread(
+            target: CommentTarget(
+              entity: CommentEntity.ride,
+              teamSlug: ride.team.slug,
+              slug: ride.slug,
+            ),
+            canComment: ride.permissions.canComment ?? false,
+            countAtEnd: true,
+          ),
+        ),
+      ),
     );
   }
 

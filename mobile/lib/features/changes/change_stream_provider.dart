@@ -9,6 +9,7 @@ import '../../api/pedalons_api_client.dart';
 import '../auth/providers/auth_provider.dart';
 import '../feed/providers/publication_feed_provider.dart';
 import '../gpxtools/providers/gpx_preview_provider.dart';
+import '../messaging/providers/messaging_signals.dart';
 import '../routes/providers/route_list_provider.dart';
 import 'change_signals.dart';
 import 'change_invalidation.dart';
@@ -112,11 +113,15 @@ final changeStreamProvider = Provider<ChangeStreamService>((Ref ref) {
   // Les anciennes adresses vues pendant la session (ledger `MOB-289`).
   final FormerSlugs formerSlugs = FormerSlugs();
 
+  bool disposed = false;
   final ChangeStreamService service = ChangeStreamService(
     opener: ref.watch(changeStreamOpenerProvider),
     batchWindow: ref.watch(changeBatchWindowProvider),
     now: ref.watch(changeStreamClockProvider),
     onConnected: (bool reconnect) {
+      // Même à la première connexion : un message a pu partir entre la lecture
+      // d'une conversation et l'ouverture du canal, et rien ne le redira.
+      signalMessages(ref);
       if (reconnect) {
         invalidateAllComputed(invalidate, reloadGeometries: reloadGeometries);
       }
@@ -127,8 +132,14 @@ final changeStreamProvider = Provider<ChangeStreamService>((Ref ref) {
       reloadGeometries: reloadGeometries,
       formerSlugs: formerSlugs,
     ),
-    onResync: () =>
-        invalidateAllComputed(invalidate, reloadGeometries: reloadGeometries),
+    onResync: () {
+      signalMessages(ref);
+      invalidateAllComputed(invalidate, reloadGeometries: reloadGeometries);
+    },
+    onMessages: (events) => signalMessages(ref, events),
+    onLiveChanged: (bool live) {
+      if (!disposed) ref.read(changeStreamLiveProvider.notifier).state = live;
+    },
   );
 
   bool signedIn = ref.read(authProvider).isAuthenticated;
@@ -179,6 +190,7 @@ final changeStreamProvider = Provider<ChangeStreamService>((Ref ref) {
   );
 
   ref.onDispose(() {
+    disposed = true;
     lifecycle.dispose();
     service.stop();
   });

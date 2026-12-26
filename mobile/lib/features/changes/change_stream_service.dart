@@ -52,6 +52,8 @@ class ChangeStreamService {
     required this.onConnected,
     required this.onChange,
     required this.onResync,
+    this.onMessages,
+    this.onLiveChanged,
     this.batchWindow = const Duration(milliseconds: 400),
     this.shortGap = kChangeStreamShortGap,
     Future<void> Function(Duration)? wait,
@@ -95,6 +97,15 @@ class ChangeStreamService {
   /// `resync` du serveur, ou un événement illisible : tout relire.
   final void Function() onResync;
 
+  /// Les conversations qui ont bougé pendant une [batchWindow] (événements
+  /// `message`, ledger `MSG-2`) : jamais un texte, seulement lesquelles et
+  /// jusqu'où. Un événement illisible donne une liste vide : à relire toutes.
+  final void Function(List<MessageEventDto> events)? onMessages;
+
+  /// La connexion vient de s'ouvrir, ou de se fermer : sans elle, une
+  /// conversation affichée se relit à intervalle.
+  final void Function(bool live)? onLiveChanged;
+
   final Future<void> Function(Duration) _wait;
   final Random _random;
   final DateTime Function() _now;
@@ -107,7 +118,15 @@ class ChangeStreamService {
   DateTime? _cleanEndAt;
 
   /// Une connexion est ouverte.
-  bool _connected = false;
+  bool _connectedValue = false;
+  bool get _connected => _connectedValue;
+  set _connected(bool value) {
+    if (value == _connectedValue) return;
+    _connectedValue = value;
+    onLiveChanged?.call(value);
+  }
+
+  final List<MessageEventDto> _pendingMessages = <MessageEventDto>[];
   final Map<String, ChangeEventDto> _pending = <String, ChangeEventDto>{};
   Timer? _flushTimer;
 
@@ -134,6 +153,7 @@ class ChangeStreamService {
     _flushTimer?.cancel();
     _flushTimer = null;
     _pending.clear();
+    _pendingMessages.clear();
   }
 
   Future<void> _loop(_Run run) async {
@@ -147,9 +167,9 @@ class ChangeStreamService {
         final DateTime? cleanEnd = _cleanEndAt;
         final bool lostNothing =
             cleanEnd != null && _now().difference(cleanEnd) <= shortGap;
+        _connected = true;
         onConnected(_hadConnection && !lostNothing);
         _hadConnection = true;
-        _connected = true;
         _cleanEndAt = null;
         try {
           await _consume(run, events);
@@ -204,6 +224,22 @@ class ChangeStreamService {
           return;
         }
         _enqueue(dto);
+      case 'message':
+        try {
+          _pendingMessages.add(
+            MessageEventDto.fromJson(
+              jsonDecode(event.data) as Map<String, Object?>,
+            ),
+          );
+        } catch (_) {
+          onMessages?.call(const <MessageEventDto>[]);
+          return;
+        }
+        if (batchWindow == Duration.zero) {
+          _flush();
+        } else {
+          _flushTimer ??= Timer(batchWindow, _flush);
+        }
       case 'resync':
         _discardPending();
         onResync();
@@ -231,12 +267,19 @@ class ChangeStreamService {
     for (final ChangeEventDto dto in batch) {
       onChange(dto);
     }
+    if (_pendingMessages.isEmpty) return;
+    final List<MessageEventDto> messages = List<MessageEventDto>.of(
+      _pendingMessages,
+    );
+    _pendingMessages.clear();
+    onMessages?.call(messages);
   }
 
   void _discardPending() {
     _flushTimer?.cancel();
     _flushTimer = null;
     _pending.clear();
+    _pendingMessages.clear();
   }
 }
 

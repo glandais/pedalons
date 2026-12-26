@@ -517,6 +517,45 @@ void main() {
   });
 
   group('carte', () {
+    testWidgets('un message : cité après ceux d\'avant, un texte non vu dit '
+        'non vu (MSG-2)', (WidgetTester tester) async {
+      await open(
+        tester,
+        teams: _Teams(role: 'ORGANIZER'),
+        moderation: _Moderation(
+          open: <ModerationItemDto>[
+            _comment.copyWith(
+              targetType: 'MESSAGE',
+              targetId: 'm1',
+              excerpt: 'Propos déplacés',
+              quote: const <ModerationQuoteDto>[
+                ModerationQuoteDto(
+                  authorName: 'Ana',
+                  sentAt: '2026-12-26T10:00:00Z',
+                  reported: false,
+                ),
+                ModerationQuoteDto(
+                  authorName: 'Léa Martin',
+                  sentAt: '2026-12-26T10:01:00Z',
+                  reported: true,
+                  text: 'Propos déplacés',
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+      final Finder quote = find.byKey(k.cardQuote('MESSAGE_m1'));
+      Finder inQuote(Finder f) => find.descendant(of: quote, matching: f);
+      expect(inQuote(find.text('Propos déplacés')), findsOneWidget);
+      expect(find.byKey(k.cardExcerpt('MESSAGE_m1')), findsNothing);
+      expect(
+        inQuote(find.textContaining('message signalé', findRichText: true)),
+        findsOneWidget,
+      );
+      expect(inQuote(find.textContaining('Ana · ')), findsOneWidget);
+    });
+
     testWidgets('une publication : type, nombre, « Masqué aux membres », '
         'date, auteur, extrait, motifs, précisions — et personne qui '
         'signale', (WidgetTester tester) async {

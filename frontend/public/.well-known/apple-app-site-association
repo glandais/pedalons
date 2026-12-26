@@ -46,6 +46,8 @@
           "/profile",
           "/profil",
           "/notifications",
+          "/messages",
+          "/messages/*",
           "/profile/preferences",
           "/profil/preferences",
           "/profile/notifications",

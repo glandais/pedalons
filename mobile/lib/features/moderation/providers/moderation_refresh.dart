@@ -8,6 +8,8 @@ import '../../comments/providers/comment_thread_provider.dart';
 import '../../feed/providers/publication_feed_provider.dart';
 import '../../home/providers/next_ride_provider.dart';
 import '../../home/providers/week_events_provider.dart';
+import '../../messaging/providers/conversation_providers.dart';
+import '../../messaging/providers/thread_provider.dart';
 import '../../posts/providers/post_providers.dart';
 import '../../profile/providers/profile_summary_provider.dart';
 import '../../rides/providers/ride_detail_provider.dart';
@@ -31,10 +33,10 @@ import 'team_reports_provider.dart';
 /// peut être dépilé juste après, et son `ref` avec lui.
 void refreshAfterReport(ProviderContainer container, ReportTargetType type) {
   switch (type) {
-    // L'app lit encore la discussion d'une sortie comme des commentaires (ledger `MSG-2`).
     case ReportTargetType.comment:
-    case ReportTargetType.message:
       container.invalidate(commentThreadProvider);
+    case ReportTargetType.message:
+      _resetMessages(container);
     case ReportTargetType.post:
       _invalidateFeed(container);
     case ReportTargetType.ride:
@@ -122,8 +124,17 @@ void refreshAfterBlockChange(ProviderContainer container) {
   // Le compteur « personnes bloquées » de la vue d'ensemble du profil.
   container.invalidate(profileSummaryProvider);
   container.invalidate(commentThreadProvider);
+  _resetMessages(container);
   container.invalidate(adListProvider);
   _invalidateFeed(container);
+}
+
+/// Ce qu'on a signalé, ou qui l'on bloque, change ce qu'on lit d'une
+/// conversation sans qu'elle ait changé : relue depuis le début, pas « depuis
+/// la dernière fois » (ledger `MSG-2`).
+void _resetMessages(ProviderContainer container) {
+  container.invalidate(threadProvider);
+  invalidateConversations(container.invalidate);
 }
 
 void _invalidateFeed(ProviderContainer container) {

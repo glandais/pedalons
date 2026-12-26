@@ -74,6 +74,9 @@ class TeamReportsKeys {
   ValueKey<String> cardUser(String item) => _TeamReportsKey('cardUser_$item');
   ValueKey<String> cardExcerpt(String item) =>
       _TeamReportsKey('cardExcerpt_$item');
+
+  /// Le message signalé et ceux d'avant (ledger `MSG-2`).
+  ValueKey<String> cardQuote(String item) => _TeamReportsKey('cardQuote_$item');
   ValueKey<String> cardReason(String item, ReportReason reason) =>
       _TeamReportsKey('cardReason_${item}_${reason.toJson()}');
 

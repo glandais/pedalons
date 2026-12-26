@@ -6,7 +6,7 @@ Index des **133 entrées ouvertes** et des 101 entrées écartées. Chaque entr�
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-78 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+79 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (13) et par surface de [recette](#recettes-à-faire) (66) : ce qui reste à faire.
 
@@ -329,7 +329,7 @@ Contexte du domaine : [`ledger/BILL/README.md`](ledger/BILL/README.md).
 - [ ] **P2** [`MSG-5`](ledger/MSG/MSG-5.md) Messagerie, lot 4 : canaux d'équipe, mentions, réactions, message épinglé (L)
 - [ ] **P2** [`MSG-4`](ledger/MSG/MSG-4.md) Messagerie, lot 3 : images, fichiers, GPX avec carte, partage d'un contenu (L)
 - [ ] **P2** [`MSG-3`](ledger/MSG/MSG-3.md) Messagerie, lot 2 : voyages et étapes, annonces, lignes système, réponses rapides (M)
-- [ ] **P2** [`MSG-2`](ledger/MSG/MSG-2.md) Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une équipe pilote (L)
+- [ ] **P2** [`MSG-2`](ledger/MSG/MSG-2.md) Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une équipe pilote (L) · *recette*
 - [ ] **P3** [`MSG-8`](ledger/MSG/MSG-8.md) Messagerie, lot 7 : recherche, sondages, aperçu du texte dans le push (M)
 - [ ] **P3** [`MSG-7`](ledger/MSG/MSG-7.md) Messagerie, lot 6 : canaux généraux et demandes entre équipes (M)
 
@@ -387,6 +387,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content)
 - **P3** [`MCP-13`](ledger/MCP/MCP-13.md) Voir la montée de scope de ChatGPT par mcp/www_authenticate
 - **P3** [`MCP-11`](ledger/MCP/MCP-11.md) Servir une icône sur l'hôte MCP
+- **P2** [`MSG-2`](ledger/MSG/MSG-2.md) Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une équipe pilote
 
 ### Dépend d'un tiers ou d'une opération hors du dépôt (`externe`)
 
@@ -449,13 +450,13 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P2** [`MSG-5`](ledger/MSG/MSG-5.md) Messagerie, lot 4 : canaux d'équipe, mentions, réactions, message épinglé
 - **P2** [`MSG-4`](ledger/MSG/MSG-4.md) Messagerie, lot 3 : images, fichiers, GPX avec carte, partage d'un contenu
 - **P2** [`MSG-3`](ledger/MSG/MSG-3.md) Messagerie, lot 2 : voyages et étapes, annonces, lignes système, réponses rapides
-- **P2** [`MSG-2`](ledger/MSG/MSG-2.md) Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une équipe pilote
 - **P3** [`MSG-8`](ledger/MSG/MSG-8.md) Messagerie, lot 7 : recherche, sondages, aperçu du texte dans le push
 - **P3** [`MSG-7`](ledger/MSG/MSG-7.md) Messagerie, lot 6 : canaux généraux et demandes entre équipes
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : écrits, pas encore verts (`mobile:written`)
 
 - **P2** [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : captures d'aide, Patrol à lancer et constat sur appareil
+- **P2** [`MSG-2`](ledger/MSG/MSG-2.md) Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une équipe pilote
 
 ## Recettes à faire
 
@@ -505,6 +506,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`API-216`](ledger/API/API-216.md) Carte de chaleur des parcours, pondérée par les sorties roulées
 - **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile
 - **P2** [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur
+- **P2** [`MSG-2`](ledger/MSG/MSG-2.md) Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une équipe pilote
 
 ### Application iOS (`ios`)
 
@@ -525,6 +527,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
 - **P3** [`API-275`](ledger/API/API-275.md) OAuth : reconnexion forcée (prompt=login, max_age, auth_time)
 - **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile
+- **P2** [`MSG-2`](ledger/MSG/MSG-2.md) Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une équipe pilote
 
 ### Karoo (`karoo`)
 
@@ -579,6 +582,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`SEC-52`](ledger/SEC/SEC-52.md) La clé de cloisonnement du moteur de parcours circule en clair sur le réseau partagé des piles, et le moteur…
 - **P2** [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content)
 - **P3** [`MCP-11`](ledger/MCP/MCP-11.md) Servir une icône sur l'hôte MCP
+- **P2** [`MSG-2`](ledger/MSG/MSG-2.md) Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une équipe pilote
 
 ## Délibérément dehors
 

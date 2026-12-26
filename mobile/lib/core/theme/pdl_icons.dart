@@ -75,6 +75,11 @@ abstract final class PdlIcons {
   /// au web, `docs/BRANDING.md` §6).
   static const IconData agenda = Icons.event_outlined;
   static const IconData comment = Icons.mode_comment_outlined;
+
+  /// La messagerie : l'icône de l'accueil, l'envoi, la réponse (ledger `MSG-2`).
+  static const IconData messages = Icons.chat_bubble_outline;
+  static const IconData send = Icons.send;
+  static const IconData reply = Icons.reply;
   static const IconData attachment = Icons.attach_file;
   static const IconData gpx = Icons.download_outlined;
   static const IconData download = Icons.download_outlined;

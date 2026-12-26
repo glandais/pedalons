@@ -38,6 +38,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/content_permissions.dart';
 import '../../support/localization.dart';
+import '../messaging/messaging_fixtures.dart';
 import '../routes/route_fixtures.dart';
 import 'ride_fixtures.dart';
 
@@ -197,7 +198,13 @@ class _StubComments implements CommentRepository {
 final DateTime _now = DateTime.utc(2026, 10, 1);
 
 class _StubTeamRepository implements TeamRepository {
-  _StubTeamRepository({required this.member, this.role});
+  _StubTeamRepository({
+    required this.member,
+    this.role,
+    this.messaging = false,
+  });
+
+  final bool messaging;
 
   final bool member;
   final String? role;
@@ -237,7 +244,7 @@ class _StubTeamRepository implements TeamRepository {
             enableGroupLeader: true,
             enableRideStories: true,
             enableRollCall: false,
-            messagingEnabled: false,
+            messagingEnabled: messaging,
             postsAsTeamByDefault: true,
             enableRoutePlanner: false,
             memberCount: 40,
@@ -306,6 +313,7 @@ void main() {
     DateTime? now,
     bool showAll = true,
     WeatherClient? weatherClient,
+    MessagingClient? messaging,
   }) {
     return ProviderScope(
       // Pas de nouvel essai : une erreur se lit tout de suite, comme avec la
@@ -320,8 +328,14 @@ void main() {
             ..permissions ??= permissionsFor(member: member, role: role),
         ),
         teamRepositoryProvider.overrideWithValue(
-          _StubTeamRepository(member: member, role: role),
+          _StubTeamRepository(
+            member: member,
+            role: role,
+            messaging: messaging != null,
+          ),
         ),
+        if (messaging != null)
+          messagingClientProvider.overrideWithValue(messaging),
         participantRepositoryProvider.overrideWithValue(_StubParticipants()),
         // Les tracés d'une sortie qui a un parcours : aucun appel réseau.
         routeRepositoryProvider.overrideWithValue(_StubRoutes(routes)),
@@ -360,6 +374,7 @@ void main() {
     DateTime? now,
     double? height,
     WeatherClient? weatherClient,
+    MessagingClient? messaging,
   }) async {
     // Une page assez haute pour que ce qui est sous le pli soit construit :
     // un `CustomScrollView` ne livre pas aux `find` ce qu'il n'affiche pas.
@@ -378,6 +393,7 @@ void main() {
         routes: routes,
         now: now,
         weatherClient: weatherClient,
+        messaging: messaging,
       ),
     );
     // Trois paliers asynchrones s'enchaînent : le chargement des traductions,
@@ -887,6 +903,25 @@ void main() {
       expect(find.byKey(keys.ride.weatherAlongRoute), findsOneWidget);
       expect(find.byKey(keys.ride.weatherCheckpoint(0)), findsNothing);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('l\'équipe a la messagerie : la discussion remplace les '
+        'commentaires (MSG-2)', (WidgetTester tester) async {
+      await open(
+        tester,
+        fixtureRide(groups: <RideGroupDto>[]).copyWith(commentCount: 0),
+        height: 4000,
+        messaging: FakeMessaging()
+          ..ride = const RideConversationsDto(
+            canOpenDiscussion: true,
+            readerCount: 12,
+            groups: <GroupConversationDto>[],
+          ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.byKey(keys.messages.rideDiscussion), findsOneWidget);
+      expect(find.byKey(keys.ride.commentsSection), findsNothing);
     });
 
     testWidgets('sans parcours : pas de section Parcours', (

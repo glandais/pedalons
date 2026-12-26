@@ -12,6 +12,7 @@ import 'core/utils/rebuild_all.dart';
 import 'core/widgets/plausible_view_insets.dart';
 import 'features/auth/providers/auth_provider.dart';
 import 'features/changes/change_stream_provider.dart';
+import 'features/messaging/providers/outbox_provider.dart';
 import 'features/rides/presentation/widgets/roll_call_announcer.dart';
 
 class PedalonsApp extends ConsumerStatefulWidget {
@@ -40,6 +41,9 @@ class _PedalonsAppState extends ConsumerState<PedalonsApp> {
       // premier plan (ledger `MOB-210`) ; il ne change le comportement d'aucun
       // écran, il invalide ce qui est affiché.
       ref.read(changeStreamProvider);
+      // Les messages retenus par le réseau partent sans rouvrir leur
+      // conversation (ledger `MSG-2`).
+      ref.read(outboxProvider);
     });
   }
 

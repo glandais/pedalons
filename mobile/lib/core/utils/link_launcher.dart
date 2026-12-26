@@ -88,6 +88,8 @@ final Map<String, List<String>> internalRouteTemplates = <String, List<String>>{
   'profileAccount': PathVariants.profileAccount().values.toList(),
   'profileHelp': PathVariants.profileHelp().values.toList(),
   'notifications': PathVariants.notifications().values.toList(),
+  'messages': PathVariants.messages().values.toList(),
+  'conversation': PathVariants.conversation(_slot).values.toList(),
   'calendar': PathVariants.calendar().values.toList(),
   'allRoutes': PathVariants.allRoutes().values.toList(),
   'allRoutesMap': PathVariants.allRoutesMap().values.toList(),
