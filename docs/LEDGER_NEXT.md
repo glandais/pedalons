@@ -109,7 +109,7 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] **P1** [`API-320`](ledger/API/API-320.md) Garmin : rouvrir l'app après dix minutes redemande l'appairage, et une session finie laisse « erreur de connexion » (S) · *recette*
 - [ ] **P2** [`API-346`](ledger/API/API-346.md) L'extrait d'une carte montre la barre oblique d'un retour à la ligne écrit par l'éditeur (XS)
-- [ ] **P2** [`API-323`](ledger/API/API-323.md) Publier un brouillon de publication depuis sa page le date du jour où le brouillon a été ouvert (S) · *decision*
+- [ ] **P2** [`API-323`](ledger/API/API-323.md) Publier un brouillon de publication depuis sa page le date du jour où le brouillon a été ouvert (S) · *externe*
 - [ ] **P2** [`API-322`](ledger/API/API-322.md) Une sortie ou un voyage dont on retire tous les parcours garde la carte de l'ancien tracé (XS) · *externe*
 - [ ] **P2** [`API-321`](ledger/API/API-321.md) Un nom sans lettre latine ni chiffre donne une adresse vide : contenu inaccessible, et la feuille du site le crée deux fois (S) · *externe*
 - [ ] **P3** [`API-316`](ledger/API/API-316.md) Retirer la surcharge jackson3.version quand le BOM Quarkus la dépasse (XS) · *externe*
@@ -373,6 +373,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play
 - **P2** [`MOB-307`](ledger/MOB/MOB-307.md) Lien d'invitation d'une équipe : l'ouvrir dans l'app
+- **P2** [`API-323`](ledger/API/API-323.md) Publier un brouillon de publication depuis sa page le date du jour où le brouillon a été ouvert
 - **P2** [`API-322`](ledger/API/API-322.md) Une sortie ou un voyage dont on retire tous les parcours garde la carte de l'ancien tracé
 - **P2** [`API-321`](ledger/API/API-321.md) Un nom sans lettre latine ni chiffre donne une adresse vide : contenu inaccessible, et la feuille du site le crée deux fois
 - **P3** [`API-316`](ledger/API/API-316.md) Retirer la surcharge jackson3.version quand le BOM Quarkus la dépasse
@@ -399,7 +400,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 - **P2** [`API-341`](ledger/API/API-341.md) Demander à rejoindre une équipe, avec validation par son administration
 - **P2** [`API-336`](ledger/API/API-336.md) Catalogue nocturne : une boucle sur deux ne part pas vers le cap annoncé
-- **P2** [`API-323`](ledger/API/API-323.md) Publier un brouillon de publication depuis sa page le date du jour où le brouillon a été ouvert
 - **P3** [`API-271`](ledger/API/API-271.md) OAuth : un consentement limité à certaines équipes
 - **P3** [`OPS-54`](ledger/OPS/OPS-54.md) Images Docker publiées sur un registry public, construites par la CI (étude)
 - **P3** [`NOTIF-34`](ledger/NOTIF/NOTIF-34.md) Dire à l'administration d'une équipe combien de membres reçoivent les notifications push

@@ -249,6 +249,30 @@ class PublicationPublishSchedulerTest extends AbstractBaseTest {
     Post updated = postRepository.findById(post.getId());
     assertEquals(Status.PUBLISHED, updated.getStatus());
     assertEquals(publishAt, updated.getDateTime());
+    assertTrue(updated.isEverPublished());
+  }
+
+  /** Withdrawn to draft, then scheduled again: it keeps the date it had (API-323). */
+  @Test
+  void autoPublish_ofAPostAlreadyPublishedOnce_keepsItsDate() {
+    Instant firstPublished = Instant.now().minusSeconds(86400).truncatedTo(ChronoUnit.MICROS);
+    Post post =
+        dataService.createPost(
+            team,
+            user,
+            "Republished Post",
+            firstPublished,
+            Visibility.PUBLIC,
+            Status.DRAFT,
+            Instant.now().minusSeconds(60));
+    post.setEverPublished(true);
+    dataService.updatePost(post);
+
+    publishScheduler.autoPublishPublications();
+
+    Post updated = postRepository.findById(post.getId());
+    assertEquals(Status.PUBLISHED, updated.getStatus());
+    assertEquals(firstPublished, updated.getDateTime());
   }
 
   // ========== Modules switched off (API-287) ==========
