@@ -481,6 +481,81 @@ describe('RideProgramPage (WEB-254)', () => {
     )
   })
 
+  describe('figures, speeds and what each ride lacks (WEB-254)', () => {
+    // The units bind with a no-break space.
+    const texts = (testId: string) =>
+      screen.queryAllByTestId(testId).map((el) => el.textContent?.replace(/\s/g, ' '))
+    const monts = { routeSlug: 'monts', distance: 80000, elevationGain: 650 }
+    const [a, b] = RIDE.groupSummaries
+
+    it('shows a shared route’s figures once, outside its link', () => {
+      state.rides = [
+        {
+          ...RIDE,
+          groupSummaries: [
+            { ...a, ...monts },
+            { ...b, ...monts },
+          ],
+        },
+      ]
+      setup(`${PAGE}?template=dimanche`)
+      expect(texts('ride-program-figures')).toEqual([expect.stringMatching(/^80(,0)? km650 m$/)])
+      expect(screen.getByRole('link', { name: 'Les monts' })).toBeInTheDocument()
+    })
+
+    it('shows only the figure it has, a flat route included, and nothing without any', () => {
+      state.rides = [
+        { ...RIDE, groupSummaries: [{ ...a, elevationGain: 0 }, b] },
+        { ...RIDE, id: 'r2' },
+      ]
+      setup(`${PAGE}?template=dimanche`)
+      expect(texts('ride-program-figures')).toEqual(['0 m'])
+    })
+
+    it('puts the template’s speed under each column, the ride’s own under « Autres groupes »', () => {
+      state.templates = [
+        { ...TEMPLATE, groups: [{ ...TEMPLATE.groups[0], averageSpeed: 28 }, TEMPLATE.groups[1]] },
+      ]
+      const other = { id: 'rg3', name: 'Découverte', sortOrder: 2, averageSpeed: 20, ...monts }
+      state.rides = [{ ...RIDE, groupSummaries: [{ ...a, averageSpeed: 31 }, b, other] }]
+      setup(`${PAGE}?template=dimanche`)
+      expect(texts('ride-program-speed')).toEqual(['28 km/h', '20 km/h'])
+      expect(screen.getByRole('columnheader', { name: /^A\s*28/ })).toBeInTheDocument()
+      expect(screen.getByRole('columnheader', { name: 'B' })).toBeInTheDocument()
+      expect(texts('ride-program-figures')).toHaveLength(1)
+    })
+
+    it('says how many routes are missing, or that the ride is ready', () => {
+      const ready = { ...RIDE, groupSummaries: [a, { ...b, routeSlug: 'monts' }] }
+      const publishAt = '2026-02-24T17:00:00Z'
+      state.rides = [
+        RIDE,
+        { ...RIDE, id: 'r2', publishAt, groupSummaries: [{ ...a, routeSlug: undefined }, b] },
+        { ...ready, id: 'r3' },
+        { ...ready, id: 'r4', publishAt },
+        // Not among the routes read: nothing is promised.
+        { ...ready, id: 'r5', groupSummaries: [{ ...a, routeSlug: 'inconnu' }] },
+      ]
+      setup(`${PAGE}?template=dimanche`)
+      const said = screen
+        .getAllByTestId('ride-program-row')
+        .map((row) => within(row).queryByTestId('ride-program-state')?.textContent)
+      expect(said).toEqual([
+        'Il manque 1 parcours',
+        'Il manque 2 parcours',
+        'Prête à publier',
+        undefined,
+        undefined,
+      ])
+    })
+
+    it('says nothing of the routes in a team without them', () => {
+      state.team = { enableRoutes: false }
+      setup(`${PAGE}?template=dimanche`)
+      expect(texts('ride-program-state')).toEqual([])
+    })
+  })
+
   const chooseButtons = () => screen.queryAllByRole('button', { name: /^Choisir un parcours pour/ })
 
   it('offers a route for each group of a draft still waiting, named by group and date', () => {

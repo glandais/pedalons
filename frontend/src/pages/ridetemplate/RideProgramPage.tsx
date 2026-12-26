@@ -178,6 +178,7 @@ export function RideProgramPage() {
                         template={template}
                         rides={rows}
                         routes={routesBySlug}
+                        withRoutes={team.enableRoutes}
                         onChoose={team.enableRides && team.enableRoutes ? setChoosing : undefined}
                       />
                       <Box mt="md">

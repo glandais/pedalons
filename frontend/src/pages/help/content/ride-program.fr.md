@@ -17,7 +17,7 @@ Chaque sortie reprend du modèle les groupes, le texte, les lieux, les tags et l
 
 ## Choisir les parcours
 
-Seules les cases encore vides sont à remplir. Sous **Sorties à venir de ce modèle**, un tableau donne une ligne par date et une colonne par groupe du modèle. Deux groupes voisins sur le même parcours partagent une case. Un groupe ajouté depuis à une sortie se lit sous **Autres groupes**.
+Seules les cases encore vides sont à remplir. Sous **Sorties à venir de ce modèle**, un tableau donne une ligne par date et une colonne par groupe du modèle. Deux groupes voisins sur le même parcours partagent une case. Un groupe ajouté depuis à une sortie se lit sous **Autres groupes**. Chaque parcours montre sa distance et son dénivelé, et chaque groupe l'allure prévue par le modèle. Sous la date, le tableau indique combien de parcours manquent, ou **Prête à publier** quand un brouillon a tous les siens.
 
 1. Dans une case **Parcours à venir**, touchez **Choisir un parcours**.
 2. Le panneau liste les parcours de l'équipe qui partent près du départ de la sortie, les moins roulés récemment d'abord ; ceux qui n'ont jamais été roulés viennent en dernier. Affinez par distance, pratique ou recherche.
