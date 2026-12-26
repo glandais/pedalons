@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **125 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **126 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -82,6 +82,10 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 ### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
 
 - [ ] **P2** [`WEB-317`](ledger/WEB/WEB-317.md) Domaines d'équipe : la connexion renvoie à l'écran du domaine principal (M) · *recette*
+
+### Évaluation du site par un regard d'administration d'équipe (23 décembre 2026)
+
+- [ ] **P3** [`WEB-414`](ledger/WEB/WEB-414.md) Paramètres d'équipe : un sommaire et une page par sujet (M)
 
 ### Évaluation du site par un regard de cycliste (23 décembre 2026)
 
