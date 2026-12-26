@@ -431,6 +431,18 @@ final class Ride extends Module {
   bool get offersGroupChoice =>
       find.byKey(keys.ride.chooseGroup).hitTestable().evaluate().isNotEmpty;
 
+  /// Waits for « Choisir un groupe »: it stays hidden until the page has measured where the group
+  /// cards are, a frame or more after the title shows, and fails when it never comes.
+  Future<void> waitUntilGroupChoiceIsOffered() async {
+    final DateTime deadline = DateTime.now().add(const Duration(seconds: 10));
+    while (!offersGroupChoice) {
+      if (DateTime.now().isAfter(deadline)) {
+        throw TestFailure('« Choisir un groupe » is never offered');
+      }
+      await $.pump(const Duration(milliseconds: 200));
+    }
+  }
+
   /// Taps « Choisir un groupe », then waits for it to hide, the group cards on screen.
   ///
   /// [scrolledTo] needs no care for this bar: it stops on a hit-testable target, which a widget
