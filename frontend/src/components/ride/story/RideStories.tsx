@@ -7,22 +7,28 @@ import type { RideDto, RideGroupDto, RideStoriesResponse, RideStoryDto } from '@
 import { UserAvatar } from '@/components/common/UserAvatar'
 import { ReportModal } from '@/components/moderation/ReportModal'
 import { groupTitle } from '@/utils/groupTitle'
-import { RideStoryModal } from './RideStoryModal'
 import { SavedStory } from './SavedStory'
+
+/** What the dialog is opened on; held by the page, above its loader and error states. */
+export interface StoryEdit {
+  group: RideGroupDto
+  story?: RideStoryDto
+}
 
 interface RideStoriesProps {
   teamSlug: string
   ride: RideDto
   /** The group in view; absent on « Tous », which shows them all. */
   groupId?: string
-  /** `useRideDetailData`'s read. */
+  /** `useRideStories`' read. */
   stories: {
     data?: RideStoriesResponse
     isError: boolean
     refetch: () => unknown
   }
-  /** `readsStories`: what was cached says nothing once the ride is cancelled. */
+  /** `showsStories`: what was cached says nothing once the ride is cancelled. */
   enabled: boolean
+  onEdit: (edit: StoryEdit) => void
 }
 
 /**
@@ -30,12 +36,15 @@ interface RideStoriesProps {
  * server gives — those with a text, and those the reader may write. Nothing is derived from a role
  * here: `canEdit` and `canReport` come with the answer.
  */
-export function RideStories({ teamSlug, ride, groupId, stories, enabled }: RideStoriesProps) {
+export function RideStories({
+  teamSlug,
+  ride,
+  groupId,
+  stories,
+  enabled,
+  onEdit,
+}: RideStoriesProps) {
   const { t } = useTranslation()
-  // Held apart from the section: it stays open over a ride that just got cancelled, and keeps the
-  // text typed.
-  const [editing, setEditing] = useState<{ group: RideGroupDto; story?: RideStoryDto } | null>(null)
-
   const cards = (enabled ? (stories.data?.groups ?? []) : []).flatMap((entry) => {
     const group = ride.groups?.find((g) => g.id === entry.groupId)
     if (!group || (groupId && group.id !== groupId)) return []
@@ -44,46 +53,35 @@ export function RideStories({ teamSlug, ride, groupId, stories, enabled }: RideS
   })
   const failed = enabled && stories.isError && !stories.data
 
+  if (cards.length === 0 && !failed) return null
+
   return (
-    <>
-      {(cards.length > 0 || failed) && (
-        <Stack component="section" gap="sm" aria-labelledby="ride-stories-title">
-          <Title order={2} size="h4" id="ride-stories-title">
-            {t('rides.story.title')}
-          </Title>
-          {failed && (
-            <Alert color="orange" variant="light">
-              <Group justify="space-between" gap="sm">
-                <Text size="sm">{t('rides.story.loadError')}</Text>
-                <Button size="xs" variant="default" onClick={() => void stories.refetch()}>
-                  {t('generic.retry')}
-                </Button>
-              </Group>
-            </Alert>
-          )}
-          {cards.map(({ group, entry }) => (
-            <StoryCard
-              key={group.id}
-              teamSlug={teamSlug}
-              teamName={ride.team.name}
-              group={group}
-              story={entry.story}
-              canEdit={entry.canEdit}
-              onEdit={() => setEditing({ group, story: entry.story })}
-            />
-          ))}
-        </Stack>
+    <Stack component="section" gap="sm" aria-labelledby="ride-stories-title">
+      <Title order={2} size="h4" id="ride-stories-title">
+        {t('rides.story.title')}
+      </Title>
+      {failed && (
+        <Alert color="orange" variant="light">
+          <Group justify="space-between" gap="sm">
+            <Text size="sm">{t('rides.story.loadError')}</Text>
+            <Button size="xs" variant="default" onClick={() => void stories.refetch()}>
+              {t('generic.retry')}
+            </Button>
+          </Group>
+        </Alert>
       )}
-      {editing && (
-        <RideStoryModal
+      {cards.map(({ group, entry }) => (
+        <StoryCard
+          key={group.id}
           teamSlug={teamSlug}
-          rideSlug={ride.slug}
-          group={editing.group}
-          story={editing.story}
-          onClose={() => setEditing(null)}
+          teamName={ride.team.name}
+          group={group}
+          story={entry.story}
+          canEdit={entry.canEdit}
+          onEdit={() => onEdit({ group, story: entry.story })}
         />
-      )}
-    </>
+      ))}
+    </Stack>
   )
 }
 

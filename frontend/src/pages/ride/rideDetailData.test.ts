@@ -1,9 +1,12 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { QueryClient } from '@tanstack/react-query'
+import { createElement, type ReactNode } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { renderHook } from '@testing-library/react'
 import type { RideDto, RideGroupDto, RideWeatherDto } from '@/api/dto'
 import {
   getGetRideParticipantsQueryKey,
   getGetRideQueryKey,
+  getGetRideStoriesQueryKey,
   getGetRideWeatherQueryKey,
 } from '@/api/endpoints/rides/rides'
 import { getGetTeamQueryKey } from '@/api/endpoints/teams/teams'
@@ -37,6 +40,8 @@ import {
   prefetchRideDetail,
   prefetchRideMap,
   readsStories,
+  showsStories,
+  useRideStories,
   shownGroup,
   soloGroup,
 } from './rideDetailData'
@@ -109,6 +114,36 @@ describe('readsStories: what was written after the ride (API-347)', () => {
 
   it.each(['CANCELLED', 'DRAFT'])('is not read on a %s ride', (status) => {
     expect(readsStories({ ...published([LEFT]), status } as RideDto, now)).toBe(false)
+  })
+
+  it('is shown whatever the clock says: what was rendered hydrates as it is', () => {
+    expect(showsStories(published([TO_COME]))).toBe(true)
+    expect(showsStories(published([LEFT], OUTSIDER))).toBe(false)
+    expect(showsStories({ ...published([LEFT]), status: 'CANCELLED' } as RideDto)).toBe(false)
+  })
+
+  describe('useRideStories', () => {
+    const later = published([at('g1', '2999-01-01T08:00:00Z')])
+    const render = (queryClient: QueryClient, dto: RideDto) =>
+      renderHook(() => useRideStories('np', 'sortie', dto), {
+        wrapper: ({ children }: { children: ReactNode }) =>
+          createElement(QueryClientProvider, { client: queryClient }, children),
+      })
+
+    it('keeps the server’s read, and reads it again, on a clock running behind', () => {
+      requests.urls = []
+      const queryClient = new QueryClient()
+      queryClient.setQueryData(getGetRideStoriesQueryKey('np', 'sortie'), { groups: [] })
+      const { result } = render(queryClient, later)
+      expect(result.current.data).toEqual({ groups: [] })
+      expect(requests.urls.filter((u) => u.endsWith('/stories'))).toHaveLength(1)
+    })
+
+    it('asks nothing before a group has left, with nothing cached', () => {
+      requests.urls = []
+      render(new QueryClient(), later)
+      expect(requests.urls).toHaveLength(0)
+    })
   })
 
   it('is prefetched under the same rule', async () => {

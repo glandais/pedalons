@@ -2911,6 +2911,8 @@
   "rides.story.optional": "Les deux champs sont facultatifs et restent modifiables.",
   "rides.story.report": "Signaler ce texte",
   "rides.story.saved": "Texte enregistré.",
+  "rides.story.savedEmptied": "Le texte enregistré a été vidé entre-temps.",
+  "rides.story.savedTitle": "Texte enregistré",
   "rides.story.showSaved": "Voir le texte enregistré",
   "rides.story.signups_one": "{{count}} inscription",
   "rides.story.signups_many": "{{count}} inscriptions",

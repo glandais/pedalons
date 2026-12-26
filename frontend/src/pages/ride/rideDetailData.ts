@@ -1,6 +1,6 @@
 import { LIST_REQUEST } from '@/lib/listQuery'
 import { useMemo } from 'react'
-import type { QueryClient } from '@tanstack/react-query'
+import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { prefetchEntityTeam, useEntityTeam } from '@/lib/entityTeam'
 import {
   useGetRide,
@@ -11,6 +11,7 @@ import {
   getGetRideWeatherQueryKey,
   prefetchGetRideParticipantsQuery,
   useGetRideStories,
+  getGetRideStoriesQueryKey,
   prefetchGetRideStoriesQuery,
 } from '@/api/endpoints/rides/rides'
 import {
@@ -101,16 +102,39 @@ export const WEATHER_REQUEST = { skipErrorToast: true } as const
 export const STORIES_REQUEST = { skipErrorToast: true } as const
 
 /**
- * Whether what was written after the ride is read (docs/LEDGER_*.md API-347): by who may see the
- * names, on a published ride, once a group has left. One rule for the hook, the section and the
- * prefetch — the backend refuses everyone else.
+ * Whether what was written after the ride may be shown (docs/LEDGER_*.md API-347): to who may see
+ * the names, on a published ride. No clock here: what the server rendered must hydrate as it is.
+ */
+export function showsStories(ride: RideDto | undefined): boolean {
+  return !!ride?.permissions.canSeeParticipants && ride.status === Status.PUBLISHED
+}
+
+/**
+ * Whether it is asked for: once a group has left too — the backend refuses everyone else. For the
+ * fetch and the prefetch only.
  */
 export function readsStories(ride: RideDto | undefined, now: number): boolean {
-  return (
-    !!ride?.permissions.canSeeParticipants &&
-    ride.status === Status.PUBLISHED &&
-    (ride.groups ?? []).some((group) => Date.parse(group.startAt) < now)
-  )
+  return showsStories(ride) && (ride?.groups ?? []).some((g) => Date.parse(g.startAt) < now)
+}
+
+/**
+ * The ride page's own read, apart from {@link useRideDetailData}: the fullscreen maps share that one
+ * and show no text. What is already cached (the server's render) stays live even where the reader's
+ * clock, running behind, says no group has left.
+ */
+export function useRideStories(teamSlug?: string, rideSlug?: string, ride?: RideDto) {
+  const queryClient = useQueryClient()
+  const cached =
+    queryClient.getQueryData(getGetRideStoriesQueryKey(teamSlug!, rideSlug!)) !== undefined
+  return useGetRideStories(teamSlug!, rideSlug!, {
+    query: {
+      enabled:
+        !!teamSlug &&
+        !!rideSlug &&
+        (readsStories(ride, Date.now()) || (cached && showsStories(ride))),
+    },
+    request: STORIES_REQUEST,
+  })
 }
 
 /**
@@ -150,11 +174,6 @@ export function useRideDetailData(teamSlug?: string, rideSlug?: string) {
     request: WEATHER_REQUEST,
   })
 
-  const stories = useGetRideStories(teamSlug!, rideSlug!, {
-    query: { enabled: !!teamSlug && !!rideSlug && readsStories(ride.data, Date.now()) },
-    request: STORIES_REQUEST,
-  })
-
   // Memoized on the slugs' own values, so the request stays stable across unrelated renders.
   const slugsKey = rideRouteSlugs(ride.data).join(',')
   const slugs = useMemo(() => (slugsKey ? slugsKey.split(',') : []), [slugsKey])
@@ -176,7 +195,7 @@ export function useRideDetailData(teamSlug?: string, rideSlug?: string) {
   const solo = soloGroup(ride.data)
   const soloLeg = solo && ride.data ? ownLeg(ride.data, weather.data) : undefined
 
-  return { team, ride, weather, stories, routes, routesBySlug, soloGroup: solo, soloLeg }
+  return { team, ride, weather, routes, routesBySlug, soloGroup: solo, soloLeg }
 }
 
 /**

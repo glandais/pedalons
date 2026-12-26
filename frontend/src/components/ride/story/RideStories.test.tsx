@@ -21,12 +21,6 @@ vi.mock('@/api/endpoints/moderation/moderation', () => ({
   }),
 }))
 vi.mock('@/hooks/useAppName', () => ({ useAppName: () => 'Pédalons' }))
-vi.mock('./RideStoryModal', () => ({
-  RideStoryModal: ({ group, story }: { group: { id: string }; story?: { version: number } }) => (
-    <div data-testid="story-modal">{`${group.id}:${story?.version ?? 'none'}`}</div>
-  ),
-}))
-
 import { RideStories } from './RideStories'
 
 const group = (id: string, name: string, countParticipants = 12) =>
@@ -52,6 +46,7 @@ const RIDE = {
 } as unknown as RideDto
 
 const refetch = vi.fn()
+const onEdit = vi.fn()
 
 function renderSection(
   groups: RideGroupStoryDto[] | undefined,
@@ -65,6 +60,7 @@ function renderSection(
           ride={RIDE}
           groupId={props.groupId}
           enabled={props.enabled ?? true}
+          onEdit={onEdit}
           stories={{
             data: groups && { groups },
             isError: !!props.isError,
@@ -83,6 +79,7 @@ describe('RideStories (API-347)', () => {
   beforeEach(() => {
     state.reports = []
     refetch.mockClear()
+    onEdit.mockClear()
   })
   afterEach(cleanup)
 
@@ -131,7 +128,7 @@ describe('RideStories (API-347)', () => {
   it('offers « Raconter la sortie » on an empty card the reader may write', () => {
     renderSection([{ groupId: 'g1', canEdit: true }])
     fireEvent.click(screen.getByRole('button', { name: 'Raconter la sortie' }))
-    expect(screen.getByTestId('story-modal').textContent).toBe('g1:none')
+    expect(onEdit).toHaveBeenLastCalledWith({ group: RIDE.groups[0], story: undefined })
     expect(screen.queryByRole('button', { name: "Plus d'actions" })).toBeNull()
   })
 
@@ -144,7 +141,10 @@ describe('RideStories (API-347)', () => {
     expect(first!.queryByRole('button', { name: "Plus d'actions" })).toBeNull()
     expect(second!.queryByRole('button', { name: 'Modifier' })).toBeNull()
     fireEvent.click(first!.getByRole('button', { name: 'Modifier' }))
-    expect(screen.getByTestId('story-modal').textContent).toBe('g1:3')
+    expect(onEdit).toHaveBeenLastCalledWith({
+      group: RIDE.groups[0],
+      story: expect.objectContaining({ version: 3 }),
+    })
 
     fireEvent.click(second!.getByRole('button', { name: "Plus d'actions" }))
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Signaler' }))

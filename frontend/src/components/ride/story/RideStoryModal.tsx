@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
@@ -12,7 +12,8 @@ import {
   useSaveRideStory,
 } from '@/api/endpoints/rides/rides'
 import { saveRideStoryBodyTextMax, saveRideStoryBodyTurnoutMax } from '@/api/zod/rides/rides.zod'
-import type { RideGroupDto, RideStoryDto } from '@/api/dto'
+import type { RideGroupDto, RideStoriesResponse, RideStoryDto } from '@/api/dto'
+import { useLeaveGuard } from '@/hooks/useLeaveGuard'
 import { useResponsive } from '@/hooks/useResponsive'
 import { ApiClientError } from '@/lib/apiError'
 import { groupTitle } from '@/utils/groupTitle'
@@ -28,6 +29,8 @@ interface RideStoryModalProps {
 }
 
 /**
+ * Needs a data router (`useLeaveGuard`): Back, a link or a reload ask before the text is lost.
+ *
  * Writes one group's « Après la sortie » (docs/LEDGER_*.md API-347). Mounted only while open. What
  * is typed survives every failure; a text saved by someone else meanwhile is shown above it, and the
  * next save then replaces that one.
@@ -45,6 +48,8 @@ export function RideStoryModal({ onClose, teamSlug, rideSlug, group, story }: Ri
   /** The text read after a conflict; `null` when it was removed meanwhile. */
   const [saved, setSaved] = useState<RideStoryDto | null>()
   const [reading, setReading] = useState(false)
+  // After a conflict, saving the text as it was seen is a change again.
+  const [conflicted, setConflicted] = useState(false)
   const [leaving, setLeaving] = useState(false)
   // Offline, the save fails at once instead of leaving later, unseen.
   const mutation = useSaveRideStory({
@@ -52,11 +57,21 @@ export function RideStoryModal({ onClose, teamSlug, rideSlug, group, story }: Ri
     request: { skipErrorToast: true },
   })
 
-  const dirty = turnout !== initial.turnout || text !== initial.text
+  // As the server compares them: saving an unchanged text would only take over its authorship.
+  const dirty = turnout.trim() !== initial.turnout.trim() || text.trim() !== initial.text.trim()
+  const guard = useLeaveGuard(() => dirty, {
+    passes: ({ historyAction }) => historyAction === 'REPLACE',
+  })
   const tooLong =
     turnout.length > saveRideStoryBodyTurnoutMax || text.length > saveRideStoryBodyTextMax
   const nothing = version === undefined && !turnout.trim() && !text.trim()
   const storiesKey = getGetRideStoriesQueryKey(teamSlug, rideSlug)
+  const savedRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (saved === undefined) return
+    savedRef.current?.focus({ preventScroll: true })
+    savedRef.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [saved])
 
   const describe = (error: unknown) =>
     error instanceof ApiClientError
@@ -78,7 +93,10 @@ export function RideStoryModal({ onClose, teamSlug, rideSlug, group, story }: Ri
         },
       },
       {
-        onSuccess: () => {
+        onSuccess: (entry) => {
+          queryClient.setQueryData<RideStoriesResponse>(storiesKey, (old) =>
+            old ? { groups: old.groups.map((g) => (g.groupId === entry.groupId ? entry : g)) } : old
+          )
           void queryClient.invalidateQueries({ queryKey: storiesKey })
           notifications.show({ message: t('rides.story.saved'), color: 'green' })
           onClose()
@@ -86,6 +104,7 @@ export function RideStoryModal({ onClose, teamSlug, rideSlug, group, story }: Ri
         onError: (error) => {
           const next = describe(error)
           setFailure(next)
+          if (next.code === 'RIDE_STORY_CONFLICT') setConflicted(true)
           // The ride on screen is out of date: read it and its texts again.
           if (next.code === 'RIDE_STORY_CLOSED') {
             void queryClient.invalidateQueries({
@@ -138,16 +157,40 @@ export function RideStoryModal({ onClose, teamSlug, rideSlug, group, story }: Ri
         fullScreen={isMobile}
         closeOnClickOutside={false}
         // Escape answers the confirmation alone while it is open
-        closeOnEscape={!leaving}
+        closeOnEscape={!leaving && !guard.blocked}
         title={`${t('rides.story.title')} · ${groupTitle(group.name, t)}`}
         closeButtonProps={{ 'aria-label': t('aria.closeDialog') }}
       >
         <form onSubmit={submit}>
           <Stack>
-            {saved && (
-              <Paper withBorder p="sm" radius="md" data-testid="ride-story-saved">
+            {saved !== undefined && (
+              <Paper
+                ref={savedRef}
+                tabIndex={-1}
+                withBorder
+                p="sm"
+                radius="md"
+                role="group"
+                aria-labelledby="ride-story-saved-title"
+                data-testid="ride-story-saved"
+              >
                 <Stack gap="xs">
-                  <SavedStory story={saved} />
+                  <Text fw={600} id="ride-story-saved-title">
+                    {t('rides.story.savedTitle')}
+                  </Text>
+                  {saved ? (
+                    <>
+                      <SavedStory story={saved} />
+                      <Text size="sm" c="dimmed" style={{ overflowWrap: 'anywhere' }}>
+                        {t(
+                          saved.authorIsLeader ? 'rides.story.byLeader' : 'rides.story.byOrganizer',
+                          { name: saved.author.displayName }
+                        )}
+                      </Text>
+                    </>
+                  ) : (
+                    <Text size="sm">{t('rides.story.savedEmptied')}</Text>
+                  )}
                 </Stack>
               </Paper>
             )}
@@ -202,7 +245,11 @@ export function RideStoryModal({ onClose, teamSlug, rideSlug, group, story }: Ri
                 <Button variant="default" onClick={close} disabled={mutation.isPending}>
                   {t('actions.cancelAction')}
                 </Button>
-                <Button type="submit" loading={mutation.isPending} disabled={tooLong || nothing}>
+                <Button
+                  type="submit"
+                  loading={mutation.isPending}
+                  disabled={tooLong || nothing || (!dirty && !conflicted)}
+                >
                   {t('actions.save')}
                 </Button>
               </Group>
@@ -222,6 +269,7 @@ export function RideStoryModal({ onClose, teamSlug, rideSlug, group, story }: Ri
         zIndex={300}
         testId="ride-story-leave"
       />
+      {guard.dialog}
     </>
   )
 }

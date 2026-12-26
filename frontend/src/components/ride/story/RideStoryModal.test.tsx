@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import type { RideGroupDto, RideStoryDto } from '@/api/dto'
 
 vi.mock('react-i18next', async (importOriginal) => {
@@ -16,6 +17,8 @@ const state = vi.hoisted(() => ({
   error: null as unknown,
   sent: [] as { data: Record<string, unknown> }[],
   stored: [] as unknown[],
+  pending: false,
+  answer: undefined as unknown,
 }))
 
 vi.mock('@/api/endpoints/rides/rides', () => ({
@@ -23,14 +26,14 @@ vi.mock('@/api/endpoints/rides/rides', () => ({
   getGetRideStoriesQueryKey: () => ['stories'],
   getRideStories: () => Promise.resolve({ groups: state.stored }),
   useSaveRideStory: () => ({
-    isPending: false,
+    isPending: state.pending,
     mutate: (
       variables: { data: Record<string, unknown> },
-      options: { onSuccess: () => void; onError: (error: unknown) => void }
+      options: { onSuccess: (entry: unknown) => void; onError: (error: unknown) => void }
     ) => {
       state.sent.push(variables)
       if (state.error) options.onError(state.error)
-      else options.onSuccess()
+      else options.onSuccess(state.answer ?? { groupId: 'g1', canEdit: true })
     },
   }),
 }))
@@ -57,9 +60,17 @@ let client: QueryClient
 function renderModal(initial?: RideStoryDto) {
   client = new QueryClient()
   vi.spyOn(client, 'invalidateQueries')
-  render(
-    <MantineProvider>
-      <QueryClientProvider client={client}>
+  client.setQueryData(['stories'], {
+    groups: [
+      { groupId: 'g1', canEdit: true },
+      { groupId: 'g2', canEdit: false },
+    ],
+  })
+  // A data router, for `useLeaveGuard`
+  const router = createMemoryRouter([
+    {
+      path: '/',
+      element: (
         <RideStoryModal
           onClose={onClose}
           teamSlug="np"
@@ -67,6 +78,13 @@ function renderModal(initial?: RideStoryDto) {
           group={GROUP}
           story={initial}
         />
+      ),
+    },
+  ])
+  render(
+    <MantineProvider>
+      <QueryClientProvider client={client}>
+        <RouterProvider router={router} />
       </QueryClientProvider>
     </MantineProvider>
   )
@@ -83,6 +101,8 @@ describe('RideStoryModal (API-347)', () => {
     state.error = null
     state.sent = []
     state.stored = []
+    state.pending = false
+    state.answer = undefined
     onClose.mockClear()
   })
   afterEach(cleanup)
@@ -139,6 +159,61 @@ describe('RideStoryModal (API-347)', () => {
     })
   })
 
+  it('writes the answer of a save into the texts read, before reading them again', async () => {
+    state.answer = { groupId: 'g1', canEdit: true, story: story({ version: 4 }) }
+    renderModal()
+    type(await turnout(), 'Huit')
+    fireEvent.click(save())
+    expect(client.getQueryData(['stories'])).toEqual({
+      groups: [state.answer, { groupId: 'g2', canEdit: false }],
+    })
+  })
+
+  it('does not save an unchanged text: it would only take over its authorship', async () => {
+    renderModal(story())
+    await turnout()
+    expect((save() as HTMLButtonElement).disabled).toBe(true)
+    type(text(), 'Vent de face.  ')
+    expect((save() as HTMLButtonElement).disabled).toBe(true)
+    type(text(), 'Vent de dos.')
+    expect((save() as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('may save the text as it was seen once someone else changed it', async () => {
+    state.error = refusal('RIDE_STORY_CONFLICT')
+    renderModal(story())
+    type(text(), 'Autre chose')
+    fireEvent.click(save())
+    type(text(), 'Vent de face.')
+    expect((save() as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('cannot be closed while the save is under way', async () => {
+    state.pending = true
+    renderModal(story())
+    await turnout()
+    const cancel = screen.getByRole('button', { name: 'Annuler' }) as HTMLButtonElement
+    expect(cancel.disabled).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer la fenêtre' }))
+    fireEvent.keyDown(await turnout(), { key: 'Escape' })
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: 'Quitter' })).toBeNull()
+  })
+
+  it('says the saved text was emptied meanwhile, and lets one write it anew', async () => {
+    state.error = refusal('RIDE_STORY_CONFLICT')
+    state.stored = [{ groupId: 'g1', canEdit: true }]
+    renderModal(story())
+    type(text(), 'Ma version')
+    fireEvent.click(save())
+    fireEvent.click(screen.getByRole('button', { name: 'Voir le texte enregistré' }))
+    const panel = await screen.findByTestId('ride-story-saved')
+    expect(within(panel).getByText('Le texte enregistré a été vidé entre-temps.')).toBeTruthy()
+    state.error = null
+    fireEvent.click(save())
+    expect(state.sent[1]!.data.expectedVersion).toBeUndefined()
+  })
+
   it('keeps what was typed after a network error', async () => {
     state.error = new Error('Network Error')
     renderModal()
@@ -152,6 +227,8 @@ describe('RideStoryModal (API-347)', () => {
   })
 
   it('on a conflict, shows the saved text above what was typed and then replaces it', async () => {
+    const scrolled = vi.fn()
+    Element.prototype.scrollIntoView = scrolled
     state.error = refusal('RIDE_STORY_CONFLICT')
     state.stored = [{ groupId: 'g1', canEdit: true, story: story({ text: 'Autre', version: 4 }) }]
     renderModal(story())
@@ -161,8 +238,11 @@ describe('RideStoryModal (API-347)', () => {
     expect(value(text())).toBe('Ma version')
 
     fireEvent.click(screen.getByRole('button', { name: 'Voir le texte enregistré' }))
-    const saved = await screen.findByTestId('ride-story-saved')
+    const saved = await screen.findByRole('group', { name: 'Texte enregistré' })
     expect(within(saved).getByText('Autre')).toBeTruthy()
+    expect(within(saved).getByText('Camille, organisation')).toBeTruthy()
+    await waitFor(() => expect(document.activeElement).toBe(saved))
+    expect(scrolled).toHaveBeenCalled()
     expect(saved.compareDocumentPosition(text()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(value(text())).toBe('Ma version')
 
