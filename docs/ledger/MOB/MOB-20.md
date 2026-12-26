@@ -6,7 +6,7 @@ group: "Recette sur une application qui tourne"
 kind: code
 priority: P2
 e2e: none
-verified: 2026-12-22
+verified: 2026-12-26
 size: "M"
 ---
 
@@ -26,47 +26,106 @@ pauses de plus de 200 ms exclues ; « en retard » = 25 ms ou plus depuis l'imag
 Le flou des barres épinglées (`PdlBlurSurface`, `PdlMotion.blurToolbar`) coûte donc 3 à 6 images/s, et ne suffit pas à expliquer
 l'agenda ni le voyage. Ces chiffres datent d'**avant** les corrections ci-dessous, dont l'effet en images/s n'est pas mesuré. À faire :
 
-- **remesurer** sur le Pixel, avec le protocole ci-dessous. iOS n'a pas été mesuré (le simulateur ne dit rien des images/s) ;
-- **décider du flou** (note ci-dessous) ;
+- **remesurer** sur le Pixel, avec le mode d'emploi ci-dessous : le script et les trois variantes du flou sont prêts depuis le
+  2026-12-26, **aucune mesure n'est faite**. iOS n'a pas été mesuré (le simulateur ne dit rien des images/s) ;
+- **décider du flou** (règle ci-dessous), puis retirer les variantes écartées, `PDL_BLUR` et, si C n'est pas gardé, `PdlBlurGroup` ;
 - ensuite seulement, si la cible n'est pas tenue, les pistes : la page d'une sortie, qui a la même structure que le voyage (`sectionSliver`
   y est réutilisable) ; le `ShaderMask` des rangées de pastilles, posé même quand la rangée ne déborde pas ; la ligne « À venir » et
   le contrôle de vue de l'agenda, repeints tant qu'ils sont à l'écran.
 
 ### Le flou : à décider
 
-| Choix | Effet | À savoir |
-|---|---|---|
-| A. Garder | Aspect actuel | 3 à 6 images/s de coût, mesuré le 2026-12-19 |
-| B. Surface opaque | Le contenu ne transparaît plus | `blurToolbar = 0` ne suffit pas : `PdlBlurSurface` doit aussi sauter le `BackdropFilter` |
-| C. Un seul flou partagé (`BackdropGroup`) | Identique selon la documentation du SDK, si les barres ne se chevauchent pas | Gain et bords à vérifier sur le Pixel |
+| Choix | `PDL_BLUR` | Effet | À savoir |
+|---|---|---|---|
+| A. Garder | `blur`, par défaut | Aspect actuel | 3 à 6 images/s de coût, mesuré le 2026-12-19 |
+| B. Surface opaque | `opaque` | Le contenu ne transparaît plus | La pastille posée sur une photo, voilée à 55 %, devient pleine |
+| C. Flou partagé (`BackdropGroup`) | `grouped` | Identique selon la documentation du SDK, si les barres ne se chevauchent pas | Peut être **plus lent** que A : une seule capture du fond, mais un flou sur l'union des surfaces, presque tout l'écran sur l'agenda |
 
-Recommandation : mesurer C, puis B si la cible n'est pas tenue. Les barres sont voilées à 95 %, les onglets à 90 % : le flou ne joue que
-sur le reste. Les boutons de la carte du voyage sont floutés aussi (σ 6) et défilent avec la page.
+Les barres sont voilées à 95 %, les onglets à 90 % : le flou ne joue que sur le reste. C a deux sortes de groupes (`PdlBlurGroup`) : σ 12
+pour la coquille à onglets, σ 6 pour chaque carte. Sur un voyage, il ne joue donc que tant que la carte est à l'écran.
 
-### Protocole de remesure
+**Règle de décision**, sur l'agenda et le voyage, en images/s **corrigées** :
 
-1. Comparer l'avant et l'après des corrections, le même soir, sur le même Pixel. Avant : le parent du commit « perf(mobile): ne plus
-   repeindre un voyage ni les barres à chaque image (MOB-20) » ; après : ce commit. Si la PR a été fusionnée en un seul commit, celui-ci
-   et son parent. Dans les deux cas : 60 Hz, thème sombre, luminosité fixe, batterie chargée, téléphone froid. Les valeurs du 2026-12-19 ne servent que de
-   repère : leurs gestes exacts n'ont pas été notés.
-2. Vérifier que l'app du Play Store n'est pas installée (`adb shell pm list packages fr.pedalons.mobile`), ou accepter de la remplacer.
-3. Pile e2e (`scripts/e2e.sh up`) avec une équipe d'au moins 200 sorties à vignette et un voyage à cinq étapes, **avec** des commentaires
-   puis sans ; `adb reverse tcp:$HTTP_PORT tcp:$HTTP_PORT`, port lu dans `.env.e2e`.
-4. Le build `--profile` n'a pas le droit au `http` : le temps de la mesure, copier `android/app/src/debug/res` dans `src/profile` et
-   l'attribut `networkSecurityConfig` du manifeste de debug dans celui de profile. Ne pas commiter.
-5. Depuis `mobile/`, sous bash : `E2E_PLATFORM=android PATROL_DEVICE=<série>`, `source tool/e2e_env.sh`, puis
-   `flutter run --profile -d "$E2E_DEVICE" $E2E_DART_DEFINES`.
-6. **Avant tout, trouver le fil en retard** : DevTools, onglet Performance, un balayage par écran ; noter les temps UI et raster. Raster
-   en retard : aller au flou. UI en retard : les corrections ci-dessous comptent.
-7. Par écran : un passage à blanc pour charger les images, retour en haut, `adb shell dumpsys SurfaceFlinger --timestats -clear -enable`,
-   douze `adb shell input swipe 540 1700 540 700 300` séparés d'une seconde, puis `… --timestats -dump` et `… --timestats -disable`.
-   Écrire les coordonnées et la durée réellement employées avec le résultat (celles-ci supposent un écran de 1080 × 2400). Si la page
-   finit avant les douze, alterner vers le bas et vers le haut, de même pour les deux commits.
-8. Exclure les pauses de plus de 200 ms ; « en retard » = 25 ms ou plus. Trois séries par commit, en alternant ; donner la médiane et
-   l'écart.
-9. Remettre `src/profile` en état et retirer les redirections (`adb reverse --remove-all`).
+1. A tient 55 : garder A.
+2. Sinon C, s'il tient 55 et si ses bords sont propres.
+3. Sinon B, s'il tient 55 et si son aspect convient.
+4. Sinon le flou ne suffit pas : passer aux autres pistes. L'une d'elles : la coquille n'étend pas son corps sous les onglets, dont le flou
+   ne recouvre sans doute qu'un fond uni. Le retirer allégerait A sans rien changer à l'œil.
+
+**À regarder à l'œil** pendant les séries : les bords des barres et des boutons de carte en C, la transition entre deux pages de la coquille
+en C (leurs barres se superposent dans le même groupe), la pastille de retour sur photo en B.
+
+### Mode d'emploi de la remesure
+
+Sous `bash`, depuis `mobile/`. Tout se fait le même soir, sur le même Pixel : 60 Hz, thème sombre **fixe** (pas automatique), luminosité
+fixe, batterie chargée, téléphone froid et déverrouillé.
+
+1. **L'app du Play Store** : `adb shell pm list packages -i fr.pedalons.mobile`. Si elle vient du Play Store, elle est à désinstaller, avec
+   sa session : les builds ci-dessous n'ont pas la même signature.
+2. **Les données**, à créer d'avance : pile e2e (`../scripts/e2e.sh up`), une équipe d'au moins 200 sorties à vignette et un voyage à cinq
+   étapes, avec des commentaires.
+3. **L'environnement**, dans le terminal qui servira jusqu'au bout :
+
+   ```bash
+   export E2E_PLATFORM=android PATROL_DEVICE=<série>
+   source tool/e2e_env.sh && e2e_prepare_device    # pose aussi les redirections de ports
+   APK=$PWD/.dart_tool/mob20/apk && mkdir -p "$APK"
+   ```
+4. **Les quatre builds**. Le build de profil n'a pas le droit au `http` : le temps de la mesure, il prend la configuration de debug, **à ne
+   pas commiter**. Le même `--build-number` partout, sinon Android refuse de revenir à un build plus ancien.
+
+   ```bash
+   construire() {  # nom, options
+     local nom=$1; shift
+     cp -R android/app/src/debug/. android/app/src/profile/
+     flutter build apk --profile --target-platform android-arm64 --build-number=144 $E2E_DART_DEFINES "$@" &&
+       cp build/app/outputs/flutter-apk/app-profile.apk "$APK/$nom.apk"
+     git checkout -- android/app/src/profile && rm -r android/app/src/profile/res
+   }
+   for v in blur opaque grouped; do construire $v --dart-define=PDL_BLUR=$v; done
+
+   # « avant » : le parent des corrections du 2026-12-22 (288056c83)
+   git worktree add --detach ../../mob20-avant daf745b26
+   (cd ../../mob20-avant/mobile && flutter pub get && construire avant)
+   git worktree remove --force ../../mob20-avant
+   ```
+   `avant` et `blur` diffèrent aussi par les autres commits passés entre-temps ; pour isoler les corrections, construire de même
+   `288056c83` et lui donner un nom libre.
+5. **Trouver d'abord le fil en retard** : `flutter run --profile -d "$E2E_DEVICE" $E2E_DART_DEFINES` avec la même configuration `http`, puis
+   DevTools, onglet Performance, un balayage par écran. Raster en retard : le flou compte. UI en retard : les corrections du 2026-12-22.
+6. **Les séries**, trois par build et par écran, **en alternant les builds**. Pour chacune : installer, ouvrir l'app (la session reste),
+   ouvrir l'écran, vérifier qu'il est en haut de page, puis mesurer (environ une minute, sans toucher au téléphone).
+
+   ```bash
+   adb -s "$E2E_DEVICE" install -r "$APK/blur.apk"
+   dart tool/scroll_fps.dart mesurer --appareil "$E2E_DEVICE" --build blur --ecran agenda
+   dart tool/scroll_fps.dart mesurer --appareil "$E2E_DEVICE" --build blur --ecran voyage
+   # puis opaque, grouped, avant ; puis encore deux tours
+   ```
+   `--alterner` si la page finit avant les douze balayages, pour **tous** les builds de cet écran. Le script refuse de mesurer si une autre
+   app est devant ou si l'app installée n'est pas la variante nommée.
+7. **Le tableau** : `dart tool/scroll_fps.dart analyser`. Les séries sont dans `.dart_tool/mob20/mesures/`, relevé brut compris.
+8. **Remettre en état** : `adb -s "$E2E_DEVICE" reverse --remove-all`, `git status` sans rien sous `android/`.
+
+**Lire les chiffres.** « Relevé » sert à comparer deux builds, « corrigé » à juger la cible. SurfaceFlinger tronque les durées à la
+milliseconde : 16,67 ms compte pour 16, et un écran parfait à 60 Hz se lit 62,5. C'est sans doute l'explication des 62,0 images/s du
+2026-12-19, dont les chiffres ne servent que de repère : leurs gestes exacts n'ont pas été notés. Une série = passage à blanc, retour en
+haut, douze balayages `540 1700 540 700 300` (sur 1080 × 2400) à une seconde d'intervalle ; pauses de plus de 200 ms exclues, « en retard »
+= 25 ms ou plus.
+
+**Le premier relevé est aussi le premier essai du format** : l'analyseur est écrit d'après la source d'Android 16, le Pixel est sous
+Android 17. S'il ne le reconnaît pas, il refuse et garde le relevé brut (`…-illisible.txt`).
 
 ## Livré
+
+Le 2026-12-26, de quoi mesurer et comparer, **sans mesure** : `tool/scroll_fps.dart` (tests dans `test/tool/`, contre un faux adb et des
+relevés écrits d'après la source d'AOSP) et les trois variantes du flou (`pdl_blur_surface_test.dart`). Sans `PDL_BLUR`, l'app ne change
+pas : les 56 captures de `trip_page_capture_test.dart` sont identiques à l'octet. Captures des variantes, claires et sombres, par
+`pdl_blur_capture_test.dart` (`BLUR_CAPTURE_DIR`) ; celles de C sont identiques à celles de A et **ne prouvent rien**, le partage étant un
+traitement du moteur du téléphone.
+
+- Une valeur de `PDL_BLUR` inconnue arrête l'app au démarrage : un repli muet ferait mesurer A sous une autre étiquette.
+- La couche se choisit sur `layerName` : SurfaceFlinger ne remplit pas `packageName`.
 
 Le 2026-12-22, du travail de peinture et de reconstruction en moins sur ces deux écrans. **Aucun gain en images/s n'est mesuré ni
 annoncé** : une frontière de peinture allège le fil UI, et peut ne rien changer si c'est le fil raster qui est en retard.
