@@ -30,6 +30,16 @@ final unreadNotificationCountProvider =
         (bool? previous, bool next) => notifier.onAuthChanged(next),
         fireImmediately: true,
       );
+      // Un autre compte sans déconnexion (docs/LEDGER_*.md API-275).
+      ref.listen<String?>(authProvider.select((AuthState s) => s.user?.id), (
+        String? previous,
+        String? next,
+      ) {
+        if (previous != null && next != null && previous != next) {
+          notifier.onAuthChanged(false);
+          notifier.onAuthChanged(true);
+        }
+      });
       return notifier;
     });
 

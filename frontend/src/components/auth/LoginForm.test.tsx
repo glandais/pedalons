@@ -152,6 +152,18 @@ describe('LoginForm', () => {
     expect(screen.getByTestId('where').textContent).toBe('/?next=%2Fprofil')
   })
 
+  it('allowRegister={false}: no way to an account creation (docs/LEDGER_*.md API-275)', () => {
+    renderAt(form({ allowRegister: false, initialMode: 'register' }))
+    expect(screen.queryByRole('heading', { name: 'auth.register.title' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'auth.login.methods.register' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'auth.login.button' })).toBeTruthy()
+  })
+
+  it('forgotPasswordTo={null} hides the link', () => {
+    renderAt(form({ forgotPasswordTo: null }))
+    expect(screen.queryByText('auth.login.forgotPassword')).toBeNull()
+  })
+
   it('keeps the page level on the register and code steps', () => {
     renderAt(form({ titleOrder: 1 }))
     fireEvent.click(screen.getByRole('button', { name: 'auth.login.methods.register' }))

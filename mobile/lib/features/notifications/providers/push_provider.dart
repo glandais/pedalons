@@ -65,6 +65,16 @@ final pushAuthorizationProvider =
         (bool? previous, bool next) => controller.onAuthChanged(next),
         fireImmediately: true,
       );
+      // Un autre compte sans déconnexion (nouvelle connexion demandée par une
+      // application, docs/LEDGER_*.md API-275) : l'appareil change de compte.
+      ref.listen<String?>(authProvider.select((AuthState s) => s.user?.id), (
+        String? previous,
+        String? next,
+      ) {
+        if (previous != null && next != null && previous != next) {
+          unawaited(controller.onAccountChanged());
+        }
+      });
       ref.listen<int>(pushSignOutsProvider, (int? previous, int next) {
         if (next == 0) unawaited(controller.onSignOutEnded());
       });
@@ -125,6 +135,15 @@ class PushController extends StateNotifier<PushAuthorization> {
       return;
     }
     await _start();
+  }
+
+  /// Le jeton inscrit l'était pour le compte précédent : il repart pour le
+  /// nouveau, et le serveur le déplace.
+  Future<void> onAccountChanged() async {
+    _session++;
+    _ref.read(pendingPushRegistrationProvider.notifier).state = null;
+    _registeredToken = null;
+    await _refreshAuthorization();
   }
 
   Future<void> _start() async {

@@ -305,7 +305,7 @@ public enum ErrorCode {
    * — HTTP 400 (docs/LEDGER_*.md API-270).
    */
   OAUTH_SCOPE_INVALID,
-  /** A prompt other than none or consent, or a max_age — HTTP 400 (docs/LEDGER_*.md API-270). */
+  /** A prompt other than none, login or consent — HTTP 400 (docs/LEDGER_*.md API-270, API-275). */
   OAUTH_REQUEST_UNSUPPORTED,
   /**
    * The {@code resource} (RFC 8707) of an authorization request is not one this server knows, or
@@ -328,6 +328,12 @@ public enum ErrorCode {
    * not a plain https one — HTTP 400 (docs/LEDGER_*.md API-270).
    */
   OAUTH_CONSENT_REQUIRED,
+  /**
+   * The request asks for a new or a recent sign-in (prompt=login, max_age) and the caller's is not
+   * one: sign in again, then send the ticket of the request — HTTP 400, never 401, which the clients
+   * take for an expired token (docs/LEDGER_*.md API-275).
+   */
+  OAUTH_REAUTHENTICATION_REQUIRED,
   /**
    * An application's token lacks the scope the operation needs — HTTP 403, with {@code
    * WWW-Authenticate: Bearer error="insufficient_scope"} (docs/LEDGER_*.md API-270).

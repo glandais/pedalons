@@ -246,6 +246,18 @@ void main() {
     expect(container.read(registeredPushTokenProvider), 'tok-1');
   });
 
+  // Une nouvelle connexion avec un autre compte (docs/LEDGER_*.md API-275).
+  test('un autre compte sans déconnexion : le même jeton repart', () async {
+    gateway.initial = PushAuthorization.granted;
+    final PushController controller = start();
+    await controller.onAuthChanged(true);
+
+    await controller.onAccountChanged();
+
+    expect(devices.registered, <String>['tok-1', 'tok-1']);
+    expect(container.read(registeredPushTokenProvider), 'tok-1');
+  });
+
   test('le bouton d\'activation enregistre le jeton dans la foulée', () async {
     final PushController controller = start();
     await controller.onAuthChanged(true);

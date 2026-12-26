@@ -243,6 +243,7 @@ POST;/api/invitations/link/preview;NONE
 POST;/api/notifications/read-all;READ
 POST;/api/notifications/{notificationId}/read;READ
 POST;/api/oauth/authorize;MSO
+POST;/api/oauth/reauthentication;MSO
 POST;/api/oauth/revoke;NONE
 POST;/api/oauth/token;NONE
 POST;/api/oauth/userinfo;OPENID

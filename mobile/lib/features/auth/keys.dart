@@ -48,6 +48,11 @@ class LoginPageKeys {
   /// compte » (docs/LEDGER_*.md ISSUE-11).
   final loginPrivacyLink = const _LoginPageKey('loginPrivacyLink');
 
+  // Nouvelle connexion demandée par une application (docs/LEDGER_*.md
+  // API-275).
+  final reauthTitle = const _LoginPageKey('reauthTitle');
+  final reauthCancelButton = const _LoginPageKey('reauthCancel');
+
   // Inscription.
   final registerEmailField = const _LoginPageKey('registerEmailField');
   final registerDisplayNameField = const _LoginPageKey(

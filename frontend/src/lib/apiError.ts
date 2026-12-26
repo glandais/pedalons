@@ -67,7 +67,8 @@ export function isNetworkError(error: unknown): boolean {
  * of a preview, the route calculation (docs/LEDGER_*.md BILL-10). The five `OAUTH_*` codes of the
  * declared applications (docs/LEDGER_*.md API-201, WEB-316) are told by their screen: the consent
  * screen for an unknown client or an unregistered return address, the form of « Mes applications »
- * for the others.
+ * for the others. `OAUTH_REAUTHENTICATION_REQUIRED` opens the sign-in form of the consent screen
+ * (docs/LEDGER_*.md API-275).
  */
 export const CALLER_RENDERED_ERROR_CODES: ReadonlySet<ErrorCode> = new Set([
   ErrorCode.CENTRAL_SIGN_IN_INVALID,
@@ -76,6 +77,7 @@ export const CALLER_RENDERED_ERROR_CODES: ReadonlySet<ErrorCode> = new Set([
   ErrorCode.OAUTH_CLIENT_NAME_INVALID,
   ErrorCode.OAUTH_CLIENT_UNKNOWN,
   ErrorCode.OAUTH_CONSENT_REQUIRED,
+  ErrorCode.OAUTH_REAUTHENTICATION_REQUIRED,
   ErrorCode.OAUTH_REDIRECT_URI_INVALID,
   ErrorCode.OAUTH_REDIRECT_URI_NOT_REGISTERED,
   ErrorCode.OAUTH_REQUEST_UNSUPPORTED,

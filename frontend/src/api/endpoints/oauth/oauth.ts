@@ -21,6 +21,8 @@ import type {
   OAuthAuthorizeRequest,
   OAuthAuthorizeResponse,
   OAuthErrorResponse,
+  OAuthReauthenticationRequest,
+  OAuthReauthenticationResponse,
   OAuthServerMetadata,
   OAuthTokenResponse,
   OauthAuthorizationRequestParams,
@@ -395,7 +397,7 @@ export const prefetchOpenidConfigurationQuery = async <
 }
 
 /**
- * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope is refused (OAUTH_SCOPE_INVALID).
+ * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope is refused (OAUTH_SCOPE_INVALID). prompt, maxAge and reauthentication are those of the request: what GET checks about the sign-in is checked again, before anything is written, and fails with OAUTH_REAUTHENTICATION_REQUIRED, with prompt=none too.
  * @summary Approve an OAuth authorization request
  */
 export const oauthAuthorize = (
@@ -459,7 +461,7 @@ export type OauthAuthorizeMutationError = ErrorType<ErrorResponse | void>
 export type OauthAuthorizeMutationVariables = { data: BodyType<OAuthAuthorizeRequest> }
 
 /**
- * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope is refused (OAUTH_SCOPE_INVALID).
+ * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope is refused (OAUTH_SCOPE_INVALID). prompt, maxAge and reauthentication are those of the request: what GET checks about the sign-in is checked again, before anything is written, and fails with OAUTH_REAUTHENTICATION_REQUIRED, with prompt=none too.
  * @summary Approve an OAuth authorization request
  */
 export const useOauthAuthorize = <TError = ErrorType<ErrorResponse | void>, TContext = unknown>(
@@ -482,7 +484,7 @@ export const useOauthAuthorize = <TError = ErrorType<ErrorResponse | void>, TCon
   return useMutation(getOauthAuthorizeMutationOptions(options), queryClient)
 }
 /**
- * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID), a prompt that is not none, login or consent (OAUTH_REQUEST_UNSUPPORTED) and a max_age that is not one to ten digits (BAD_REQUEST). A signed-in member whose sign-in is not the one asked for (prompt=login, or max_age gone by) gets OAUTH_REAUTHENTICATION_REQUIRED, checked after everything else: take a ticket (POST /api/oauth/reauthentication), sign in again, then read the request again with it as reauthentication; with prompt=none, the decision sends login_required back instead. The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
  * @summary Read an OAuth authorization request before showing it
  */
 export const oauthAuthorizationRequest = (
@@ -538,7 +540,7 @@ export type OauthAuthorizationRequestQueryResult = NonNullable<
 export type OauthAuthorizationRequestQueryError = ErrorType<ErrorResponse>
 
 /**
- * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID), a prompt that is not none, login or consent (OAUTH_REQUEST_UNSUPPORTED) and a max_age that is not one to ten digits (BAD_REQUEST). A signed-in member whose sign-in is not the one asked for (prompt=login, or max_age gone by) gets OAUTH_REAUTHENTICATION_REQUIRED, checked after everything else: take a ticket (POST /api/oauth/reauthentication), sign in again, then read the request again with it as reauthentication; with prompt=none, the decision sends login_required back instead. The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
  * @summary Read an OAuth authorization request before showing it
  */
 export function useOauthAuthorizationRequest<
@@ -565,7 +567,7 @@ export function useOauthAuthorizationRequest<
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof oauthAuthorizationRequest>>, TError>
 }
 /**
- * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID), a prompt that is not none, login or consent (OAUTH_REQUEST_UNSUPPORTED) and a max_age that is not one to ten digits (BAD_REQUEST). A signed-in member whose sign-in is not the one asked for (prompt=login, or max_age gone by) gets OAUTH_REAUTHENTICATION_REQUIRED, checked after everything else: take a ticket (POST /api/oauth/reauthentication), sign in again, then read the request again with it as reauthentication; with prompt=none, the decision sends login_required back instead. The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
  * @summary Read an OAuth authorization request before showing it
  */
 export function useOauthAuthorizationRequest<
@@ -592,7 +594,7 @@ export function useOauthAuthorizationRequest<
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof oauthAuthorizationRequest>>, TError>
 }
 /**
- * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID), a prompt that is not none, login or consent (OAUTH_REQUEST_UNSUPPORTED) and a max_age that is not one to ten digits (BAD_REQUEST). A signed-in member whose sign-in is not the one asked for (prompt=login, or max_age gone by) gets OAUTH_REAUTHENTICATION_REQUIRED, checked after everything else: take a ticket (POST /api/oauth/reauthentication), sign in again, then read the request again with it as reauthentication; with prompt=none, the decision sends login_required back instead. The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
  * @summary Read an OAuth authorization request before showing it
  */
 export function useOauthAuthorizationRequest<
@@ -611,7 +613,7 @@ export function useOauthAuthorizationRequest<
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof oauthAuthorizationRequest>>, TError>
 }
 /**
- * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID), a prompt that is not none, login or consent (OAUTH_REQUEST_UNSUPPORTED) and a max_age that is not one to ten digits (BAD_REQUEST). A signed-in member whose sign-in is not the one asked for (prompt=login, or max_age gone by) gets OAUTH_REAUTHENTICATION_REQUIRED, checked after everything else: take a ticket (POST /api/oauth/reauthentication), sign in again, then read the request again with it as reauthentication; with prompt=none, the decision sends login_required back instead. The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
  * @summary Read an OAuth authorization request before showing it
  */
 export function useOauthAuthorizationRequest<
@@ -639,7 +641,7 @@ export function useOauthAuthorizationRequest<
 }
 
 /**
- * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID), a prompt that is not none, login or consent (OAUTH_REQUEST_UNSUPPORTED) and a max_age that is not one to ten digits (BAD_REQUEST). A signed-in member whose sign-in is not the one asked for (prompt=login, or max_age gone by) gets OAUTH_REAUTHENTICATION_REQUIRED, checked after everything else: take a ticket (POST /api/oauth/reauthentication), sign in again, then read the request again with it as reauthentication; with prompt=none, the decision sends login_required back instead. The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
  * @summary Read an OAuth authorization request before showing it
  */
 export const prefetchOauthAuthorizationRequestQuery = async <
@@ -813,6 +815,97 @@ export const prefetchOauthJwksQuery = async <
   return queryClient
 }
 
+/**
+ * Called by the consent screens of the site and the app for a request with prompt=login or max_age, before the person signs in: it records when the request was seen, so that a sign-in made after can be told from an earlier one. Open without a session, so that a person not signed in signs in once. The ticket is bound to the parameters sent and to the site's domain, names nobody and is good for 15 minutes. Neither the client nor its document is read, and nothing is said of them.
+ * @summary Take the ticket of a request that asks for a new sign-in
+ */
+export const oauthReauthentication = (
+  oAuthReauthenticationRequest: BodyType<OAuthReauthenticationRequest>,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<OAuthReauthenticationResponse>(
+    {
+      url: `/api/oauth/reauthentication`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: oAuthReauthenticationRequest,
+      signal,
+    },
+    options
+  )
+}
+
+export const getOauthReauthenticationMutationKey = () => ['oauthReauthentication'] as const
+
+export const getOauthReauthenticationMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof oauthReauthentication>>,
+    TError,
+    OauthReauthenticationMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof oauthReauthentication>>,
+  TError,
+  OauthReauthenticationMutationVariables,
+  TContext
+> => {
+  const mutationKey = getOauthReauthenticationMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof oauthReauthentication>>,
+    OauthReauthenticationMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return oauthReauthentication(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type OauthReauthenticationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof oauthReauthentication>>
+>
+export type OauthReauthenticationMutationBody = BodyType<OAuthReauthenticationRequest>
+export type OauthReauthenticationMutationError = ErrorType<ErrorResponse>
+export type OauthReauthenticationMutationVariables = {
+  data: BodyType<OAuthReauthenticationRequest>
+}
+
+/**
+ * Called by the consent screens of the site and the app for a request with prompt=login or max_age, before the person signs in: it records when the request was seen, so that a sign-in made after can be told from an earlier one. Open without a session, so that a person not signed in signs in once. The ticket is bound to the parameters sent and to the site's domain, names nobody and is good for 15 minutes. Neither the client nor its document is read, and nothing is said of them.
+ * @summary Take the ticket of a request that asks for a new sign-in
+ */
+export const useOauthReauthentication = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof oauthReauthentication>>,
+      TError,
+      OauthReauthenticationMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof oauthReauthentication>>,
+  TError,
+  OauthReauthenticationMutationVariables,
+  TContext
+> => {
+  return useMutation(getOauthReauthenticationMutationOptions(options), queryClient)
+}
 /**
  * RFC 7009, form-encoded: token is the application's refresh token or access token. Answers 200 with no body whatever the token, so nothing tells whether it was valid. Only the access of an application is ended; a token of the site, the app or a device is left alone. token_type_hint is accepted and ignored. client_id, when sent, must be the application's.
  * @summary Revoke an application's access

@@ -263,6 +263,8 @@ export 'models/o_auth_client_kind.dart';
 export 'models/o_auth_client_list_response.dart';
 export 'models/o_auth_client_request.dart';
 export 'models/o_auth_error_response.dart';
+export 'models/o_auth_reauthentication_request.dart';
+export 'models/o_auth_reauthentication_response.dart';
 export 'models/o_auth_redirect_kind.dart';
 export 'models/o_auth_scope.dart';
 export 'models/o_auth_server_metadata.dart';

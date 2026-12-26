@@ -192,26 +192,28 @@ class OAuthAuthorizationRequestTest extends AbstractResourceTest {
     read(USER1, q).statusCode(400).body("code", equalTo("OAUTH_REDIRECT_URI_NOT_REGISTERED"));
   }
 
+  /** prompt=login and max_age are served: see {@link OAuthReauthenticationTest}. */
   @Test
-  void promptsThatForceASignIn_andMaxAge_areRefusedInPlace() {
-    for (String prompt : List.of("login", "select_account", "create", "consent login", "x")) {
+  void promptsThatAreNotServed_andAMalformedMaxAge_areRefusedInPlace() {
+    for (String prompt : List.of("select_account", "create", "login create", "x", "LOGIN")) {
       Map<String, String> q = params(REDIRECT);
       q.put("prompt", prompt);
       read(USER1, q).statusCode(400).body("code", equalTo("OAUTH_REQUEST_UNSUPPORTED"));
     }
-    Map<String, String> q = params(REDIRECT);
-    q.put("max_age", "0");
-    read(USER1, q).statusCode(400).body("code", equalTo("OAUTH_REQUEST_UNSUPPORTED"));
-    q = params(REDIRECT);
-    q.put("max_age", "3600");
-    read(USER1, q).statusCode(400).body("code", equalTo("OAUTH_REQUEST_UNSUPPORTED"));
+    for (String maxAge : List.of(" ", "-1", "+1", "1.5", "1e3", "60 ", "abc", "12345678901")) {
+      Map<String, String> q = params(REDIRECT);
+      q.put("max_age", maxAge);
+      read(USER1, q).statusCode(400).body("code", equalTo("BAD_REQUEST"));
+    }
   }
 
   @Test
   void promptNoneWithAnotherValue_isMalformed() {
     Map<String, String> q = params(REDIRECT);
-    q.put("prompt", "none consent");
-    read(USER1, q).statusCode(400).body("code", equalTo("BAD_REQUEST"));
+    for (String prompt : List.of("none consent", "none login", "login none")) {
+      q.put("prompt", prompt);
+      read(USER1, q).statusCode(400).body("code", equalTo("BAD_REQUEST"));
+    }
   }
 
   @Test

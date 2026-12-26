@@ -5,6 +5,7 @@ export type OauthAuthorizationRequestParams = {
   max_age?: string
   nonce?: string
   prompt?: string
+  reauthentication?: string
   redirect_uri?: string
   resource?: string[]
   response_mode?: string

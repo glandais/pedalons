@@ -16,6 +16,7 @@ import '../../../../api/generated/export.dart';
 import '../../../../core/utils/api_error_handler.dart';
 import '../../../../core/utils/link_launcher.dart';
 import '../../../../keys.dart';
+import '../../../auth/presentation/pages/login_page.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../data/oauth_repository.dart';
 import '../../domain/oauth_consent_request.dart';
@@ -28,13 +29,17 @@ import '../widgets/oauth_scope_list.dart';
 /// retour a été confiée au système, sans que la personne ait rien touché.
 enum _Step { form, submitting, granted, denied, returning, returned }
 
+/// La nouvelle connexion demandée par l'application (docs/LEDGER_*.md
+/// API-275) : le ticket d'abord, le formulaire ensuite.
+enum _Reauth { takingTicket, ticketFailed, signingIn }
+
 /// L'écran de consentement OAuth d'une application externe, dans l'app
 /// (docs/LEDGER_*.md API-200) — le pendant d'`OAuthAuthorizePage` du site
 /// (docs/LEDGER_*.md API-199).
 ///
 /// Une application a envoyé le membre sur `/oauth/authorize?…` ; le lien
 /// s'ouvre ici, déjà connecté (hors session, le routeur le met de côté et le
-/// rouvre après la connexion). Le membre lit **qui** demande et **où** partira
+/// rouvre après la connexion, sauf [OAuthConsentRequest.handlesOwnSignIn]). Le membre lit **qui** demande et **où** partira
 /// le code, puis autorise ou refuse.
 ///
 /// Les applications sont déclarées (docs/LEDGER_*.md API-201) : le serveur
@@ -49,6 +54,14 @@ enum _Step { form, submitting, granted, denied, returning, returned }
 /// l'accord mémorisé ; `RETURN_ERROR` ouvre `errorRedirectUri` ; `OFFER_RETURN`
 /// propose une carte et **un clic**, jamais d'ouverture seule. Si `ISSUE`
 /// reçoit `OAUTH_CONSENT_REQUIRED`, la demande est relue et l'écran s'affiche.
+///
+/// Nouvelle connexion (`prompt=login`, `max_age`, docs/LEDGER_*.md API-275) :
+/// sans session, la page prend un ticket puis montre
+/// [LoginPage.reauthentication] — une seule connexion ; avec une session, elle
+/// lit d'abord, et n'en fait autant que sur `OAUTH_REAUTHENTICATION_REQUIRED`,
+/// à la lecture comme à l'accord. Le ticket vit dans l'état de la page, pris
+/// **avant** que le formulaire existe, un neuf à chaque ouverture ; `prompt=none`
+/// ne montre jamais de formulaire.
 ///
 /// Trois règles à ne pas défaire :
 /// - la `redirect_uri` rendue par le serveur est confiée au système par
@@ -76,6 +89,15 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
   Future<OAuthAuthorizationRequestDto>? _description;
 
   _Step _step = _Step.form;
+
+  _Reauth? _reauth;
+  String? _ticket;
+
+  /// Sous `prompt=none`, l'accord refusé faute de connexion fait relire la
+  /// demande **une** fois ; au-delà, l'échec est dit, sans boucle.
+  bool _silentReread = false;
+  bool _stuck = false;
+
   bool _authorizeFailed = false;
 
   /// L'écran est montré quoi que dise `decision` : `ISSUE` a été refusé par le
@@ -94,14 +116,33 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
   void initState() {
     super.initState();
     final OAuthConsentRequest? request = _request;
-    if (request != null) _description = _describe(request);
+    if (request == null) return;
+    if (request.mayRequireSignIn && !ref.read(authProvider).isAuthenticated) {
+      _reauth = _Reauth.takingTicket;
+      unawaited(_takeTicket(request));
+    } else {
+      _description = _describe(request);
+    }
   }
 
   Future<OAuthAuthorizationRequestDto> _describe(OAuthConsentRequest request) {
     final Future<OAuthAuthorizationRequestDto> next = ref
         .read(oauthRepositoryProvider)
-        .describe(request);
-    next.then(_onDescribed, onError: (Object _) {});
+        .describe(request, reauthentication: _ticket);
+    // Les réponses d'une lecture remplacée sont ignorées.
+    next.then(
+      (OAuthAuthorizationRequestDto description) {
+        if (next == _description) _onDescribed(description);
+      },
+      onError: (Object e, StackTrace st) {
+        if (mounted &&
+            next == _description &&
+            !request.isSilent &&
+            _needsSignIn(resolveApiError(e, st).code)) {
+          _startReauth(request);
+        }
+      },
+    );
     return next;
   }
 
@@ -110,8 +151,64 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
     if (request == null) return;
     final Future<OAuthAuthorizationRequestDto> next = _describe(request);
     setState(() {
+      _stuck = false;
       _description = next;
     });
+  }
+
+  static bool _needsSignIn(String? code) =>
+      code == ErrorCode.oauthReauthenticationRequired.json;
+
+  /// Un ticket neuf, puis le formulaire.
+  void _startReauth(OAuthConsentRequest request) {
+    setState(() {
+      _reauth = _Reauth.takingTicket;
+      _step = _Step.form;
+    });
+    unawaited(_takeTicket(request));
+  }
+
+  Future<void> _takeTicket(OAuthConsentRequest request) async {
+    _ticket = null;
+    String? ticket;
+    try {
+      ticket = await ref
+          .read(oauthRepositoryProvider)
+          .reauthenticationTicket(request);
+    } catch (_) {
+      // Dit à l'écran, « Réessayer ».
+    }
+    if (!mounted) return;
+    setState(() {
+      _ticket = ticket;
+      _reauth = ticket == null ? _Reauth.ticketFailed : _Reauth.signingIn;
+    });
+  }
+
+  /// La connexion a eu lieu après le ticket : relire la demande avec lui.
+  void _onSignedIn() {
+    if (_reauth != _Reauth.signingIn) return;
+    _reauth = null;
+    _authorizeFailed = false;
+    _blockedCode = null;
+    _load();
+  }
+
+  /// L'accord refusé faute de connexion : le formulaire, ou, sous
+  /// `prompt=none`, une relecture (le serveur répond alors `login_required`).
+  void _signInAgain(OAuthConsentRequest request) {
+    if (!request.isSilent) {
+      _startReauth(request);
+    } else if (!_silentReread) {
+      _silentReread = true;
+      setState(() => _step = _Step.form);
+      _load();
+    } else {
+      setState(() {
+        _step = _Step.form;
+        _stuck = true;
+      });
+    }
   }
 
   /// Ce que le serveur dit de faire : `ISSUE` et `RETURN_ERROR` n'attendent
@@ -158,13 +255,17 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
     try {
       redirectUri = await ref
           .read(oauthRepositoryProvider)
-          .authorize(request, remembered: true);
+          .authorize(request, remembered: true, reauthentication: _ticket);
     } catch (e, st) {
       if (!mounted) return;
       final String? code = resolveApiError(e, st).code;
+      if (_needsSignIn(code)) {
+        _signInAgain(request);
+        return;
+      }
       final String? errorUri = description.errorRedirectUri;
       if (code == ErrorCode.oauthConsentRequired.json) {
-        if (request.prompt == 'none' && errorUri != null) {
+        if (request.isSilent && errorUri != null) {
           await _leave(_Step.returned, errorUri);
           return;
         }
@@ -193,10 +294,16 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
     });
     final String redirectUri;
     try {
-      redirectUri = await ref.read(oauthRepositoryProvider).authorize(request);
+      redirectUri = await ref
+          .read(oauthRepositoryProvider)
+          .authorize(request, reauthentication: _ticket);
     } catch (e, st) {
       if (mounted) {
         final String? code = resolveApiError(e, st).code;
+        if (_needsSignIn(code)) {
+          _signInAgain(request);
+          return;
+        }
         final bool blocked = _isRejection(code);
         setState(() {
           _step = _Step.form;
@@ -235,40 +342,77 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
   @override
   Widget build(BuildContext context) {
     final OAuthConsentRequest? request = _request;
+    if (request != null && _reauth == _Reauth.signingIn) {
+      return LoginPage.reauthentication(
+        key: ValueKey<String?>(_ticket),
+        onSignedIn: _onSignedIn,
+        onGiveUp: _home,
+      );
+    }
     return PdlScreenScaffold(
       appBar: PdlAppBar(onBack: _home, backSemanticLabel: 'common.back'.tr()),
       body: request == null
           ? _invalid()
-          : FutureBuilder<OAuthAuthorizationRequestDto>(
-              future: _description,
-              builder: (context, snapshot) {
-                if (snapshot.hasError) return _loadError(snapshot.error!);
-                final OAuthAuthorizationRequestDto? description = snapshot.data;
-                if (description == null) return _loading();
-                final String? blocked = _blockedCode;
-                if (blocked != null) return _rejected(blocked);
-                return switch (_step) {
-                  _Step.form || _Step.submitting => switch (_decision(
-                    description,
-                  )) {
-                    // Lancés par `_onDescribed` : l'écran ne passe pas par
-                    // un instant de demande.
-                    OAuthAuthorizeDecision.issue ||
-                    OAuthAuthorizeDecision.returnError => _returning(
-                      description,
-                    ),
-                    OAuthAuthorizeDecision.offerReturn => _offerReturn(
-                      description,
-                    ),
-                    _ => _form(request, description),
-                  },
-                  _Step.returning => _returning(description),
-                  _Step.granted ||
-                  _Step.denied ||
-                  _Step.returned => _done(description),
-                };
-              },
-            ),
+          : switch (_reauth) {
+              _Reauth.takingTicket || _Reauth.signingIn => _loading(),
+              _Reauth.ticketFailed => _retry(
+                keys.oauth.reauthFailed,
+                keys.oauth.reauthRetryButton,
+                () => _startReauth(request),
+              ),
+              null when _stuck => _retry(
+                keys.oauth.loadFailed,
+                keys.oauth.loadRetryButton,
+                () {
+                  _silentReread = false;
+                  _load();
+                },
+              ),
+              null => _answer(request),
+            },
+    );
+  }
+
+  Widget _answer(OAuthConsentRequest request) {
+    return FutureBuilder<OAuthAuthorizationRequestDto>(
+      // Une lecture, un état : rien de la précédente ne reste à l'écran.
+      key: ObjectKey(_description),
+      future: _description,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) return _loadError(snapshot.error!);
+        final OAuthAuthorizationRequestDto? description = snapshot.data;
+        if (description == null) return _loading();
+        final String? blocked = _blockedCode;
+        if (blocked != null) return _rejected(blocked);
+        return switch (_step) {
+          _Step.form || _Step.submitting => switch (_decision(description)) {
+            // Lancés par `_onDescribed` : l'écran ne passe pas par
+            // un instant de demande.
+            OAuthAuthorizeDecision.issue ||
+            OAuthAuthorizeDecision.returnError => _returning(description),
+            OAuthAuthorizeDecision.offerReturn => _offerReturn(description),
+            _ => _form(request, description),
+          },
+          _Step.returning => _returning(description),
+          _Step.granted || _Step.denied || _Step.returned => _done(description),
+        };
+      },
+    );
+  }
+
+  Widget _retry(Key key, Key buttonKey, VoidCallback onRetry) {
+    return PdlEmptyState(
+      key: key,
+      variant: PdlEmptyVariant.error,
+      title: 'oauth.errors.title'.tr(),
+      message: 'oauth.errors.loadFailed'.tr(),
+      actions: <Widget>[
+        PdlButton(
+          key: buttonKey,
+          label: 'oauth.errors.retry'.tr(),
+          onPressed: onRetry,
+        ),
+      ],
     );
   }
 
@@ -361,22 +505,12 @@ class _OAuthConsentPageState extends ConsumerState<OAuthConsentPage> {
         message: 'oauth.errors.requestUnsupported'.tr(),
       );
     }
+    // La reconnexion demandée : le ticket se prend, le formulaire suit.
+    if (_needsSignIn(code) && !(_request?.isSilent ?? true)) return _loading();
     if (error is DioException && error.response?.statusCode == 400) {
       return _invalid();
     }
-    return PdlEmptyState(
-      key: keys.oauth.loadFailed,
-      variant: PdlEmptyVariant.error,
-      title: 'oauth.errors.title'.tr(),
-      message: 'oauth.errors.loadFailed'.tr(),
-      actions: <Widget>[
-        PdlButton(
-          key: keys.oauth.loadRetryButton,
-          label: 'oauth.errors.retry'.tr(),
-          onPressed: _load,
-        ),
-      ],
-    );
+    return _retry(keys.oauth.loadFailed, keys.oauth.loadRetryButton, _load);
   }
 
   Widget _invalid() {

@@ -17,21 +17,47 @@ class OAuthRepository {
   /// Lit la demande au serveur avant de la montrer : nom enregistré, adresse
   /// retrouvée parmi les adresses déclarées, où mène « Refuser »
   /// (docs/LEDGER_*.md API-201).
-  Future<OAuthAuthorizationRequestDto> describe(OAuthConsentRequest r) =>
-      _client.oauthAuthorizationRequest(
-        responseType: 'code',
-        clientId: r.clientId,
-        redirectUri: r.redirectUri,
-        codeChallenge: r.codeChallenge,
-        codeChallengeMethod: 'S256',
-        state: r.state,
-        scope: r.scope,
-        nonce: r.nonce,
-        prompt: r.prompt,
-        maxAge: r.maxAge,
-        resource: r.resource == null ? null : <String>[r.resource!],
-        responseMode: 'query',
-      );
+  ///
+  /// [reauthentication] : le ticket de [reauthenticationTicket], qui prouve
+  /// que la connexion est postérieure à la demande (docs/LEDGER_*.md API-275).
+  Future<OAuthAuthorizationRequestDto> describe(
+    OAuthConsentRequest r, {
+    String? reauthentication,
+  }) => _client.oauthAuthorizationRequest(
+    responseType: 'code',
+    clientId: r.clientId,
+    redirectUri: r.redirectUri,
+    codeChallenge: r.codeChallenge,
+    codeChallengeMethod: 'S256',
+    state: r.state,
+    scope: r.scope,
+    nonce: r.nonce,
+    prompt: r.prompt,
+    maxAge: r.maxAge,
+    reauthentication: reauthentication,
+    resource: r.resource == null ? null : <String>[r.resource!],
+    responseMode: 'query',
+  );
+
+  /// Le ticket d'une demande qui exige une nouvelle connexion, à prendre
+  /// **avant** que la personne se connecte ; ouvert sans session
+  /// (docs/LEDGER_*.md API-275). Les paramètres sont exactement ceux de
+  /// [describe] et [authorize] : le ticket y est lié.
+  Future<String> reauthenticationTicket(OAuthConsentRequest r) async {
+    final OAuthReauthenticationResponse response = await _client
+        .oauthReauthentication(
+          body: OAuthReauthenticationRequest(
+            clientId: r.clientId,
+            redirectUri: r.redirectUri,
+            codeChallenge: r.codeChallenge,
+            state: r.state,
+            scope: r.scope,
+            nonce: r.nonce,
+            resource: r.resource,
+          ),
+        );
+    return response.ticket;
+  }
 
   /// Accorde la demande au nom de la personne connectée : le serveur émet un
   /// code à usage unique et rend la `redirect_uri` qui le porte, où envoyer
@@ -43,6 +69,7 @@ class OAuthRepository {
   Future<String> authorize(
     OAuthConsentRequest request, {
     bool remembered = false,
+    String? reauthentication,
   }) async {
     final OAuthAuthorizeResponse response = await _client.oauthAuthorize(
       body: OAuthAuthorizeRequest(
@@ -56,6 +83,9 @@ class OAuthRepository {
         resource: request.resource,
         confirmed: true,
         remembered: remembered ? true : null,
+        prompt: request.prompt,
+        maxAge: request.maxAge,
+        reauthentication: reauthentication,
       ),
     );
     return response.redirectUri;

@@ -353,13 +353,32 @@ void main() {
       },
     );
 
-    test('isSilentOAuthCheck : le chemin d\'autorisation et prompt=none', () {
+    // docs/LEDGER_*.md API-275 : la page connecte elle-même, une seule fois.
+    test('a forced sign-in opens signed out, without ancestors', () async {
       final base = PathVariants.oauthAuthorize()['en']!;
-      expect(isSilentOAuthCheck(Uri.parse('$base?prompt=none')), isTrue);
-      expect(isSilentOAuthCheck(Uri.parse('$base?a=b&prompt=none')), isTrue);
-      expect(isSilentOAuthCheck(Uri.parse('$base?prompt=consent')), isFalse);
-      expect(isSilentOAuthCheck(Uri.parse(base)), isFalse);
-      expect(isSilentOAuthCheck(Uri.parse('/profile?prompt=none')), isFalse);
+      for (final String query in <String>['prompt=login', 'max_age=60']) {
+        router.calls.clear();
+        final String link = '$base?response_type=code&$query';
+        await openDeepLink(router, link, signedIn: false, pending: pending);
+
+        expect(pending.location, isNull);
+        expect(router.calls, <String>['go $link']);
+      }
+    });
+
+    test('opensOAuthSignedOut : le chemin d\'autorisation et la demande', () {
+      final base = PathVariants.oauthAuthorize()['en']!;
+      bool opens(String location) => opensOAuthSignedOut(Uri.parse(location));
+      expect(opens('$base?prompt=none'), isTrue);
+      expect(opens('$base?a=b&prompt=none'), isTrue);
+      expect(opens('$base?prompt=login'), isTrue);
+      expect(opens('$base?prompt=consent%20login'), isTrue);
+      expect(opens('$base?max_age=0'), isTrue);
+      expect(opens('$base?prompt=consent'), isFalse);
+      // Un paramètre répété : le premier l'emporte.
+      expect(opens('$base?prompt=consent&prompt=login'), isFalse);
+      expect(opens(base), isFalse);
+      expect(opens('/profile?prompt=none'), isFalse);
     });
 
     test('without a pending link, goes home', () {

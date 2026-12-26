@@ -1680,6 +1680,28 @@ public class TestDataService {
     return session;
   }
 
+  /**
+   * A live session whose sign-in time the test chooses (docs/LEDGER_*.md API-275): a null {@code
+   * authTime} is a row older than the column. {@code refreshToken} is the raw token; only its hash
+   * is stored.
+   */
+  @Transactional
+  public fr.pedalons.domain.auth.AuthSession createSessionSignedInAt(
+      User user,
+      java.time.@Nullable Instant authTime,
+      java.time.Instant createdAt,
+      @Nullable String deviceClient,
+      String refreshToken) {
+    var session =
+        new fr.pedalons.domain.auth.AuthSession(
+            user, hashToken(refreshToken), java.time.Instant.now().plusSeconds(30 * 24 * 60 * 60));
+    session.setAuthTime(authTime);
+    session.setCreatedAt(createdAt);
+    session.setDeviceClient(deviceClient);
+    authSessionRepository.persistAndFlush(session);
+    return session;
+  }
+
   @Transactional
   public void revokeAuthSession(fr.pedalons.domain.auth.AuthSession session) {
     session.revoke();

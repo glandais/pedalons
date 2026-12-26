@@ -35,7 +35,7 @@ public record OAuthServerMetadata(
             required = true)
         List<String> scopesSupported,
     @JsonProperty("prompt_values_supported")
-        @Schema(description = "The prompt values handled: none and consent", required = true)
+        @Schema(description = "The prompt values handled: none, login and consent", required = true)
         List<String> promptValuesSupported,
     @JsonProperty("response_types_supported")
         @Schema(description = "Response types", required = true)

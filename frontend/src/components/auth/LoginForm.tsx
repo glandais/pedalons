@@ -70,8 +70,13 @@ export interface LoginFormProps {
   onSignedIn?: () => void
   /** A team site to go back to once the e-mailed link of an account creation is followed. */
   centralReturn?: CentralReturnRequest
-  /** Target of « Mot de passe oublié ? », when it must carry the central sign-in context. */
-  forgotPasswordTo?: string
+  /**
+   * Target of « Mot de passe oublié ? », when it must carry the central sign-in context; `null`
+   * hides the link: that page is closed to a signed-in member (docs/LEDGER_*.md API-275).
+   */
+  forgotPasswordTo?: string | null
+  /** `false` where only an existing member signs in: no way to the account creation step. */
+  allowRegister?: boolean
 }
 
 /**
@@ -90,6 +95,7 @@ export function LoginForm({
   onSignedIn,
   centralReturn,
   forgotPasswordTo,
+  allowRegister = true,
 }: LoginFormProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -308,7 +314,7 @@ export function LoginForm({
     )
   }
 
-  if (mode === 'register') {
+  if (mode === 'register' && allowRegister) {
     return (
       <TransactionalCardContent
         title={t('auth.register.title')}
@@ -388,14 +394,16 @@ export function LoginForm({
             leftSection={<IconLock size={16} />}
             {...loginForm.getInputProps('password')}
           />
-          <Anchor
-            component={PrefetchLink}
-            to={forgotPasswordTo ?? paths.forgotPassword()}
-            size="sm"
-            ta="right"
-          >
-            {t('auth.login.forgotPassword')}
-          </Anchor>
+          {forgotPasswordTo !== null && (
+            <Anchor
+              component={PrefetchLink}
+              to={forgotPasswordTo ?? paths.forgotPassword()}
+              size="sm"
+              ta="right"
+            >
+              {t('auth.login.forgotPassword')}
+            </Anchor>
+          )}
           <Button type="submit" fullWidth loading={isLoading}>
             {t('auth.login.button')}
           </Button>
@@ -426,12 +434,14 @@ export function LoginForm({
         {t('auth.login.methods.otp')}
       </Button>
 
-      <Text size="sm" ta="center">
-        {t('auth.login.noAccount')}{' '}
-        <Anchor component="button" onClick={() => setMode('register')}>
-          {t('auth.login.methods.register')}
-        </Anchor>
-      </Text>
+      {allowRegister && (
+        <Text size="sm" ta="center">
+          {t('auth.login.noAccount')}{' '}
+          <Anchor component="button" onClick={() => setMode('register')}>
+            {t('auth.login.methods.register')}
+          </Anchor>
+        </Text>
+      )}
 
       <Text size="xs" c="dimmed" ta="center">
         <Trans

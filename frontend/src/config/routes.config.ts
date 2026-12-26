@@ -1,4 +1,5 @@
 import { pages } from './pageComponents'
+import { handlesSignInItself } from '@/lib/oauthAuthorize'
 import type { RouteConfig, RoutesConfig, RouteParams } from './routes.types'
 import { pathVariants } from './paths'
 import { tRegister } from '@/lib/i18nUtils'
@@ -422,10 +423,11 @@ export const routesConfig: RoutesConfig = [
     id: 'oauth-authorize',
     paths: pathVariants.oauthAuthorize(),
     component: pages.OAuthAuthorizePage,
-    // Public so that `prompt=none` can answer without a session (docs/LEDGER_*.md API-270): the page
-    // wraps itself in the sign-in guard otherwise. Never indexed (routeIndexable reads `public`).
+    // Public so that `prompt=none` can answer without a session (docs/LEDGER_*.md API-270), and so
+    // that `prompt=login` and `max_age` show one sign-in form, their own (API-275): the page wraps
+    // itself in the sign-in guard otherwise. Never indexed (routeIndexable reads `public`).
     auth: 'public',
-    authFromSearch: (search) => (search.get('prompt') === 'none' ? 'public' : 'authenticated'),
+    authFromSearch: (search) => (handlesSignInItself(search) ? 'public' : 'authenticated'),
     noindex: true,
     parentId: null,
     breadcrumb: { type: 'static', i18nKey: tRegister('oauth.title') },

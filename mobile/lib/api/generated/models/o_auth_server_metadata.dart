@@ -33,7 +33,7 @@ abstract class OAuthServerMetadata with _$OAuthServerMetadata {
     /// The seven scopes: openid, profile, email, read, participate, content, team_admin
     @JsonKey(name: 'scopes_supported') required List<String> scopesSupported,
 
-    /// The prompt values handled: none and consent
+    /// The prompt values handled: none, login and consent
     @JsonKey(name: 'prompt_values_supported')
     required List<String> promptValuesSupported,
 

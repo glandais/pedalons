@@ -298,7 +298,7 @@ test('a request without scope, or with one Pédalons does not know, is told in p
   await expect(page.getByTestId('oauth-scope-invalid')).toBeVisible()
 
   await page.goto(
-    `/oauth/authorize?${authorizeQuery(client.clientId, pkce().challenge, { prompt: 'login' })}`
+    `/oauth/authorize?${authorizeQuery(client.clientId, pkce().challenge, { prompt: 'select_account' })}`
   )
   await expect(page.getByTestId('oauth-request-unsupported')).toBeVisible()
   expect(seen).toHaveLength(0)

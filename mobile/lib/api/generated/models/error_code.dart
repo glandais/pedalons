@@ -248,6 +248,8 @@ enum ErrorCode {
   oauthClientMetadataRateLimited('OAUTH_CLIENT_METADATA_RATE_LIMITED'),
   @JsonValue('OAUTH_CONSENT_REQUIRED')
   oauthConsentRequired('OAUTH_CONSENT_REQUIRED'),
+  @JsonValue('OAUTH_REAUTHENTICATION_REQUIRED')
+  oauthReauthenticationRequired('OAUTH_REAUTHENTICATION_REQUIRED'),
   @JsonValue('INSUFFICIENT_SCOPE')
   insufficientScope('INSUFFICIENT_SCOPE'),
   @JsonValue('SIGN_IN_ON_MAIN_SITE')

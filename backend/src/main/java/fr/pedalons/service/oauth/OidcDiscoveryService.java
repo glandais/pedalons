@@ -29,6 +29,9 @@ public class OidcDiscoveryService {
    * <p>{@code authorization_response_iss_parameter_supported} is true (RFC 9207): the success
    * redirection and the refusal, built by the server on the authorization request's reading, both
    * carry {@code iss} (docs/LEDGER_*.md API-201).
+   *
+   * <p>{@code max_age} is served too, but no member of the metadata says so: {@code auth_time} among
+   * the claims is what an application relies on (docs/LEDGER_*.md API-275).
    */
   @Public
   public OAuthServerMetadata metadata() {
@@ -41,7 +44,7 @@ public class OidcDiscoveryService {
         issuer + "/api/oauth/jwks",
         issuer + "/api/oauth/revoke",
         OAuthScopes.SUPPORTED_PROTOCOL,
-        List.of("none", "consent"),
+        List.of("none", "login", "consent"),
         List.of("code"),
         List.of("query"),
         List.of("authorization_code", "refresh_token"),
@@ -56,6 +59,7 @@ public class OidcDiscoveryService {
             "aud",
             "exp",
             "iat",
+            "auth_time",
             "nonce",
             "at_hash",
             "name",

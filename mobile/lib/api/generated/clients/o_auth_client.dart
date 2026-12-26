@@ -10,6 +10,8 @@ import '../models/json_web_key_set_dto.dart';
 import '../models/o_auth_authorization_request_dto.dart';
 import '../models/o_auth_authorize_request.dart';
 import '../models/o_auth_authorize_response.dart';
+import '../models/o_auth_reauthentication_request.dart';
+import '../models/o_auth_reauthentication_response.dart';
 import '../models/o_auth_server_metadata.dart';
 import '../models/o_auth_token_response.dart';
 import '../models/oauth_revoke_request.dart';
@@ -36,7 +38,7 @@ abstract class OAuthClient {
 
   /// Approve an OAuth authorization request.
   ///
-  /// Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope is refused (OAUTH_SCOPE_INVALID).
+  /// Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope is refused (OAUTH_SCOPE_INVALID). prompt, maxAge and reauthentication are those of the request: what GET checks about the sign-in is checked again, before anything is written, and fails with OAUTH_REAUTHENTICATION_REQUIRED, with prompt=none too.
   ///
   /// [body] - Name not received - field will be skipped.
   @POST('/api/oauth/authorize')
@@ -46,7 +48,7 @@ abstract class OAuthClient {
 
   /// Read an OAuth authorization request before showing it.
   ///
-  /// Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
+  /// Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID), a prompt that is not none, login or consent (OAUTH_REQUEST_UNSUPPORTED) and a max_age that is not one to ten digits (BAD_REQUEST). A signed-in member whose sign-in is not the one asked for (prompt=login, or max_age gone by) gets OAUTH_REAUTHENTICATION_REQUIRED, checked after everything else: take a ticket (POST /api/oauth/reauthentication), sign in again, then read the request again with it as reauthentication; with prompt=none, the decision sends login_required back instead. The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
   @GET('/api/oauth/authorize')
   Future<OAuthAuthorizationRequestDto> oauthAuthorizationRequest({
     @Query('client_id') String? clientId,
@@ -55,6 +57,7 @@ abstract class OAuthClient {
     @Query('max_age') String? maxAge,
     @Query('nonce') String? nonce,
     @Query('prompt') String? prompt,
+    @Query('reauthentication') String? reauthentication,
     @Query('redirect_uri') String? redirectUri,
     @Query('resource') List<String>? resource,
     @Query('response_mode') String? responseMode,
@@ -68,6 +71,16 @@ abstract class OAuthClient {
   /// JSON Web Key Set (RFC 7517) of the keys that sign the id_token. Cacheable for five minutes: a key is published at least twice that before it signs.
   @GET('/api/oauth/jwks')
   Future<JsonWebKeySetDto> oauthJwks();
+
+  /// Take the ticket of a request that asks for a new sign-in.
+  ///
+  /// Called by the consent screens of the site and the app for a request with prompt=login or max_age, before the person signs in: it records when the request was seen, so that a sign-in made after can be told from an earlier one. Open without a session, so that a person not signed in signs in once. The ticket is bound to the parameters sent and to the site's domain, names nobody and is good for 15 minutes. Neither the client nor its document is read, and nothing is said of them.
+  ///
+  /// [body] - Name not received - field will be skipped.
+  @POST('/api/oauth/reauthentication')
+  Future<OAuthReauthenticationResponse> oauthReauthentication({
+    @Body() required OAuthReauthenticationRequest body,
+  });
 
   /// Revoke an application's access.
   ///

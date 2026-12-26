@@ -6,14 +6,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/api/generated/export.dart';
+import 'package:pedalons/api/pedalons_api_client.dart';
 import 'package:pedalons/config/paths.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/core/utils/link_launcher.dart';
 import 'package:pedalons/features/auth/data/auth_repository.dart';
+import 'package:pedalons/features/auth/data/passkey_management_repository.dart';
 import 'package:pedalons/features/auth/data/secure_storage.dart';
 import 'package:pedalons/features/auth/domain/auth_state.dart';
 import 'package:pedalons/features/auth/providers/auth_provider.dart';
+import 'package:pedalons/features/auth/services/passkey_service.dart';
 import 'package:pedalons/features/oauth/data/oauth_repository.dart';
 import 'package:pedalons/features/oauth/domain/oauth_consent_request.dart';
 import 'package:pedalons/features/oauth/presentation/pages/oauth_consent_page.dart';
@@ -54,9 +57,35 @@ class _FakeOAuth implements OAuthRepository {
   /// Le `remembered` de chaque appel d'`authorize`.
   final List<bool> remembered = <bool>[];
 
+  /// Nouvelle connexion (docs/LEDGER_*.md API-275). [onDescribe] remplace la
+  /// réponse de la lecture, selon le ticket présenté ; [authorizeErrors] sont
+  /// rendues une à une avant [response].
+  Object Function(String? ticket)? onDescribe;
+  final List<Object> authorizeErrors = <Object>[];
+  Object? ticketError;
+  final List<OAuthConsentRequest> ticketed = <OAuthConsentRequest>[];
+  final List<String?> describedWith = <String?>[];
+  final List<String?> authorizedWith = <String?>[];
+
   @override
-  Future<OAuthAuthorizationRequestDto> describe(OAuthConsentRequest r) async {
+  Future<String> reauthenticationTicket(OAuthConsentRequest r) async {
+    ticketed.add(r);
+    if (ticketError != null) throw ticketError!;
+    return 'ticket-${ticketed.length}';
+  }
+
+  @override
+  Future<OAuthAuthorizationRequestDto> describe(
+    OAuthConsentRequest r, {
+    String? reauthentication,
+  }) async {
     described.add(r);
+    describedWith.add(reauthentication);
+    if (onDescribe != null) {
+      final Object answer = onDescribe!(reauthentication);
+      if (answer is OAuthAuthorizationRequestDto) return answer;
+      throw answer;
+    }
     if (describeError != null) throw describeError!;
     final List<OAuthAuthorizationRequestDto>? many = descriptions;
     if (many != null) {
@@ -69,28 +98,97 @@ class _FakeOAuth implements OAuthRepository {
   Future<String> authorize(
     OAuthConsentRequest request, {
     bool remembered = false,
+    String? reauthentication,
   }) async {
+    authorizedWith.add(reauthentication);
     calls.add(request);
     this.remembered.add(remembered);
     if (pending != null) return pending!.future;
+    if (authorizeErrors.isNotEmpty) throw authorizeErrors.removeAt(0);
     if (error != null) throw error!;
     return response!;
   }
 }
 
 class _FakeAuthRepository implements AuthRepository {
+  Object? loginError;
+  String userId = 'u-me';
+  int logins = 0;
+  int logouts = 0;
+
+  AuthResponse get _session => AuthResponse(
+    accessToken: 'token-$userId',
+    refreshToken: 'refresh-$userId',
+    user: _signedIn.user!.copyWith(id: userId, displayName: 'Léa'),
+  );
+
+  @override
+  Future<AuthResponse> loginWithPassword(String email, String password) async {
+    logins++;
+    if (loginError != null) throw loginError!;
+    return _session;
+  }
+
+  @override
+  Future<AuthResponse> authenticateWithPasskey(
+    Map<String, dynamic> credential,
+  ) async {
+    logins++;
+    return _session;
+  }
+
+  @override
+  Future<void> logout(String? refreshToken) async => logouts++;
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _FakeSecureStorage implements SecureTokenStorage {
+  String? saved;
+
+  @override
+  Future<void> saveRefreshToken(String token) async => saved = token;
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _FakeUsers extends Fake implements UsersClient {
+  @override
+  Future<UserDto> getMe() => throw Exception('hors ligne');
+}
+
+class _FakePasskeys extends Fake implements PasskeyManagementRepository {
+  @override
+  Future<List<PasskeyDto>> listPasskeys() async => <PasskeyDto>[];
+}
+
+class _FakePasskeyService extends Fake implements PasskeyService {
+  _FakePasskeyService(this.ref);
+
+  final Ref ref;
+
+  @override
+  Future<bool> isSupported() async => true;
+
+  @override
+  Future<void> authenticate() => ref
+      .read(authProvider.notifier)
+      .authenticateWithPasskey(<String, dynamic>{});
+}
+
 class _StubAuthNotifier extends AuthNotifier {
-  _StubAuthNotifier(Ref ref, AuthState initial)
-    : super(_FakeAuthRepository(), _FakeSecureStorage(), ref) {
+  _StubAuthNotifier(
+    Ref ref,
+    AuthState initial, {
+    _FakeAuthRepository? repository,
+    _FakeSecureStorage? storage,
+  }) : super(
+         repository ?? _FakeAuthRepository(),
+         storage ?? _FakeSecureStorage(),
+         ref,
+       ) {
     state = initial;
   }
 }
@@ -882,5 +980,355 @@ void main() {
     expect(find.byKey(keys.oauth.requestUnsupported), findsOneWidget);
     expect(find.text('Demande non prise en charge'), findsOneWidget);
     expect(launched, isEmpty);
+  });
+
+  group('nouvelle connexion (API-275)', () {
+    late _FakeAuthRepository auth;
+    late _FakeSecureStorage storage;
+    late ProviderContainer container;
+
+    setUp(() {
+      auth = _FakeAuthRepository();
+      storage = _FakeSecureStorage();
+    });
+
+    DioException required() =>
+        _apiError(400, 'OAUTH_REAUTHENTICATION_REQUIRED');
+
+    /// Refuse tant qu'aucun ticket n'est présenté, comme le serveur pour une
+    /// connexion trop ancienne.
+    Object staleUntilTicket(String? ticket) =>
+        ticket == null ? required() : _described;
+
+    Future<GoRouter> openReauth(
+      WidgetTester tester,
+      _FakeOAuth oauth, {
+      required String query,
+      AuthState initial = _signedIn,
+    }) async {
+      tester.view.physicalSize = const Size(400, 3200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final GoRouter router = GoRouter(
+        initialLocation: '${_link()}$query',
+        routes: <RouteBase>[
+          GoRoute(path: '/', builder: (_, _) => const Text('accueil')),
+          GoRoute(
+            path: Paths.oauthAuthorize(),
+            builder: (_, GoRouterState s) =>
+                OAuthConsentPage(query: s.uri.queryParametersAll),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      container = ProviderContainer(
+        overrides: [
+          oauthRepositoryProvider.overrideWithValue(oauth),
+          usersClientProvider.overrideWithValue(_FakeUsers()),
+          passkeyManagementRepositoryProvider.overrideWithValue(
+            _FakePasskeys(),
+          ),
+          passkeyServiceProvider.overrideWith(_FakePasskeyService.new),
+          authProvider.overrideWith(
+            (ref) => _StubAuthNotifier(
+              ref,
+              initial,
+              repository: auth,
+              storage: storage,
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(
+            theme: PedalonsTheme.build(Brightness.light),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await settle(tester);
+      return router;
+    }
+
+    Future<void> signIn(WidgetTester tester) async {
+      await tester.enterText(
+        find.byKey(keys.login.emailField),
+        'lea@example.org',
+      );
+      await tester.enterText(find.byKey(keys.login.passwordField), 'secret');
+      await tester.tap(find.byKey(keys.login.submitButton));
+      await settle(tester);
+    }
+
+    testWidgets('connexion trop ancienne pour max_age : exigée, puis aboutit', (
+      WidgetTester tester,
+    ) async {
+      final _FakeOAuth oauth = _FakeOAuth(response: 'myapp://cb?code=c')
+        ..onDescribe = staleUntilTicket;
+      await openReauth(tester, oauth, query: '&max_age=60');
+
+      expect(find.byKey(keys.login.reauthTitle), findsOneWidget);
+      expect(find.text('Confirmez votre identité'), findsOneWidget);
+      expect(
+        find.text(
+          'L\'application demande une nouvelle connexion avant de continuer.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Mon appli'), findsNothing);
+      expect(find.byKey(keys.login.showRegisterButton), findsNothing);
+      expect(find.byKey(keys.login.discoverFeaturesButton), findsNothing);
+      // Lue d'abord, sans ticket ; le ticket avant le formulaire.
+      expect(oauth.describedWith, <String?>[null]);
+      expect(oauth.ticketed, hasLength(1));
+
+      await signIn(tester);
+
+      expect(find.byKey(keys.oauth.consent), findsOneWidget);
+      expect(oauth.describedWith, <String?>[null, 'ticket-1']);
+      await tester.tap(find.byKey(keys.oauth.authorizeButton));
+      await settle(tester);
+      expect(oauth.authorizedWith, <String?>['ticket-1']);
+      expect(oauth.calls.single.maxAge, '60');
+      expect(find.byKey(keys.oauth.granted), findsOneWidget);
+    });
+
+    testWidgets('connexion récente pour max_age : aucun écran de plus', (
+      WidgetTester tester,
+    ) async {
+      final _FakeOAuth oauth = _FakeOAuth(response: 'x');
+      await openReauth(tester, oauth, query: '&max_age=86400');
+
+      expect(find.byKey(keys.oauth.consent), findsOneWidget);
+      expect(oauth.ticketed, isEmpty);
+      expect(auth.logins, 0);
+    });
+
+    testWidgets('prompt=login avec une session : exigée, et un autre compte', (
+      WidgetTester tester,
+    ) async {
+      auth.userId = 'u-autre';
+      final _FakeOAuth oauth = _FakeOAuth(response: 'x')
+        ..onDescribe = staleUntilTicket;
+      await openReauth(tester, oauth, query: '&prompt=login');
+      expect(find.byKey(keys.login.submitButton), findsOneWidget);
+
+      await signIn(tester);
+
+      expect(find.byKey(keys.oauth.consent), findsOneWidget);
+      expect(container.read(authProvider).user?.id, 'u-autre');
+      expect(storage.saved, 'refresh-u-autre');
+      expect(auth.logouts, 0);
+    });
+
+    testWidgets('la clé d\'accès compte aussi', (WidgetTester tester) async {
+      final _FakeOAuth oauth = _FakeOAuth(response: 'x')
+        ..onDescribe = staleUntilTicket;
+      await openReauth(tester, oauth, query: '&prompt=login');
+
+      await tester.tap(find.text('Se connecter avec une clé d\'accès'));
+      await settle(tester);
+
+      expect(find.byKey(keys.oauth.consent), findsOneWidget);
+      expect(oauth.describedWith.last, 'ticket-1');
+    });
+
+    testWidgets('max_age=0 : une connexion après le ticket, sans boucle', (
+      WidgetTester tester,
+    ) async {
+      final _FakeOAuth oauth = _FakeOAuth(response: 'x')
+        ..onDescribe = staleUntilTicket;
+      await openReauth(tester, oauth, query: '&max_age=0');
+      await signIn(tester);
+
+      expect(find.byKey(keys.oauth.consent), findsOneWidget);
+      expect(oauth.ticketed, hasLength(1));
+      expect(auth.logins, 1);
+    });
+
+    testWidgets('sans session : une seule connexion', (
+      WidgetTester tester,
+    ) async {
+      final _FakeOAuth oauth = _FakeOAuth(response: 'x');
+      await openReauth(
+        tester,
+        oauth,
+        query: '&prompt=login',
+        initial: const AuthState(isInitialized: true),
+      );
+
+      // Rien lu avant la connexion : le ticket, puis le formulaire.
+      expect(oauth.described, isEmpty);
+      expect(oauth.ticketed, hasLength(1));
+      await signIn(tester);
+
+      expect(oauth.describedWith, <String?>['ticket-1']);
+      expect(find.byKey(keys.oauth.consent), findsOneWidget);
+      expect(find.byKey(keys.login.submitButton), findsNothing);
+      expect(auth.logins, 1);
+    });
+
+    testWidgets('un échec de connexion se dit, et garde la session', (
+      WidgetTester tester,
+    ) async {
+      auth.loginError = _apiError(401, 'INVALID_CREDENTIALS');
+      final _FakeOAuth oauth = _FakeOAuth(response: 'x')
+        ..onDescribe = staleUntilTicket;
+      await openReauth(tester, oauth, query: '&prompt=login');
+      await signIn(tester);
+
+      expect(find.byKey(keys.login.loginError), findsOneWidget);
+      expect(container.read(authProvider).isAuthenticated, isTrue);
+      expect(container.read(authProvider).accessToken, 'token');
+      expect(oauth.described, hasLength(1));
+    });
+
+    testWidgets('renoncer : l\'accueil, la session reste ouverte', (
+      WidgetTester tester,
+    ) async {
+      final _FakeOAuth oauth = _FakeOAuth(response: 'x')
+        ..onDescribe = staleUntilTicket;
+      await openReauth(tester, oauth, query: '&prompt=login');
+
+      await tester.tap(find.byKey(keys.login.reauthCancelButton));
+      await settle(tester);
+
+      expect(find.text('accueil'), findsOneWidget);
+      expect(container.read(authProvider).isAuthenticated, isTrue);
+      expect(auth.logouts, 0);
+      expect(oauth.calls, isEmpty);
+    });
+
+    testWidgets('pas de ticket, pas de formulaire ; Réessayer', (
+      WidgetTester tester,
+    ) async {
+      final _FakeOAuth oauth = _FakeOAuth(response: 'x')
+        ..onDescribe = staleUntilTicket
+        ..ticketError = Exception('500');
+      await openReauth(tester, oauth, query: '&prompt=login');
+
+      expect(find.byKey(keys.oauth.reauthFailed), findsOneWidget);
+      expect(find.byKey(keys.login.submitButton), findsNothing);
+
+      oauth.ticketError = null;
+      await tester.tap(find.byKey(keys.oauth.reauthRetryButton));
+      await settle(tester);
+      expect(find.byKey(keys.login.submitButton), findsOneWidget);
+    });
+
+    testWidgets('encore exigée après connexion : un formulaire neuf, sans '
+        'boucle', (WidgetTester tester) async {
+      final _FakeOAuth oauth = _FakeOAuth(response: 'x')
+        ..onDescribe = (_) => required();
+      await openReauth(tester, oauth, query: '&prompt=login');
+      await signIn(tester);
+
+      expect(find.byKey(keys.login.submitButton), findsOneWidget);
+      expect(oauth.ticketed, hasLength(2));
+      expect(oauth.described, hasLength(2));
+      expect(auth.logins, 1);
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: find.byKey(keys.login.passwordField),
+                matching: find.byType(EditableText),
+              ),
+            )
+            .controller
+            .text,
+        isEmpty,
+      );
+    });
+
+    testWidgets('max_age expiré à l\'accord : la connexion, puis l\'accord', (
+      WidgetTester tester,
+    ) async {
+      final _FakeOAuth oauth = _FakeOAuth(response: 'myapp://cb?code=c')
+        ..authorizeErrors.add(required());
+      await openReauth(tester, oauth, query: '&max_age=5');
+
+      await tester.tap(find.byKey(keys.oauth.authorizeButton));
+      await settle(tester);
+      expect(find.byKey(keys.login.submitButton), findsOneWidget);
+      expect(launched, isEmpty);
+
+      await signIn(tester);
+      await tester.tap(find.byKey(keys.oauth.authorizeButton));
+      await settle(tester);
+      expect(oauth.authorizedWith, <String?>[null, 'ticket-1']);
+      expect(launched, <Uri>[Uri.parse('myapp://cb?code=c')]);
+    });
+
+    testWidgets('ISSUE refusé faute de connexion : le formulaire, puis '
+        'l\'émission avec le ticket', (WidgetTester tester) async {
+      final _FakeOAuth oauth = _FakeOAuth(
+        response: 'myapp://cb?code=c',
+        description: _described.copyWith(decision: 'ISSUE'),
+      )..authorizeErrors.add(required());
+      await openReauth(tester, oauth, query: '&max_age=5');
+      expect(find.byKey(keys.login.submitButton), findsOneWidget);
+
+      await signIn(tester);
+
+      expect(oauth.authorizedWith, <String?>[null, 'ticket-1']);
+      expect(oauth.remembered, <bool>[true, true]);
+      expect(launched, <Uri>[Uri.parse('myapp://cb?code=c')]);
+    });
+
+    testWidgets('prompt=none trop ancien : jamais de formulaire', (
+      WidgetTester tester,
+    ) async {
+      final _FakeOAuth oauth = _FakeOAuth(response: 'x')
+        ..onDescribe = (_) => _described.copyWith(
+          decision: 'RETURN_ERROR',
+          errorRedirectUri: _errorRedirect,
+        );
+      await openReauth(tester, oauth, query: '&prompt=none&max_age=5');
+
+      expect(find.byKey(keys.login.submitButton), findsNothing);
+      expect(oauth.ticketed, isEmpty);
+      expect(launched, <Uri>[Uri.parse(_errorRedirect)]);
+    });
+
+    testWidgets('prompt=none refusé à l\'accord : relit, login_required', (
+      WidgetTester tester,
+    ) async {
+      int reads = 0;
+      final _FakeOAuth oauth = _FakeOAuth(response: 'x')
+        ..authorizeErrors.add(required());
+      oauth.onDescribe = (_) => ++reads == 1
+          ? _described.copyWith(
+              decision: 'ISSUE',
+              errorRedirectUri: _errorRedirect,
+            )
+          : _described.copyWith(
+              decision: 'RETURN_ERROR',
+              errorRedirectUri: _errorRedirect,
+            );
+      await openReauth(tester, oauth, query: '&prompt=none&max_age=5');
+
+      expect(oauth.ticketed, isEmpty);
+      expect(find.byKey(keys.login.submitButton), findsNothing);
+      expect(launched, <Uri>[Uri.parse(_errorRedirect)]);
+    });
+
+    testWidgets(
+      'prompt=none, serveur qui redit ISSUE : un échec, sans boucle',
+      (WidgetTester tester) async {
+        final _FakeOAuth oauth = _FakeOAuth(
+          error: required(),
+          description: _described.copyWith(decision: 'ISSUE'),
+        );
+        await openReauth(tester, oauth, query: '&prompt=none&max_age=5');
+
+        expect(find.byKey(keys.oauth.loadFailed), findsOneWidget);
+        expect(oauth.calls, hasLength(2));
+        expect(oauth.ticketed, isEmpty);
+      },
+    );
   });
 }
