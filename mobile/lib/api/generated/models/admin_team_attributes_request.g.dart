@@ -11,8 +11,13 @@ _AdminTeamAttributesRequest _$AdminTeamAttributesRequestFromJson(
 ) => _AdminTeamAttributesRequest(
   tier: json['tier'] as String?,
   tierNote: json['tierNote'] as String?,
+  messagingEnabled: json['messagingEnabled'] as bool?,
 );
 
 Map<String, dynamic> _$AdminTeamAttributesRequestToJson(
   _AdminTeamAttributesRequest instance,
-) => <String, dynamic>{'tier': instance.tier, 'tierNote': instance.tierNote};
+) => <String, dynamic>{
+  'tier': instance.tier,
+  'tierNote': instance.tierNote,
+  'messagingEnabled': instance.messagingEnabled,
+};

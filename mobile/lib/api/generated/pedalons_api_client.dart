@@ -18,6 +18,7 @@ import 'clients/authentication_client.dart';
 import 'clients/passkeys_client.dart';
 import 'clients/calendar_client.dart';
 import 'clients/configuration_client.dart';
+import 'clients/messaging_client.dart';
 import 'clients/device_user_client.dart';
 import 'clients/device_o_auth_client.dart';
 import 'clients/device_routes_client.dart';
@@ -61,7 +62,7 @@ import 'clients/android_beta_client.dart';
 import 'clients/o_auth_applications_client.dart';
 import 'clients/server_version_client.dart';
 
-/// Pedalons API `v23.7.0`.
+/// Pedalons API `v23.8.0`.
 ///
 /// API for Pedalons Cycling Team Management Platform.
 class PedalonsApiClient {
@@ -74,7 +75,7 @@ class PedalonsApiClient {
   final Dio _dio;
   final String? _baseUrl;
 
-  static String get version => '23.7.0';
+  static String get version => '23.8.0';
 
   OAuthClient? _oAuth;
   AdminAndroidBetaClient? _adminAndroidBeta;
@@ -90,6 +91,7 @@ class PedalonsApiClient {
   PasskeysClient? _passkeys;
   CalendarClient? _calendar;
   ConfigurationClient? _configuration;
+  MessagingClient? _messaging;
   DeviceUserClient? _deviceUser;
   DeviceOAuthClient? _deviceOAuth;
   DeviceRoutesClient? _deviceRoutes;
@@ -176,6 +178,9 @@ class PedalonsApiClient {
 
   ConfigurationClient get configuration =>
       _configuration ??= ConfigurationClient(_dio, baseUrl: _baseUrl);
+
+  MessagingClient get messaging =>
+      _messaging ??= MessagingClient(_dio, baseUrl: _baseUrl);
 
   DeviceUserClient get deviceUser =>
       _deviceUser ??= DeviceUserClient(_dio, baseUrl: _baseUrl);

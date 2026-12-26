@@ -38,6 +38,9 @@ public class ChangeListener {
 
   static final String CHANNEL = "pedalons_changes";
 
+  /** Messages, apart from the content: see {@link MessageSignal}. */
+  static final String MESSAGES_CHANNEL = "pedalons_messages";
+
   private static final int POLL_MILLIS = 1000;
 
   /** Quiet polls (1 s each) before the connection is probed. */
@@ -92,6 +95,7 @@ public class ChangeListener {
         connection = conn;
         try (Statement st = conn.createStatement()) {
           st.execute("LISTEN " + CHANNEL);
+          st.execute("LISTEN " + MESSAGES_CHANNEL);
         }
         if (!first) {
           LOG.info("Change channel reconnected; asking the clients to resync");
@@ -107,7 +111,7 @@ public class ChangeListener {
             if (received != null && received.length > 0) {
               idlePolls = 0;
               for (PGNotification n : received) {
-                handle(n.getParameter());
+                handle(n.getName(), n.getParameter());
               }
             } else if (++idlePolls >= PROBE_AFTER_IDLE_POLLS) {
               // getNotifications sends nothing: a connection cut silently (an idle TCP session
@@ -139,8 +143,12 @@ public class ChangeListener {
     }
   }
 
-  private void handle(String payload) {
+  private void handle(String channel, String payload) {
     try {
+      if (MESSAGES_CHANNEL.equals(channel)) {
+        hub.dispatchMessage(objectMapper.readValue(payload, MessageSignal.class));
+        return;
+      }
       hub.dispatch(objectMapper.readValue(payload, ChangeNotification.class));
     } catch (RuntimeException e) {
       LOG.warnf(e, "Ignoring an unreadable change notification: %s", payload);

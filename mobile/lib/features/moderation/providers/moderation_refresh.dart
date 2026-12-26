@@ -31,7 +31,9 @@ import 'team_reports_provider.dart';
 /// peut être dépilé juste après, et son `ref` avec lui.
 void refreshAfterReport(ProviderContainer container, ReportTargetType type) {
   switch (type) {
+    // L'app lit encore la discussion d'une sortie comme des commentaires (ledger `MSG-2`).
     case ReportTargetType.comment:
+    case ReportTargetType.message:
       container.invalidate(commentThreadProvider);
     case ReportTargetType.post:
       _invalidateFeed(container);
@@ -101,6 +103,7 @@ void refreshAfterModerationDecision(
     // Un commentaire n'a pas de détail : son fil est relu par
     // [refreshAfterReport].
     case ReportTargetType.comment:
+    case ReportTargetType.message:
     case ReportTargetType.member:
     case ReportTargetType.$unknown:
       break;

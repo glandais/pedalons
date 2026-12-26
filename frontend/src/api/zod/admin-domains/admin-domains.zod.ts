@@ -32,6 +32,9 @@ export const ListDomainsResponse = zod
               .describe(
                 'Android app SHA-256 certificate fingerprints for passkey origin verification (comma-separated, colon-hex format)'
               ),
+            messagingSuspended: zod
+              .boolean()
+              .describe('Whether every conversation of the site is closed, for an emergency'),
             active: zod.boolean().describe('Whether domain is active'),
             teamCount: zod.int().describe('Number of teams in this domain'),
             userCount: zod.int().describe('Number of users in this domain'),
@@ -109,6 +112,9 @@ export const CreateDomainResponse = zod
       .describe(
         'Android app SHA-256 certificate fingerprints for passkey origin verification (comma-separated, colon-hex format)'
       ),
+    messagingSuspended: zod
+      .boolean()
+      .describe('Whether every conversation of the site is closed, for an emergency'),
     active: zod.boolean().describe('Whether domain is active'),
     teamCount: zod.int().describe('Number of teams in this domain'),
     userCount: zod.int().describe('Number of users in this domain'),
@@ -390,6 +396,9 @@ export const UpdateDomainResponse = zod
       .describe(
         'Android app SHA-256 certificate fingerprints for passkey origin verification (comma-separated, colon-hex format)'
       ),
+    messagingSuspended: zod
+      .boolean()
+      .describe('Whether every conversation of the site is closed, for an emergency'),
     active: zod.boolean().describe('Whether domain is active'),
     teamCount: zod.int().describe('Number of teams in this domain'),
     userCount: zod.int().describe('Number of users in this domain'),
@@ -421,6 +430,9 @@ export const GetDomainResponse = zod
       .describe(
         'Android app SHA-256 certificate fingerprints for passkey origin verification (comma-separated, colon-hex format)'
       ),
+    messagingSuspended: zod
+      .boolean()
+      .describe('Whether every conversation of the site is closed, for an emergency'),
     active: zod.boolean().describe('Whether domain is active'),
     teamCount: zod.int().describe('Number of teams in this domain'),
     userCount: zod.int().describe('Number of users in this domain'),
@@ -747,6 +759,46 @@ export const DeleteDomainGpsCredentialParams = zod.object({
 export const DeleteDomainGpsCredentialResponse = zod.void()
 
 /**
+ * An emergency switch for the whole site: suspended, no conversation is read, written or pushed, whatever the teams have. Nothing is deleted
+ * @summary Suspend or resume messaging
+ */
+export const SetDomainMessagingParams = zod.object({
+  domainId: zod.string().describe('Domain ID'),
+})
+
+export const SetDomainMessagingBody = zod
+  .object({
+    suspended: zod.boolean().describe('Whether every conversation of the site is closed'),
+  })
+  .describe('Suspend or resume messaging on a site')
+
+export const SetDomainMessagingResponse = zod
+  .object({
+    id: zod.string().describe('Domain ID (TSID)'),
+    domain: zod.string().describe('Domain hostname'),
+    name: zod.string().describe('Domain display name'),
+    baseUrl: zod.string().describe('Base URL for the domain'),
+    singleTeam: zod.boolean().describe('Whether domain is single-team mode'),
+    enableGpxPlanner: zod
+      .boolean()
+      .describe('Whether the interactive planner is open in the GPX tools'),
+    androidFingerprints: zod
+      .string()
+      .optional()
+      .describe(
+        'Android app SHA-256 certificate fingerprints for passkey origin verification (comma-separated, colon-hex format)'
+      ),
+    messagingSuspended: zod
+      .boolean()
+      .describe('Whether every conversation of the site is closed, for an emergency'),
+    active: zod.boolean().describe('Whether domain is active'),
+    teamCount: zod.int().describe('Number of teams in this domain'),
+    userCount: zod.int().describe('Number of users in this domain'),
+    createdAt: zod.iso.datetime({ offset: true }).describe('Domain creation timestamp'),
+  })
+  .describe('Admin domain view with statistics')
+
+/**
  * Enable or disable a domain
  * @summary Toggle domain active status
  */
@@ -770,6 +822,9 @@ export const ToggleDomainActiveResponse = zod
       .describe(
         'Android app SHA-256 certificate fingerprints for passkey origin verification (comma-separated, colon-hex format)'
       ),
+    messagingSuspended: zod
+      .boolean()
+      .describe('Whether every conversation of the site is closed, for an emergency'),
     active: zod.boolean().describe('Whether domain is active'),
     teamCount: zod.int().describe('Number of teams in this domain'),
     userCount: zod.int().describe('Number of users in this domain'),

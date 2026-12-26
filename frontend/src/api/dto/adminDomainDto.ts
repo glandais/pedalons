@@ -18,6 +18,8 @@ export interface AdminDomainDto {
   enableGpxPlanner: boolean
   /** Android app SHA-256 certificate fingerprints for passkey origin verification (comma-separated, colon-hex format) */
   androidFingerprints?: string
+  /** Whether every conversation of the site is closed, for an emergency */
+  messagingSuspended: boolean
   /** Whether domain is active */
   active: boolean
   /** Number of teams in this domain */

@@ -25,6 +25,7 @@ import type {
   CreateDomainAliasRequest,
   CreateDomainRequest,
   CreateGpsCredentialRequest,
+  DomainMessagingRequest,
   ErrorResponse,
   GetActivationParams,
   GetPlatformStatsParams,
@@ -2055,6 +2056,99 @@ export const useDeleteDomainGpsCredential = <
   TContext
 > => {
   return useMutation(getDeleteDomainGpsCredentialMutationOptions(options), queryClient)
+}
+/**
+ * An emergency switch for the whole site: suspended, no conversation is read, written or pushed, whatever the teams have. Nothing is deleted
+ * @summary Suspend or resume messaging
+ */
+export const setDomainMessaging = (
+  domainId: string,
+  domainMessagingRequest: BodyType<DomainMessagingRequest>,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<AdminDomainDto>(
+    {
+      url: `/api/admin/domains/${domainId}/messaging`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: domainMessagingRequest,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSetDomainMessagingMutationKey = () => ['setDomainMessaging'] as const
+
+export const getSetDomainMessagingMutationOptions = <
+  TError = ErrorType<void | ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setDomainMessaging>>,
+    TError,
+    SetDomainMessagingMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setDomainMessaging>>,
+  TError,
+  SetDomainMessagingMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSetDomainMessagingMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setDomainMessaging>>,
+    SetDomainMessagingMutationVariables
+  > = (props) => {
+    const { domainId, data } = props ?? {}
+
+    return setDomainMessaging(domainId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SetDomainMessagingMutationResult = NonNullable<
+  Awaited<ReturnType<typeof setDomainMessaging>>
+>
+export type SetDomainMessagingMutationBody = BodyType<DomainMessagingRequest>
+export type SetDomainMessagingMutationError = ErrorType<void | ErrorResponse>
+export type SetDomainMessagingMutationVariables = {
+  domainId: string
+  data: BodyType<DomainMessagingRequest>
+}
+
+/**
+ * An emergency switch for the whole site: suspended, no conversation is read, written or pushed, whatever the teams have. Nothing is deleted
+ * @summary Suspend or resume messaging
+ */
+export const useSetDomainMessaging = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof setDomainMessaging>>,
+      TError,
+      SetDomainMessagingMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof setDomainMessaging>>,
+  TError,
+  SetDomainMessagingMutationVariables,
+  TContext
+> => {
+  return useMutation(getSetDomainMessagingMutationOptions(options), queryClient)
 }
 /**
  * Enable or disable a domain

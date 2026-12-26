@@ -197,6 +197,7 @@ class _Teams implements TeamRepository {
               enableGroupLeader: true,
               enableRideStories: true,
               enableRollCall: false,
+              messagingEnabled: false,
               postsAsTeamByDefault: true,
               enableRoutePlanner: false,
               memberCount: 40,

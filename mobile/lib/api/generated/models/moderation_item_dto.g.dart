@@ -30,6 +30,9 @@ _ModerationItemDto _$ModerationItemDtoFromJson(Map<String, dynamic> json) =>
       contentType: json['contentType'] as String?,
       contentSlug: json['contentSlug'] as String?,
       excerpt: json['excerpt'] as String?,
+      quote: (json['quote'] as List<dynamic>?)
+          ?.map((e) => ModerationQuoteDto.fromJson(e as Map<String, dynamic>))
+          .toList(),
       reporters: (json['reporters'] as List<dynamic>?)
           ?.map((e) => PublicUserDto.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -53,5 +56,6 @@ Map<String, dynamic> _$ModerationItemDtoToJson(_ModerationItemDto instance) =>
       'contentType': instance.contentType,
       'contentSlug': instance.contentSlug,
       'excerpt': instance.excerpt,
+      'quote': instance.quote?.map((e) => e.toJson()).toList(),
       'reporters': instance.reporters?.map((e) => e.toJson()).toList(),
     };

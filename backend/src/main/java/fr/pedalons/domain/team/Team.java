@@ -8,6 +8,7 @@ import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.TeamTier;
 import fr.pedalons.enums.Visibility;
 import jakarta.persistence.*;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -176,6 +177,14 @@ public class Team extends BaseEntity {
   private boolean enableRideStories = true;
 
   /**
+   * Since when the team's rides have discussions instead of comments; null: they have comments.
+   * Written by {@code MessagingActivation} alone, which moves the texts from one to the other:
+   * setting it by hand would hide them (docs/LEDGER_*.md MSG-2).
+   */
+  @Column(name = "messaging_enabled_at")
+  private @Nullable Instant messagingEnabledAt;
+
+  /**
    * Whether capitaines and organizers tick who is there when a group leaves. Off: nothing shows, the
    * ticks already made are hidden but still erased in time. Off for every team until its
    * administrators turn it on. docs/LEDGER_*.md API-348.
@@ -240,5 +249,9 @@ public class Team extends BaseEntity {
     this.slug = slug;
     this.visibility = visibility;
     this.aboutPage = TeamPage.createAboutPage(creator, this, visibility);
+  }
+
+  public boolean isMessagingEnabled() {
+    return messagingEnabledAt != null;
   }
 }

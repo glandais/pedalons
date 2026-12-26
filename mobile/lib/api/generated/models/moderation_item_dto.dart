@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'instant.dart';
+import 'moderation_quote_dto.dart';
 import 'public_user_dto.dart';
 import 'report_reason.dart';
 import 'report_status.dart';
@@ -64,6 +65,9 @@ abstract class ModerationItemDto with _$ModerationItemDto {
 
     /// The reported text as it was when first reported (comment text, name and start of the description, or member name)
     String? excerpt,
+
+    /// For a MESSAGE: it and up to five messages before it, oldest first, as the reporter saw them. Null for anything else; empty for a comment that became a message, whose text is in excerpt. Since 23.8.0
+    List<ModerationQuoteDto>? quote,
 
     /// Who reported. Only in the platform queue: always null in a team's queue, where reporters stay anonymous.
     List<PublicUserDto>? reporters,

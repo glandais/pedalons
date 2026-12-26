@@ -1,9 +1,12 @@
 package fr.pedalons.service.change;
 
+import fr.pedalons.common.TsidUtils;
 import fr.pedalons.dto.changes.response.ChangeEventDto;
+import fr.pedalons.dto.changes.response.MessageEventDto;
 import fr.pedalons.enums.TeamRole;
 import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
+import fr.pedalons.service.messaging.ConversationAudience;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.runtime.ShutdownDelayInitiatedEvent;
 import io.quarkus.runtime.ShutdownEvent;
@@ -35,6 +38,10 @@ import tools.jackson.databind.ObjectMapper;
  * administrators: the same {@code member || platformAdmin} rule as {@code MemberNamesVisibility}
  * (a membership is a {@code UserTeam} row, a pending invitation is not one). The signal carries no
  * name, author or content, only {@code type, team, slug, id, natures}.
+ *
+ * <p><b>Messages</b> follow neither rule (docs/LEDGER_*.md MSG-2): their signal goes to those who
+ * read the conversation at that moment, asked of {@link ConversationAudience} — a platform
+ * administrator gets none for being one — and never to the stream of an application or a device.
  *
  * <p><b>Team lists are cached.</b> A stream's teams are read when it opens and re-read every 60 s
  * by {@link #reloadTeams()}, in one grouped query for all streams. A member removed from a team
@@ -73,6 +80,7 @@ public class ChangeHub {
   @Inject ObjectMapper objectMapper;
   @Inject UserTeamRepository userTeamRepository;
   @Inject AuthSessionRepository authSessionRepository;
+  @Inject ConversationAudience conversationAudience;
 
   @ConfigProperty(name = "pedalons.changes.max-streams", defaultValue = "5000")
   int maxStreams = 5000;
@@ -92,6 +100,10 @@ public class ChangeHub {
     final long sessionId;
     final long domainId;
     final boolean platformAdmin;
+
+    /** Opened by the member's own session, not by an application or a device. */
+    final boolean member;
+
     final Instant expiresAt;
     final SseChannel channel;
     volatile Map<Long, TeamRole> roles;
@@ -105,6 +117,7 @@ public class ChangeHub {
         long sessionId,
         long domainId,
         boolean platformAdmin,
+        boolean member,
         Map<Long, TeamRole> roles,
         SseChannel channel,
         Instant expiresAt) {
@@ -113,6 +126,7 @@ public class ChangeHub {
       this.sessionId = sessionId;
       this.domainId = domainId;
       this.platformAdmin = platformAdmin;
+      this.member = member;
       this.roles = Map.copyOf(roles);
       this.channel = channel;
       this.expiresAt = expiresAt;
@@ -139,6 +153,7 @@ public class ChangeHub {
    * shutting down, or when it is full and this person has no stream to replace.
    *
    * @param sessionId the session the access token names: the stream is closed once it has ended
+   * @param member whether the session is the member's own, the only ones told of messages
    * @param expiresAt the access token's expiry: the stream is closed then, and the client comes
    *     back with a fresh token
    */
@@ -147,6 +162,7 @@ public class ChangeHub {
       long sessionId,
       long domainId,
       boolean platformAdmin,
+      boolean member,
       Map<Long, TeamRole> roles,
       SseChannel channel,
       Instant expiresAt) {
@@ -157,6 +173,7 @@ public class ChangeHub {
             sessionId,
             domainId,
             platformAdmin,
+            member,
             roles,
             channel,
             expiresAt);
@@ -197,6 +214,31 @@ public class ChangeHub {
         data = toJson(notification);
       }
       send(s, "change", data);
+    }
+  }
+
+  /** Tells of a message those who read its conversation, or of a reading mark its owner. */
+  public void dispatchMessage(MessageSignal signal) {
+    List<Subscription> candidates =
+        subscriptions.values().stream()
+            .filter(s -> s.member && s.domainId == signal.domainId())
+            .toList();
+    if (candidates.isEmpty()) {
+      return;
+    }
+    Long owner = signal.userId();
+    Set<Long> receivers =
+        owner != null
+            ? Set.of(owner)
+            : QuarkusTransaction.requiringNew()
+                .call(() -> conversationAudience.readersOf(signal.conversationId()));
+    String data =
+        objectMapper.writeValueAsString(
+            new MessageEventDto(TsidUtils.toString(signal.conversationId()), signal.rev()));
+    for (Subscription s : candidates) {
+      if (receivers.contains(s.userId)) {
+        send(s, "message", data);
+      }
     }
   }
 

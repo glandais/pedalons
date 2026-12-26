@@ -18,7 +18,8 @@ mixin _$AdminTeamAttributesRequest {
 
 /// The team's plan: FREE caps the members and the route planner saves, UNLOCKED lifts both caps. Omitted: left as it is (FREE for a new team).
  String? get tier;/// Why the team has its plan, for the platform admin only (« club pilote », « offert par … »). Omitted: left as it is; blank clears it.
- String? get tierNote;
+ String? get tierNote;/// Turns messaging on or off for the team. On, the comments of its rides become discussions; off, the discussions become comments again and the channels of the groups are closed. Omitted: left as it is. Since 23.8.0
+ bool? get messagingEnabled;
 /// Create a copy of AdminTeamAttributesRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,20 +33,20 @@ $AdminTeamAttributesRequestCopyWith<AdminTeamAttributesRequest> get copyWith => 
 @override
 bool operator ==(Object other) {
   final _this = this as AdminTeamAttributesRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AdminTeamAttributesRequest&&(identical(other.tier, _this.tier) || other.tier == _this.tier)&&(identical(other.tierNote, _this.tierNote) || other.tierNote == _this.tierNote));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AdminTeamAttributesRequest&&(identical(other.tier, _this.tier) || other.tier == _this.tier)&&(identical(other.tierNote, _this.tierNote) || other.tierNote == _this.tierNote)&&(identical(other.messagingEnabled, _this.messagingEnabled) || other.messagingEnabled == _this.messagingEnabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AdminTeamAttributesRequest;
-  return Object.hash(runtimeType,_this.tier,_this.tierNote);
+  return Object.hash(runtimeType,_this.tier,_this.tierNote,_this.messagingEnabled);
 }
 
 @override
 String toString() {
   final _this = this as AdminTeamAttributesRequest;
-  return 'AdminTeamAttributesRequest(tier: ${_this.tier}, tierNote: ${_this.tierNote})';
+  return 'AdminTeamAttributesRequest(tier: ${_this.tier}, tierNote: ${_this.tierNote}, messagingEnabled: ${_this.messagingEnabled})';
 }
 
 
@@ -56,7 +57,7 @@ abstract mixin class $AdminTeamAttributesRequestCopyWith<$Res>  {
   factory $AdminTeamAttributesRequestCopyWith(AdminTeamAttributesRequest value, $Res Function(AdminTeamAttributesRequest) _then) = _$AdminTeamAttributesRequestCopyWithImpl;
 @useResult
 $Res call({
- String? tier, String? tierNote
+ String? tier, String? tierNote, bool? messagingEnabled
 });
 
 
@@ -73,11 +74,12 @@ class _$AdminTeamAttributesRequestCopyWithImpl<$Res>
 
 /// Create a copy of AdminTeamAttributesRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? tier = freezed,Object? tierNote = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? tier = freezed,Object? tierNote = freezed,Object? messagingEnabled = freezed,}) {
   return _then(AdminTeamAttributesRequest(
 tier: freezed == tier ? _self.tier : tier // ignore: cast_nullable_to_non_nullable
 as String?,tierNote: freezed == tierNote ? _self.tierNote : tierNote // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,messagingEnabled: freezed == messagingEnabled ? _self.messagingEnabled : messagingEnabled // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 
@@ -162,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? tier,  String? tierNote)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? tier,  String? tierNote,  bool? messagingEnabled)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AdminTeamAttributesRequest() when $default != null:
-return $default(_that.tier,_that.tierNote);case _:
+return $default(_that.tier,_that.tierNote,_that.messagingEnabled);case _:
   return orElse();
 
 }
@@ -183,10 +185,10 @@ return $default(_that.tier,_that.tierNote);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? tier,  String? tierNote)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? tier,  String? tierNote,  bool? messagingEnabled)  $default,) {final _that = this;
 switch (_that) {
 case _AdminTeamAttributesRequest():
-return $default(_that.tier,_that.tierNote);case _:
+return $default(_that.tier,_that.tierNote,_that.messagingEnabled);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +205,10 @@ return $default(_that.tier,_that.tierNote);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? tier,  String? tierNote)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? tier,  String? tierNote,  bool? messagingEnabled)?  $default,) {final _that = this;
 switch (_that) {
 case _AdminTeamAttributesRequest() when $default != null:
-return $default(_that.tier,_that.tierNote);case _:
+return $default(_that.tier,_that.tierNote,_that.messagingEnabled);case _:
   return null;
 
 }
@@ -218,13 +220,15 @@ return $default(_that.tier,_that.tierNote);case _:
 @JsonSerializable()
 
 class _AdminTeamAttributesRequest implements AdminTeamAttributesRequest {
-  const _AdminTeamAttributesRequest({this.tier, this.tierNote});
+  const _AdminTeamAttributesRequest({this.tier, this.tierNote, this.messagingEnabled});
   factory _AdminTeamAttributesRequest.fromJson(Map<String, dynamic> json) => _$AdminTeamAttributesRequestFromJson(json);
 
 /// The team's plan: FREE caps the members and the route planner saves, UNLOCKED lifts both caps. Omitted: left as it is (FREE for a new team).
 @override final  String? tier;
 /// Why the team has its plan, for the platform admin only (« club pilote », « offert par … »). Omitted: left as it is; blank clears it.
 @override final  String? tierNote;
+/// Turns messaging on or off for the team. On, the comments of its rides become discussions; off, the discussions become comments again and the channels of the groups are closed. Omitted: left as it is. Since 23.8.0
+@override final  bool? messagingEnabled;
 
 /// Create a copy of AdminTeamAttributesRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -239,18 +243,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AdminTeamAttributesRequest&&(identical(other.tier, tier) || other.tier == tier)&&(identical(other.tierNote, tierNote) || other.tierNote == tierNote));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AdminTeamAttributesRequest&&(identical(other.tier, tier) || other.tier == tier)&&(identical(other.tierNote, tierNote) || other.tierNote == tierNote)&&(identical(other.messagingEnabled, messagingEnabled) || other.messagingEnabled == messagingEnabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,tier,tierNote);
+    return Object.hash(runtimeType,tier,tierNote,messagingEnabled);
 }
 
 @override
 String toString() {
-    return 'AdminTeamAttributesRequest(tier: $tier, tierNote: $tierNote)';
+    return 'AdminTeamAttributesRequest(tier: $tier, tierNote: $tierNote, messagingEnabled: $messagingEnabled)';
 }
 
 
@@ -261,7 +265,7 @@ abstract mixin class _$AdminTeamAttributesRequestCopyWith<$Res> implements $Admi
   factory _$AdminTeamAttributesRequestCopyWith(_AdminTeamAttributesRequest value, $Res Function(_AdminTeamAttributesRequest) _then) = __$AdminTeamAttributesRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String? tier, String? tierNote
+ String? tier, String? tierNote, bool? messagingEnabled
 });
 
 
@@ -278,11 +282,12 @@ class __$AdminTeamAttributesRequestCopyWithImpl<$Res>
 
 /// Create a copy of AdminTeamAttributesRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? tier = freezed,Object? tierNote = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? tier = freezed,Object? tierNote = freezed,Object? messagingEnabled = freezed,}) {
   return _then(_AdminTeamAttributesRequest(
 tier: freezed == tier ? _self.tier : tier // ignore: cast_nullable_to_non_nullable
 as String?,tierNote: freezed == tierNote ? _self.tierNote : tierNote // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,messagingEnabled: freezed == messagingEnabled ? _self.messagingEnabled : messagingEnabled // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 

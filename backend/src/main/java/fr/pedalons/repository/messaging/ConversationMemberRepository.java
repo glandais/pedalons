@@ -5,6 +5,9 @@ import fr.pedalons.service.messaging.ReadableConversation;
 import io.hypersistence.tsid.TSID;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 /** What each person has in a conversation: see {@link ConversationMember}. */
@@ -14,6 +17,24 @@ public class ConversationMemberRepository implements PanacheRepository<Conversat
   public Optional<ConversationMember> findByConversationAndUser(Long conversationId, Long userId) {
     return find("conversation.id = ?1 and user.id = ?2", conversationId, userId)
         .firstResultOptional();
+  }
+
+  /** What this person has in each of these conversations, by conversation. */
+  public Map<Long, ConversationMember> findByUser(Long userId, Collection<Long> conversationIds) {
+    Map<Long, ConversationMember> byConversation = new HashMap<>();
+    if (!conversationIds.isEmpty()) {
+      list("user.id = ?1 and conversation.id in ?2", userId, conversationIds)
+          .forEach(member -> byConversation.put(member.getConversation().getId(), member));
+    }
+    return byConversation;
+  }
+
+  /** What each person has in this conversation, by person. */
+  public Map<Long, ConversationMember> findByConversation(Long conversationId) {
+    Map<Long, ConversationMember> byUser = new HashMap<>();
+    list("conversation.id = ?1", conversationId)
+        .forEach(member -> byUser.put(member.getUser().getId(), member));
+    return byUser;
   }
 
   /**

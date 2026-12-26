@@ -18,6 +18,9 @@ abstract class AdminTeamAttributesRequest with _$AdminTeamAttributesRequest {
 
     /// Why the team has its plan, for the platform admin only (« club pilote », « offert par … »). Omitted: left as it is; blank clears it.
     String? tierNote,
+
+    /// Turns messaging on or off for the team. On, the comments of its rides become discussions; off, the discussions become comments again and the channels of the groups are closed. Omitted: left as it is. Since 23.8.0
+    bool? messagingEnabled,
   }) = _AdminTeamAttributesRequest;
 
   factory AdminTeamAttributesRequest.fromJson(Map<String, Object?> json) =>

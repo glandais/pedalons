@@ -56,6 +56,8 @@ public record AdminTeamDto(
         TeamTier tier,
     @Nullable @Schema(description = "Why the team has its plan, for the platform admin only")
         String tierNote,
+    @Schema(description = "Whether its rides have discussions instead of comments", required = true)
+        boolean messagingEnabled,
     @Schema(description = "Is team soft-deleted", required = true) boolean deleted,
     @Schema(description = "Number of members", required = true) long memberCount,
     @Schema(description = "Team creation timestamp", required = true) Instant createdAt) {
@@ -75,6 +77,7 @@ public record AdminTeamDto(
         true,
         team.getTier(),
         team.getTierNote(),
+        team.isMessagingEnabled(),
         team.isDeleted(),
         memberCount,
         team.getCreatedAt());

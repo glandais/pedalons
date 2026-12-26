@@ -48,6 +48,13 @@ public record ModerationItemDto(
                 "The reported text as it was when first reported (comment text, name and start of"
                     + " the description, or member name)")
         String excerpt,
+    @Nullable
+        @Schema(
+            description =
+                "For a MESSAGE: it and up to five messages before it, oldest first, as the reporter"
+                    + " saw them. Null for anything else; empty for a comment that became a"
+                    + " message, whose text is in excerpt. Since 23.8.0")
+        List<ModerationQuoteDto> quote,
     @Schema(description = "How many reports this target gathered", required = true) int reportCount,
     @Schema(description = "The distinct reasons given", required = true) List<ReportReason> reasons,
     @Schema(description = "The non-empty free texts of the reports", required = true)

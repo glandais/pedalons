@@ -87,6 +87,12 @@ public record TeamDetailDto(
         boolean enableRideStories,
     @Schema(
             description =
+                "Whether the team's rides have discussions, and their groups channels, instead of"
+                    + " comments. Set by the platform's administrators. Since 23.8.0",
+            required = true)
+        boolean messagingEnabled,
+    @Schema(
+            description =
                 "Whether captains and organizers may tick, at the start of a ride, who is there."
                     + " Since 23.6.0",
             required = true)
@@ -349,6 +355,7 @@ public record TeamDetailDto(
         team.isEnableGroupCapacity(),
         team.isEnableGroupLeader(),
         team.isEnableRideStories(),
+        team.isMessagingEnabled() && !team.getDomain().isMessagingSuspended(),
         team.isEnableRollCall(),
         team.isPostsAsTeamByDefault(),
         true,

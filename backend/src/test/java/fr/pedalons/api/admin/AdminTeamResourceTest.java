@@ -39,7 +39,7 @@ class AdminTeamResourceTest extends AbstractResourceTest {
   void updateTeamAttributes_asAdmin_shouldSucceed() {
     String teamId = TsidUtils.toString(team1.getId());
     AdminTeamAttributesRequest request =
-        new AdminTeamAttributesRequest(TeamTier.UNLOCKED, "club pilote");
+        new AdminTeamAttributesRequest(TeamTier.UNLOCKED, "club pilote", null);
 
     given()
         .auth()
@@ -58,7 +58,7 @@ class AdminTeamResourceTest extends AbstractResourceTest {
   void updateTeamAttributes_asNonAdmin_shouldReturn403() {
     String teamId = TsidUtils.toString(team1.getId());
     AdminTeamAttributesRequest request =
-        new AdminTeamAttributesRequest(TeamTier.UNLOCKED, "club pilote");
+        new AdminTeamAttributesRequest(TeamTier.UNLOCKED, "club pilote", null);
 
     given()
         .auth()
@@ -75,7 +75,8 @@ class AdminTeamResourceTest extends AbstractResourceTest {
   void updateTeamAttributes_withUnknownId_shouldReturn404() {
     // TSID for Long value 1 — valid format but never matches a real team
     String nonExistentId = TsidUtils.toString(1L);
-    AdminTeamAttributesRequest request = new AdminTeamAttributesRequest(TeamTier.UNLOCKED, null);
+    AdminTeamAttributesRequest request =
+        new AdminTeamAttributesRequest(TeamTier.UNLOCKED, null, null);
 
     given()
         .auth()
@@ -97,7 +98,7 @@ class AdminTeamResourceTest extends AbstractResourceTest {
         .auth()
         .oauth2(platformAdminToken())
         .contentType("application/json")
-        .body(new AdminTeamAttributesRequest(TeamTier.UNLOCKED, "club pilote"))
+        .body(new AdminTeamAttributesRequest(TeamTier.UNLOCKED, "club pilote", null))
         .when()
         .patch("/api/admin/teams/" + teamId + "/attributes")
         .then()
@@ -230,7 +231,7 @@ class AdminTeamResourceTest extends AbstractResourceTest {
         .auth()
         .oauth2(platformAdminToken())
         .contentType("application/json")
-        .body(new AdminTeamAttributesRequest(TeamTier.UNLOCKED, "  club pilote  "))
+        .body(new AdminTeamAttributesRequest(TeamTier.UNLOCKED, "  club pilote  ", null))
         .when()
         .patch("/api/admin/teams/" + teamId + "/attributes")
         .then()
@@ -270,7 +271,7 @@ class AdminTeamResourceTest extends AbstractResourceTest {
         .auth()
         .oauth2(platformAdminToken())
         .contentType("application/json")
-        .body(new AdminTeamAttributesRequest(null, "offert"))
+        .body(new AdminTeamAttributesRequest(null, "offert", null))
         .when()
         .patch("/api/admin/teams/" + teamId + "/attributes")
         .then()
@@ -300,7 +301,7 @@ class AdminTeamResourceTest extends AbstractResourceTest {
         .auth()
         .oauth2(platformAdminToken())
         .contentType("application/json")
-        .body(new AdminTeamAttributesRequest(TeamTier.FREE, " "))
+        .body(new AdminTeamAttributesRequest(TeamTier.FREE, " ", null))
         .when()
         .patch("/api/admin/teams/" + teamId + "/attributes")
         .then()
@@ -325,7 +326,7 @@ class AdminTeamResourceTest extends AbstractResourceTest {
         .auth()
         .oauth2(platformAdminToken())
         .contentType("application/json")
-        .body(new AdminTeamAttributesRequest(TeamTier.UNLOCKED, "x".repeat(501)))
+        .body(new AdminTeamAttributesRequest(TeamTier.UNLOCKED, "x".repeat(501), null))
         .when()
         .patch("/api/admin/teams/" + TsidUtils.toString(team1.getId()) + "/attributes")
         .then()
@@ -379,7 +380,7 @@ class AdminTeamResourceTest extends AbstractResourceTest {
   void updateTeamAttributes_unauthenticated_shouldReturn401() {
     String teamId = TsidUtils.toString(team1.getId());
     AdminTeamAttributesRequest request =
-        new AdminTeamAttributesRequest(TeamTier.UNLOCKED, "club pilote");
+        new AdminTeamAttributesRequest(TeamTier.UNLOCKED, "club pilote", null);
 
     given()
         .contentType("application/json")

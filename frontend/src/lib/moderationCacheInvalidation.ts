@@ -1,4 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
+import { resetThreads } from '@/lib/messaging/messagingCache'
 
 /**
  * The list endpoints a report, a block or a moderation decision can change.
@@ -36,5 +37,6 @@ function isModeratedList(queryKey: readonly unknown[]): boolean {
 
 /** Refetches every list a report, a block or a moderation decision may have changed. */
 export function invalidateModeratedContent(queryClient: QueryClient): Promise<void> {
+  resetThreads(queryClient)
   return queryClient.invalidateQueries({ predicate: (query) => isModeratedList(query.queryKey) })
 }

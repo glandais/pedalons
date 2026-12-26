@@ -66,6 +66,7 @@ export const pages = {
     'ProfilePreferencesPage',
     () => import('../pages/profile/ProfilePreferencesPage')
   ),
+  MessagesPage: lazyPage('MessagesPage', () => import('../pages/messages/MessagesPage')),
   ProfileNotificationsPage: lazyPage(
     'ProfileNotificationsPage',
     () => import('../pages/profile/ProfileNotificationsPage')

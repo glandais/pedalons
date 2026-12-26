@@ -57,6 +57,7 @@ import fr.pedalons.repository.trip.TripStageRepository;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.asset.AssetService;
 import fr.pedalons.service.gpx.GpxPreviewService;
+import fr.pedalons.service.messaging.MessageAuthorship;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -141,6 +142,7 @@ public class UserExportBuilder {
   @Inject TeamPageRepository teamPageRepository;
   @Inject PlaceRepository placeRepository;
   @Inject CommentRepository commentRepository;
+  @Inject MessageAuthorship messageAuthorship;
   @Inject RideGroupRepository rideGroupRepository;
   @Inject RideGroupStoryRepository rideGroupStoryRepository;
   @Inject RideTemplateRepository rideTemplateRepository;
@@ -221,6 +223,7 @@ public class UserExportBuilder {
       writeSection(zip, "content/team-pages.json", counts, () -> teamPages(ctx));
       writeSection(zip, "content/places.json", counts, () -> places(ctx));
       writeSection(zip, "content/comments.json", counts, () -> comments(ctx));
+      writeSection(zip, "content/messages.json", counts, () -> messages(ctx));
       writeSection(zip, "content/ride-messages.json", counts, () -> rideMessages(ctx));
       writeSection(zip, "content/ride-stories.json", counts, () -> rideStories(ctx));
       writeSection(zip, "content/ride-groups.json", counts, () -> rideGroups(ctx));
@@ -472,6 +475,12 @@ public class UserExportBuilder {
         .toList();
   }
 
+  private List<ContentExport.MessageEntry> messages(ExportJobContext ctx) {
+    return messageAuthorship.writtenBy(ctx.domainId(), ctx.userId()).stream()
+        .map(ContentExport.MessageEntry::from)
+        .toList();
+  }
+
   private List<ContentExport.RideMessageEntry> rideMessages(ExportJobContext ctx) {
     return notificationEventRepository.findMessagesByActor(ctx.userId()).stream()
         .map(ContentExport.RideMessageEntry::from)
@@ -655,7 +664,8 @@ public class UserExportBuilder {
       notifications/    Les notifications reçues ces derniers mois, et pour chacune les
                         envois par e-mail ou push qu'elle a donnés.
       content/          Ce que vous avez publié : sorties, articles, voyages, parcours,
-                        annonces, pages, lieux, commentaires, messages écrits aux personnes
+                        annonces, pages, lieux, commentaires, messages des
+                        discussions (les vôtres seulement), messages écrits aux personnes
                         inscrites à une sortie ces derniers mois, modèles de sortie, et
                         les liens d'invitation d'équipe que vous avez créés, et ce que vous avez écrit
                         après une sortie.

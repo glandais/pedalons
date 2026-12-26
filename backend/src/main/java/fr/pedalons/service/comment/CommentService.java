@@ -4,6 +4,7 @@ import fr.pedalons.common.TsidUtils;
 import fr.pedalons.common.exception.BusinessException;
 import fr.pedalons.domain.comment.Comment;
 import fr.pedalons.domain.common.TeamEntity;
+import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.comments.request.CommentListQuery;
@@ -19,6 +20,8 @@ import fr.pedalons.infrastructure.exception.NotFoundException;
 import fr.pedalons.repository.comment.CommentRepository;
 import fr.pedalons.repository.moderation.ContentReportRepository;
 import fr.pedalons.repository.moderation.UserBlockRepository;
+import fr.pedalons.repository.team.TeamRepository;
+import fr.pedalons.service.messaging.RideCommentMessages;
 import fr.pedalons.service.notification.NotificationPublisher;
 import fr.pedalons.service.notification.event.CommentOnPublication;
 import fr.pedalons.service.notification.event.CommentReplied;
@@ -55,6 +58,8 @@ public class CommentService {
   @Inject NotificationPublisher notificationPublisher;
   @Inject UserBlockRepository userBlockRepository;
   @Inject ContentReportRepository contentReportRepository;
+  @Inject RideCommentMessages rideMessages;
+  @Inject TeamRepository teamRepository;
 
   TeamEntity getTeamEntity(Team team, String slug, EntityType entityType) {
     if (entityType == EntityType.POST) {
@@ -106,6 +111,9 @@ public class CommentService {
     Team team = teamService.getTeam(teamSlug);
     TeamEntity teamEntity = getTeamEntity(team, slug, entityType);
     Long teamEntityId = teamEntity.getId();
+    if (teamEntity instanceof Ride ride && team.isMessagingEnabled()) {
+      return rideMessages.list(ride, query);
+    }
 
     if (!query.paginated()) {
       return wholeTree(team, teamEntityId);
@@ -245,6 +253,11 @@ public class CommentService {
     Team team = teamService.getTeam(teamSlug);
     TeamEntity teamEntity = getTeamEntity(team, slug, entityType);
     User creator = pedalonsQueryContext.getUser();
+    // Under a shared lock: a comment written while messaging is being turned on would be left
+    // behind.
+    if (teamEntity instanceof Ride ride && teamRepository.lockMessagingEnabled(team.getId())) {
+      return rideMessages.create(ride, request);
+    }
 
     Comment parent = null;
     if (request.parentId() != null) {
@@ -288,6 +301,10 @@ public class CommentService {
   // params used by CommentAccessChecker
   public void deleteComment(String teamSlug, String slug, EntityType entityType, Long commentId) {
     Team team = teamService.getTeam(teamSlug);
+    if (entityType == EntityType.RIDE && teamRepository.lockMessagingEnabled(team.getId())) {
+      rideMessages.delete(rideService.findBySlug(team, slug), commentId);
+      return;
+    }
     Comment comment =
         commentRepository
             .findByTeamIdAndId(team.getId(), commentId)

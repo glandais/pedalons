@@ -206,6 +206,20 @@ public class TeamRepository implements BaseRepository<Team> {
     }
   }
 
+  /**
+   * Whether the team's rides have discussions instead of comments, held until the end of the
+   * transaction: {@code MessagingActivation} waits for every comment being written, and they for it
+   * (docs/LEDGER_*.md MSG-2).
+   */
+  public boolean lockMessagingEnabled(Long teamId) {
+    return getEntityManager()
+        .createNativeQuery(
+            "select messaging_enabled_at is not null from teams where id = :id for share",
+            Boolean.class)
+        .setParameter("id", teamId)
+        .getSingleResult();
+  }
+
   /** Teams a user created, for the GDPR data export. */
   public List<Team> findByCreator(Long domainId, Long userId) {
     return list("domain.id = ?1 and createdBy.id = ?2 order by createdAt", domainId, userId);

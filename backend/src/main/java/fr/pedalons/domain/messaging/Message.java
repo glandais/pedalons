@@ -32,7 +32,8 @@ import org.jspecify.annotations.Nullable;
     },
     indexes = {
       @Index(name = "idx_messages_rev", columnList = "conversation_id, rev"),
-      @Index(name = "idx_messages_author", columnList = "author_id")
+      @Index(name = "idx_messages_author", columnList = "author_id"),
+      @Index(name = "idx_messages_created", columnList = "created_at")
     })
 @NoArgsConstructor
 public class Message {
@@ -118,6 +119,12 @@ public class Message {
     this.body = null;
     this.rev = rev;
     this.deletedAt = now;
+  }
+
+  /** Hidden by reports, or shown again (null). */
+  public void hide(@Nullable Instant since, long rev) {
+    this.moderationHiddenAt = since;
+    this.rev = rev;
   }
 
   public boolean isDeleted() {

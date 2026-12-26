@@ -20,7 +20,10 @@ mixin _$TeamDetailDto {
  bool get enableGroupCapacity;/// Team name
  String get name;/// Team URL slug
  String get slug;/// About page content
- MediaDto get about;/// Whether the team is public
+ MediaDto get about;/// The team's plan, set by a platform admin only. FREE caps the members and the route planner saves, UNLOCKED lifts both caps.
+ String get tier;/// The visibility a creation form starts from: the team's own, so TEAM for a private team. Not for ads, which are always TEAM.
+ String get defaultContentVisibility;/// The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. Every team, private included, may publish as TEAM, PUBLIC_UNLISTED or PUBLIC (in a private team the last two mean readable by link only); ads stay TEAM.
+ ContentVisibilitiesDto get allowedContentVisibilities;/// Whether the team is public
  String get visibility;/// Trips enabled
  bool get enableTrips;/// Ads enabled
  bool get enableAds;/// Posts enabled
@@ -30,36 +33,34 @@ mixin _$TeamDetailDto {
  bool get enableMemberDirectory;/// Team ID (TSID)
  String get id;/// Whether a ride group may have a capitaine. Clients hide the capitaine picker when false; RideGroupDto.leader is then null. Only the team's administrators change it (PUT /teams/{slug}).
  bool get enableGroupLeader;/// Whether captains and organizers may tell, after a ride, who came and how it went. Clients hide the after-ride section when false. Since 23.5.0
- bool get enableRideStories;/// Whether captains and organizers may tick, at the start of a ride, who is there. Since 23.6.0
+ bool get enableRideStories;/// Whether the team's rides have discussions, and their groups channels, instead of comments. Set by the platform's administrators. Since 23.8.0
+ bool get messagingEnabled;/// Whether captains and organizers may tick, at the start of a ride, who is there. Since 23.6.0
  bool get enableRollCall;/// Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box.
- bool get postsAsTeamByDefault;/// Whether any domain user can join this team freely. Only meaningful for a public or unlisted team; set by the team's admins through TeamRequest.joinable.
- bool get joinable;/// The visibility a creation form starts from: the team's own, so TEAM for a private team. Not for ads, which are always TEAM.
- String get defaultContentVisibility;/// Number of team members
+ bool get postsAsTeamByDefault;/// The team's IANA zone: the one its rides, trips and posts fall back on when no place locates them. Administrators change it through TeamRequest.timezone.
+ String get timezone;/// Whether any domain user can join this team freely. Only meaningful for a public or unlisted team; set by the team's admins through TeamRequest.joinable.
+ bool get joinable;/// Team creation timestamp
+ String get createdAt;/// What the caller may create in the team, or change of it: role and scopes of the token crossed by the server. An application reads this, not role, to know which of its calls would be accepted.
+ TeamPermissionsDto get permissions;/// Number of team members
  int get memberCount;/// Rides of this team dated in the future that the caller may open. Follows the same visibility rules as the ride listing, so it never announces more than the caller can actually see.
  int get upcomingRideCount;/// Routes of this team the caller may open, under the same visibility rules as the route listing.
- int get routeCount;/// Trips of this team starting in the future that the caller may open, under the same visibility rules as the trip listing. 0 when trips are disabled.
- int get upcomingTripCount;/// Published posts of this team dated within the last 7 days (and not in the future) that the caller may open, under the same visibility rules as the post listing. Feeds the activity line of a member's team card. 0 when posts are disabled.
- int get recentPostCount;/// The team's IANA zone: the one its rides, trips and posts fall back on when no place locates them. Administrators change it through TeamRequest.timezone.
- String get timezone;/// Team creation timestamp
- String get createdAt;/// The team's plan, set by a platform admin only. FREE caps the members and the route planner saves, UNLOCKED lifts both caps.
- String get tier;/// The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. Every team, private included, may publish as TEAM, PUBLIC_UNLISTED or PUBLIC (in a private team the last two mean readable by link only); ads stay TEAM.
- ContentVisibilitiesDto get allowedContentVisibilities;/// What the caller may create in the team, or change of it: role and scopes of the token crossed by the server. An application reads this, not role, to know which of its calls would be accepted.
- TeamPermissionsDto get permissions;/// Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.4.0
- JoinRequestDto? get joinRequest;/// Current user's role (null if not a member). The real membership, platform admins included: their extra rights come from the platform role of /api/me, not from this field.
+ int get routeCount;/// Published posts of this team dated within the last 7 days (and not in the future) that the caller may open, under the same visibility rules as the post listing. Feeds the activity line of a member's team card. 0 when posts are disabled.
+ int get recentPostCount;/// Trips of this team starting in the future that the caller may open, under the same visibility rules as the trip listing. 0 when trips are disabled.
+ int get upcomingTripCount;/// Members per role. Only for the team's administrators (platform admins included): null for everyone else, and in the team listings.
+ MemberCountByRoleDto? get memberCountByRole;/// Current user's role (null if not a member). The real membership, platform admins included: their extra rights come from the platform role of /api/me, not from this field.
  String? get role;/// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
 @Deprecated('This is marked as deprecated') bool? get enableRoutePlanner;/// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
-@Deprecated('This is marked as deprecated') bool? get visibilityEditable;/// Team location coordinates [longitude, latitude]
- TeamDetailDtoGeometry? get geometry;/// Additional team pages
+@Deprecated('This is marked as deprecated') bool? get addMemberAllowed;/// Team location coordinates [longitude, latitude]
+ TeamDetailDtoGeometry? get geometry;/// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
+@Deprecated('This is marked as deprecated') bool? get visibilityEditable;/// Additional team pages
  List<TeamPageSummaryDto>? get pages;/// URL template of the team's logo, when it has one. Same picture as about.assets.logo, hoisted so a card does not have to walk the asset inventory to find it. Opaque URL: may carry a query string; substitute {size} only.
- String? get logoUrl;/// Members per role. Only for the team's administrators (platform admins included): null for everyone else, and in the team listings.
- MemberCountByRoleDto? get memberCountByRole;/// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
+ String? get logoUrl;/// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
 @Deprecated('This is marked as deprecated') bool? get publicContentAllowed;/// Plain-text opening of the about page, flattened and cut on a word boundary at about 200 characters. Null when the about page holds no text. Lets a team card render its two lines without parsing the markdown client-side.
  String? get excerpt;/// The most members the team may hold, pending invitations included; null when unlimited. Compare with memberCount.
  int? get memberLimit;/// Where the team's route planner quota stands this month: the saves of a track drawn on the map, against the plan's limit (null when unlimited). Only for a caller who may create routes in the team, and only when one team is read: null for everyone else and in the team listings. Clients show no counter; they close « draw on the map » when used >= limit already.
  PlannerQuotaDto? get plannerQuota;/// Default start place of a new ride. Places are organizer-only data: filled only when one team is read by someone who may list its places, null for everyone else and in the team listings.
  PlaceDetailDto? get defaultStartPlace;/// Default end place of a new ride. Same visibility rule as defaultStartPlace.
- PlaceDetailDto? get defaultEndPlace;/// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
-@Deprecated('This is marked as deprecated') bool? get addMemberAllowed;
+ PlaceDetailDto? get defaultEndPlace;/// Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.4.0
+ JoinRequestDto? get joinRequest;
 /// Create a copy of TeamDetailDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -73,20 +74,20 @@ $TeamDetailDtoCopyWith<TeamDetailDto> get copyWith => _$TeamDetailDtoCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as TeamDetailDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TeamDetailDto&&(identical(other.enableGroupCapacity, _this.enableGroupCapacity) || other.enableGroupCapacity == _this.enableGroupCapacity)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.slug, _this.slug) || other.slug == _this.slug)&&(identical(other.about, _this.about) || other.about == _this.about)&&(identical(other.visibility, _this.visibility) || other.visibility == _this.visibility)&&(identical(other.enableTrips, _this.enableTrips) || other.enableTrips == _this.enableTrips)&&(identical(other.enableAds, _this.enableAds) || other.enableAds == _this.enableAds)&&(identical(other.enablePosts, _this.enablePosts) || other.enablePosts == _this.enablePosts)&&(identical(other.enableRides, _this.enableRides) || other.enableRides == _this.enableRides)&&(identical(other.enableRoutes, _this.enableRoutes) || other.enableRoutes == _this.enableRoutes)&&(identical(other.enableMemberDirectory, _this.enableMemberDirectory) || other.enableMemberDirectory == _this.enableMemberDirectory)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.enableGroupLeader, _this.enableGroupLeader) || other.enableGroupLeader == _this.enableGroupLeader)&&(identical(other.enableRideStories, _this.enableRideStories) || other.enableRideStories == _this.enableRideStories)&&(identical(other.enableRollCall, _this.enableRollCall) || other.enableRollCall == _this.enableRollCall)&&(identical(other.postsAsTeamByDefault, _this.postsAsTeamByDefault) || other.postsAsTeamByDefault == _this.postsAsTeamByDefault)&&(identical(other.joinable, _this.joinable) || other.joinable == _this.joinable)&&(identical(other.defaultContentVisibility, _this.defaultContentVisibility) || other.defaultContentVisibility == _this.defaultContentVisibility)&&(identical(other.memberCount, _this.memberCount) || other.memberCount == _this.memberCount)&&(identical(other.upcomingRideCount, _this.upcomingRideCount) || other.upcomingRideCount == _this.upcomingRideCount)&&(identical(other.routeCount, _this.routeCount) || other.routeCount == _this.routeCount)&&(identical(other.upcomingTripCount, _this.upcomingTripCount) || other.upcomingTripCount == _this.upcomingTripCount)&&(identical(other.recentPostCount, _this.recentPostCount) || other.recentPostCount == _this.recentPostCount)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.tier, _this.tier) || other.tier == _this.tier)&&(identical(other.allowedContentVisibilities, _this.allowedContentVisibilities) || other.allowedContentVisibilities == _this.allowedContentVisibilities)&&(identical(other.permissions, _this.permissions) || other.permissions == _this.permissions)&&(identical(other.joinRequest, _this.joinRequest) || other.joinRequest == _this.joinRequest)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.enableRoutePlanner, _this.enableRoutePlanner) || other.enableRoutePlanner == _this.enableRoutePlanner)&&(identical(other.visibilityEditable, _this.visibilityEditable) || other.visibilityEditable == _this.visibilityEditable)&&(identical(other.geometry, _this.geometry) || other.geometry == _this.geometry)&&const DeepCollectionEquality().equals(other.pages, _this.pages)&&(identical(other.logoUrl, _this.logoUrl) || other.logoUrl == _this.logoUrl)&&(identical(other.memberCountByRole, _this.memberCountByRole) || other.memberCountByRole == _this.memberCountByRole)&&(identical(other.publicContentAllowed, _this.publicContentAllowed) || other.publicContentAllowed == _this.publicContentAllowed)&&(identical(other.excerpt, _this.excerpt) || other.excerpt == _this.excerpt)&&(identical(other.memberLimit, _this.memberLimit) || other.memberLimit == _this.memberLimit)&&(identical(other.plannerQuota, _this.plannerQuota) || other.plannerQuota == _this.plannerQuota)&&(identical(other.defaultStartPlace, _this.defaultStartPlace) || other.defaultStartPlace == _this.defaultStartPlace)&&(identical(other.defaultEndPlace, _this.defaultEndPlace) || other.defaultEndPlace == _this.defaultEndPlace)&&(identical(other.addMemberAllowed, _this.addMemberAllowed) || other.addMemberAllowed == _this.addMemberAllowed));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TeamDetailDto&&(identical(other.enableGroupCapacity, _this.enableGroupCapacity) || other.enableGroupCapacity == _this.enableGroupCapacity)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.slug, _this.slug) || other.slug == _this.slug)&&(identical(other.about, _this.about) || other.about == _this.about)&&(identical(other.tier, _this.tier) || other.tier == _this.tier)&&(identical(other.defaultContentVisibility, _this.defaultContentVisibility) || other.defaultContentVisibility == _this.defaultContentVisibility)&&(identical(other.allowedContentVisibilities, _this.allowedContentVisibilities) || other.allowedContentVisibilities == _this.allowedContentVisibilities)&&(identical(other.visibility, _this.visibility) || other.visibility == _this.visibility)&&(identical(other.enableTrips, _this.enableTrips) || other.enableTrips == _this.enableTrips)&&(identical(other.enableAds, _this.enableAds) || other.enableAds == _this.enableAds)&&(identical(other.enablePosts, _this.enablePosts) || other.enablePosts == _this.enablePosts)&&(identical(other.enableRides, _this.enableRides) || other.enableRides == _this.enableRides)&&(identical(other.enableRoutes, _this.enableRoutes) || other.enableRoutes == _this.enableRoutes)&&(identical(other.enableMemberDirectory, _this.enableMemberDirectory) || other.enableMemberDirectory == _this.enableMemberDirectory)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.enableGroupLeader, _this.enableGroupLeader) || other.enableGroupLeader == _this.enableGroupLeader)&&(identical(other.enableRideStories, _this.enableRideStories) || other.enableRideStories == _this.enableRideStories)&&(identical(other.messagingEnabled, _this.messagingEnabled) || other.messagingEnabled == _this.messagingEnabled)&&(identical(other.enableRollCall, _this.enableRollCall) || other.enableRollCall == _this.enableRollCall)&&(identical(other.postsAsTeamByDefault, _this.postsAsTeamByDefault) || other.postsAsTeamByDefault == _this.postsAsTeamByDefault)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.joinable, _this.joinable) || other.joinable == _this.joinable)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.permissions, _this.permissions) || other.permissions == _this.permissions)&&(identical(other.memberCount, _this.memberCount) || other.memberCount == _this.memberCount)&&(identical(other.upcomingRideCount, _this.upcomingRideCount) || other.upcomingRideCount == _this.upcomingRideCount)&&(identical(other.routeCount, _this.routeCount) || other.routeCount == _this.routeCount)&&(identical(other.recentPostCount, _this.recentPostCount) || other.recentPostCount == _this.recentPostCount)&&(identical(other.upcomingTripCount, _this.upcomingTripCount) || other.upcomingTripCount == _this.upcomingTripCount)&&(identical(other.memberCountByRole, _this.memberCountByRole) || other.memberCountByRole == _this.memberCountByRole)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.enableRoutePlanner, _this.enableRoutePlanner) || other.enableRoutePlanner == _this.enableRoutePlanner)&&(identical(other.addMemberAllowed, _this.addMemberAllowed) || other.addMemberAllowed == _this.addMemberAllowed)&&(identical(other.geometry, _this.geometry) || other.geometry == _this.geometry)&&(identical(other.visibilityEditable, _this.visibilityEditable) || other.visibilityEditable == _this.visibilityEditable)&&const DeepCollectionEquality().equals(other.pages, _this.pages)&&(identical(other.logoUrl, _this.logoUrl) || other.logoUrl == _this.logoUrl)&&(identical(other.publicContentAllowed, _this.publicContentAllowed) || other.publicContentAllowed == _this.publicContentAllowed)&&(identical(other.excerpt, _this.excerpt) || other.excerpt == _this.excerpt)&&(identical(other.memberLimit, _this.memberLimit) || other.memberLimit == _this.memberLimit)&&(identical(other.plannerQuota, _this.plannerQuota) || other.plannerQuota == _this.plannerQuota)&&(identical(other.defaultStartPlace, _this.defaultStartPlace) || other.defaultStartPlace == _this.defaultStartPlace)&&(identical(other.defaultEndPlace, _this.defaultEndPlace) || other.defaultEndPlace == _this.defaultEndPlace)&&(identical(other.joinRequest, _this.joinRequest) || other.joinRequest == _this.joinRequest));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TeamDetailDto;
-  return Object.hashAll([runtimeType,_this.enableGroupCapacity,_this.name,_this.slug,_this.about,_this.visibility,_this.enableTrips,_this.enableAds,_this.enablePosts,_this.enableRides,_this.enableRoutes,_this.enableMemberDirectory,_this.id,_this.enableGroupLeader,_this.enableRideStories,_this.enableRollCall,_this.postsAsTeamByDefault,_this.joinable,_this.defaultContentVisibility,_this.memberCount,_this.upcomingRideCount,_this.routeCount,_this.upcomingTripCount,_this.recentPostCount,_this.timezone,_this.createdAt,_this.tier,_this.allowedContentVisibilities,_this.permissions,_this.joinRequest,_this.role,_this.enableRoutePlanner,_this.visibilityEditable,_this.geometry,const DeepCollectionEquality().hash(_this.pages),_this.logoUrl,_this.memberCountByRole,_this.publicContentAllowed,_this.excerpt,_this.memberLimit,_this.plannerQuota,_this.defaultStartPlace,_this.defaultEndPlace,_this.addMemberAllowed]);
+  return Object.hashAll([runtimeType,_this.enableGroupCapacity,_this.name,_this.slug,_this.about,_this.tier,_this.defaultContentVisibility,_this.allowedContentVisibilities,_this.visibility,_this.enableTrips,_this.enableAds,_this.enablePosts,_this.enableRides,_this.enableRoutes,_this.enableMemberDirectory,_this.id,_this.enableGroupLeader,_this.enableRideStories,_this.messagingEnabled,_this.enableRollCall,_this.postsAsTeamByDefault,_this.timezone,_this.joinable,_this.createdAt,_this.permissions,_this.memberCount,_this.upcomingRideCount,_this.routeCount,_this.recentPostCount,_this.upcomingTripCount,_this.memberCountByRole,_this.role,_this.enableRoutePlanner,_this.addMemberAllowed,_this.geometry,_this.visibilityEditable,const DeepCollectionEquality().hash(_this.pages),_this.logoUrl,_this.publicContentAllowed,_this.excerpt,_this.memberLimit,_this.plannerQuota,_this.defaultStartPlace,_this.defaultEndPlace,_this.joinRequest]);
 }
 
 @override
 String toString() {
   final _this = this as TeamDetailDto;
-  return 'TeamDetailDto(enableGroupCapacity: ${_this.enableGroupCapacity}, name: ${_this.name}, slug: ${_this.slug}, about: ${_this.about}, visibility: ${_this.visibility}, enableTrips: ${_this.enableTrips}, enableAds: ${_this.enableAds}, enablePosts: ${_this.enablePosts}, enableRides: ${_this.enableRides}, enableRoutes: ${_this.enableRoutes}, enableMemberDirectory: ${_this.enableMemberDirectory}, id: ${_this.id}, enableGroupLeader: ${_this.enableGroupLeader}, enableRideStories: ${_this.enableRideStories}, enableRollCall: ${_this.enableRollCall}, postsAsTeamByDefault: ${_this.postsAsTeamByDefault}, joinable: ${_this.joinable}, defaultContentVisibility: ${_this.defaultContentVisibility}, memberCount: ${_this.memberCount}, upcomingRideCount: ${_this.upcomingRideCount}, routeCount: ${_this.routeCount}, upcomingTripCount: ${_this.upcomingTripCount}, recentPostCount: ${_this.recentPostCount}, timezone: ${_this.timezone}, createdAt: ${_this.createdAt}, tier: ${_this.tier}, allowedContentVisibilities: ${_this.allowedContentVisibilities}, permissions: ${_this.permissions}, joinRequest: ${_this.joinRequest}, role: ${_this.role}, enableRoutePlanner: ${_this.enableRoutePlanner}, visibilityEditable: ${_this.visibilityEditable}, geometry: ${_this.geometry}, pages: ${_this.pages}, logoUrl: ${_this.logoUrl}, memberCountByRole: ${_this.memberCountByRole}, publicContentAllowed: ${_this.publicContentAllowed}, excerpt: ${_this.excerpt}, memberLimit: ${_this.memberLimit}, plannerQuota: ${_this.plannerQuota}, defaultStartPlace: ${_this.defaultStartPlace}, defaultEndPlace: ${_this.defaultEndPlace}, addMemberAllowed: ${_this.addMemberAllowed})';
+  return 'TeamDetailDto(enableGroupCapacity: ${_this.enableGroupCapacity}, name: ${_this.name}, slug: ${_this.slug}, about: ${_this.about}, tier: ${_this.tier}, defaultContentVisibility: ${_this.defaultContentVisibility}, allowedContentVisibilities: ${_this.allowedContentVisibilities}, visibility: ${_this.visibility}, enableTrips: ${_this.enableTrips}, enableAds: ${_this.enableAds}, enablePosts: ${_this.enablePosts}, enableRides: ${_this.enableRides}, enableRoutes: ${_this.enableRoutes}, enableMemberDirectory: ${_this.enableMemberDirectory}, id: ${_this.id}, enableGroupLeader: ${_this.enableGroupLeader}, enableRideStories: ${_this.enableRideStories}, messagingEnabled: ${_this.messagingEnabled}, enableRollCall: ${_this.enableRollCall}, postsAsTeamByDefault: ${_this.postsAsTeamByDefault}, timezone: ${_this.timezone}, joinable: ${_this.joinable}, createdAt: ${_this.createdAt}, permissions: ${_this.permissions}, memberCount: ${_this.memberCount}, upcomingRideCount: ${_this.upcomingRideCount}, routeCount: ${_this.routeCount}, recentPostCount: ${_this.recentPostCount}, upcomingTripCount: ${_this.upcomingTripCount}, memberCountByRole: ${_this.memberCountByRole}, role: ${_this.role}, enableRoutePlanner: ${_this.enableRoutePlanner}, addMemberAllowed: ${_this.addMemberAllowed}, geometry: ${_this.geometry}, visibilityEditable: ${_this.visibilityEditable}, pages: ${_this.pages}, logoUrl: ${_this.logoUrl}, publicContentAllowed: ${_this.publicContentAllowed}, excerpt: ${_this.excerpt}, memberLimit: ${_this.memberLimit}, plannerQuota: ${_this.plannerQuota}, defaultStartPlace: ${_this.defaultStartPlace}, defaultEndPlace: ${_this.defaultEndPlace}, joinRequest: ${_this.joinRequest})';
 }
 
 
@@ -97,11 +98,11 @@ abstract mixin class $TeamDetailDtoCopyWith<$Res>  {
   factory $TeamDetailDtoCopyWith(TeamDetailDto value, $Res Function(TeamDetailDto) _then) = _$TeamDetailDtoCopyWithImpl;
 @useResult
 $Res call({
- bool enableGroupCapacity, String name, String slug, MediaDto about, String visibility, bool enableTrips, bool enableAds, bool enablePosts, bool enableRides, bool enableRoutes, bool enableMemberDirectory, String id, bool enableGroupLeader, bool enableRideStories, bool enableRollCall, bool postsAsTeamByDefault, bool joinable, String defaultContentVisibility, int memberCount, int upcomingRideCount, int routeCount, int upcomingTripCount, int recentPostCount, String timezone, String createdAt, String tier, ContentVisibilitiesDto allowedContentVisibilities, TeamPermissionsDto permissions, JoinRequestDto? joinRequest, String? role,@Deprecated('This is marked as deprecated') bool? enableRoutePlanner,@Deprecated('This is marked as deprecated') bool? visibilityEditable, TeamDetailDtoGeometry? geometry, List<TeamPageSummaryDto>? pages, String? logoUrl, MemberCountByRoleDto? memberCountByRole,@Deprecated('This is marked as deprecated') bool? publicContentAllowed, String? excerpt, int? memberLimit, PlannerQuotaDto? plannerQuota, PlaceDetailDto? defaultStartPlace, PlaceDetailDto? defaultEndPlace,@Deprecated('This is marked as deprecated') bool? addMemberAllowed
+ bool enableGroupCapacity, String name, String slug, MediaDto about, String tier, String defaultContentVisibility, ContentVisibilitiesDto allowedContentVisibilities, String visibility, bool enableTrips, bool enableAds, bool enablePosts, bool enableRides, bool enableRoutes, bool enableMemberDirectory, String id, bool enableGroupLeader, bool enableRideStories, bool messagingEnabled, bool enableRollCall, bool postsAsTeamByDefault, String timezone, bool joinable, String createdAt, TeamPermissionsDto permissions, int memberCount, int upcomingRideCount, int routeCount, int recentPostCount, int upcomingTripCount, MemberCountByRoleDto? memberCountByRole, String? role,@Deprecated('This is marked as deprecated') bool? enableRoutePlanner,@Deprecated('This is marked as deprecated') bool? addMemberAllowed, TeamDetailDtoGeometry? geometry,@Deprecated('This is marked as deprecated') bool? visibilityEditable, List<TeamPageSummaryDto>? pages, String? logoUrl,@Deprecated('This is marked as deprecated') bool? publicContentAllowed, String? excerpt, int? memberLimit, PlannerQuotaDto? plannerQuota, PlaceDetailDto? defaultStartPlace, PlaceDetailDto? defaultEndPlace, JoinRequestDto? joinRequest
 });
 
 
-$MediaDtoCopyWith<$Res> get about;$ContentVisibilitiesDtoCopyWith<$Res> get allowedContentVisibilities;$TeamPermissionsDtoCopyWith<$Res> get permissions;$JoinRequestDtoCopyWith<$Res>? get joinRequest;$TeamDetailDtoGeometryCopyWith<$Res>? get geometry;$MemberCountByRoleDtoCopyWith<$Res>? get memberCountByRole;$PlannerQuotaDtoCopyWith<$Res>? get plannerQuota;$PlaceDetailDtoCopyWith<$Res>? get defaultStartPlace;$PlaceDetailDtoCopyWith<$Res>? get defaultEndPlace;
+$MediaDtoCopyWith<$Res> get about;$ContentVisibilitiesDtoCopyWith<$Res> get allowedContentVisibilities;$TeamPermissionsDtoCopyWith<$Res> get permissions;$MemberCountByRoleDtoCopyWith<$Res>? get memberCountByRole;$TeamDetailDtoGeometryCopyWith<$Res>? get geometry;$PlannerQuotaDtoCopyWith<$Res>? get plannerQuota;$PlaceDetailDtoCopyWith<$Res>? get defaultStartPlace;$PlaceDetailDtoCopyWith<$Res>? get defaultEndPlace;$JoinRequestDtoCopyWith<$Res>? get joinRequest;
 
 }
 /// @nodoc
@@ -114,13 +115,16 @@ class _$TeamDetailDtoCopyWithImpl<$Res>
 
 /// Create a copy of TeamDetailDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? enableGroupCapacity = null,Object? name = null,Object? slug = null,Object? about = null,Object? visibility = null,Object? enableTrips = null,Object? enableAds = null,Object? enablePosts = null,Object? enableRides = null,Object? enableRoutes = null,Object? enableMemberDirectory = null,Object? id = null,Object? enableGroupLeader = null,Object? enableRideStories = null,Object? enableRollCall = null,Object? postsAsTeamByDefault = null,Object? joinable = null,Object? defaultContentVisibility = null,Object? memberCount = null,Object? upcomingRideCount = null,Object? routeCount = null,Object? upcomingTripCount = null,Object? recentPostCount = null,Object? timezone = null,Object? createdAt = null,Object? tier = null,Object? allowedContentVisibilities = null,Object? permissions = null,Object? joinRequest = freezed,Object? role = freezed,Object? enableRoutePlanner = freezed,Object? visibilityEditable = freezed,Object? geometry = freezed,Object? pages = freezed,Object? logoUrl = freezed,Object? memberCountByRole = freezed,Object? publicContentAllowed = freezed,Object? excerpt = freezed,Object? memberLimit = freezed,Object? plannerQuota = freezed,Object? defaultStartPlace = freezed,Object? defaultEndPlace = freezed,Object? addMemberAllowed = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? enableGroupCapacity = null,Object? name = null,Object? slug = null,Object? about = null,Object? tier = null,Object? defaultContentVisibility = null,Object? allowedContentVisibilities = null,Object? visibility = null,Object? enableTrips = null,Object? enableAds = null,Object? enablePosts = null,Object? enableRides = null,Object? enableRoutes = null,Object? enableMemberDirectory = null,Object? id = null,Object? enableGroupLeader = null,Object? enableRideStories = null,Object? messagingEnabled = null,Object? enableRollCall = null,Object? postsAsTeamByDefault = null,Object? timezone = null,Object? joinable = null,Object? createdAt = null,Object? permissions = null,Object? memberCount = null,Object? upcomingRideCount = null,Object? routeCount = null,Object? recentPostCount = null,Object? upcomingTripCount = null,Object? memberCountByRole = freezed,Object? role = freezed,Object? enableRoutePlanner = freezed,Object? addMemberAllowed = freezed,Object? geometry = freezed,Object? visibilityEditable = freezed,Object? pages = freezed,Object? logoUrl = freezed,Object? publicContentAllowed = freezed,Object? excerpt = freezed,Object? memberLimit = freezed,Object? plannerQuota = freezed,Object? defaultStartPlace = freezed,Object? defaultEndPlace = freezed,Object? joinRequest = freezed,}) {
   return _then(TeamDetailDto(
 enableGroupCapacity: null == enableGroupCapacity ? _self.enableGroupCapacity : enableGroupCapacity // ignore: cast_nullable_to_non_nullable
 as bool,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
 as String,about: null == about ? _self.about : about // ignore: cast_nullable_to_non_nullable
-as MediaDto,visibility: null == visibility ? _self.visibility : visibility // ignore: cast_nullable_to_non_nullable
+as MediaDto,tier: null == tier ? _self.tier : tier // ignore: cast_nullable_to_non_nullable
+as String,defaultContentVisibility: null == defaultContentVisibility ? _self.defaultContentVisibility : defaultContentVisibility // ignore: cast_nullable_to_non_nullable
+as String,allowedContentVisibilities: null == allowedContentVisibilities ? _self.allowedContentVisibilities : allowedContentVisibilities // ignore: cast_nullable_to_non_nullable
+as ContentVisibilitiesDto,visibility: null == visibility ? _self.visibility : visibility // ignore: cast_nullable_to_non_nullable
 as String,enableTrips: null == enableTrips ? _self.enableTrips : enableTrips // ignore: cast_nullable_to_non_nullable
 as bool,enableAds: null == enableAds ? _self.enableAds : enableAds // ignore: cast_nullable_to_non_nullable
 as bool,enablePosts: null == enablePosts ? _self.enablePosts : enablePosts // ignore: cast_nullable_to_non_nullable
@@ -130,36 +134,34 @@ as bool,enableMemberDirectory: null == enableMemberDirectory ? _self.enableMembe
 as bool,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,enableGroupLeader: null == enableGroupLeader ? _self.enableGroupLeader : enableGroupLeader // ignore: cast_nullable_to_non_nullable
 as bool,enableRideStories: null == enableRideStories ? _self.enableRideStories : enableRideStories // ignore: cast_nullable_to_non_nullable
+as bool,messagingEnabled: null == messagingEnabled ? _self.messagingEnabled : messagingEnabled // ignore: cast_nullable_to_non_nullable
 as bool,enableRollCall: null == enableRollCall ? _self.enableRollCall : enableRollCall // ignore: cast_nullable_to_non_nullable
 as bool,postsAsTeamByDefault: null == postsAsTeamByDefault ? _self.postsAsTeamByDefault : postsAsTeamByDefault // ignore: cast_nullable_to_non_nullable
-as bool,joinable: null == joinable ? _self.joinable : joinable // ignore: cast_nullable_to_non_nullable
-as bool,defaultContentVisibility: null == defaultContentVisibility ? _self.defaultContentVisibility : defaultContentVisibility // ignore: cast_nullable_to_non_nullable
-as String,memberCount: null == memberCount ? _self.memberCount : memberCount // ignore: cast_nullable_to_non_nullable
+as bool,timezone: null == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
+as String,joinable: null == joinable ? _self.joinable : joinable // ignore: cast_nullable_to_non_nullable
+as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String,permissions: null == permissions ? _self.permissions : permissions // ignore: cast_nullable_to_non_nullable
+as TeamPermissionsDto,memberCount: null == memberCount ? _self.memberCount : memberCount // ignore: cast_nullable_to_non_nullable
 as int,upcomingRideCount: null == upcomingRideCount ? _self.upcomingRideCount : upcomingRideCount // ignore: cast_nullable_to_non_nullable
 as int,routeCount: null == routeCount ? _self.routeCount : routeCount // ignore: cast_nullable_to_non_nullable
-as int,upcomingTripCount: null == upcomingTripCount ? _self.upcomingTripCount : upcomingTripCount // ignore: cast_nullable_to_non_nullable
 as int,recentPostCount: null == recentPostCount ? _self.recentPostCount : recentPostCount // ignore: cast_nullable_to_non_nullable
-as int,timezone: null == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
-as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as String,tier: null == tier ? _self.tier : tier // ignore: cast_nullable_to_non_nullable
-as String,allowedContentVisibilities: null == allowedContentVisibilities ? _self.allowedContentVisibilities : allowedContentVisibilities // ignore: cast_nullable_to_non_nullable
-as ContentVisibilitiesDto,permissions: null == permissions ? _self.permissions : permissions // ignore: cast_nullable_to_non_nullable
-as TeamPermissionsDto,joinRequest: freezed == joinRequest ? _self.joinRequest : joinRequest // ignore: cast_nullable_to_non_nullable
-as JoinRequestDto?,role: freezed == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as int,upcomingTripCount: null == upcomingTripCount ? _self.upcomingTripCount : upcomingTripCount // ignore: cast_nullable_to_non_nullable
+as int,memberCountByRole: freezed == memberCountByRole ? _self.memberCountByRole : memberCountByRole // ignore: cast_nullable_to_non_nullable
+as MemberCountByRoleDto?,role: freezed == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as String?,enableRoutePlanner: freezed == enableRoutePlanner ? _self.enableRoutePlanner : enableRoutePlanner // ignore: cast_nullable_to_non_nullable
-as bool?,visibilityEditable: freezed == visibilityEditable ? _self.visibilityEditable : visibilityEditable // ignore: cast_nullable_to_non_nullable
+as bool?,addMemberAllowed: freezed == addMemberAllowed ? _self.addMemberAllowed : addMemberAllowed // ignore: cast_nullable_to_non_nullable
 as bool?,geometry: freezed == geometry ? _self.geometry : geometry // ignore: cast_nullable_to_non_nullable
-as TeamDetailDtoGeometry?,pages: freezed == pages ? _self.pages : pages // ignore: cast_nullable_to_non_nullable
+as TeamDetailDtoGeometry?,visibilityEditable: freezed == visibilityEditable ? _self.visibilityEditable : visibilityEditable // ignore: cast_nullable_to_non_nullable
+as bool?,pages: freezed == pages ? _self.pages : pages // ignore: cast_nullable_to_non_nullable
 as List<TeamPageSummaryDto>?,logoUrl: freezed == logoUrl ? _self.logoUrl : logoUrl // ignore: cast_nullable_to_non_nullable
-as String?,memberCountByRole: freezed == memberCountByRole ? _self.memberCountByRole : memberCountByRole // ignore: cast_nullable_to_non_nullable
-as MemberCountByRoleDto?,publicContentAllowed: freezed == publicContentAllowed ? _self.publicContentAllowed : publicContentAllowed // ignore: cast_nullable_to_non_nullable
+as String?,publicContentAllowed: freezed == publicContentAllowed ? _self.publicContentAllowed : publicContentAllowed // ignore: cast_nullable_to_non_nullable
 as bool?,excerpt: freezed == excerpt ? _self.excerpt : excerpt // ignore: cast_nullable_to_non_nullable
 as String?,memberLimit: freezed == memberLimit ? _self.memberLimit : memberLimit // ignore: cast_nullable_to_non_nullable
 as int?,plannerQuota: freezed == plannerQuota ? _self.plannerQuota : plannerQuota // ignore: cast_nullable_to_non_nullable
 as PlannerQuotaDto?,defaultStartPlace: freezed == defaultStartPlace ? _self.defaultStartPlace : defaultStartPlace // ignore: cast_nullable_to_non_nullable
 as PlaceDetailDto?,defaultEndPlace: freezed == defaultEndPlace ? _self.defaultEndPlace : defaultEndPlace // ignore: cast_nullable_to_non_nullable
-as PlaceDetailDto?,addMemberAllowed: freezed == addMemberAllowed ? _self.addMemberAllowed : addMemberAllowed // ignore: cast_nullable_to_non_nullable
-as bool?,
+as PlaceDetailDto?,joinRequest: freezed == joinRequest ? _self.joinRequest : joinRequest // ignore: cast_nullable_to_non_nullable
+as JoinRequestDto?,
   ));
 }
 /// Create a copy of TeamDetailDto
@@ -193,13 +195,13 @@ $TeamPermissionsDtoCopyWith<$Res> get permissions {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$JoinRequestDtoCopyWith<$Res>? get joinRequest {
-    if (_self.joinRequest == null) {
+$MemberCountByRoleDtoCopyWith<$Res>? get memberCountByRole {
+    if (_self.memberCountByRole == null) {
     return null;
   }
 
-  return $JoinRequestDtoCopyWith<$Res>(_self.joinRequest!, (value) {
-    return _then(_self.copyWith(joinRequest: value));
+  return $MemberCountByRoleDtoCopyWith<$Res>(_self.memberCountByRole!, (value) {
+    return _then(_self.copyWith(memberCountByRole: value));
   });
 }/// Create a copy of TeamDetailDto
 /// with the given fields replaced by the non-null parameter values.
@@ -212,18 +214,6 @@ $TeamDetailDtoGeometryCopyWith<$Res>? get geometry {
 
   return $TeamDetailDtoGeometryCopyWith<$Res>(_self.geometry!, (value) {
     return _then(_self.copyWith(geometry: value));
-  });
-}/// Create a copy of TeamDetailDto
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$MemberCountByRoleDtoCopyWith<$Res>? get memberCountByRole {
-    if (_self.memberCountByRole == null) {
-    return null;
-  }
-
-  return $MemberCountByRoleDtoCopyWith<$Res>(_self.memberCountByRole!, (value) {
-    return _then(_self.copyWith(memberCountByRole: value));
   });
 }/// Create a copy of TeamDetailDto
 /// with the given fields replaced by the non-null parameter values.
@@ -260,6 +250,18 @@ $PlaceDetailDtoCopyWith<$Res>? get defaultEndPlace {
 
   return $PlaceDetailDtoCopyWith<$Res>(_self.defaultEndPlace!, (value) {
     return _then(_self.copyWith(defaultEndPlace: value));
+  });
+}/// Create a copy of TeamDetailDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$JoinRequestDtoCopyWith<$Res>? get joinRequest {
+    if (_self.joinRequest == null) {
+    return null;
+  }
+
+  return $JoinRequestDtoCopyWith<$Res>(_self.joinRequest!, (value) {
+    return _then(_self.copyWith(joinRequest: value));
   });
 }
 }
@@ -343,10 +345,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool enableGroupCapacity,  String name,  String slug,  MediaDto about,  String visibility,  bool enableTrips,  bool enableAds,  bool enablePosts,  bool enableRides,  bool enableRoutes,  bool enableMemberDirectory,  String id,  bool enableGroupLeader,  bool enableRideStories,  bool enableRollCall,  bool postsAsTeamByDefault,  bool joinable,  String defaultContentVisibility,  int memberCount,  int upcomingRideCount,  int routeCount,  int upcomingTripCount,  int recentPostCount,  String timezone,  String createdAt,  String tier,  ContentVisibilitiesDto allowedContentVisibilities,  TeamPermissionsDto permissions,  JoinRequestDto? joinRequest,  String? role, @Deprecated('This is marked as deprecated')  bool? enableRoutePlanner, @Deprecated('This is marked as deprecated')  bool? visibilityEditable,  TeamDetailDtoGeometry? geometry,  List<TeamPageSummaryDto>? pages,  String? logoUrl,  MemberCountByRoleDto? memberCountByRole, @Deprecated('This is marked as deprecated')  bool? publicContentAllowed,  String? excerpt,  int? memberLimit,  PlannerQuotaDto? plannerQuota,  PlaceDetailDto? defaultStartPlace,  PlaceDetailDto? defaultEndPlace, @Deprecated('This is marked as deprecated')  bool? addMemberAllowed)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool enableGroupCapacity,  String name,  String slug,  MediaDto about,  String tier,  String defaultContentVisibility,  ContentVisibilitiesDto allowedContentVisibilities,  String visibility,  bool enableTrips,  bool enableAds,  bool enablePosts,  bool enableRides,  bool enableRoutes,  bool enableMemberDirectory,  String id,  bool enableGroupLeader,  bool enableRideStories,  bool messagingEnabled,  bool enableRollCall,  bool postsAsTeamByDefault,  String timezone,  bool joinable,  String createdAt,  TeamPermissionsDto permissions,  int memberCount,  int upcomingRideCount,  int routeCount,  int recentPostCount,  int upcomingTripCount,  MemberCountByRoleDto? memberCountByRole,  String? role, @Deprecated('This is marked as deprecated')  bool? enableRoutePlanner, @Deprecated('This is marked as deprecated')  bool? addMemberAllowed,  TeamDetailDtoGeometry? geometry, @Deprecated('This is marked as deprecated')  bool? visibilityEditable,  List<TeamPageSummaryDto>? pages,  String? logoUrl, @Deprecated('This is marked as deprecated')  bool? publicContentAllowed,  String? excerpt,  int? memberLimit,  PlannerQuotaDto? plannerQuota,  PlaceDetailDto? defaultStartPlace,  PlaceDetailDto? defaultEndPlace,  JoinRequestDto? joinRequest)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TeamDetailDto() when $default != null:
-return $default(_that.enableGroupCapacity,_that.name,_that.slug,_that.about,_that.visibility,_that.enableTrips,_that.enableAds,_that.enablePosts,_that.enableRides,_that.enableRoutes,_that.enableMemberDirectory,_that.id,_that.enableGroupLeader,_that.enableRideStories,_that.enableRollCall,_that.postsAsTeamByDefault,_that.joinable,_that.defaultContentVisibility,_that.memberCount,_that.upcomingRideCount,_that.routeCount,_that.upcomingTripCount,_that.recentPostCount,_that.timezone,_that.createdAt,_that.tier,_that.allowedContentVisibilities,_that.permissions,_that.joinRequest,_that.role,_that.enableRoutePlanner,_that.visibilityEditable,_that.geometry,_that.pages,_that.logoUrl,_that.memberCountByRole,_that.publicContentAllowed,_that.excerpt,_that.memberLimit,_that.plannerQuota,_that.defaultStartPlace,_that.defaultEndPlace,_that.addMemberAllowed);case _:
+return $default(_that.enableGroupCapacity,_that.name,_that.slug,_that.about,_that.tier,_that.defaultContentVisibility,_that.allowedContentVisibilities,_that.visibility,_that.enableTrips,_that.enableAds,_that.enablePosts,_that.enableRides,_that.enableRoutes,_that.enableMemberDirectory,_that.id,_that.enableGroupLeader,_that.enableRideStories,_that.messagingEnabled,_that.enableRollCall,_that.postsAsTeamByDefault,_that.timezone,_that.joinable,_that.createdAt,_that.permissions,_that.memberCount,_that.upcomingRideCount,_that.routeCount,_that.recentPostCount,_that.upcomingTripCount,_that.memberCountByRole,_that.role,_that.enableRoutePlanner,_that.addMemberAllowed,_that.geometry,_that.visibilityEditable,_that.pages,_that.logoUrl,_that.publicContentAllowed,_that.excerpt,_that.memberLimit,_that.plannerQuota,_that.defaultStartPlace,_that.defaultEndPlace,_that.joinRequest);case _:
   return orElse();
 
 }
@@ -364,10 +366,10 @@ return $default(_that.enableGroupCapacity,_that.name,_that.slug,_that.about,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool enableGroupCapacity,  String name,  String slug,  MediaDto about,  String visibility,  bool enableTrips,  bool enableAds,  bool enablePosts,  bool enableRides,  bool enableRoutes,  bool enableMemberDirectory,  String id,  bool enableGroupLeader,  bool enableRideStories,  bool enableRollCall,  bool postsAsTeamByDefault,  bool joinable,  String defaultContentVisibility,  int memberCount,  int upcomingRideCount,  int routeCount,  int upcomingTripCount,  int recentPostCount,  String timezone,  String createdAt,  String tier,  ContentVisibilitiesDto allowedContentVisibilities,  TeamPermissionsDto permissions,  JoinRequestDto? joinRequest,  String? role, @Deprecated('This is marked as deprecated')  bool? enableRoutePlanner, @Deprecated('This is marked as deprecated')  bool? visibilityEditable,  TeamDetailDtoGeometry? geometry,  List<TeamPageSummaryDto>? pages,  String? logoUrl,  MemberCountByRoleDto? memberCountByRole, @Deprecated('This is marked as deprecated')  bool? publicContentAllowed,  String? excerpt,  int? memberLimit,  PlannerQuotaDto? plannerQuota,  PlaceDetailDto? defaultStartPlace,  PlaceDetailDto? defaultEndPlace, @Deprecated('This is marked as deprecated')  bool? addMemberAllowed)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool enableGroupCapacity,  String name,  String slug,  MediaDto about,  String tier,  String defaultContentVisibility,  ContentVisibilitiesDto allowedContentVisibilities,  String visibility,  bool enableTrips,  bool enableAds,  bool enablePosts,  bool enableRides,  bool enableRoutes,  bool enableMemberDirectory,  String id,  bool enableGroupLeader,  bool enableRideStories,  bool messagingEnabled,  bool enableRollCall,  bool postsAsTeamByDefault,  String timezone,  bool joinable,  String createdAt,  TeamPermissionsDto permissions,  int memberCount,  int upcomingRideCount,  int routeCount,  int recentPostCount,  int upcomingTripCount,  MemberCountByRoleDto? memberCountByRole,  String? role, @Deprecated('This is marked as deprecated')  bool? enableRoutePlanner, @Deprecated('This is marked as deprecated')  bool? addMemberAllowed,  TeamDetailDtoGeometry? geometry, @Deprecated('This is marked as deprecated')  bool? visibilityEditable,  List<TeamPageSummaryDto>? pages,  String? logoUrl, @Deprecated('This is marked as deprecated')  bool? publicContentAllowed,  String? excerpt,  int? memberLimit,  PlannerQuotaDto? plannerQuota,  PlaceDetailDto? defaultStartPlace,  PlaceDetailDto? defaultEndPlace,  JoinRequestDto? joinRequest)  $default,) {final _that = this;
 switch (_that) {
 case _TeamDetailDto():
-return $default(_that.enableGroupCapacity,_that.name,_that.slug,_that.about,_that.visibility,_that.enableTrips,_that.enableAds,_that.enablePosts,_that.enableRides,_that.enableRoutes,_that.enableMemberDirectory,_that.id,_that.enableGroupLeader,_that.enableRideStories,_that.enableRollCall,_that.postsAsTeamByDefault,_that.joinable,_that.defaultContentVisibility,_that.memberCount,_that.upcomingRideCount,_that.routeCount,_that.upcomingTripCount,_that.recentPostCount,_that.timezone,_that.createdAt,_that.tier,_that.allowedContentVisibilities,_that.permissions,_that.joinRequest,_that.role,_that.enableRoutePlanner,_that.visibilityEditable,_that.geometry,_that.pages,_that.logoUrl,_that.memberCountByRole,_that.publicContentAllowed,_that.excerpt,_that.memberLimit,_that.plannerQuota,_that.defaultStartPlace,_that.defaultEndPlace,_that.addMemberAllowed);case _:
+return $default(_that.enableGroupCapacity,_that.name,_that.slug,_that.about,_that.tier,_that.defaultContentVisibility,_that.allowedContentVisibilities,_that.visibility,_that.enableTrips,_that.enableAds,_that.enablePosts,_that.enableRides,_that.enableRoutes,_that.enableMemberDirectory,_that.id,_that.enableGroupLeader,_that.enableRideStories,_that.messagingEnabled,_that.enableRollCall,_that.postsAsTeamByDefault,_that.timezone,_that.joinable,_that.createdAt,_that.permissions,_that.memberCount,_that.upcomingRideCount,_that.routeCount,_that.recentPostCount,_that.upcomingTripCount,_that.memberCountByRole,_that.role,_that.enableRoutePlanner,_that.addMemberAllowed,_that.geometry,_that.visibilityEditable,_that.pages,_that.logoUrl,_that.publicContentAllowed,_that.excerpt,_that.memberLimit,_that.plannerQuota,_that.defaultStartPlace,_that.defaultEndPlace,_that.joinRequest);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -384,10 +386,10 @@ return $default(_that.enableGroupCapacity,_that.name,_that.slug,_that.about,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool enableGroupCapacity,  String name,  String slug,  MediaDto about,  String visibility,  bool enableTrips,  bool enableAds,  bool enablePosts,  bool enableRides,  bool enableRoutes,  bool enableMemberDirectory,  String id,  bool enableGroupLeader,  bool enableRideStories,  bool enableRollCall,  bool postsAsTeamByDefault,  bool joinable,  String defaultContentVisibility,  int memberCount,  int upcomingRideCount,  int routeCount,  int upcomingTripCount,  int recentPostCount,  String timezone,  String createdAt,  String tier,  ContentVisibilitiesDto allowedContentVisibilities,  TeamPermissionsDto permissions,  JoinRequestDto? joinRequest,  String? role, @Deprecated('This is marked as deprecated')  bool? enableRoutePlanner, @Deprecated('This is marked as deprecated')  bool? visibilityEditable,  TeamDetailDtoGeometry? geometry,  List<TeamPageSummaryDto>? pages,  String? logoUrl,  MemberCountByRoleDto? memberCountByRole, @Deprecated('This is marked as deprecated')  bool? publicContentAllowed,  String? excerpt,  int? memberLimit,  PlannerQuotaDto? plannerQuota,  PlaceDetailDto? defaultStartPlace,  PlaceDetailDto? defaultEndPlace, @Deprecated('This is marked as deprecated')  bool? addMemberAllowed)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool enableGroupCapacity,  String name,  String slug,  MediaDto about,  String tier,  String defaultContentVisibility,  ContentVisibilitiesDto allowedContentVisibilities,  String visibility,  bool enableTrips,  bool enableAds,  bool enablePosts,  bool enableRides,  bool enableRoutes,  bool enableMemberDirectory,  String id,  bool enableGroupLeader,  bool enableRideStories,  bool messagingEnabled,  bool enableRollCall,  bool postsAsTeamByDefault,  String timezone,  bool joinable,  String createdAt,  TeamPermissionsDto permissions,  int memberCount,  int upcomingRideCount,  int routeCount,  int recentPostCount,  int upcomingTripCount,  MemberCountByRoleDto? memberCountByRole,  String? role, @Deprecated('This is marked as deprecated')  bool? enableRoutePlanner, @Deprecated('This is marked as deprecated')  bool? addMemberAllowed,  TeamDetailDtoGeometry? geometry, @Deprecated('This is marked as deprecated')  bool? visibilityEditable,  List<TeamPageSummaryDto>? pages,  String? logoUrl, @Deprecated('This is marked as deprecated')  bool? publicContentAllowed,  String? excerpt,  int? memberLimit,  PlannerQuotaDto? plannerQuota,  PlaceDetailDto? defaultStartPlace,  PlaceDetailDto? defaultEndPlace,  JoinRequestDto? joinRequest)?  $default,) {final _that = this;
 switch (_that) {
 case _TeamDetailDto() when $default != null:
-return $default(_that.enableGroupCapacity,_that.name,_that.slug,_that.about,_that.visibility,_that.enableTrips,_that.enableAds,_that.enablePosts,_that.enableRides,_that.enableRoutes,_that.enableMemberDirectory,_that.id,_that.enableGroupLeader,_that.enableRideStories,_that.enableRollCall,_that.postsAsTeamByDefault,_that.joinable,_that.defaultContentVisibility,_that.memberCount,_that.upcomingRideCount,_that.routeCount,_that.upcomingTripCount,_that.recentPostCount,_that.timezone,_that.createdAt,_that.tier,_that.allowedContentVisibilities,_that.permissions,_that.joinRequest,_that.role,_that.enableRoutePlanner,_that.visibilityEditable,_that.geometry,_that.pages,_that.logoUrl,_that.memberCountByRole,_that.publicContentAllowed,_that.excerpt,_that.memberLimit,_that.plannerQuota,_that.defaultStartPlace,_that.defaultEndPlace,_that.addMemberAllowed);case _:
+return $default(_that.enableGroupCapacity,_that.name,_that.slug,_that.about,_that.tier,_that.defaultContentVisibility,_that.allowedContentVisibilities,_that.visibility,_that.enableTrips,_that.enableAds,_that.enablePosts,_that.enableRides,_that.enableRoutes,_that.enableMemberDirectory,_that.id,_that.enableGroupLeader,_that.enableRideStories,_that.messagingEnabled,_that.enableRollCall,_that.postsAsTeamByDefault,_that.timezone,_that.joinable,_that.createdAt,_that.permissions,_that.memberCount,_that.upcomingRideCount,_that.routeCount,_that.recentPostCount,_that.upcomingTripCount,_that.memberCountByRole,_that.role,_that.enableRoutePlanner,_that.addMemberAllowed,_that.geometry,_that.visibilityEditable,_that.pages,_that.logoUrl,_that.publicContentAllowed,_that.excerpt,_that.memberLimit,_that.plannerQuota,_that.defaultStartPlace,_that.defaultEndPlace,_that.joinRequest);case _:
   return null;
 
 }
@@ -399,7 +401,7 @@ return $default(_that.enableGroupCapacity,_that.name,_that.slug,_that.about,_tha
 @JsonSerializable()
 
 class _TeamDetailDto implements TeamDetailDto {
-  const _TeamDetailDto({required this.enableGroupCapacity, required this.name, required this.slug, required this.about, required this.visibility, required this.enableTrips, required this.enableAds, required this.enablePosts, required this.enableRides, required this.enableRoutes, required this.enableMemberDirectory, required this.id, required this.enableGroupLeader, required this.enableRideStories, required this.enableRollCall, required this.postsAsTeamByDefault, required this.joinable, required this.defaultContentVisibility, required this.memberCount, required this.upcomingRideCount, required this.routeCount, required this.upcomingTripCount, required this.recentPostCount, required this.timezone, required this.createdAt, required this.tier, required this.allowedContentVisibilities, required this.permissions, this.joinRequest, this.role, @Deprecated('This is marked as deprecated') this.enableRoutePlanner, @Deprecated('This is marked as deprecated') this.visibilityEditable, this.geometry,  List<TeamPageSummaryDto>? pages, this.logoUrl, this.memberCountByRole, @Deprecated('This is marked as deprecated') this.publicContentAllowed, this.excerpt, this.memberLimit, this.plannerQuota, this.defaultStartPlace, this.defaultEndPlace, @Deprecated('This is marked as deprecated') this.addMemberAllowed}): _pages = pages;
+  const _TeamDetailDto({required this.enableGroupCapacity, required this.name, required this.slug, required this.about, required this.tier, required this.defaultContentVisibility, required this.allowedContentVisibilities, required this.visibility, required this.enableTrips, required this.enableAds, required this.enablePosts, required this.enableRides, required this.enableRoutes, required this.enableMemberDirectory, required this.id, required this.enableGroupLeader, required this.enableRideStories, required this.messagingEnabled, required this.enableRollCall, required this.postsAsTeamByDefault, required this.timezone, required this.joinable, required this.createdAt, required this.permissions, required this.memberCount, required this.upcomingRideCount, required this.routeCount, required this.recentPostCount, required this.upcomingTripCount, this.memberCountByRole, this.role, @Deprecated('This is marked as deprecated') this.enableRoutePlanner, @Deprecated('This is marked as deprecated') this.addMemberAllowed, this.geometry, @Deprecated('This is marked as deprecated') this.visibilityEditable,  List<TeamPageSummaryDto>? pages, this.logoUrl, @Deprecated('This is marked as deprecated') this.publicContentAllowed, this.excerpt, this.memberLimit, this.plannerQuota, this.defaultStartPlace, this.defaultEndPlace, this.joinRequest}): _pages = pages;
   factory _TeamDetailDto.fromJson(Map<String, dynamic> json) => _$TeamDetailDtoFromJson(json);
 
 /// Whether ride groups carry a maximum size. Clients hide the size field when false; the ride DTOs then carry null maxParticipants and false full. Only the team's administrators change it (PUT /teams/{slug}).
@@ -410,6 +412,12 @@ class _TeamDetailDto implements TeamDetailDto {
 @override final  String slug;
 /// About page content
 @override final  MediaDto about;
+/// The team's plan, set by a platform admin only. FREE caps the members and the route planner saves, UNLOCKED lifts both caps.
+@override final  String tier;
+/// The visibility a creation form starts from: the team's own, so TEAM for a private team. Not for ads, which are always TEAM.
+@override final  String defaultContentVisibility;
+/// The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. Every team, private included, may publish as TEAM, PUBLIC_UNLISTED or PUBLIC (in a private team the last two mean readable by link only); ads stay TEAM.
+@override final  ContentVisibilitiesDto allowedContentVisibilities;
 /// Whether the team is public
 @override final  String visibility;
 /// Trips enabled
@@ -430,44 +438,42 @@ class _TeamDetailDto implements TeamDetailDto {
 @override final  bool enableGroupLeader;
 /// Whether captains and organizers may tell, after a ride, who came and how it went. Clients hide the after-ride section when false. Since 23.5.0
 @override final  bool enableRideStories;
+/// Whether the team's rides have discussions, and their groups channels, instead of comments. Set by the platform's administrators. Since 23.8.0
+@override final  bool messagingEnabled;
 /// Whether captains and organizers may tick, at the start of a ride, who is there. Since 23.6.0
 @override final  bool enableRollCall;
 /// Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box.
 @override final  bool postsAsTeamByDefault;
+/// The team's IANA zone: the one its rides, trips and posts fall back on when no place locates them. Administrators change it through TeamRequest.timezone.
+@override final  String timezone;
 /// Whether any domain user can join this team freely. Only meaningful for a public or unlisted team; set by the team's admins through TeamRequest.joinable.
 @override final  bool joinable;
-/// The visibility a creation form starts from: the team's own, so TEAM for a private team. Not for ads, which are always TEAM.
-@override final  String defaultContentVisibility;
+/// Team creation timestamp
+@override final  String createdAt;
+/// What the caller may create in the team, or change of it: role and scopes of the token crossed by the server. An application reads this, not role, to know which of its calls would be accepted.
+@override final  TeamPermissionsDto permissions;
 /// Number of team members
 @override final  int memberCount;
 /// Rides of this team dated in the future that the caller may open. Follows the same visibility rules as the ride listing, so it never announces more than the caller can actually see.
 @override final  int upcomingRideCount;
 /// Routes of this team the caller may open, under the same visibility rules as the route listing.
 @override final  int routeCount;
-/// Trips of this team starting in the future that the caller may open, under the same visibility rules as the trip listing. 0 when trips are disabled.
-@override final  int upcomingTripCount;
 /// Published posts of this team dated within the last 7 days (and not in the future) that the caller may open, under the same visibility rules as the post listing. Feeds the activity line of a member's team card. 0 when posts are disabled.
 @override final  int recentPostCount;
-/// The team's IANA zone: the one its rides, trips and posts fall back on when no place locates them. Administrators change it through TeamRequest.timezone.
-@override final  String timezone;
-/// Team creation timestamp
-@override final  String createdAt;
-/// The team's plan, set by a platform admin only. FREE caps the members and the route planner saves, UNLOCKED lifts both caps.
-@override final  String tier;
-/// The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. Every team, private included, may publish as TEAM, PUBLIC_UNLISTED or PUBLIC (in a private team the last two mean readable by link only); ads stay TEAM.
-@override final  ContentVisibilitiesDto allowedContentVisibilities;
-/// What the caller may create in the team, or change of it: role and scopes of the token crossed by the server. An application reads this, not role, to know which of its calls would be accepted.
-@override final  TeamPermissionsDto permissions;
-/// Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.4.0
-@override final  JoinRequestDto? joinRequest;
+/// Trips of this team starting in the future that the caller may open, under the same visibility rules as the trip listing. 0 when trips are disabled.
+@override final  int upcomingTripCount;
+/// Members per role. Only for the team's administrators (platform admins included): null for everyone else, and in the team listings.
+@override final  MemberCountByRoleDto? memberCountByRole;
 /// Current user's role (null if not a member). The real membership, platform admins included: their extra rights come from the platform role of /api/me, not from this field.
 @override final  String? role;
 /// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
 @override@Deprecated('This is marked as deprecated') final  bool? enableRoutePlanner;
 /// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
-@override@Deprecated('This is marked as deprecated') final  bool? visibilityEditable;
+@override@Deprecated('This is marked as deprecated') final  bool? addMemberAllowed;
 /// Team location coordinates [longitude, latitude]
 @override final  TeamDetailDtoGeometry? geometry;
+/// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
+@override@Deprecated('This is marked as deprecated') final  bool? visibilityEditable;
 /// Additional team pages
  final  List<TeamPageSummaryDto>? _pages;
 /// Additional team pages
@@ -481,8 +487,6 @@ class _TeamDetailDto implements TeamDetailDto {
 
 /// URL template of the team's logo, when it has one. Same picture as about.assets.logo, hoisted so a card does not have to walk the asset inventory to find it. Opaque URL: may carry a query string; substitute {size} only.
 @override final  String? logoUrl;
-/// Members per role. Only for the team's administrators (platform admins included): null for everyone else, and in the team listings.
-@override final  MemberCountByRoleDto? memberCountByRole;
 /// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
 @override@Deprecated('This is marked as deprecated') final  bool? publicContentAllowed;
 /// Plain-text opening of the about page, flattened and cut on a word boundary at about 200 characters. Null when the about page holds no text. Lets a team card render its two lines without parsing the markdown client-side.
@@ -495,8 +499,8 @@ class _TeamDetailDto implements TeamDetailDto {
 @override final  PlaceDetailDto? defaultStartPlace;
 /// Default end place of a new ride. Same visibility rule as defaultStartPlace.
 @override final  PlaceDetailDto? defaultEndPlace;
-/// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
-@override@Deprecated('This is marked as deprecated') final  bool? addMemberAllowed;
+/// Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.4.0
+@override final  JoinRequestDto? joinRequest;
 
 /// Create a copy of TeamDetailDto
 /// with the given fields replaced by the non-null parameter values.
@@ -511,18 +515,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TeamDetailDto&&(identical(other.enableGroupCapacity, enableGroupCapacity) || other.enableGroupCapacity == enableGroupCapacity)&&(identical(other.name, name) || other.name == name)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.about, about) || other.about == about)&&(identical(other.visibility, visibility) || other.visibility == visibility)&&(identical(other.enableTrips, enableTrips) || other.enableTrips == enableTrips)&&(identical(other.enableAds, enableAds) || other.enableAds == enableAds)&&(identical(other.enablePosts, enablePosts) || other.enablePosts == enablePosts)&&(identical(other.enableRides, enableRides) || other.enableRides == enableRides)&&(identical(other.enableRoutes, enableRoutes) || other.enableRoutes == enableRoutes)&&(identical(other.enableMemberDirectory, enableMemberDirectory) || other.enableMemberDirectory == enableMemberDirectory)&&(identical(other.id, id) || other.id == id)&&(identical(other.enableGroupLeader, enableGroupLeader) || other.enableGroupLeader == enableGroupLeader)&&(identical(other.enableRideStories, enableRideStories) || other.enableRideStories == enableRideStories)&&(identical(other.enableRollCall, enableRollCall) || other.enableRollCall == enableRollCall)&&(identical(other.postsAsTeamByDefault, postsAsTeamByDefault) || other.postsAsTeamByDefault == postsAsTeamByDefault)&&(identical(other.joinable, joinable) || other.joinable == joinable)&&(identical(other.defaultContentVisibility, defaultContentVisibility) || other.defaultContentVisibility == defaultContentVisibility)&&(identical(other.memberCount, memberCount) || other.memberCount == memberCount)&&(identical(other.upcomingRideCount, upcomingRideCount) || other.upcomingRideCount == upcomingRideCount)&&(identical(other.routeCount, routeCount) || other.routeCount == routeCount)&&(identical(other.upcomingTripCount, upcomingTripCount) || other.upcomingTripCount == upcomingTripCount)&&(identical(other.recentPostCount, recentPostCount) || other.recentPostCount == recentPostCount)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.tier, tier) || other.tier == tier)&&(identical(other.allowedContentVisibilities, allowedContentVisibilities) || other.allowedContentVisibilities == allowedContentVisibilities)&&(identical(other.permissions, permissions) || other.permissions == permissions)&&(identical(other.joinRequest, joinRequest) || other.joinRequest == joinRequest)&&(identical(other.role, role) || other.role == role)&&(identical(other.enableRoutePlanner, enableRoutePlanner) || other.enableRoutePlanner == enableRoutePlanner)&&(identical(other.visibilityEditable, visibilityEditable) || other.visibilityEditable == visibilityEditable)&&(identical(other.geometry, geometry) || other.geometry == geometry)&&const DeepCollectionEquality().equals(other.pages, _pages)&&(identical(other.logoUrl, logoUrl) || other.logoUrl == logoUrl)&&(identical(other.memberCountByRole, memberCountByRole) || other.memberCountByRole == memberCountByRole)&&(identical(other.publicContentAllowed, publicContentAllowed) || other.publicContentAllowed == publicContentAllowed)&&(identical(other.excerpt, excerpt) || other.excerpt == excerpt)&&(identical(other.memberLimit, memberLimit) || other.memberLimit == memberLimit)&&(identical(other.plannerQuota, plannerQuota) || other.plannerQuota == plannerQuota)&&(identical(other.defaultStartPlace, defaultStartPlace) || other.defaultStartPlace == defaultStartPlace)&&(identical(other.defaultEndPlace, defaultEndPlace) || other.defaultEndPlace == defaultEndPlace)&&(identical(other.addMemberAllowed, addMemberAllowed) || other.addMemberAllowed == addMemberAllowed));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TeamDetailDto&&(identical(other.enableGroupCapacity, enableGroupCapacity) || other.enableGroupCapacity == enableGroupCapacity)&&(identical(other.name, name) || other.name == name)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.about, about) || other.about == about)&&(identical(other.tier, tier) || other.tier == tier)&&(identical(other.defaultContentVisibility, defaultContentVisibility) || other.defaultContentVisibility == defaultContentVisibility)&&(identical(other.allowedContentVisibilities, allowedContentVisibilities) || other.allowedContentVisibilities == allowedContentVisibilities)&&(identical(other.visibility, visibility) || other.visibility == visibility)&&(identical(other.enableTrips, enableTrips) || other.enableTrips == enableTrips)&&(identical(other.enableAds, enableAds) || other.enableAds == enableAds)&&(identical(other.enablePosts, enablePosts) || other.enablePosts == enablePosts)&&(identical(other.enableRides, enableRides) || other.enableRides == enableRides)&&(identical(other.enableRoutes, enableRoutes) || other.enableRoutes == enableRoutes)&&(identical(other.enableMemberDirectory, enableMemberDirectory) || other.enableMemberDirectory == enableMemberDirectory)&&(identical(other.id, id) || other.id == id)&&(identical(other.enableGroupLeader, enableGroupLeader) || other.enableGroupLeader == enableGroupLeader)&&(identical(other.enableRideStories, enableRideStories) || other.enableRideStories == enableRideStories)&&(identical(other.messagingEnabled, messagingEnabled) || other.messagingEnabled == messagingEnabled)&&(identical(other.enableRollCall, enableRollCall) || other.enableRollCall == enableRollCall)&&(identical(other.postsAsTeamByDefault, postsAsTeamByDefault) || other.postsAsTeamByDefault == postsAsTeamByDefault)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.joinable, joinable) || other.joinable == joinable)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.permissions, permissions) || other.permissions == permissions)&&(identical(other.memberCount, memberCount) || other.memberCount == memberCount)&&(identical(other.upcomingRideCount, upcomingRideCount) || other.upcomingRideCount == upcomingRideCount)&&(identical(other.routeCount, routeCount) || other.routeCount == routeCount)&&(identical(other.recentPostCount, recentPostCount) || other.recentPostCount == recentPostCount)&&(identical(other.upcomingTripCount, upcomingTripCount) || other.upcomingTripCount == upcomingTripCount)&&(identical(other.memberCountByRole, memberCountByRole) || other.memberCountByRole == memberCountByRole)&&(identical(other.role, role) || other.role == role)&&(identical(other.enableRoutePlanner, enableRoutePlanner) || other.enableRoutePlanner == enableRoutePlanner)&&(identical(other.addMemberAllowed, addMemberAllowed) || other.addMemberAllowed == addMemberAllowed)&&(identical(other.geometry, geometry) || other.geometry == geometry)&&(identical(other.visibilityEditable, visibilityEditable) || other.visibilityEditable == visibilityEditable)&&const DeepCollectionEquality().equals(other.pages, _pages)&&(identical(other.logoUrl, logoUrl) || other.logoUrl == logoUrl)&&(identical(other.publicContentAllowed, publicContentAllowed) || other.publicContentAllowed == publicContentAllowed)&&(identical(other.excerpt, excerpt) || other.excerpt == excerpt)&&(identical(other.memberLimit, memberLimit) || other.memberLimit == memberLimit)&&(identical(other.plannerQuota, plannerQuota) || other.plannerQuota == plannerQuota)&&(identical(other.defaultStartPlace, defaultStartPlace) || other.defaultStartPlace == defaultStartPlace)&&(identical(other.defaultEndPlace, defaultEndPlace) || other.defaultEndPlace == defaultEndPlace)&&(identical(other.joinRequest, joinRequest) || other.joinRequest == joinRequest));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,enableGroupCapacity,name,slug,about,visibility,enableTrips,enableAds,enablePosts,enableRides,enableRoutes,enableMemberDirectory,id,enableGroupLeader,enableRideStories,enableRollCall,postsAsTeamByDefault,joinable,defaultContentVisibility,memberCount,upcomingRideCount,routeCount,upcomingTripCount,recentPostCount,timezone,createdAt,tier,allowedContentVisibilities,permissions,joinRequest,role,enableRoutePlanner,visibilityEditable,geometry,const DeepCollectionEquality().hash(_pages),logoUrl,memberCountByRole,publicContentAllowed,excerpt,memberLimit,plannerQuota,defaultStartPlace,defaultEndPlace,addMemberAllowed]);
+    return Object.hashAll([runtimeType,enableGroupCapacity,name,slug,about,tier,defaultContentVisibility,allowedContentVisibilities,visibility,enableTrips,enableAds,enablePosts,enableRides,enableRoutes,enableMemberDirectory,id,enableGroupLeader,enableRideStories,messagingEnabled,enableRollCall,postsAsTeamByDefault,timezone,joinable,createdAt,permissions,memberCount,upcomingRideCount,routeCount,recentPostCount,upcomingTripCount,memberCountByRole,role,enableRoutePlanner,addMemberAllowed,geometry,visibilityEditable,const DeepCollectionEquality().hash(_pages),logoUrl,publicContentAllowed,excerpt,memberLimit,plannerQuota,defaultStartPlace,defaultEndPlace,joinRequest]);
 }
 
 @override
 String toString() {
-    return 'TeamDetailDto(enableGroupCapacity: $enableGroupCapacity, name: $name, slug: $slug, about: $about, visibility: $visibility, enableTrips: $enableTrips, enableAds: $enableAds, enablePosts: $enablePosts, enableRides: $enableRides, enableRoutes: $enableRoutes, enableMemberDirectory: $enableMemberDirectory, id: $id, enableGroupLeader: $enableGroupLeader, enableRideStories: $enableRideStories, enableRollCall: $enableRollCall, postsAsTeamByDefault: $postsAsTeamByDefault, joinable: $joinable, defaultContentVisibility: $defaultContentVisibility, memberCount: $memberCount, upcomingRideCount: $upcomingRideCount, routeCount: $routeCount, upcomingTripCount: $upcomingTripCount, recentPostCount: $recentPostCount, timezone: $timezone, createdAt: $createdAt, tier: $tier, allowedContentVisibilities: $allowedContentVisibilities, permissions: $permissions, joinRequest: $joinRequest, role: $role, enableRoutePlanner: $enableRoutePlanner, visibilityEditable: $visibilityEditable, geometry: $geometry, pages: $pages, logoUrl: $logoUrl, memberCountByRole: $memberCountByRole, publicContentAllowed: $publicContentAllowed, excerpt: $excerpt, memberLimit: $memberLimit, plannerQuota: $plannerQuota, defaultStartPlace: $defaultStartPlace, defaultEndPlace: $defaultEndPlace, addMemberAllowed: $addMemberAllowed)';
+    return 'TeamDetailDto(enableGroupCapacity: $enableGroupCapacity, name: $name, slug: $slug, about: $about, tier: $tier, defaultContentVisibility: $defaultContentVisibility, allowedContentVisibilities: $allowedContentVisibilities, visibility: $visibility, enableTrips: $enableTrips, enableAds: $enableAds, enablePosts: $enablePosts, enableRides: $enableRides, enableRoutes: $enableRoutes, enableMemberDirectory: $enableMemberDirectory, id: $id, enableGroupLeader: $enableGroupLeader, enableRideStories: $enableRideStories, messagingEnabled: $messagingEnabled, enableRollCall: $enableRollCall, postsAsTeamByDefault: $postsAsTeamByDefault, timezone: $timezone, joinable: $joinable, createdAt: $createdAt, permissions: $permissions, memberCount: $memberCount, upcomingRideCount: $upcomingRideCount, routeCount: $routeCount, recentPostCount: $recentPostCount, upcomingTripCount: $upcomingTripCount, memberCountByRole: $memberCountByRole, role: $role, enableRoutePlanner: $enableRoutePlanner, addMemberAllowed: $addMemberAllowed, geometry: $geometry, visibilityEditable: $visibilityEditable, pages: $pages, logoUrl: $logoUrl, publicContentAllowed: $publicContentAllowed, excerpt: $excerpt, memberLimit: $memberLimit, plannerQuota: $plannerQuota, defaultStartPlace: $defaultStartPlace, defaultEndPlace: $defaultEndPlace, joinRequest: $joinRequest)';
 }
 
 
@@ -533,11 +537,11 @@ abstract mixin class _$TeamDetailDtoCopyWith<$Res> implements $TeamDetailDtoCopy
   factory _$TeamDetailDtoCopyWith(_TeamDetailDto value, $Res Function(_TeamDetailDto) _then) = __$TeamDetailDtoCopyWithImpl;
 @override @useResult
 $Res call({
- bool enableGroupCapacity, String name, String slug, MediaDto about, String visibility, bool enableTrips, bool enableAds, bool enablePosts, bool enableRides, bool enableRoutes, bool enableMemberDirectory, String id, bool enableGroupLeader, bool enableRideStories, bool enableRollCall, bool postsAsTeamByDefault, bool joinable, String defaultContentVisibility, int memberCount, int upcomingRideCount, int routeCount, int upcomingTripCount, int recentPostCount, String timezone, String createdAt, String tier, ContentVisibilitiesDto allowedContentVisibilities, TeamPermissionsDto permissions, JoinRequestDto? joinRequest, String? role,@Deprecated('This is marked as deprecated') bool? enableRoutePlanner,@Deprecated('This is marked as deprecated') bool? visibilityEditable, TeamDetailDtoGeometry? geometry, List<TeamPageSummaryDto>? pages, String? logoUrl, MemberCountByRoleDto? memberCountByRole,@Deprecated('This is marked as deprecated') bool? publicContentAllowed, String? excerpt, int? memberLimit, PlannerQuotaDto? plannerQuota, PlaceDetailDto? defaultStartPlace, PlaceDetailDto? defaultEndPlace,@Deprecated('This is marked as deprecated') bool? addMemberAllowed
+ bool enableGroupCapacity, String name, String slug, MediaDto about, String tier, String defaultContentVisibility, ContentVisibilitiesDto allowedContentVisibilities, String visibility, bool enableTrips, bool enableAds, bool enablePosts, bool enableRides, bool enableRoutes, bool enableMemberDirectory, String id, bool enableGroupLeader, bool enableRideStories, bool messagingEnabled, bool enableRollCall, bool postsAsTeamByDefault, String timezone, bool joinable, String createdAt, TeamPermissionsDto permissions, int memberCount, int upcomingRideCount, int routeCount, int recentPostCount, int upcomingTripCount, MemberCountByRoleDto? memberCountByRole, String? role,@Deprecated('This is marked as deprecated') bool? enableRoutePlanner,@Deprecated('This is marked as deprecated') bool? addMemberAllowed, TeamDetailDtoGeometry? geometry,@Deprecated('This is marked as deprecated') bool? visibilityEditable, List<TeamPageSummaryDto>? pages, String? logoUrl,@Deprecated('This is marked as deprecated') bool? publicContentAllowed, String? excerpt, int? memberLimit, PlannerQuotaDto? plannerQuota, PlaceDetailDto? defaultStartPlace, PlaceDetailDto? defaultEndPlace, JoinRequestDto? joinRequest
 });
 
 
-@override $MediaDtoCopyWith<$Res> get about;@override $ContentVisibilitiesDtoCopyWith<$Res> get allowedContentVisibilities;@override $TeamPermissionsDtoCopyWith<$Res> get permissions;@override $JoinRequestDtoCopyWith<$Res>? get joinRequest;@override $TeamDetailDtoGeometryCopyWith<$Res>? get geometry;@override $MemberCountByRoleDtoCopyWith<$Res>? get memberCountByRole;@override $PlannerQuotaDtoCopyWith<$Res>? get plannerQuota;@override $PlaceDetailDtoCopyWith<$Res>? get defaultStartPlace;@override $PlaceDetailDtoCopyWith<$Res>? get defaultEndPlace;
+@override $MediaDtoCopyWith<$Res> get about;@override $ContentVisibilitiesDtoCopyWith<$Res> get allowedContentVisibilities;@override $TeamPermissionsDtoCopyWith<$Res> get permissions;@override $MemberCountByRoleDtoCopyWith<$Res>? get memberCountByRole;@override $TeamDetailDtoGeometryCopyWith<$Res>? get geometry;@override $PlannerQuotaDtoCopyWith<$Res>? get plannerQuota;@override $PlaceDetailDtoCopyWith<$Res>? get defaultStartPlace;@override $PlaceDetailDtoCopyWith<$Res>? get defaultEndPlace;@override $JoinRequestDtoCopyWith<$Res>? get joinRequest;
 
 }
 /// @nodoc
@@ -550,13 +554,16 @@ class __$TeamDetailDtoCopyWithImpl<$Res>
 
 /// Create a copy of TeamDetailDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? enableGroupCapacity = null,Object? name = null,Object? slug = null,Object? about = null,Object? visibility = null,Object? enableTrips = null,Object? enableAds = null,Object? enablePosts = null,Object? enableRides = null,Object? enableRoutes = null,Object? enableMemberDirectory = null,Object? id = null,Object? enableGroupLeader = null,Object? enableRideStories = null,Object? enableRollCall = null,Object? postsAsTeamByDefault = null,Object? joinable = null,Object? defaultContentVisibility = null,Object? memberCount = null,Object? upcomingRideCount = null,Object? routeCount = null,Object? upcomingTripCount = null,Object? recentPostCount = null,Object? timezone = null,Object? createdAt = null,Object? tier = null,Object? allowedContentVisibilities = null,Object? permissions = null,Object? joinRequest = freezed,Object? role = freezed,Object? enableRoutePlanner = freezed,Object? visibilityEditable = freezed,Object? geometry = freezed,Object? pages = freezed,Object? logoUrl = freezed,Object? memberCountByRole = freezed,Object? publicContentAllowed = freezed,Object? excerpt = freezed,Object? memberLimit = freezed,Object? plannerQuota = freezed,Object? defaultStartPlace = freezed,Object? defaultEndPlace = freezed,Object? addMemberAllowed = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? enableGroupCapacity = null,Object? name = null,Object? slug = null,Object? about = null,Object? tier = null,Object? defaultContentVisibility = null,Object? allowedContentVisibilities = null,Object? visibility = null,Object? enableTrips = null,Object? enableAds = null,Object? enablePosts = null,Object? enableRides = null,Object? enableRoutes = null,Object? enableMemberDirectory = null,Object? id = null,Object? enableGroupLeader = null,Object? enableRideStories = null,Object? messagingEnabled = null,Object? enableRollCall = null,Object? postsAsTeamByDefault = null,Object? timezone = null,Object? joinable = null,Object? createdAt = null,Object? permissions = null,Object? memberCount = null,Object? upcomingRideCount = null,Object? routeCount = null,Object? recentPostCount = null,Object? upcomingTripCount = null,Object? memberCountByRole = freezed,Object? role = freezed,Object? enableRoutePlanner = freezed,Object? addMemberAllowed = freezed,Object? geometry = freezed,Object? visibilityEditable = freezed,Object? pages = freezed,Object? logoUrl = freezed,Object? publicContentAllowed = freezed,Object? excerpt = freezed,Object? memberLimit = freezed,Object? plannerQuota = freezed,Object? defaultStartPlace = freezed,Object? defaultEndPlace = freezed,Object? joinRequest = freezed,}) {
   return _then(_TeamDetailDto(
 enableGroupCapacity: null == enableGroupCapacity ? _self.enableGroupCapacity : enableGroupCapacity // ignore: cast_nullable_to_non_nullable
 as bool,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
 as String,about: null == about ? _self.about : about // ignore: cast_nullable_to_non_nullable
-as MediaDto,visibility: null == visibility ? _self.visibility : visibility // ignore: cast_nullable_to_non_nullable
+as MediaDto,tier: null == tier ? _self.tier : tier // ignore: cast_nullable_to_non_nullable
+as String,defaultContentVisibility: null == defaultContentVisibility ? _self.defaultContentVisibility : defaultContentVisibility // ignore: cast_nullable_to_non_nullable
+as String,allowedContentVisibilities: null == allowedContentVisibilities ? _self.allowedContentVisibilities : allowedContentVisibilities // ignore: cast_nullable_to_non_nullable
+as ContentVisibilitiesDto,visibility: null == visibility ? _self.visibility : visibility // ignore: cast_nullable_to_non_nullable
 as String,enableTrips: null == enableTrips ? _self.enableTrips : enableTrips // ignore: cast_nullable_to_non_nullable
 as bool,enableAds: null == enableAds ? _self.enableAds : enableAds // ignore: cast_nullable_to_non_nullable
 as bool,enablePosts: null == enablePosts ? _self.enablePosts : enablePosts // ignore: cast_nullable_to_non_nullable
@@ -566,36 +573,34 @@ as bool,enableMemberDirectory: null == enableMemberDirectory ? _self.enableMembe
 as bool,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,enableGroupLeader: null == enableGroupLeader ? _self.enableGroupLeader : enableGroupLeader // ignore: cast_nullable_to_non_nullable
 as bool,enableRideStories: null == enableRideStories ? _self.enableRideStories : enableRideStories // ignore: cast_nullable_to_non_nullable
+as bool,messagingEnabled: null == messagingEnabled ? _self.messagingEnabled : messagingEnabled // ignore: cast_nullable_to_non_nullable
 as bool,enableRollCall: null == enableRollCall ? _self.enableRollCall : enableRollCall // ignore: cast_nullable_to_non_nullable
 as bool,postsAsTeamByDefault: null == postsAsTeamByDefault ? _self.postsAsTeamByDefault : postsAsTeamByDefault // ignore: cast_nullable_to_non_nullable
-as bool,joinable: null == joinable ? _self.joinable : joinable // ignore: cast_nullable_to_non_nullable
-as bool,defaultContentVisibility: null == defaultContentVisibility ? _self.defaultContentVisibility : defaultContentVisibility // ignore: cast_nullable_to_non_nullable
-as String,memberCount: null == memberCount ? _self.memberCount : memberCount // ignore: cast_nullable_to_non_nullable
+as bool,timezone: null == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
+as String,joinable: null == joinable ? _self.joinable : joinable // ignore: cast_nullable_to_non_nullable
+as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String,permissions: null == permissions ? _self.permissions : permissions // ignore: cast_nullable_to_non_nullable
+as TeamPermissionsDto,memberCount: null == memberCount ? _self.memberCount : memberCount // ignore: cast_nullable_to_non_nullable
 as int,upcomingRideCount: null == upcomingRideCount ? _self.upcomingRideCount : upcomingRideCount // ignore: cast_nullable_to_non_nullable
 as int,routeCount: null == routeCount ? _self.routeCount : routeCount // ignore: cast_nullable_to_non_nullable
-as int,upcomingTripCount: null == upcomingTripCount ? _self.upcomingTripCount : upcomingTripCount // ignore: cast_nullable_to_non_nullable
 as int,recentPostCount: null == recentPostCount ? _self.recentPostCount : recentPostCount // ignore: cast_nullable_to_non_nullable
-as int,timezone: null == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
-as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as String,tier: null == tier ? _self.tier : tier // ignore: cast_nullable_to_non_nullable
-as String,allowedContentVisibilities: null == allowedContentVisibilities ? _self.allowedContentVisibilities : allowedContentVisibilities // ignore: cast_nullable_to_non_nullable
-as ContentVisibilitiesDto,permissions: null == permissions ? _self.permissions : permissions // ignore: cast_nullable_to_non_nullable
-as TeamPermissionsDto,joinRequest: freezed == joinRequest ? _self.joinRequest : joinRequest // ignore: cast_nullable_to_non_nullable
-as JoinRequestDto?,role: freezed == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as int,upcomingTripCount: null == upcomingTripCount ? _self.upcomingTripCount : upcomingTripCount // ignore: cast_nullable_to_non_nullable
+as int,memberCountByRole: freezed == memberCountByRole ? _self.memberCountByRole : memberCountByRole // ignore: cast_nullable_to_non_nullable
+as MemberCountByRoleDto?,role: freezed == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as String?,enableRoutePlanner: freezed == enableRoutePlanner ? _self.enableRoutePlanner : enableRoutePlanner // ignore: cast_nullable_to_non_nullable
-as bool?,visibilityEditable: freezed == visibilityEditable ? _self.visibilityEditable : visibilityEditable // ignore: cast_nullable_to_non_nullable
+as bool?,addMemberAllowed: freezed == addMemberAllowed ? _self.addMemberAllowed : addMemberAllowed // ignore: cast_nullable_to_non_nullable
 as bool?,geometry: freezed == geometry ? _self.geometry : geometry // ignore: cast_nullable_to_non_nullable
-as TeamDetailDtoGeometry?,pages: freezed == pages ? _self._pages : pages // ignore: cast_nullable_to_non_nullable
+as TeamDetailDtoGeometry?,visibilityEditable: freezed == visibilityEditable ? _self.visibilityEditable : visibilityEditable // ignore: cast_nullable_to_non_nullable
+as bool?,pages: freezed == pages ? _self._pages : pages // ignore: cast_nullable_to_non_nullable
 as List<TeamPageSummaryDto>?,logoUrl: freezed == logoUrl ? _self.logoUrl : logoUrl // ignore: cast_nullable_to_non_nullable
-as String?,memberCountByRole: freezed == memberCountByRole ? _self.memberCountByRole : memberCountByRole // ignore: cast_nullable_to_non_nullable
-as MemberCountByRoleDto?,publicContentAllowed: freezed == publicContentAllowed ? _self.publicContentAllowed : publicContentAllowed // ignore: cast_nullable_to_non_nullable
+as String?,publicContentAllowed: freezed == publicContentAllowed ? _self.publicContentAllowed : publicContentAllowed // ignore: cast_nullable_to_non_nullable
 as bool?,excerpt: freezed == excerpt ? _self.excerpt : excerpt // ignore: cast_nullable_to_non_nullable
 as String?,memberLimit: freezed == memberLimit ? _self.memberLimit : memberLimit // ignore: cast_nullable_to_non_nullable
 as int?,plannerQuota: freezed == plannerQuota ? _self.plannerQuota : plannerQuota // ignore: cast_nullable_to_non_nullable
 as PlannerQuotaDto?,defaultStartPlace: freezed == defaultStartPlace ? _self.defaultStartPlace : defaultStartPlace // ignore: cast_nullable_to_non_nullable
 as PlaceDetailDto?,defaultEndPlace: freezed == defaultEndPlace ? _self.defaultEndPlace : defaultEndPlace // ignore: cast_nullable_to_non_nullable
-as PlaceDetailDto?,addMemberAllowed: freezed == addMemberAllowed ? _self.addMemberAllowed : addMemberAllowed // ignore: cast_nullable_to_non_nullable
-as bool?,
+as PlaceDetailDto?,joinRequest: freezed == joinRequest ? _self.joinRequest : joinRequest // ignore: cast_nullable_to_non_nullable
+as JoinRequestDto?,
   ));
 }
 
@@ -630,13 +635,13 @@ $TeamPermissionsDtoCopyWith<$Res> get permissions {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$JoinRequestDtoCopyWith<$Res>? get joinRequest {
-    if (_self.joinRequest == null) {
+$MemberCountByRoleDtoCopyWith<$Res>? get memberCountByRole {
+    if (_self.memberCountByRole == null) {
     return null;
   }
 
-  return $JoinRequestDtoCopyWith<$Res>(_self.joinRequest!, (value) {
-    return _then(_self.copyWith(joinRequest: value));
+  return $MemberCountByRoleDtoCopyWith<$Res>(_self.memberCountByRole!, (value) {
+    return _then(_self.copyWith(memberCountByRole: value));
   });
 }/// Create a copy of TeamDetailDto
 /// with the given fields replaced by the non-null parameter values.
@@ -649,18 +654,6 @@ $TeamDetailDtoGeometryCopyWith<$Res>? get geometry {
 
   return $TeamDetailDtoGeometryCopyWith<$Res>(_self.geometry!, (value) {
     return _then(_self.copyWith(geometry: value));
-  });
-}/// Create a copy of TeamDetailDto
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$MemberCountByRoleDtoCopyWith<$Res>? get memberCountByRole {
-    if (_self.memberCountByRole == null) {
-    return null;
-  }
-
-  return $MemberCountByRoleDtoCopyWith<$Res>(_self.memberCountByRole!, (value) {
-    return _then(_self.copyWith(memberCountByRole: value));
   });
 }/// Create a copy of TeamDetailDto
 /// with the given fields replaced by the non-null parameter values.
@@ -697,6 +690,18 @@ $PlaceDetailDtoCopyWith<$Res>? get defaultEndPlace {
 
   return $PlaceDetailDtoCopyWith<$Res>(_self.defaultEndPlace!, (value) {
     return _then(_self.copyWith(defaultEndPlace: value));
+  });
+}/// Create a copy of TeamDetailDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$JoinRequestDtoCopyWith<$Res>? get joinRequest {
+    if (_self.joinRequest == null) {
+    return null;
+  }
+
+  return $JoinRequestDtoCopyWith<$Res>(_self.joinRequest!, (value) {
+    return _then(_self.copyWith(joinRequest: value));
   });
 }
 }

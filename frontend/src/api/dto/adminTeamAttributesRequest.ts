@@ -11,4 +11,6 @@ export interface AdminTeamAttributesRequest {
    * @maxLength 500
    */
   tierNote?: string
+  /** Turns messaging on or off for the team. On, the comments of its rides become discussions; off, the discussions become comments again and the channels of the groups are closed. Omitted: left as it is. Since 23.8.0 */
+  messagingEnabled?: boolean
 }

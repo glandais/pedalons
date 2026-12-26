@@ -36,6 +36,7 @@ import fr.pedalons.repository.team.TeamJoinRequestRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.repository.trip.TripRepository;
 import fr.pedalons.service.comment.CommentThreads;
+import fr.pedalons.service.messaging.MessageReports;
 import fr.pedalons.service.notification.NotificationPublisher;
 import fr.pedalons.service.notification.event.ContentReported;
 import fr.pedalons.service.security.PedalonsQueryContext;
@@ -89,13 +90,24 @@ public class ReportService {
   @Inject NotificationRepository notificationRepository;
   @Inject TeamJoinRequestRepository joinRequestRepository;
   @Inject RideGroupStoryRepository storyRepository;
+  @Inject MessageReports messageReports;
 
   /** What a report is about, once proven readable by the reporter. */
   private record Target(
       User user,
       @Nullable String excerpt,
       @Nullable TeamEntity entity,
-      @Nullable Comment comment) {}
+      @Nullable Comment comment,
+      byte @Nullable [] quote) {
+
+    Target(
+        User user,
+        @Nullable String excerpt,
+        @Nullable TeamEntity entity,
+        @Nullable Comment comment) {
+      this(user, excerpt, entity, comment, null);
+    }
+  }
 
   /**
    * Files a report. Idempotent while it is open: the same reporter reporting the same target again in
@@ -110,8 +122,17 @@ public class ReportService {
   public void report(ReportRequest request) {
     User reporter = pedalonsContext.getUser();
     Team team = teamService.getTeam(request.teamSlug());
-    ReportTargetType type = request.targetType();
     Long targetId = TsidUtils.toLong(request.targetId());
+    ReportTargetType type = request.targetType();
+    Target message = null;
+    if (type == ReportTargetType.MESSAGE
+        || (type == ReportTargetType.COMMENT && team.isMessagingEnabled())) {
+      // An application that shows the discussion of a ride as its comments reports a comment.
+      message = messageTarget(team, targetId);
+      if (message != null) {
+        type = ReportTargetType.MESSAGE;
+      }
+    }
 
     String notificationId = request.notificationId();
     String joinRequestId = request.joinRequestId();
@@ -129,7 +150,7 @@ public class ReportService {
             ? joinRequestTarget(team, targetId, joinRequestId)
             : rideGroupId != null
                 ? storyTarget(team, reporter, targetId, rideGroupId)
-                : resolveTarget(team, reporter, type, targetId);
+                : message != null ? message : resolveTarget(team, reporter, type, targetId);
     if (notificationId != null) {
       target = quotingMessage(target, team, reporter, type, notificationId);
     }
@@ -148,6 +169,7 @@ public class ReportService {
             request.reason(),
             blankToNull(request.message()),
             excerpt(target.excerpt(), rideGroupId != null ? STORY_EXCERPT_LENGTH : EXCERPT_LENGTH),
+            target.quote(),
             joinRequestId != null,
             Instant.now());
     if (reportId.isEmpty()) {
@@ -173,6 +195,8 @@ public class ReportService {
                 .orElseThrow(() -> notFound(type, targetId));
         yield new Target(member, member.getDisplayName(), null, null);
       }
+      // Resolved before: what is left is one the caller does not read.
+      case MESSAGE -> throw notFound(type, targetId);
       case COMMENT -> {
         // Comments are a members-only surface: see CommentAccessChecker.
         requireMember(team, reporter, type, targetId);
@@ -222,6 +246,14 @@ public class ReportService {
         yield new Target(entity.getCreatedBy(), excerpt, entity, null);
       }
     };
+  }
+
+  /** A message of a conversation of this team that the caller reads (docs/LEDGER_*.md MSG-2). */
+  private @Nullable Target messageTarget(Team team, Long targetId) {
+    return messageReports
+        .find(team, targetId)
+        .map(reported -> new Target(reported.author(), null, null, null, reported.quote()))
+        .orElse(null);
   }
 
   /**
@@ -332,9 +364,17 @@ public class ReportService {
     Comment comment = target.comment();
     // Serialises the reports of one target: the count below then sees every report committed
     // before it, and two concurrent third reports cannot both stop at two (docs/LEDGER_*.md MOD-3).
-    reportRepository.lockReported(entity != null ? entity : Objects.requireNonNull(comment));
+    if (type == ReportTargetType.MESSAGE) {
+      messageReports.lock(targetId);
+    } else {
+      reportRepository.lockReported(entity != null ? entity : Objects.requireNonNull(comment));
+    }
     if (reportRepository.countOpenReporters(pedalonsContext.getDomainId(), type, targetId)
         < AUTO_HIDE_REPORTERS) {
+      return;
+    }
+    if (type == ReportTargetType.MESSAGE) {
+      messageReports.hide(targetId);
       return;
     }
     Instant now = Instant.now();
@@ -353,7 +393,8 @@ public class ReportService {
       case RIDE -> rideRepository;
       case TRIP -> tripRepository;
       case ROUTE -> routeRepository;
-      case COMMENT, MEMBER -> throw new IllegalArgumentException("Not a publication: " + type);
+      case COMMENT, MESSAGE, MEMBER ->
+          throw new IllegalArgumentException("Not a publication: " + type);
     };
   }
 
@@ -372,7 +413,7 @@ public class ReportService {
   private static NotFoundException notFound(ReportTargetType type, Long targetId) {
     EntityType entityType =
         switch (type) {
-          case COMMENT -> EntityType.COMMENT;
+          case COMMENT, MESSAGE -> EntityType.COMMENT;
           case POST -> EntityType.POST;
           case AD -> EntityType.AD;
           case RIDE -> EntityType.RIDE;

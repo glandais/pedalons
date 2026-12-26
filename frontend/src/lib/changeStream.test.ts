@@ -106,6 +106,37 @@ describe('createChangeStream', () => {
     stream.close()
   })
 
+  it('hands over the messages of a burst apart from the changes, and says whether it is up (MSG-2)', async () => {
+    const live = liveResponse()
+    const onChanges = vi.fn()
+    const onMessages = vi.fn()
+    const onLive = vi.fn()
+    const stream = createChangeStream({
+      getToken: () => 'tok',
+      refreshToken: vi.fn(),
+      onChanges,
+      onMessages,
+      onLive,
+      onResync: vi.fn(),
+      onOpen: vi.fn(),
+      fetch: vi.fn().mockResolvedValue(live.response) as unknown as typeof fetch,
+      random: () => 0,
+    })
+    stream.open()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(onLive).toHaveBeenLastCalledWith(true)
+    live.send(frame('message', '{"conversationId":"c1","rev":4}'))
+    live.send(frame('message', '{"conversationId":"c1","rev":5}'))
+    await vi.advanceTimersByTimeAsync(400)
+    expect(onChanges).not.toHaveBeenCalled()
+    expect(onMessages).toHaveBeenCalledTimes(1)
+    expect(onMessages.mock.calls[0][0]).toContainEqual({ conversationId: 'c1', rev: 5 })
+    live.end()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(onLive).toHaveBeenLastCalledWith(false)
+    stream.close()
+  })
+
   it('drops the pending signals on a resync and on close: everything is read again anyway', async () => {
     const live = liveResponse()
     const { stream, onChanges, onResync } = setup(vi.fn().mockResolvedValue(live.response))

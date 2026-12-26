@@ -19,6 +19,7 @@ import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.moderation.request.ModerationDecisionRequest;
 import fr.pedalons.dto.moderation.response.ModerationItemDto;
 import fr.pedalons.dto.moderation.response.ModerationQueueResponse;
+import fr.pedalons.dto.moderation.response.ModerationQuoteDto;
 import fr.pedalons.dto.users.response.PublicUserDto;
 import fr.pedalons.enums.ReportQueueStatus;
 import fr.pedalons.enums.ReportReason;
@@ -33,6 +34,7 @@ import fr.pedalons.service.change.ChangeType;
 import fr.pedalons.service.change.ContentChanges;
 import fr.pedalons.service.comment.CommentService;
 import fr.pedalons.service.comment.CommentThreads;
+import fr.pedalons.service.messaging.MessageReports;
 import fr.pedalons.service.publication.PublicationEndCalculator;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.Admin;
@@ -79,6 +81,7 @@ public class ModerationService {
   @Inject NotificationRepository notificationRepository;
   @Inject CommentRepository commentRepository;
   @Inject CommentService commentService;
+  @Inject MessageReports messageReports;
   @Inject PublicationEndCalculator publicationEndCalculator;
 
   @Inject ContentChanges contentChanges;
@@ -180,22 +183,23 @@ public class ModerationService {
       boolean includeAdminOnly,
       ModerationDecisionRequest request,
       User moderator) {
-    ReportTargetType type = request.targetType();
+    ReportTargetType asked = request.targetType();
     Long targetId = TsidUtils.toLong(request.targetId());
     List<ContentReport> reports =
-        reportRepository.findOpenByTarget(
-            pedalonsContext.getDomainId(),
-            teamId,
-            excludedTargetUserId,
-            type,
-            targetId,
-            includeAdminOnly);
+        openReports(teamId, excludedTargetUserId, asked, targetId, includeAdminOnly);
+    if (reports.isEmpty() && asked == ReportTargetType.COMMENT) {
+      // A comment of a queue read before the team turned messaging on: the same id, a message now.
+      reports =
+          openReports(
+              teamId, excludedTargetUserId, ReportTargetType.MESSAGE, targetId, includeAdminOnly);
+    }
     if (reports.isEmpty()) {
       throw new NotFoundException(ErrorCode.NOT_FOUND);
     }
     // Content belongs to one team, so do all its reports. A member does not, but nothing is
     // removed nor restored about a member: the first report's team serves.
     Team team = reports.getFirst().getTeam();
+    ReportTargetType type = reports.getFirst().getTargetType();
     Instant now = Instant.now();
     ReportStatus outcome =
         switch (request.action()) {
@@ -220,6 +224,21 @@ public class ModerationService {
         .forEach(id -> notificationRepository.expireDecidedReports(id, now));
   }
 
+  private List<ContentReport> openReports(
+      @Nullable Long teamId,
+      @Nullable Long excludedTargetUserId,
+      ReportTargetType type,
+      Long targetId,
+      boolean includeAdminOnly) {
+    return reportRepository.findOpenByTarget(
+        pedalonsContext.getDomainId(),
+        teamId,
+        excludedTargetUserId,
+        type,
+        targetId,
+        includeAdminOnly);
+  }
+
   /**
    * The same gesture as the {@code delete*} of the services — a soft delete for a publication, the
    * comment deletion of {@link CommentService} for a comment — without their access rules: deciding
@@ -230,6 +249,7 @@ public class ModerationService {
     switch (type) {
       // A member is removed from the team's member page, by an administrator.
       case MEMBER -> throw new BadRequestException(ErrorCode.BAD_REQUEST);
+      case MESSAGE -> messageReports.remove(targetId);
       case COMMENT ->
           commentRepository
               .findByTeamIdAndId(team.getId(), targetId)
@@ -276,6 +296,7 @@ public class ModerationService {
       case MEMBER -> {
         // Nothing is hidden about a member.
       }
+      case MESSAGE -> messageReports.restore(targetId);
       case COMMENT ->
           commentRepository
               .findByTeamIdAndId(team.getId(), targetId)
@@ -315,12 +336,14 @@ public class ModerationService {
     Map<TargetKey, List<ContentReport>> byTarget = new LinkedHashMap<>();
     Set<Long> entityIds = new HashSet<>();
     Set<Long> commentIds = new HashSet<>();
+    Set<Long> messageIds = new HashSet<>();
     for (ContentReport report : reports) {
       TargetKey key =
           new TargetKey(report.getTargetType(), report.getTargetId(), report.getTeam().getId());
       byTarget.computeIfAbsent(key, k -> new ArrayList<>()).add(report);
       switch (report.getTargetType()) {
         case COMMENT -> commentIds.add(report.getTargetId());
+        case MESSAGE -> messageIds.add(report.getTargetId());
         case MEMBER -> {
           // The member is the report's target user, already loaded.
         }
@@ -336,17 +359,21 @@ public class ModerationService {
       comments.put(comment.getId(), comment);
     }
 
+    Map<Long, MessageReports.Place> messages = messageReports.places(messageIds);
+
     List<ModerationItemDto> items = new ArrayList<>(byTarget.size());
     byTarget.forEach((key, targetReports) ->
-        items.add(toItem(key, targetReports, entities, comments, resolved, withReporters)));
+        items.add(
+            toItem(key, targetReports, entities, comments, messages, resolved, withReporters)));
     return new ModerationQueueResponse(items, items.size());
   }
 
-  private static ModerationItemDto toItem(
+  private ModerationItemDto toItem(
       TargetKey key,
       List<ContentReport> reports,
       Map<Long, TeamEntity> entities,
       Map<Long, Comment> comments,
+      Map<Long, MessageReports.Place> messagePlaces,
       boolean resolved,
       boolean withReporters) {
     List<ContentReport> chronological =
@@ -364,6 +391,14 @@ public class ModerationService {
           hidden = comment.getModerationHiddenAt() != null;
           // A comment on a stage opens its trip: see CommentThreads.
           content = CommentThreads.publicationOf(comment);
+        }
+      }
+      case MESSAGE -> {
+        MessageReports.Place place = messagePlaces.get(key.id());
+        if (place != null) {
+          hidden = place.hidden();
+          content =
+              place.entity() == null ? null : Hibernate.unproxy(place.entity(), TeamEntity.class);
         }
       }
       case MEMBER -> {
@@ -418,6 +453,9 @@ public class ModerationService {
         content != null ? contentType(content) : null,
         content != null ? content.getSlug() : null,
         first.getExcerpt(),
+        key.type() == ReportTargetType.MESSAGE
+            ? messageReports.open(first).stream().map(ModerationQuoteDto::from).toList()
+            : null,
         reports.size(),
         reasons,
         messages,

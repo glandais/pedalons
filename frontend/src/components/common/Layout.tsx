@@ -26,6 +26,7 @@ import {
   IconLogout,
   IconShield,
   IconBell,
+  IconMessageCircle,
   IconMessageReport,
   IconDownload,
 } from '@tabler/icons-react'
@@ -45,6 +46,8 @@ import { useBreadcrumb } from '../../hooks/useBreadcrumb'
 import { useScrollRestoration } from '../../hooks/useScrollRestoration'
 import { Breadcrumb } from './Breadcrumb'
 import { ColorSchemeSwitcher } from './ColorSchemeSwitcher'
+import { MessagesButton } from '@/components/messaging/MessagesButton'
+import { useConversationList } from '@/hooks/useConversationList'
 import { NotificationBell } from '@/components/notification/NotificationBell'
 import { useUnreadNotificationCount } from '@/hooks/useNotifications'
 import { LanguageSwitcher } from './LanguageSwitcher'
@@ -76,6 +79,8 @@ export function Layout() {
   const [opened, { toggle, close }] = useDisclosure(false)
   // The bell is desktop-only: below `sm` the burger and the drawer carry the unread count.
   const unreadCount = useUnreadNotificationCount()
+  const { data: messaging } = useConversationList()
+  const unreadMessages = messaging?.unread ?? 0
   const location = useLocation()
   const { pathname } = location
   const navigationType = useNavigationType()
@@ -201,6 +206,7 @@ export function Layout() {
               <Group gap="sm" visibleFrom="sm" wrap="nowrap">
                 <ColorSchemeSwitcher />
                 <LanguageSwitcher />
+                {isAuthenticated && <MessagesButton />}
                 {isAuthenticated && <NotificationBell />}
                 {isAuthenticated ? (
                   <Menu shadow="md" width={200}>
@@ -291,7 +297,7 @@ export function Layout() {
               {/* Mobile burger */}
               <Indicator
                 hiddenFrom="sm"
-                disabled={opened || unreadCount === 0}
+                disabled={opened || (unreadCount === 0 && unreadMessages === 0)}
                 size={10}
                 color="danger"
                 offset={4}
@@ -351,6 +357,29 @@ export function Layout() {
                   <IconChevronRight size={16} color="var(--mantine-color-dimmed)" />
                 </Group>
               </UnstyledButton>
+              {messaging?.available && (
+                <Button
+                  variant="subtle"
+                  leftSection={<IconMessageCircle size={16} />}
+                  component={PrefetchLink}
+                  to={paths.messages()}
+                  onClick={close}
+                  rightSection={
+                    unreadMessages > 0 && (
+                      <Badge
+                        size="sm"
+                        color="danger"
+                        circle={unreadMessages < 10}
+                        aria-label={t('messages.unreadCount', { count: unreadMessages })}
+                      >
+                        {unreadMessages > 99 ? '99+' : unreadMessages}
+                      </Badge>
+                    )
+                  }
+                >
+                  {t('messages.title')}
+                </Button>
+              )}
               <Button
                 variant="subtle"
                 leftSection={<IconBell size={16} />}

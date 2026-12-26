@@ -391,6 +391,31 @@ What to know:
 - **A previous build** (`scripts/deploy.sh --rev`) needs the `pedalons-mcp` image of that commit: one from before the
   service existed has none, so unset `MCP_VHOST` for it.
 
+### Internal messaging
+
+Off everywhere until a platform admin turns it on for one team (ledger `MSG-2`,
+[plan](plans/2026-12-26-messagerie.md)). In this order:
+
+1. **The key first.** Generate one per environment (`openssl rand -base64 32`), write it as
+   `MESSAGES_ENCRYPTION_KEY` in that environment's `.env`, deploy. Without it turning a team on answers
+   409 `MESSAGING_NOT_CONFIGURED`. Check that the next backup ran: the key travels in
+   `secrets.tar.gz.age`, and a database restored without it holds unreadable messages.
+2. **Wait for the rolling update to end** before the first team: the previous release would still write
+   a plain comment on a ride whose comments have become messages.
+3. **Turn a team on**: team > « Paramètres » > « Offre » > « Messagerie », platform admins only. The
+   comments of its rides become messages at once; the log says how many
+   (`Messaging on for team … comment(s) taken over`). Nobody is notified.
+
+**Turning a team off**, at the same place, gives the comments back, with what was written since in the
+rides' discussions. The messages of the groups' channels are not given back, since a whole team would
+read them: they stay encrypted and out of reach until messaging comes back on.
+
+**Emergency stop** of a whole domain: « Plateforme » > « Domaines » > « Suspendre la messagerie ».
+Nobody reads or writes any message, nothing is erased, and it takes effect at the next request.
+
+Every night the backend erases what is older than 24 months. Texts are never in a log, a push, a
+webhook or an e-mail: a push carries the author, the ride and a link.
+
 ### Team domains (aliases)
 
 A team's own domain (`DomainAlias`) signs its members in **through the main site** (`/api/auth/central/*`, ledger

@@ -75,6 +75,13 @@ public class ConversationMember {
     this.visibleFromSeq = visibleFromSeq;
   }
 
+  /** What this person wants pushed; null gives the default of the kind of conversation back. */
+  public void changeNotifications(
+      @Nullable ConversationNotifyLevel notifyLevel, @Nullable Instant mutedUntil) {
+    this.notifyLevel = notifyLevel;
+    this.mutedUntil = mutedUntil;
+  }
+
   public void changeMembership(ConversationMembership membership) {
     this.membership = membership;
   }

@@ -39,6 +39,9 @@ abstract class AdminTeamDto with _$AdminTeamDto {
     /// The team's plan: FREE caps the members and the route planner saves, UNLOCKED lifts both caps
     required String tier,
 
+    /// Whether its rides have discussions instead of comments
+    required bool messagingEnabled,
+
     /// Is team soft-deleted
     required bool deleted,
 

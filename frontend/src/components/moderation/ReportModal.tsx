@@ -140,6 +140,12 @@ export function ReportModal({
           maxRows={6}
         />
 
+        {targetType === 'MESSAGE' && (
+          <Text size="sm" c="dimmed">
+            {t('moderation.report.messageQuote')}
+          </Text>
+        )}
+
         <Text size="sm" c="dimmed">
           {joinRequestId
             ? t('teams.joinRequests.reportTo')

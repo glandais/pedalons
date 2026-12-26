@@ -24,6 +24,10 @@ public record AdminDomainDto(
                 "Android app SHA-256 certificate fingerprints for passkey origin verification"
                     + " (comma-separated, colon-hex format)")
         String androidFingerprints,
+    @Schema(
+            description = "Whether every conversation of the site is closed, for an emergency",
+            required = true)
+        boolean messagingSuspended,
     @Schema(description = "Whether domain is active", required = true) boolean active,
     @Schema(description = "Number of teams in this domain", required = true) long teamCount,
     @Schema(description = "Number of users in this domain", required = true) long userCount,
@@ -38,6 +42,7 @@ public record AdminDomainDto(
         domain.isSingleTeam(),
         domain.isEnableGpxPlanner(),
         domain.getAndroidFingerprints(),
+        domain.isMessagingSuspended(),
         domain.isActive(),
         teamCount,
         userCount,

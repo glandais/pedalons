@@ -63,6 +63,9 @@ export const AdminListTeamsResponse = zod
               .string()
               .optional()
               .describe('Why the team has its plan, for the platform admin only'),
+            messagingEnabled: zod
+              .boolean()
+              .describe('Whether its rides have discussions instead of comments'),
             deleted: zod.boolean().describe('Is team soft-deleted'),
             memberCount: zod.int().describe('Number of members'),
             createdAt: zod.iso.datetime({ offset: true }).describe('Team creation timestamp'),
@@ -126,6 +129,9 @@ export const AdminGetTeamResponse = zod
       .string()
       .optional()
       .describe('Why the team has its plan, for the platform admin only'),
+    messagingEnabled: zod
+      .boolean()
+      .describe('Whether its rides have discussions instead of comments'),
     deleted: zod.boolean().describe('Is team soft-deleted'),
     memberCount: zod.int().describe('Number of members'),
     createdAt: zod.iso.datetime({ offset: true }).describe('Team creation timestamp'),
@@ -156,6 +162,12 @@ export const AdminUpdateTeamAttributesBody = zod
       .optional()
       .describe(
         'Why the team has its plan, for the platform admin only (« club pilote », « offert par … »). Omitted: left as it is; blank clears it.'
+      ),
+    messagingEnabled: zod
+      .boolean()
+      .optional()
+      .describe(
+        'Turns messaging on or off for the team. On, the comments of its rides become discussions; off, the discussions become comments again and the channels of the groups are closed. Omitted: left as it is. Since 23.8.0'
       ),
   })
   .describe('Platform admin request to update team governance attributes')
@@ -202,6 +214,9 @@ export const AdminUpdateTeamAttributesResponse = zod
       .string()
       .optional()
       .describe('Why the team has its plan, for the platform admin only'),
+    messagingEnabled: zod
+      .boolean()
+      .describe('Whether its rides have discussions instead of comments'),
     deleted: zod.boolean().describe('Is team soft-deleted'),
     memberCount: zod.int().describe('Number of members'),
     createdAt: zod.iso.datetime({ offset: true }).describe('Team creation timestamp'),
@@ -258,6 +273,9 @@ export const AdminToggleTeamDeletedResponse = zod
       .string()
       .optional()
       .describe('Why the team has its plan, for the platform admin only'),
+    messagingEnabled: zod
+      .boolean()
+      .describe('Whether its rides have discussions instead of comments'),
     deleted: zod.boolean().describe('Is team soft-deleted'),
     memberCount: zod.int().describe('Number of members'),
     createdAt: zod.iso.datetime({ offset: true }).describe('Team creation timestamp'),

@@ -39,6 +39,7 @@ String? moderationContentPath(ModerationItemDto item) {
     ReportTargetType.route => Paths.route(team, slug),
     ReportTargetType.ad => Paths.ad(team, slug),
     ReportTargetType.comment ||
+    ReportTargetType.message ||
     ReportTargetType.member ||
     ReportTargetType.$unknown => null,
   };

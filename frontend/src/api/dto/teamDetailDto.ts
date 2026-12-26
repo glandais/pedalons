@@ -50,6 +50,8 @@ export interface TeamDetailDto {
   enableGroupLeader: boolean
   /** Whether captains and organizers may tell, after a ride, who came and how it went. Clients hide the after-ride section when false. Since 23.5.0 */
   enableRideStories: boolean
+  /** Whether the team's rides have discussions, and their groups channels, instead of comments. Set by the platform's administrators. Since 23.8.0 */
+  messagingEnabled: boolean
   /** Whether captains and organizers may tick, at the start of a ride, who is there. Since 23.6.0 */
   enableRollCall: boolean
   /** Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box. */

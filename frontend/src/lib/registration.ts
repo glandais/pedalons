@@ -1,3 +1,4 @@
+import { invalidateConversations } from '@/lib/messaging/messagingCache'
 import type { QueryClient } from '@tanstack/react-query'
 import {
   getListAllPublicationsQueryKey,
@@ -19,6 +20,8 @@ import { getGetTeamDashboardQueryKey } from '@/api/endpoints/teams/teams'
  * It is cancelled first, so the screen reads it anew (docs/LEDGER_*.md WEB-338).
  */
 export function invalidateRegistration(queryClient: QueryClient, teamSlug: string): void {
+  // Joining a group opens its channel, leaving closes it: whoever may read it just changed (MSG-2).
+  invalidateConversations(queryClient)
   for (const queryKey of [
     getListAllPublicationsQueryKey(),
     getListPublicationsQueryKey(teamSlug),

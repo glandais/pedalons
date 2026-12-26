@@ -46,6 +46,13 @@ public class Domain {
   @Column(name = "enable_gpx_planner", nullable = false)
   private boolean enableGpxPlanner = false;
 
+  /**
+   * The emergency switch of the messaging: closes every conversation of the site, for everyone,
+   * erasing nothing (docs/LEDGER_*.md MSG-2).
+   */
+  @Column(name = "messaging_suspended", nullable = false)
+  private boolean messagingSuspended = false;
+
   @Column(name = "active", nullable = false)
   private boolean active = true;
 

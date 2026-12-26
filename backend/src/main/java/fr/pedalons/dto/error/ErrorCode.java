@@ -62,6 +62,13 @@ public enum ErrorCode {
    * to a day (docs/LEDGER_*.md NOTIF-33).
    */
   RIDE_MESSAGE_RATE_LIMITED,
+  /** Too many messages sent in the last minute — HTTP 429 with a Retry-After (MSG-2). */
+  MESSAGE_RATE_LIMITED,
+  /**
+   * Messaging cannot be turned on: this environment has no key to encrypt the messages with — HTTP
+   * 409 (MSG-2).
+   */
+  MESSAGING_NOT_CONFIGURED,
   /**
    * The ride takes no after-ride text: the group has not left, the ride is not published, or the
    * team turned the feature off — HTTP 409 (API-347).

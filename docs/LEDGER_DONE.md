@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1209 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
+Index des **1209 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -1306,4 +1306,5 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## MSG — Messagerie interne
 
+- [x] [`MSG-2`](ledger/MSG/MSG-2.md) Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une équipe pilote — en partie, le reste est ouvert
 - [x] [`MSG-1`](ledger/MSG/MSG-1.md) Messagerie, lot 0 : tables, contrôle d'accès, chiffrement, curseurs — 2026-12-26

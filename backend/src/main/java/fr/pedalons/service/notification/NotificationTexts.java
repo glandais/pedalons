@@ -131,6 +131,29 @@ public class NotificationTexts {
     }
   }
 
+  /** A push about messages (docs/LEDGER_*.md MSG-2). */
+  public record MessagePush(String title, String body) {}
+
+  /** Who wrote and where, never what: the text would go through Google or Apple (D3). */
+  public MessagePush messagePush(
+      @Nullable String languageTag,
+      String ride,
+      @Nullable String group,
+      String author,
+      long count,
+      boolean reply) {
+    Properties bundle = bundle(language(languageTag));
+    Map<String, String> values = new HashMap<>();
+    values.put("ride", ride);
+    values.put("group", group == null ? "" : group);
+    values.put("author", author);
+    values.put("count", Long.toString(count));
+    String body = reply ? "reply" : count == 1 ? "one" : "many";
+    return new MessagePush(
+        fill(bundle, group == null ? "message.push.title" : "message.push.title.group", values),
+        fill(bundle, "message.push.body." + body, values));
+  }
+
   public Rendered render(NotificationMessage message) {
     Rendered rendered = renderCommon(message);
     if (!message.isWithdrawnRide()) {

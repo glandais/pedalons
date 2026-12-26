@@ -635,6 +635,23 @@ export const routesConfig: RoutesConfig = [
     breadcrumb: { type: 'static', i18nKey: tRegister('notifications.title') },
     prefetch: (queryClient, _params, url) => prefetchNotificationList(queryClient, url),
   },
+  // No prefetch: a message never goes into a server-rendered document (docs/LEDGER_*.md MSG-2).
+  {
+    id: 'messages',
+    paths: pathVariants.messages(),
+    component: pages.MessagesPage,
+    auth: 'authenticated',
+    parentId: null,
+    breadcrumb: { type: 'static', i18nKey: tRegister('messages.title') },
+  },
+  {
+    id: 'conversation',
+    paths: pathVariants.conversation(':conversationId'),
+    component: pages.MessagesPage,
+    auth: 'authenticated',
+    parentId: 'messages',
+    breadcrumb: { type: 'static', i18nKey: tRegister('messages.conversation') },
+  },
   {
     id: 'calendar',
     paths: pathVariants.calendar(),

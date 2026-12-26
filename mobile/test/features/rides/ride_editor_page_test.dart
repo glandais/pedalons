@@ -156,6 +156,7 @@ TeamDetailDto _team({String? role}) => TeamDetailDto(
   enableGroupLeader: _groupLeader,
   enableRideStories: true,
   enableRollCall: false,
+  messagingEnabled: false,
   postsAsTeamByDefault: true,
   enableRoutePlanner: false,
   memberCount: 40,

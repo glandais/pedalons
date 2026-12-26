@@ -21,7 +21,9 @@ public record ReportRequest(
     @Schema(description = "What is reported", required = true) ReportTargetType targetType,
     @Schema(
             description =
-                "ID (TSID) of the comment, publication, ad or route — or of the user for a MEMBER",
+                "ID (TSID) of the comment, message, publication, ad or route — or of the user for a"
+                    + " MEMBER. Reporting a MESSAGE shows the moderators its text and that of the"
+                    + " five messages before it",
             required = true)
         @NotBlank
         String targetId,

@@ -52,6 +52,10 @@ public class CommentAccessChecker implements AccessChecker {
         String slug = pedalonsContext.getParam(params, 1);
         EntityType entityType = pedalonsContext.getParam(params, 2);
         Long commentId = pedalonsContext.getParam(params, 3);
+        if (entityType == EntityType.RIDE && team.isMessagingEnabled()) {
+          // A message shown as a comment: RideCommentMessages decides, by the same rules.
+          yield true;
+        }
         TeamEntity teamEntity = commentService.getTeamEntity(team, slug, entityType);
         Comment comment = commentRepository.findByTeamIdAndId(team.getId(), commentId).orElse(null);
         if (comment == null) {

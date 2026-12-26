@@ -95,6 +95,8 @@ export const paths = {
     }
   },
   notifications: () => '/notifications',
+  messages: () => '/messages',
+  conversation: (conversationId: string) => `/messages/${conversationId}`,
   profilePreferences: () => {
     switch (getCurrentLocale()) {
       case 'fr': return '/profil/preferences'
@@ -631,6 +633,8 @@ export const pathVariants = {
   helpPage: (helpSlug: string): Record<Locale, string> => ({ en: `/help/${helpSlug}`, fr: `/aide/${helpSlug}` }),
   profile: (): Record<Locale, string> => ({ en: '/profile', fr: '/profil' }),
   notifications: (): Record<Locale, string> => ({ en: '/notifications', fr: '/notifications' }),
+  messages: (): Record<Locale, string> => ({ en: '/messages', fr: '/messages' }),
+  conversation: (conversationId: string): Record<Locale, string> => ({ en: `/messages/${conversationId}`, fr: `/messages/${conversationId}` }),
   profilePreferences: (): Record<Locale, string> => ({ en: '/profile/preferences', fr: '/profil/preferences' }),
   profileNotifications: (): Record<Locale, string> => ({ en: '/profile/notifications', fr: '/profil/notifications' }),
   profileDevices: (): Record<Locale, string> => ({ en: '/profile/devices', fr: '/profil/appareils' }),

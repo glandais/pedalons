@@ -197,7 +197,7 @@ function ReportSummary({
 }) {
   const { t } = useTranslation()
   const target = t(
-    `moderation.targetType.${targetType satisfies 'COMMENT' | 'POST' | 'AD' | 'RIDE' | 'TRIP' | 'ROUTE' | 'MEMBER'}`
+    `moderation.targetType.${targetType satisfies 'COMMENT' | 'POST' | 'AD' | 'RIDE' | 'TRIP' | 'ROUTE' | 'MEMBER' | 'MESSAGE'}`
   )
   const why = reason
     ? t(

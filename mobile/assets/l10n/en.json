@@ -704,6 +704,7 @@
         "reportsAction": "Review",
         "reportTarget": {
           "COMMENT": "Reported comment",
+          "MESSAGE": "Reported message",
           "POST": "Reported post",
           "AD": "Reported ad",
           "RIDE": "Reported ride",
@@ -3330,6 +3331,7 @@
     "block": "Block {name}",
     "reportTitle": {
       "COMMENT": "Report this comment",
+      "MESSAGE": "Report this message",
       "POST": "Report this post",
       "AD": "Report this ad",
       "RIDE": "Report this ride",
@@ -3370,6 +3372,7 @@
     },
     "targetType": {
       "COMMENT": "Comment",
+      "MESSAGE": "Message",
       "POST": "Post",
       "AD": "Ad",
       "RIDE": "Ride",

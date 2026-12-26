@@ -187,6 +187,8 @@ public class FcmClient {
     // sender drops an expired delivery before it gets here.
     @Nullable Duration remaining =
         expiresAt == null ? null : max(Duration.between(now, expiresAt), Duration.ofSeconds(1));
+    // A push about the same thing takes the place of the one before (docs/LEDGER_*.md MSG-2).
+    String tag = data.get("tag");
     Map<String, Object> message = new HashMap<>();
     message.put(FcmAddress.targetField(token), token);
     if (platform == PushPlatform.WEB) {
@@ -211,7 +213,12 @@ public class FcmClient {
       if (remaining != null) {
         android.put("ttl", min(remaining, ANDROID_MAX_TTL).toSeconds() + "s");
       }
-      android.put("notification", Map.of("channel_id", "pedalons_default"));
+      Map<String, String> shown = new LinkedHashMap<>();
+      shown.put("channel_id", "pedalons_default");
+      if (tag != null) {
+        shown.put("tag", tag);
+      }
+      android.put("notification", shown);
       message.put("android", android);
     } else {
       // No content-available: nothing in the app uses a background wake (the iOS badge was ruled
@@ -223,6 +230,9 @@ public class FcmClient {
       if (remaining != null) {
         // An absolute UNIX time, unlike the others; "0" would mean "deliver once or never".
         headers.put("apns-expiration", Long.toString(now.plus(remaining).getEpochSecond()));
+      }
+      if (tag != null) {
+        headers.put("apns-collapse-id", tag);
       }
       message.put(
           "apns", Map.of("headers", headers, "payload", Map.of("aps", Map.of("sound", "default"))));

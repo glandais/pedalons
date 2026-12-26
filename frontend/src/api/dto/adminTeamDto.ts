@@ -44,6 +44,8 @@ export interface AdminTeamDto {
   tier: TeamTier
   /** Why the team has its plan, for the platform admin only */
   tierNote?: string
+  /** Whether its rides have discussions instead of comments */
+  messagingEnabled: boolean
   /** Is team soft-deleted */
   deleted: boolean
   /** Number of members */

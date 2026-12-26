@@ -54,6 +54,7 @@ const TeamDetailDto _team = TeamDetailDto(
   enableGroupLeader: true,
   enableRideStories: true,
   enableRollCall: false,
+  messagingEnabled: false,
   postsAsTeamByDefault: true,
   enableRoutePlanner: false,
   memberCount: 40,
