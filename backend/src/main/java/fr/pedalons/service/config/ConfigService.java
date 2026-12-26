@@ -5,6 +5,7 @@ import fr.pedalons.dto.config.AnalyticsConfigDto;
 import fr.pedalons.dto.config.ConfigDto;
 import fr.pedalons.dto.config.MainSiteDto;
 import fr.pedalons.dto.config.MapCenterDto;
+import fr.pedalons.dto.config.MapContoursDto;
 import fr.pedalons.dto.config.MapTerrainDto;
 import fr.pedalons.dto.config.WebPushConfigDto;
 import fr.pedalons.infrastructure.push.FcmClient;
@@ -109,6 +110,7 @@ public class ConfigService {
         mapConfig.tileServerBaseUrl(),
         defaultCenter(siteTeam.map(Team::getGeometry).orElse(null)),
         terrain(),
+        contours(),
         minSupportedAppVersion.filter(version -> !version.isBlank()).orElse(null),
         webPush(),
         analytics(analyticsCountPath),
@@ -189,6 +191,17 @@ public class ConfigService {
         .url()
         .filter(url -> !url.isBlank())
         .map(url -> new MapTerrainDto(url, terrain.maxZoom()))
+        .orElse(null);
+  }
+
+  /** The contour tiles, or null when the deployment serves none (a blank URL, as for the terrain). */
+  private @Nullable MapContoursDto contours() {
+    MapConfig.Contours contours = mapConfig.contours();
+    return contours
+        .tileUrl()
+        .filter(url -> !url.isBlank())
+        .map(url ->
+            new MapContoursDto(url, contours.minZoom(), contours.maxZoom(), contours.attribution()))
         .orElse(null);
   }
 

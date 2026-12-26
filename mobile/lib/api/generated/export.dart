@@ -223,6 +223,7 @@ export 'models/local_time.dart';
 export 'models/login_request.dart';
 export 'models/main_site_dto.dart';
 export 'models/map_center_dto.dart';
+export 'models/map_contours_dto.dart';
 export 'models/map_style_dto.dart';
 export 'models/map_style_labels_dto.dart';
 export 'models/map_terrain_dto.dart';

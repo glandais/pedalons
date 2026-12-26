@@ -8,6 +8,7 @@ import '../../theme/map_colors.generated.dart';
 import '../../theme/pdl_colors.dart';
 import '../../theme/pdl_tokens.dart';
 import '../../theme/pdl_typography.dart';
+import 'pdl_contours.dart';
 import 'pdl_map_attribution.dart';
 import 'pdl_map_bottom_inset.dart';
 import 'pdl_map_controller.dart';
@@ -57,6 +58,7 @@ class PdlMap extends StatefulWidget {
     this.fitBox,
     this.fitPadding = const EdgeInsets.all(50),
     this.hillshade,
+    this.contours,
     this.selectedTrackId,
     this.onTrackSelected,
     this.onMapTapped,
@@ -157,6 +159,10 @@ class PdlMap extends StatefulWidget {
   /// `ConfigDto.terrain` via l'écran — **aucune URL n'est écrite ici**, pas plus
   /// que pour le fond de carte.
   final PdlHillshade? hillshade;
+
+  /// Les courbes de niveau, ou `null` pour aucune. La source vient de
+  /// `ConfigDto.contours` via l'écran, comme [hillshade].
+  final PdlContours? contours;
 
   /// Où la carte s'ouvre avant toute donnée (`ConfigDto.defaultCenter`).
   final PdlMapPoint? initialCenter;
@@ -438,6 +444,9 @@ class _PdlMapState extends State<PdlMap> {
     if (widget.hillshade != oldWidget.hillshade) {
       _controller.setHillshade(widget.hillshade);
     }
+    if (widget.contours != oldWidget.contours) {
+      _controller.setContours(widget.contours);
+    }
     if (widget.selectedTrackId != oldWidget.selectedTrackId) {
       _controller.select(widget.selectedTrackId);
     }
@@ -696,6 +705,8 @@ class _PdlMapState extends State<PdlMap> {
     // l'attache, et l'ombrage comme la masse doivent être connus à ce
     // moment-là pour sortir sous les tracés plutôt qu'au-dessus.
     await _controller.setHillshade(widget.hillshade);
+    if (!mounted) return;
+    await _controller.setContours(widget.contours);
     if (!mounted) return;
     _pushMassTiles();
     await _controller.setContent(

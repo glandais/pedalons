@@ -749,6 +749,10 @@ rather than this table when it changes.
 | `tile.openstreetmap.org` (OSMF, UK) | OpenStreetMap basemap, when chosen | Same |
 | Firebase Cloud Messaging (`*.googleapis.com`, APNs via Firebase) | Issues the registration token and routes every push (`lib/features/notifications/services/push_gateway.dart`) | IP address, the token it issued, the device and app version it registers, and **the content of each notification** — title and body are rendered server-side and travel through Google |
 
+**Contour lines** (off by default) are vector tiles from `tiles.pedalons.fr`, our own server
+(`pedalons.map.contours.*`): no third party. The embedded planner still computes its own from
+`tiles.mapterhorn.com`, like the site.
+
 **GitHub is only contacted by the app through GitHub Pages, for the basemap styles above.** Problem and error reports go to our backend, which
 publishes them to a private GitHub repository: GitHub is a sub-processor of the *backend*, named in
 the privacy policy (§4 and the US transfer in §5), not a third party of the app binary.

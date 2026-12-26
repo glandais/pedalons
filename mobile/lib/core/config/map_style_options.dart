@@ -5,11 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show Theme;
 
 import '../../api/generated/models/hillshade_mode.dart';
+import '../../api/generated/models/map_contours_dto.dart';
 import '../../api/generated/models/map_style_dto.dart';
 import '../../api/generated/models/map_terrain_dto.dart';
 import '../../api/generated/models/unit_system.dart';
 import '../pdl/pdl.dart';
 import '../preferences/user_preferences_provider.dart';
+import '../theme/map_colors.generated.dart' show MapTone;
+import '../theme/map_contour_colors.dart';
 import '../theme/pdl_colors.dart';
 import '../units/unit_system.dart';
 import '../utils/formatters.dart';
@@ -34,6 +37,31 @@ List<PdlMapStyleOption> mapStyleOptions(List<MapStyleDto> styles) =>
           groupLabel: mapStyleGroupLabel(style.group),
         ),
     ];
+
+/// Les interrupteurs de la feuille des couches communs à toutes les cartes :
+/// les courbes de niveau, puis « Carte claire ».
+List<PdlMapHeroSwitch> servedMapSwitches(
+  WidgetRef ref,
+  Brightness brightness,
+) => <PdlMapHeroSwitch>[
+  ...servedContoursSwitch(ref),
+  ...servedLightMapSwitch(ref, brightness),
+];
+
+/// L'interrupteur « Courbes de niveau », ou rien quand aucune source n'est
+/// servie : la ligne est alors retirée plutôt qu'offerte sans effet.
+List<PdlMapHeroSwitch> servedContoursSwitch(WidgetRef ref) =>
+    ref.watch(mapContoursProvider) == null
+    ? const <PdlMapHeroSwitch>[]
+    : <PdlMapHeroSwitch>[
+        PdlMapHeroSwitch(
+          id: 'contours',
+          label: 'map.contours'.tr(),
+          value: ref.watch(contoursEnabledProvider),
+          onChanged: (bool v) =>
+              ref.read(contoursEnabledProvider.notifier).set(v),
+        ),
+      ];
 
 /// L'interrupteur « Carte claire » de la feuille des couches, ou rien.
 ///
@@ -166,6 +194,40 @@ PdlHillshade? hillshadeFor({
         ? colors.mapHillshadeHighlight.withValues(alpha: 0)
         : colors.mapHillshadeHighlight,
     belowLayerId: style?.style.hillshadeBelow,
+  );
+}
+
+/// Les courbes de niveau à passer à `PdlMap`, ou `null` — pas de source servie
+/// ou interrupteur éteint. Leurs teintes suivent le ton du fond, leurs altitudes
+/// l'unité du lecteur.
+PdlContours? servedContours(BuildContext context, WidgetRef ref) {
+  final MapContoursDto? contours = ref.watch(mapContoursProvider);
+  if (contours == null || !ref.watch(contoursEnabledProvider)) return null;
+  return contoursFor(
+    contours: contours,
+    tone:
+        ref.watch(mapStyleProvider(Theme.of(context).brightness)).value?.tone ??
+        MapTone.light,
+    units: ref.watch(unitSystemProvider),
+  );
+}
+
+PdlContours contoursFor({
+  required MapContoursDto contours,
+  required MapTone tone,
+  required UnitSystem units,
+}) {
+  final MapContourColors colors = MapContourColors.of(tone);
+  return PdlContours(
+    tileUrl: contours.tileUrl,
+    minZoom: contours.minZoom,
+    maxZoom: contours.maxZoom,
+    attribution: contours.attribution,
+    lineColor: colors.line,
+    textColor: colors.text,
+    haloColor: colors.halo,
+    unitSymbol: units.usesFeet ? UnitSymbols.foot : UnitSymbols.meter,
+    metersPerUnit: units.usesFeet ? kMetersPerFoot : 1,
   );
 }
 

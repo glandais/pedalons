@@ -378,6 +378,7 @@ class TripMap extends ConsumerWidget {
                       : (String id) =>
                             _openMarker(context, id, stages, windLegs, units),
                   hillshade: servedHillshade(context, ref),
+                  contours: servedContours(context, ref),
                   styleUrl: resolved.url,
                   credit: servedMapCredit(resolved),
                   scale: servedMapScale(ref),
@@ -758,7 +759,7 @@ class TripMap extends ConsumerWidget {
         hillshade: 'map.hillshade'.tr(),
       ),
       styles: servedMapStyleOptions(ref),
-      switches: servedLightMapSwitch(ref, brightness),
+      switches: servedMapSwitches(ref, brightness),
       hillshadeEnabled: servedHillshadeEnabled(ref),
       hillshadeHint: servedHillshadeHint(context, ref),
       onHillshadeChanged: (bool on) =>
@@ -1021,6 +1022,7 @@ class TripMap extends ConsumerWidget {
                         )
                       : null,
                   hillshade: servedHillshade(context, ref),
+                  contours: servedContours(context, ref),
                   styleUrl: resolved.url,
                   credit: servedMapCredit(resolved),
                   scale: servedMapScale(ref),

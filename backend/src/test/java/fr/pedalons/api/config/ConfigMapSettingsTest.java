@@ -216,6 +216,21 @@ class ConfigMapSettingsTest extends AbstractResourceTest {
   }
 
   @Test
+  void getConfig_shouldServeTheContourTiles() {
+    // An absolute template: the TileJSON of the tile server gives relative paths, which no map
+    // engine of ours resolves (docs/LEDGER_*.md MOB-252).
+    given()
+        .when()
+        .get("/api/config")
+        .then()
+        .statusCode(200)
+        .body("contours.tileUrl", allOf(startsWith("https://"), endsWith("/{z}/{x}/{y}")))
+        .body("contours.minZoom", equalTo(4))
+        .body("contours.maxZoom", equalTo(13))
+        .body("contours.attribution", containsString("VersaTiles"));
+  }
+
+  @Test
   void getConfig_shouldNotLeakTheInternalRenderer() {
     // static-map.url is the private renderer the thumbnail service talks to (localhost:18004 in
     // test). Handing it to a client would be useless at best and an SSRF hint at worst.

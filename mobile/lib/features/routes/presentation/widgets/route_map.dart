@@ -345,7 +345,7 @@ class _RouteMapState extends ConsumerState<RouteMap> {
             )
           : null,
       switches: <PdlMapHeroSwitch>[
-        ...servedLightMapSwitch(ref, brightness),
+        ...servedMapSwitches(ref, brightness),
         ...?layer?.switches,
       ],
       legend: widget.fullscreen
@@ -496,6 +496,7 @@ class _RouteMapState extends ConsumerState<RouteMap> {
                 if (n != null) _openClimbDetail(n);
               },
         hillshade: servedHillshade(context, ref),
+        contours: servedContours(context, ref),
         controller: _controller,
         interactive: !vignette,
         onUnclaimedTap: vignette
