@@ -327,8 +327,8 @@ Ce que la table ne dit pas d'elle-même :
 - **Le trafic à attendre sur l'asphalte** (`TrackTraffic`, `WEB-403`, `MOB-305`) remplace la couleur de `PAVED` quand il est connu, selon
   le code des cartes routières : `CALM` gris (blanc sur un fond sombre), `MODERATE` jaune, `BUSY` orange, `HEAVY` rouge.
   Ce rouge dit une route principale, pas un danger ; **jamais de vert**, qui dirait « allez-y ».
-  Toujours en mots (« Asphalte, trafic faible / modéré / soutenu / dense »), avec la mention « Trafic à attendre d'après le
-  type de route, sans comptage. »
+  Toujours en mots (« Asphalte, trafic faible / modéré / soutenu / dense »), avec la mention « Trafic estimé d'après le
+  type de route, et non mesuré sur place. »
 - **Le verdict du vent d'un parcours** (`RouteWindVerdict`, panneau de choix de la feuille de sortie) :
   `suited` teal, `cross` gray, `unsuited` orange, en doux, les familles du vent relatif. Ce n'est pas
   une énumération de l'API (`local: true` dans `brand-colors.yaml` : le générateur écrit le type

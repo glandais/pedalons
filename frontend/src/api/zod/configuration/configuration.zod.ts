@@ -129,6 +129,23 @@ export const GetConfigResponse = zod
       .describe(
         'The elevation source the clients may shade the relief with. Null when the deployment configures none — the clients then offer no relief at all rather than falling back to a provider of their own.'
       ),
+    contours: zod
+      .object({
+        tileUrl: zod
+          .string()
+          .describe(
+            "Absolute template of the vector tiles, with {z}, {x} and {y}. Their only layer is 'contours': one line per height, 'ele' in metres, 'level' 1 for a major line and 0 for a minor one."
+          ),
+        minZoom: zod.int().describe('Shallowest zoom that has tiles'),
+        maxZoom: zod.int().describe('Deepest zoom that has tiles; a client enlarges them above it'),
+        attribution: zod
+          .string()
+          .describe('Credit to show while the lines are on, an HTML fragment with links'),
+      })
+      .optional()
+      .describe(
+        "The contour lines the mobile app may draw over a basemap. Null when the deployment serves none — the app then offers no switch. The site ignores it: it computes finer lines from 'terrain'."
+      ),
     minSupportedAppVersion: zod
       .string()
       .optional()

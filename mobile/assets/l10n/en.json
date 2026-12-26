@@ -1999,7 +1999,7 @@
       "shareBelowOne": "< 1%",
       "tipUnknown": "Unknown surface",
       "attribution": "© OpenStreetMap contributors",
-      "trafficHint": "Traffic to expect from the type of road, not a count.",
+      "trafficHint": "Traffic estimated from the type of road, not measured on site.",
       "traffic": {
         "calm": "Asphalt, light traffic",
         "moderate": "Asphalt, moderate traffic",
@@ -3090,6 +3090,7 @@
     "background": "Map background",
     "chooseBackground": "Choose map background",
     "hillshade": "Hillshading",
+    "contours": "Contour lines",
     "hillshadeBuiltIn": "Relief already drawn on this map",
     "tracks": "Routes",
     "attribution": "Map credits",

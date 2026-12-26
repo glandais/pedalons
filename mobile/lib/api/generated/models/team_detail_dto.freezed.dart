@@ -51,7 +51,7 @@ mixin _$TeamDetailDto {
  String? get logoUrl;/// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
 @Deprecated('This is marked as deprecated') bool? get addMemberAllowed;/// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
 @Deprecated('This is marked as deprecated') bool? get enableRoutePlanner;/// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
-@Deprecated('This is marked as deprecated') bool? get publicContentAllowed;/// Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.3.0
+@Deprecated('This is marked as deprecated') bool? get publicContentAllowed;/// Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.4.0
  JoinRequestDto? get joinRequest;/// The most members the team may hold, pending invitations included; null when unlimited. Compare with memberCount.
  int? get memberLimit;/// Where the team's route planner quota stands this month: the saves of a track drawn on the map, against the plan's limit (null when unlimited). Only for a caller who may create routes in the team, and only when one team is read: null for everyone else and in the team listings. Clients show no counter; they close « draw on the map » when used >= limit already.
  PlannerQuotaDto? get plannerQuota;/// Default start place of a new ride. Places are organizer-only data: filled only when one team is read by someone who may list its places, null for everyone else and in the team listings.
@@ -477,7 +477,7 @@ class _TeamDetailDto implements TeamDetailDto {
 @override@Deprecated('This is marked as deprecated') final  bool? enableRoutePlanner;
 /// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
 @override@Deprecated('This is marked as deprecated') final  bool? publicContentAllowed;
-/// Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.3.0
+/// Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.4.0
 @override final  JoinRequestDto? joinRequest;
 /// The most members the team may hold, pending invitations included; null when unlimited. Compare with memberCount.
 @override final  int? memberLimit;

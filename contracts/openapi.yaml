@@ -2402,6 +2402,12 @@ components:
             at all rather than falling back to a provider of their own.
           type: object
           $ref: "#/components/schemas/MapTerrainDto"
+        contours:
+          description: "The contour lines the mobile app may draw over a basemap.\
+            \ Null when the deployment serves none — the app then offers no switch.\
+            \ The site ignores it: it computes finer lines from 'terrain'."
+          type: object
+          $ref: "#/components/schemas/MapContoursDto"
         minSupportedAppVersion:
           type: string
           description: "Oldest mobile build this server still serves, as a semver\
@@ -4666,6 +4672,32 @@ components:
           description: Initial zoom level
           examples:
           - 5
+    MapContoursDto:
+      type: object
+      description: The contour lines served as vector tiles
+      required:
+      - tileUrl
+      - minZoom
+      - maxZoom
+      - attribution
+      properties:
+        tileUrl:
+          type: string
+          description: "Absolute template of the vector tiles, with {z}, {x} and {y}.\
+            \ Their only layer is 'contours': one line per height, 'ele' in metres,\
+            \ 'level' 1 for a major line and 0 for a minor one."
+        minZoom:
+          type: integer
+          format: int32
+          description: Shallowest zoom that has tiles
+        maxZoom:
+          type: integer
+          format: int32
+          description: Deepest zoom that has tiles; a client enlarges them above it
+        attribution:
+          type: string
+          description: "Credit to show while the lines are on, an HTML fragment with\
+            \ links"
     MapStyleDto:
       type: object
       description: A basemap style the clients may offer
@@ -5225,7 +5257,7 @@ components:
             \ not a change: the person named by actorName wrote to the people registered,\
             \ and excerpt is their text. On a TEAM_INVITATION about a request to join:\
             \ JOIN_REQUESTED (actorName asks to join), JOIN_ACCEPTED or JOIN_DECLINED\
-            \ (the reader's request), always alone, since 23.3.0. Empty otherwise"
+            \ (the reader's request), always alone, since 23.4.0. Empty otherwise"
     NotificationListResponse:
       description: "A page of the current user's notifications, newest first"
       type: object
@@ -6985,7 +7017,7 @@ components:
           description: "For a MEMBER report only: ID of a pending request to join\
             \ the team, made by that user (not a member). Team administrators only;\
             \ the report, which quotes the request's message, is seen by them alone.\
-            \ Not with notificationId. Since 23.3.0"
+            \ Not with notificationId. Since 23.4.0"
     ReportStatus:
       type: string
       enum:
@@ -10390,7 +10422,7 @@ components:
         joinRequest:
           description: "Where the caller's own request to join stands, for a signed-in\
             \ non-member: PENDING, or DECLINED with the date from which they may ask\
-            \ again. Null otherwise. Read on a single team only. Since 23.3.0"
+            \ again. Null otherwise. Read on a single team only. Since 23.4.0"
           type: object
           $ref: "#/components/schemas/JoinRequestDto"
     TeamInvitationDto:
@@ -21264,7 +21296,7 @@ paths:
       summary: Ask to join a team
       description: For a visible team that is not open to free joining. The team's
         administrators are notified. Asking again while a request is pending returns
-        it. A private team answers a non-member as an unknown one. Since 23.3.0.
+        it. A private team answers a non-member as an unknown one. Since 23.4.0.
       operationId: requestToJoin
       tags:
       - Team Join Requests
@@ -21332,7 +21364,7 @@ paths:
       x-oauth-scope: never
     get:
       summary: List the pending requests to join
-      description: "Administrators only, oldest first. Since 23.3.0."
+      description: "Administrators only, oldest first. Since 23.4.0."
       operationId: listJoinRequests
       tags:
       - Team Join Requests
@@ -21389,7 +21421,7 @@ paths:
   /api/teams/{teamSlug}/join-requests/mine:
     delete:
       summary: Withdraw my request to join
-      description: Nothing pending is fine. Since 23.3.0.
+      description: Nothing pending is fine. Since 23.4.0.
       operationId: withdrawJoinRequest
       tags:
       - Team Join Requests
@@ -21425,7 +21457,7 @@ paths:
     post:
       summary: Accept a request to join
       description: Administrators only. The person becomes a member and is notified.
-        A full team leaves the request pending. Since 23.3.0.
+        A full team leaves the request pending. Since 23.4.0.
       operationId: acceptJoinRequest
       tags:
       - Team Join Requests
@@ -21481,7 +21513,7 @@ paths:
     post:
       summary: Decline a request to join
       description: "Administrators only. The person is told, without the name of who\
-        \ decided. Since 23.3.0."
+        \ decided. Since 23.4.0."
       operationId: declineJoinRequest
       tags:
       - Team Join Requests
@@ -29837,7 +29869,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 23.3.0
+  version: 23.4.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

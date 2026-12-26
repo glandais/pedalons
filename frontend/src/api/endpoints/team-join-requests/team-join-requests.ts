@@ -44,7 +44,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 }
 
 /**
- * For a visible team that is not open to free joining. The team's administrators are notified. Asking again while a request is pending returns it. A private team answers a non-member as an unknown one. Since 23.3.0.
+ * For a visible team that is not open to free joining. The team's administrators are notified. Asking again while a request is pending returns it. A private team answers a non-member as an unknown one. Since 23.4.0.
  * @summary Ask to join a team
  */
 export const requestToJoin = (
@@ -112,7 +112,7 @@ export type RequestToJoinMutationVariables = {
 }
 
 /**
- * For a visible team that is not open to free joining. The team's administrators are notified. Asking again while a request is pending returns it. A private team answers a non-member as an unknown one. Since 23.3.0.
+ * For a visible team that is not open to free joining. The team's administrators are notified. Asking again while a request is pending returns it. A private team answers a non-member as an unknown one. Since 23.4.0.
  * @summary Ask to join a team
  */
 export const useRequestToJoin = <TError = ErrorType<ErrorResponse | void>, TContext = unknown>(
@@ -135,7 +135,7 @@ export const useRequestToJoin = <TError = ErrorType<ErrorResponse | void>, TCont
   return useMutation(getRequestToJoinMutationOptions(options), queryClient)
 }
 /**
- * Administrators only, oldest first. Since 23.3.0.
+ * Administrators only, oldest first. Since 23.4.0.
  * @summary List the pending requests to join
  */
 export const listJoinRequests = (
@@ -191,7 +191,7 @@ export type ListJoinRequestsQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type ListJoinRequestsQueryError = ErrorType<ErrorResponse>
 
 /**
- * Administrators only, oldest first. Since 23.3.0.
+ * Administrators only, oldest first. Since 23.4.0.
  * @summary List the pending requests to join
  */
 export function useListJoinRequests<
@@ -217,7 +217,7 @@ export function useListJoinRequests<
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listJoinRequests>>, TError>
 }
 /**
- * Administrators only, oldest first. Since 23.3.0.
+ * Administrators only, oldest first. Since 23.4.0.
  * @summary List the pending requests to join
  */
 export function useListJoinRequests<
@@ -243,7 +243,7 @@ export function useListJoinRequests<
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listJoinRequests>>, TError>
 }
 /**
- * Administrators only, oldest first. Since 23.3.0.
+ * Administrators only, oldest first. Since 23.4.0.
  * @summary List the pending requests to join
  */
 export function useListJoinRequests<
@@ -261,7 +261,7 @@ export function useListJoinRequests<
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listJoinRequests>>, TError>
 }
 /**
- * Administrators only, oldest first. Since 23.3.0.
+ * Administrators only, oldest first. Since 23.4.0.
  * @summary List the pending requests to join
  */
 export function useListJoinRequests<
@@ -288,7 +288,7 @@ export function useListJoinRequests<
 }
 
 /**
- * Administrators only, oldest first. Since 23.3.0.
+ * Administrators only, oldest first. Since 23.4.0.
  * @summary List the pending requests to join
  */
 export const prefetchListJoinRequestsQuery = async <
@@ -311,7 +311,7 @@ export const prefetchListJoinRequestsQuery = async <
 }
 
 /**
- * Nothing pending is fine. Since 23.3.0.
+ * Nothing pending is fine. Since 23.4.0.
  * @summary Withdraw my request to join
  */
 export const withdrawJoinRequest = (
@@ -371,7 +371,7 @@ export type WithdrawJoinRequestMutationError = ErrorType<ErrorResponse | void>
 export type WithdrawJoinRequestMutationVariables = { teamSlug: string }
 
 /**
- * Nothing pending is fine. Since 23.3.0.
+ * Nothing pending is fine. Since 23.4.0.
  * @summary Withdraw my request to join
  */
 export const useWithdrawJoinRequest = <
@@ -397,7 +397,7 @@ export const useWithdrawJoinRequest = <
   return useMutation(getWithdrawJoinRequestMutationOptions(options), queryClient)
 }
 /**
- * Administrators only. The person becomes a member and is notified. A full team leaves the request pending. Since 23.3.0.
+ * Administrators only. The person becomes a member and is notified. A full team leaves the request pending. Since 23.4.0.
  * @summary Accept a request to join
  */
 export const acceptJoinRequest = (
@@ -458,7 +458,7 @@ export type AcceptJoinRequestMutationError = ErrorType<ErrorResponse>
 export type AcceptJoinRequestMutationVariables = { teamSlug: string; requestId: string }
 
 /**
- * Administrators only. The person becomes a member and is notified. A full team leaves the request pending. Since 23.3.0.
+ * Administrators only. The person becomes a member and is notified. A full team leaves the request pending. Since 23.4.0.
  * @summary Accept a request to join
  */
 export const useAcceptJoinRequest = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
@@ -481,7 +481,7 @@ export const useAcceptJoinRequest = <TError = ErrorType<ErrorResponse>, TContext
   return useMutation(getAcceptJoinRequestMutationOptions(options), queryClient)
 }
 /**
- * Administrators only. The person is told, without the name of who decided. Since 23.3.0.
+ * Administrators only. The person is told, without the name of who decided. Since 23.4.0.
  * @summary Decline a request to join
  */
 export const declineJoinRequest = (
@@ -542,7 +542,7 @@ export type DeclineJoinRequestMutationError = ErrorType<ErrorResponse>
 export type DeclineJoinRequestMutationVariables = { teamSlug: string; requestId: string }
 
 /**
- * Administrators only. The person is told, without the name of who decided. Since 23.3.0.
+ * Administrators only. The person is told, without the name of who decided. Since 23.4.0.
  * @summary Decline a request to join
  */
 export const useDeclineJoinRequest = <TError = ErrorType<ErrorResponse>, TContext = unknown>(

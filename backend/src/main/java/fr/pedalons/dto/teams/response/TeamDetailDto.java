@@ -234,7 +234,7 @@ public record TeamDetailDto(
             description =
                 "Where the caller's own request to join stands, for a signed-in non-member:"
                     + " PENDING, or DECLINED with the date from which they may ask again. Null"
-                    + " otherwise. Read on a single team only. Since 23.3.0")
+                    + " otherwise. Read on a single team only. Since 23.4.0")
         JoinRequestDto joinRequest) {
   public static TeamDetailDto from(
       TeamAndRole teamAndRole,

@@ -130,7 +130,7 @@ abstract class TeamDetailDto with _$TeamDetailDto {
     /// Always true since 16.11.0, optional since 18.0.0: still sent for the mobile builds that require it, removed later.
     @Deprecated('This is marked as deprecated') bool? publicContentAllowed,
 
-    /// Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.3.0
+    /// Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.4.0
     JoinRequestDto? joinRequest,
 
     /// The most members the team may hold, pending invitations included; null when unlimited. Compare with memberCount.

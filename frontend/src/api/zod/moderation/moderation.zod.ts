@@ -50,7 +50,7 @@ export const ReportContentBody = zod
       .string()
       .optional()
       .describe(
-        "For a MEMBER report only: ID of a pending request to join the team, made by that user (not a member). Team administrators only; the report, which quotes the request's message, is seen by them alone. Not with notificationId. Since 23.3.0"
+        "For a MEMBER report only: ID of a pending request to join the team, made by that user (not a member). Team administrators only; the report, which quotes the request's message, is seen by them alone. Not with notificationId. Since 23.4.0"
       ),
   })
   .describe('A report of a comment, a publication, an ad, a route or a member')

@@ -7,6 +7,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'analytics_config_dto.dart';
 import 'main_site_dto.dart';
 import 'map_center_dto.dart';
+import 'map_contours_dto.dart';
 import 'map_style_dto.dart';
 import 'map_terrain_dto.dart';
 import 'web_push_config_dto.dart';
@@ -47,6 +48,9 @@ abstract class ConfigDto with _$ConfigDto {
 
     /// The elevation source the clients may shade the relief with. Null when the deployment configures none — the clients then offer no relief at all rather than falling back to a provider of their own.
     MapTerrainDto? terrain,
+
+    /// The contour lines the mobile app may draw over a basemap. Null when the deployment serves none — the app then offers no switch. The site ignores it: it computes finer lines from 'terrain'.
+    MapContoursDto? contours,
 
     /// Oldest mobile build this server still serves, as a semver string. Null when no floor is enforced; a client older than this should tell the user to update.
     String? minSupportedAppVersion,

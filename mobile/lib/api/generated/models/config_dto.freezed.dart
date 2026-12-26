@@ -26,7 +26,8 @@ mixin _$ConfigDto {
  MapCenterDto get defaultCenter;/// Whether this deployment sends the routes of a member's rides to their GPS services on its own (GpsServiceConnectionDto.autoSync). When false the clients offer no switch: it would promise a sending that never happens.
  bool get gpsAutoSyncEnabled;/// Slug of the team the site is pinned to (dedicated hostname / alias). Null on a regular multi-team domain. When set, the app roots on this team.
  String? get pinnedTeamSlug;/// The elevation source the clients may shade the relief with. Null when the deployment configures none — the clients then offer no relief at all rather than falling back to a provider of their own.
- MapTerrainDto? get terrain;/// Oldest mobile build this server still serves, as a semver string. Null when no floor is enforced; a client older than this should tell the user to update.
+ MapTerrainDto? get terrain;/// The contour lines the mobile app may draw over a basemap. Null when the deployment serves none — the app then offers no switch. The site ignores it: it computes finer lines from 'terrain'.
+ MapContoursDto? get contours;/// Oldest mobile build this server still serves, as a semver string. Null when no floor is enforced; a client older than this should tell the user to update.
  String? get minSupportedAppVersion;/// How the site subscribes a browser to push notifications. Null when the push channel is unavailable or the deployment configures no web app — the site then offers no notification on this device.
  WebPushConfigDto? get webPush;/// Where the site counts its page views. Null when the deployment measures no audience — the site then sends nothing. The mobile app ignores it.
  AnalyticsConfigDto? get analytics;/// On a team's own domain (an alias): the main site, where signing in, signing up, password resets and passkeys happen. Null on the main site.
@@ -45,20 +46,20 @@ $ConfigDtoCopyWith<ConfigDto> get copyWith => _$ConfigDtoCopyWithImpl<ConfigDto>
 @override
 bool operator ==(Object other) {
   final _this = this as ConfigDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConfigDto&&(identical(other.webAuthnRpId, _this.webAuthnRpId) || other.webAuthnRpId == _this.webAuthnRpId)&&(identical(other.appName, _this.appName) || other.appName == _this.appName)&&(identical(other.singleTeam, _this.singleTeam) || other.singleTeam == _this.singleTeam)&&(identical(other.enableGpxPlanner, _this.enableGpxPlanner) || other.enableGpxPlanner == _this.enableGpxPlanner)&&const DeepCollectionEquality().equals(other.mapStyles, _this.mapStyles)&&(identical(other.tileServerBaseUrl, _this.tileServerBaseUrl) || other.tileServerBaseUrl == _this.tileServerBaseUrl)&&(identical(other.defaultCenter, _this.defaultCenter) || other.defaultCenter == _this.defaultCenter)&&(identical(other.gpsAutoSyncEnabled, _this.gpsAutoSyncEnabled) || other.gpsAutoSyncEnabled == _this.gpsAutoSyncEnabled)&&(identical(other.pinnedTeamSlug, _this.pinnedTeamSlug) || other.pinnedTeamSlug == _this.pinnedTeamSlug)&&(identical(other.terrain, _this.terrain) || other.terrain == _this.terrain)&&(identical(other.minSupportedAppVersion, _this.minSupportedAppVersion) || other.minSupportedAppVersion == _this.minSupportedAppVersion)&&(identical(other.webPush, _this.webPush) || other.webPush == _this.webPush)&&(identical(other.analytics, _this.analytics) || other.analytics == _this.analytics)&&(identical(other.mainSite, _this.mainSite) || other.mainSite == _this.mainSite)&&(identical(other.mcpUrl, _this.mcpUrl) || other.mcpUrl == _this.mcpUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConfigDto&&(identical(other.webAuthnRpId, _this.webAuthnRpId) || other.webAuthnRpId == _this.webAuthnRpId)&&(identical(other.appName, _this.appName) || other.appName == _this.appName)&&(identical(other.singleTeam, _this.singleTeam) || other.singleTeam == _this.singleTeam)&&(identical(other.enableGpxPlanner, _this.enableGpxPlanner) || other.enableGpxPlanner == _this.enableGpxPlanner)&&const DeepCollectionEquality().equals(other.mapStyles, _this.mapStyles)&&(identical(other.tileServerBaseUrl, _this.tileServerBaseUrl) || other.tileServerBaseUrl == _this.tileServerBaseUrl)&&(identical(other.defaultCenter, _this.defaultCenter) || other.defaultCenter == _this.defaultCenter)&&(identical(other.gpsAutoSyncEnabled, _this.gpsAutoSyncEnabled) || other.gpsAutoSyncEnabled == _this.gpsAutoSyncEnabled)&&(identical(other.pinnedTeamSlug, _this.pinnedTeamSlug) || other.pinnedTeamSlug == _this.pinnedTeamSlug)&&(identical(other.terrain, _this.terrain) || other.terrain == _this.terrain)&&(identical(other.contours, _this.contours) || other.contours == _this.contours)&&(identical(other.minSupportedAppVersion, _this.minSupportedAppVersion) || other.minSupportedAppVersion == _this.minSupportedAppVersion)&&(identical(other.webPush, _this.webPush) || other.webPush == _this.webPush)&&(identical(other.analytics, _this.analytics) || other.analytics == _this.analytics)&&(identical(other.mainSite, _this.mainSite) || other.mainSite == _this.mainSite)&&(identical(other.mcpUrl, _this.mcpUrl) || other.mcpUrl == _this.mcpUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ConfigDto;
-  return Object.hash(runtimeType,_this.webAuthnRpId,_this.appName,_this.singleTeam,_this.enableGpxPlanner,const DeepCollectionEquality().hash(_this.mapStyles),_this.tileServerBaseUrl,_this.defaultCenter,_this.gpsAutoSyncEnabled,_this.pinnedTeamSlug,_this.terrain,_this.minSupportedAppVersion,_this.webPush,_this.analytics,_this.mainSite,_this.mcpUrl);
+  return Object.hash(runtimeType,_this.webAuthnRpId,_this.appName,_this.singleTeam,_this.enableGpxPlanner,const DeepCollectionEquality().hash(_this.mapStyles),_this.tileServerBaseUrl,_this.defaultCenter,_this.gpsAutoSyncEnabled,_this.pinnedTeamSlug,_this.terrain,_this.contours,_this.minSupportedAppVersion,_this.webPush,_this.analytics,_this.mainSite,_this.mcpUrl);
 }
 
 @override
 String toString() {
   final _this = this as ConfigDto;
-  return 'ConfigDto(webAuthnRpId: ${_this.webAuthnRpId}, appName: ${_this.appName}, singleTeam: ${_this.singleTeam}, enableGpxPlanner: ${_this.enableGpxPlanner}, mapStyles: ${_this.mapStyles}, tileServerBaseUrl: ${_this.tileServerBaseUrl}, defaultCenter: ${_this.defaultCenter}, gpsAutoSyncEnabled: ${_this.gpsAutoSyncEnabled}, pinnedTeamSlug: ${_this.pinnedTeamSlug}, terrain: ${_this.terrain}, minSupportedAppVersion: ${_this.minSupportedAppVersion}, webPush: ${_this.webPush}, analytics: ${_this.analytics}, mainSite: ${_this.mainSite}, mcpUrl: ${_this.mcpUrl})';
+  return 'ConfigDto(webAuthnRpId: ${_this.webAuthnRpId}, appName: ${_this.appName}, singleTeam: ${_this.singleTeam}, enableGpxPlanner: ${_this.enableGpxPlanner}, mapStyles: ${_this.mapStyles}, tileServerBaseUrl: ${_this.tileServerBaseUrl}, defaultCenter: ${_this.defaultCenter}, gpsAutoSyncEnabled: ${_this.gpsAutoSyncEnabled}, pinnedTeamSlug: ${_this.pinnedTeamSlug}, terrain: ${_this.terrain}, contours: ${_this.contours}, minSupportedAppVersion: ${_this.minSupportedAppVersion}, webPush: ${_this.webPush}, analytics: ${_this.analytics}, mainSite: ${_this.mainSite}, mcpUrl: ${_this.mcpUrl})';
 }
 
 
@@ -69,11 +70,11 @@ abstract mixin class $ConfigDtoCopyWith<$Res>  {
   factory $ConfigDtoCopyWith(ConfigDto value, $Res Function(ConfigDto) _then) = _$ConfigDtoCopyWithImpl;
 @useResult
 $Res call({
- String webAuthnRpId, String appName, bool singleTeam, bool enableGpxPlanner, List<MapStyleDto> mapStyles, String tileServerBaseUrl, MapCenterDto defaultCenter, bool gpsAutoSyncEnabled, String? pinnedTeamSlug, MapTerrainDto? terrain, String? minSupportedAppVersion, WebPushConfigDto? webPush, AnalyticsConfigDto? analytics, MainSiteDto? mainSite, String? mcpUrl
+ String webAuthnRpId, String appName, bool singleTeam, bool enableGpxPlanner, List<MapStyleDto> mapStyles, String tileServerBaseUrl, MapCenterDto defaultCenter, bool gpsAutoSyncEnabled, String? pinnedTeamSlug, MapTerrainDto? terrain, MapContoursDto? contours, String? minSupportedAppVersion, WebPushConfigDto? webPush, AnalyticsConfigDto? analytics, MainSiteDto? mainSite, String? mcpUrl
 });
 
 
-$MapCenterDtoCopyWith<$Res> get defaultCenter;$MapTerrainDtoCopyWith<$Res>? get terrain;$WebPushConfigDtoCopyWith<$Res>? get webPush;$AnalyticsConfigDtoCopyWith<$Res>? get analytics;$MainSiteDtoCopyWith<$Res>? get mainSite;
+$MapCenterDtoCopyWith<$Res> get defaultCenter;$MapTerrainDtoCopyWith<$Res>? get terrain;$MapContoursDtoCopyWith<$Res>? get contours;$WebPushConfigDtoCopyWith<$Res>? get webPush;$AnalyticsConfigDtoCopyWith<$Res>? get analytics;$MainSiteDtoCopyWith<$Res>? get mainSite;
 
 }
 /// @nodoc
@@ -86,7 +87,7 @@ class _$ConfigDtoCopyWithImpl<$Res>
 
 /// Create a copy of ConfigDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? webAuthnRpId = null,Object? appName = null,Object? singleTeam = null,Object? enableGpxPlanner = null,Object? mapStyles = null,Object? tileServerBaseUrl = null,Object? defaultCenter = null,Object? gpsAutoSyncEnabled = null,Object? pinnedTeamSlug = freezed,Object? terrain = freezed,Object? minSupportedAppVersion = freezed,Object? webPush = freezed,Object? analytics = freezed,Object? mainSite = freezed,Object? mcpUrl = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? webAuthnRpId = null,Object? appName = null,Object? singleTeam = null,Object? enableGpxPlanner = null,Object? mapStyles = null,Object? tileServerBaseUrl = null,Object? defaultCenter = null,Object? gpsAutoSyncEnabled = null,Object? pinnedTeamSlug = freezed,Object? terrain = freezed,Object? contours = freezed,Object? minSupportedAppVersion = freezed,Object? webPush = freezed,Object? analytics = freezed,Object? mainSite = freezed,Object? mcpUrl = freezed,}) {
   return _then(ConfigDto(
 webAuthnRpId: null == webAuthnRpId ? _self.webAuthnRpId : webAuthnRpId // ignore: cast_nullable_to_non_nullable
 as String,appName: null == appName ? _self.appName : appName // ignore: cast_nullable_to_non_nullable
@@ -98,7 +99,8 @@ as String,defaultCenter: null == defaultCenter ? _self.defaultCenter : defaultCe
 as MapCenterDto,gpsAutoSyncEnabled: null == gpsAutoSyncEnabled ? _self.gpsAutoSyncEnabled : gpsAutoSyncEnabled // ignore: cast_nullable_to_non_nullable
 as bool,pinnedTeamSlug: freezed == pinnedTeamSlug ? _self.pinnedTeamSlug : pinnedTeamSlug // ignore: cast_nullable_to_non_nullable
 as String?,terrain: freezed == terrain ? _self.terrain : terrain // ignore: cast_nullable_to_non_nullable
-as MapTerrainDto?,minSupportedAppVersion: freezed == minSupportedAppVersion ? _self.minSupportedAppVersion : minSupportedAppVersion // ignore: cast_nullable_to_non_nullable
+as MapTerrainDto?,contours: freezed == contours ? _self.contours : contours // ignore: cast_nullable_to_non_nullable
+as MapContoursDto?,minSupportedAppVersion: freezed == minSupportedAppVersion ? _self.minSupportedAppVersion : minSupportedAppVersion // ignore: cast_nullable_to_non_nullable
 as String?,webPush: freezed == webPush ? _self.webPush : webPush // ignore: cast_nullable_to_non_nullable
 as WebPushConfigDto?,analytics: freezed == analytics ? _self.analytics : analytics // ignore: cast_nullable_to_non_nullable
 as AnalyticsConfigDto?,mainSite: freezed == mainSite ? _self.mainSite : mainSite // ignore: cast_nullable_to_non_nullable
@@ -126,6 +128,18 @@ $MapTerrainDtoCopyWith<$Res>? get terrain {
 
   return $MapTerrainDtoCopyWith<$Res>(_self.terrain!, (value) {
     return _then(_self.copyWith(terrain: value));
+  });
+}/// Create a copy of ConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$MapContoursDtoCopyWith<$Res>? get contours {
+    if (_self.contours == null) {
+    return null;
+  }
+
+  return $MapContoursDtoCopyWith<$Res>(_self.contours!, (value) {
+    return _then(_self.copyWith(contours: value));
   });
 }/// Create a copy of ConfigDto
 /// with the given fields replaced by the non-null parameter values.
@@ -245,10 +259,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String webAuthnRpId,  String appName,  bool singleTeam,  bool enableGpxPlanner,  List<MapStyleDto> mapStyles,  String tileServerBaseUrl,  MapCenterDto defaultCenter,  bool gpsAutoSyncEnabled,  String? pinnedTeamSlug,  MapTerrainDto? terrain,  String? minSupportedAppVersion,  WebPushConfigDto? webPush,  AnalyticsConfigDto? analytics,  MainSiteDto? mainSite,  String? mcpUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String webAuthnRpId,  String appName,  bool singleTeam,  bool enableGpxPlanner,  List<MapStyleDto> mapStyles,  String tileServerBaseUrl,  MapCenterDto defaultCenter,  bool gpsAutoSyncEnabled,  String? pinnedTeamSlug,  MapTerrainDto? terrain,  MapContoursDto? contours,  String? minSupportedAppVersion,  WebPushConfigDto? webPush,  AnalyticsConfigDto? analytics,  MainSiteDto? mainSite,  String? mcpUrl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConfigDto() when $default != null:
-return $default(_that.webAuthnRpId,_that.appName,_that.singleTeam,_that.enableGpxPlanner,_that.mapStyles,_that.tileServerBaseUrl,_that.defaultCenter,_that.gpsAutoSyncEnabled,_that.pinnedTeamSlug,_that.terrain,_that.minSupportedAppVersion,_that.webPush,_that.analytics,_that.mainSite,_that.mcpUrl);case _:
+return $default(_that.webAuthnRpId,_that.appName,_that.singleTeam,_that.enableGpxPlanner,_that.mapStyles,_that.tileServerBaseUrl,_that.defaultCenter,_that.gpsAutoSyncEnabled,_that.pinnedTeamSlug,_that.terrain,_that.contours,_that.minSupportedAppVersion,_that.webPush,_that.analytics,_that.mainSite,_that.mcpUrl);case _:
   return orElse();
 
 }
@@ -266,10 +280,10 @@ return $default(_that.webAuthnRpId,_that.appName,_that.singleTeam,_that.enableGp
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String webAuthnRpId,  String appName,  bool singleTeam,  bool enableGpxPlanner,  List<MapStyleDto> mapStyles,  String tileServerBaseUrl,  MapCenterDto defaultCenter,  bool gpsAutoSyncEnabled,  String? pinnedTeamSlug,  MapTerrainDto? terrain,  String? minSupportedAppVersion,  WebPushConfigDto? webPush,  AnalyticsConfigDto? analytics,  MainSiteDto? mainSite,  String? mcpUrl)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String webAuthnRpId,  String appName,  bool singleTeam,  bool enableGpxPlanner,  List<MapStyleDto> mapStyles,  String tileServerBaseUrl,  MapCenterDto defaultCenter,  bool gpsAutoSyncEnabled,  String? pinnedTeamSlug,  MapTerrainDto? terrain,  MapContoursDto? contours,  String? minSupportedAppVersion,  WebPushConfigDto? webPush,  AnalyticsConfigDto? analytics,  MainSiteDto? mainSite,  String? mcpUrl)  $default,) {final _that = this;
 switch (_that) {
 case _ConfigDto():
-return $default(_that.webAuthnRpId,_that.appName,_that.singleTeam,_that.enableGpxPlanner,_that.mapStyles,_that.tileServerBaseUrl,_that.defaultCenter,_that.gpsAutoSyncEnabled,_that.pinnedTeamSlug,_that.terrain,_that.minSupportedAppVersion,_that.webPush,_that.analytics,_that.mainSite,_that.mcpUrl);case _:
+return $default(_that.webAuthnRpId,_that.appName,_that.singleTeam,_that.enableGpxPlanner,_that.mapStyles,_that.tileServerBaseUrl,_that.defaultCenter,_that.gpsAutoSyncEnabled,_that.pinnedTeamSlug,_that.terrain,_that.contours,_that.minSupportedAppVersion,_that.webPush,_that.analytics,_that.mainSite,_that.mcpUrl);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -286,10 +300,10 @@ return $default(_that.webAuthnRpId,_that.appName,_that.singleTeam,_that.enableGp
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String webAuthnRpId,  String appName,  bool singleTeam,  bool enableGpxPlanner,  List<MapStyleDto> mapStyles,  String tileServerBaseUrl,  MapCenterDto defaultCenter,  bool gpsAutoSyncEnabled,  String? pinnedTeamSlug,  MapTerrainDto? terrain,  String? minSupportedAppVersion,  WebPushConfigDto? webPush,  AnalyticsConfigDto? analytics,  MainSiteDto? mainSite,  String? mcpUrl)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String webAuthnRpId,  String appName,  bool singleTeam,  bool enableGpxPlanner,  List<MapStyleDto> mapStyles,  String tileServerBaseUrl,  MapCenterDto defaultCenter,  bool gpsAutoSyncEnabled,  String? pinnedTeamSlug,  MapTerrainDto? terrain,  MapContoursDto? contours,  String? minSupportedAppVersion,  WebPushConfigDto? webPush,  AnalyticsConfigDto? analytics,  MainSiteDto? mainSite,  String? mcpUrl)?  $default,) {final _that = this;
 switch (_that) {
 case _ConfigDto() when $default != null:
-return $default(_that.webAuthnRpId,_that.appName,_that.singleTeam,_that.enableGpxPlanner,_that.mapStyles,_that.tileServerBaseUrl,_that.defaultCenter,_that.gpsAutoSyncEnabled,_that.pinnedTeamSlug,_that.terrain,_that.minSupportedAppVersion,_that.webPush,_that.analytics,_that.mainSite,_that.mcpUrl);case _:
+return $default(_that.webAuthnRpId,_that.appName,_that.singleTeam,_that.enableGpxPlanner,_that.mapStyles,_that.tileServerBaseUrl,_that.defaultCenter,_that.gpsAutoSyncEnabled,_that.pinnedTeamSlug,_that.terrain,_that.contours,_that.minSupportedAppVersion,_that.webPush,_that.analytics,_that.mainSite,_that.mcpUrl);case _:
   return null;
 
 }
@@ -301,7 +315,7 @@ return $default(_that.webAuthnRpId,_that.appName,_that.singleTeam,_that.enableGp
 @JsonSerializable()
 
 class _ConfigDto implements ConfigDto {
-  const _ConfigDto({required this.webAuthnRpId, required this.appName, required this.singleTeam, required this.enableGpxPlanner, required  List<MapStyleDto> mapStyles, required this.tileServerBaseUrl, required this.defaultCenter, required this.gpsAutoSyncEnabled, this.pinnedTeamSlug, this.terrain, this.minSupportedAppVersion, this.webPush, this.analytics, this.mainSite, this.mcpUrl}): _mapStyles = mapStyles;
+  const _ConfigDto({required this.webAuthnRpId, required this.appName, required this.singleTeam, required this.enableGpxPlanner, required  List<MapStyleDto> mapStyles, required this.tileServerBaseUrl, required this.defaultCenter, required this.gpsAutoSyncEnabled, this.pinnedTeamSlug, this.terrain, this.contours, this.minSupportedAppVersion, this.webPush, this.analytics, this.mainSite, this.mcpUrl}): _mapStyles = mapStyles;
   factory _ConfigDto.fromJson(Map<String, dynamic> json) => _$ConfigDtoFromJson(json);
 
 /// WebAuthn Relying Party ID: the main site's host, on an alias too
@@ -331,6 +345,8 @@ class _ConfigDto implements ConfigDto {
 @override final  String? pinnedTeamSlug;
 /// The elevation source the clients may shade the relief with. Null when the deployment configures none — the clients then offer no relief at all rather than falling back to a provider of their own.
 @override final  MapTerrainDto? terrain;
+/// The contour lines the mobile app may draw over a basemap. Null when the deployment serves none — the app then offers no switch. The site ignores it: it computes finer lines from 'terrain'.
+@override final  MapContoursDto? contours;
 /// Oldest mobile build this server still serves, as a semver string. Null when no floor is enforced; a client older than this should tell the user to update.
 @override final  String? minSupportedAppVersion;
 /// How the site subscribes a browser to push notifications. Null when the push channel is unavailable or the deployment configures no web app — the site then offers no notification on this device.
@@ -355,18 +371,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConfigDto&&(identical(other.webAuthnRpId, webAuthnRpId) || other.webAuthnRpId == webAuthnRpId)&&(identical(other.appName, appName) || other.appName == appName)&&(identical(other.singleTeam, singleTeam) || other.singleTeam == singleTeam)&&(identical(other.enableGpxPlanner, enableGpxPlanner) || other.enableGpxPlanner == enableGpxPlanner)&&const DeepCollectionEquality().equals(other.mapStyles, _mapStyles)&&(identical(other.tileServerBaseUrl, tileServerBaseUrl) || other.tileServerBaseUrl == tileServerBaseUrl)&&(identical(other.defaultCenter, defaultCenter) || other.defaultCenter == defaultCenter)&&(identical(other.gpsAutoSyncEnabled, gpsAutoSyncEnabled) || other.gpsAutoSyncEnabled == gpsAutoSyncEnabled)&&(identical(other.pinnedTeamSlug, pinnedTeamSlug) || other.pinnedTeamSlug == pinnedTeamSlug)&&(identical(other.terrain, terrain) || other.terrain == terrain)&&(identical(other.minSupportedAppVersion, minSupportedAppVersion) || other.minSupportedAppVersion == minSupportedAppVersion)&&(identical(other.webPush, webPush) || other.webPush == webPush)&&(identical(other.analytics, analytics) || other.analytics == analytics)&&(identical(other.mainSite, mainSite) || other.mainSite == mainSite)&&(identical(other.mcpUrl, mcpUrl) || other.mcpUrl == mcpUrl));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConfigDto&&(identical(other.webAuthnRpId, webAuthnRpId) || other.webAuthnRpId == webAuthnRpId)&&(identical(other.appName, appName) || other.appName == appName)&&(identical(other.singleTeam, singleTeam) || other.singleTeam == singleTeam)&&(identical(other.enableGpxPlanner, enableGpxPlanner) || other.enableGpxPlanner == enableGpxPlanner)&&const DeepCollectionEquality().equals(other.mapStyles, _mapStyles)&&(identical(other.tileServerBaseUrl, tileServerBaseUrl) || other.tileServerBaseUrl == tileServerBaseUrl)&&(identical(other.defaultCenter, defaultCenter) || other.defaultCenter == defaultCenter)&&(identical(other.gpsAutoSyncEnabled, gpsAutoSyncEnabled) || other.gpsAutoSyncEnabled == gpsAutoSyncEnabled)&&(identical(other.pinnedTeamSlug, pinnedTeamSlug) || other.pinnedTeamSlug == pinnedTeamSlug)&&(identical(other.terrain, terrain) || other.terrain == terrain)&&(identical(other.contours, contours) || other.contours == contours)&&(identical(other.minSupportedAppVersion, minSupportedAppVersion) || other.minSupportedAppVersion == minSupportedAppVersion)&&(identical(other.webPush, webPush) || other.webPush == webPush)&&(identical(other.analytics, analytics) || other.analytics == analytics)&&(identical(other.mainSite, mainSite) || other.mainSite == mainSite)&&(identical(other.mcpUrl, mcpUrl) || other.mcpUrl == mcpUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,webAuthnRpId,appName,singleTeam,enableGpxPlanner,const DeepCollectionEquality().hash(_mapStyles),tileServerBaseUrl,defaultCenter,gpsAutoSyncEnabled,pinnedTeamSlug,terrain,minSupportedAppVersion,webPush,analytics,mainSite,mcpUrl);
+    return Object.hash(runtimeType,webAuthnRpId,appName,singleTeam,enableGpxPlanner,const DeepCollectionEquality().hash(_mapStyles),tileServerBaseUrl,defaultCenter,gpsAutoSyncEnabled,pinnedTeamSlug,terrain,contours,minSupportedAppVersion,webPush,analytics,mainSite,mcpUrl);
 }
 
 @override
 String toString() {
-    return 'ConfigDto(webAuthnRpId: $webAuthnRpId, appName: $appName, singleTeam: $singleTeam, enableGpxPlanner: $enableGpxPlanner, mapStyles: $mapStyles, tileServerBaseUrl: $tileServerBaseUrl, defaultCenter: $defaultCenter, gpsAutoSyncEnabled: $gpsAutoSyncEnabled, pinnedTeamSlug: $pinnedTeamSlug, terrain: $terrain, minSupportedAppVersion: $minSupportedAppVersion, webPush: $webPush, analytics: $analytics, mainSite: $mainSite, mcpUrl: $mcpUrl)';
+    return 'ConfigDto(webAuthnRpId: $webAuthnRpId, appName: $appName, singleTeam: $singleTeam, enableGpxPlanner: $enableGpxPlanner, mapStyles: $mapStyles, tileServerBaseUrl: $tileServerBaseUrl, defaultCenter: $defaultCenter, gpsAutoSyncEnabled: $gpsAutoSyncEnabled, pinnedTeamSlug: $pinnedTeamSlug, terrain: $terrain, contours: $contours, minSupportedAppVersion: $minSupportedAppVersion, webPush: $webPush, analytics: $analytics, mainSite: $mainSite, mcpUrl: $mcpUrl)';
 }
 
 
@@ -377,11 +393,11 @@ abstract mixin class _$ConfigDtoCopyWith<$Res> implements $ConfigDtoCopyWith<$Re
   factory _$ConfigDtoCopyWith(_ConfigDto value, $Res Function(_ConfigDto) _then) = __$ConfigDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String webAuthnRpId, String appName, bool singleTeam, bool enableGpxPlanner, List<MapStyleDto> mapStyles, String tileServerBaseUrl, MapCenterDto defaultCenter, bool gpsAutoSyncEnabled, String? pinnedTeamSlug, MapTerrainDto? terrain, String? minSupportedAppVersion, WebPushConfigDto? webPush, AnalyticsConfigDto? analytics, MainSiteDto? mainSite, String? mcpUrl
+ String webAuthnRpId, String appName, bool singleTeam, bool enableGpxPlanner, List<MapStyleDto> mapStyles, String tileServerBaseUrl, MapCenterDto defaultCenter, bool gpsAutoSyncEnabled, String? pinnedTeamSlug, MapTerrainDto? terrain, MapContoursDto? contours, String? minSupportedAppVersion, WebPushConfigDto? webPush, AnalyticsConfigDto? analytics, MainSiteDto? mainSite, String? mcpUrl
 });
 
 
-@override $MapCenterDtoCopyWith<$Res> get defaultCenter;@override $MapTerrainDtoCopyWith<$Res>? get terrain;@override $WebPushConfigDtoCopyWith<$Res>? get webPush;@override $AnalyticsConfigDtoCopyWith<$Res>? get analytics;@override $MainSiteDtoCopyWith<$Res>? get mainSite;
+@override $MapCenterDtoCopyWith<$Res> get defaultCenter;@override $MapTerrainDtoCopyWith<$Res>? get terrain;@override $MapContoursDtoCopyWith<$Res>? get contours;@override $WebPushConfigDtoCopyWith<$Res>? get webPush;@override $AnalyticsConfigDtoCopyWith<$Res>? get analytics;@override $MainSiteDtoCopyWith<$Res>? get mainSite;
 
 }
 /// @nodoc
@@ -394,7 +410,7 @@ class __$ConfigDtoCopyWithImpl<$Res>
 
 /// Create a copy of ConfigDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? webAuthnRpId = null,Object? appName = null,Object? singleTeam = null,Object? enableGpxPlanner = null,Object? mapStyles = null,Object? tileServerBaseUrl = null,Object? defaultCenter = null,Object? gpsAutoSyncEnabled = null,Object? pinnedTeamSlug = freezed,Object? terrain = freezed,Object? minSupportedAppVersion = freezed,Object? webPush = freezed,Object? analytics = freezed,Object? mainSite = freezed,Object? mcpUrl = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? webAuthnRpId = null,Object? appName = null,Object? singleTeam = null,Object? enableGpxPlanner = null,Object? mapStyles = null,Object? tileServerBaseUrl = null,Object? defaultCenter = null,Object? gpsAutoSyncEnabled = null,Object? pinnedTeamSlug = freezed,Object? terrain = freezed,Object? contours = freezed,Object? minSupportedAppVersion = freezed,Object? webPush = freezed,Object? analytics = freezed,Object? mainSite = freezed,Object? mcpUrl = freezed,}) {
   return _then(_ConfigDto(
 webAuthnRpId: null == webAuthnRpId ? _self.webAuthnRpId : webAuthnRpId // ignore: cast_nullable_to_non_nullable
 as String,appName: null == appName ? _self.appName : appName // ignore: cast_nullable_to_non_nullable
@@ -406,7 +422,8 @@ as String,defaultCenter: null == defaultCenter ? _self.defaultCenter : defaultCe
 as MapCenterDto,gpsAutoSyncEnabled: null == gpsAutoSyncEnabled ? _self.gpsAutoSyncEnabled : gpsAutoSyncEnabled // ignore: cast_nullable_to_non_nullable
 as bool,pinnedTeamSlug: freezed == pinnedTeamSlug ? _self.pinnedTeamSlug : pinnedTeamSlug // ignore: cast_nullable_to_non_nullable
 as String?,terrain: freezed == terrain ? _self.terrain : terrain // ignore: cast_nullable_to_non_nullable
-as MapTerrainDto?,minSupportedAppVersion: freezed == minSupportedAppVersion ? _self.minSupportedAppVersion : minSupportedAppVersion // ignore: cast_nullable_to_non_nullable
+as MapTerrainDto?,contours: freezed == contours ? _self.contours : contours // ignore: cast_nullable_to_non_nullable
+as MapContoursDto?,minSupportedAppVersion: freezed == minSupportedAppVersion ? _self.minSupportedAppVersion : minSupportedAppVersion // ignore: cast_nullable_to_non_nullable
 as String?,webPush: freezed == webPush ? _self.webPush : webPush // ignore: cast_nullable_to_non_nullable
 as WebPushConfigDto?,analytics: freezed == analytics ? _self.analytics : analytics // ignore: cast_nullable_to_non_nullable
 as AnalyticsConfigDto?,mainSite: freezed == mainSite ? _self.mainSite : mainSite // ignore: cast_nullable_to_non_nullable
@@ -435,6 +452,18 @@ $MapTerrainDtoCopyWith<$Res>? get terrain {
 
   return $MapTerrainDtoCopyWith<$Res>(_self.terrain!, (value) {
     return _then(_self.copyWith(terrain: value));
+  });
+}/// Create a copy of ConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$MapContoursDtoCopyWith<$Res>? get contours {
+    if (_self.contours == null) {
+    return null;
+  }
+
+  return $MapContoursDtoCopyWith<$Res>(_self.contours!, (value) {
+    return _then(_self.copyWith(contours: value));
   });
 }/// Create a copy of ConfigDto
 /// with the given fields replaced by the non-null parameter values.

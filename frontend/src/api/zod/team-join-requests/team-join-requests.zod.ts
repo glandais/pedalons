@@ -1,7 +1,7 @@
 import * as zod from 'zod'
 
 /**
- * For a visible team that is not open to free joining. The team's administrators are notified. Asking again while a request is pending returns it. A private team answers a non-member as an unknown one. Since 23.3.0.
+ * For a visible team that is not open to free joining. The team's administrators are notified. Asking again while a request is pending returns it. A private team answers a non-member as an unknown one. Since 23.4.0.
  * @summary Ask to join a team
  */
 export const RequestToJoinParams = zod.object({
@@ -34,7 +34,7 @@ export const RequestToJoinResponse = zod
   .describe("Where the caller's request to join a team stands")
 
 /**
- * Administrators only, oldest first. Since 23.3.0.
+ * Administrators only, oldest first. Since 23.4.0.
  * @summary List the pending requests to join
  */
 export const ListJoinRequestsParams = zod.object({
@@ -76,7 +76,7 @@ export const ListJoinRequestsResponse = zod
   .describe("Paginated list of a team's pending join requests, oldest first")
 
 /**
- * Nothing pending is fine. Since 23.3.0.
+ * Nothing pending is fine. Since 23.4.0.
  * @summary Withdraw my request to join
  */
 export const WithdrawJoinRequestParams = zod.object({
@@ -86,7 +86,7 @@ export const WithdrawJoinRequestParams = zod.object({
 export const WithdrawJoinRequestResponse = zod.void()
 
 /**
- * Administrators only. The person becomes a member and is notified. A full team leaves the request pending. Since 23.3.0.
+ * Administrators only. The person becomes a member and is notified. A full team leaves the request pending. Since 23.4.0.
  * @summary Accept a request to join
  */
 export const AcceptJoinRequestParams = zod.object({
@@ -144,7 +144,7 @@ export const AcceptJoinRequestResponse = zod
   .describe('Team member information')
 
 /**
- * Administrators only. The person is told, without the name of who decided. Since 23.3.0.
+ * Administrators only. The person is told, without the name of who decided. Since 23.4.0.
  * @summary Decline a request to join
  */
 export const DeclineJoinRequestParams = zod.object({

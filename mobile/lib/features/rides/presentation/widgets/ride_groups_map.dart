@@ -383,7 +383,7 @@ class RideGroupsMap extends ConsumerWidget {
       hillshadeHint: servedHillshadeHint(context, ref),
       onHillshadeChanged: (bool on) =>
           ref.read(hillshadeEnabledProvider.notifier).set(on),
-      switches: servedLightMapSwitch(ref, brightness),
+      switches: servedMapSwitches(ref, brightness),
       selectedStyleId: style.value?.selectedId,
       onStyleSelected: (String id) =>
           ref.read(mapStyleIdProvider.notifier).select(id),
@@ -680,6 +680,7 @@ class RideGroupsMap extends ConsumerWidget {
           credit: credit,
           scale: servedMapScale(ref),
           hillshade: servedHillshade(context, ref),
+          contours: servedContours(context, ref),
           interactive: fullscreen,
           onUnclaimedTap: fullscreen
               ? null

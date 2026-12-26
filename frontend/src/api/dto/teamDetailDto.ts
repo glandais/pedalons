@@ -108,6 +108,6 @@ export interface TeamDetailDto {
   defaultStartPlace?: PlaceDetailDto
   /** Default end place of a new ride. Same visibility rule as defaultStartPlace. */
   defaultEndPlace?: PlaceDetailDto
-  /** Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.3.0 */
+  /** Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.4.0 */
   joinRequest?: JoinRequestDto
 }

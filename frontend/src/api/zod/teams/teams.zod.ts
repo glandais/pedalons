@@ -672,7 +672,7 @@ export const ListTeamsResponse = zod
               })
               .optional()
               .describe(
-                "Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.3.0"
+                "Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.4.0"
               ),
           })
           .describe('Detailed team information')
@@ -1758,7 +1758,7 @@ export const CreateTeamResponse = zod
       })
       .optional()
       .describe(
-        "Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.3.0"
+        "Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.4.0"
       ),
   })
   .describe('Detailed team information')
@@ -2841,7 +2841,7 @@ export const UpdateTeamResponse = zod
       })
       .optional()
       .describe(
-        "Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.3.0"
+        "Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.4.0"
       ),
   })
   .describe('Detailed team information')
@@ -3479,7 +3479,7 @@ export const GetTeamResponse = zod
       })
       .optional()
       .describe(
-        "Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.3.0"
+        "Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.4.0"
       ),
   })
   .describe('Detailed team information')
@@ -4196,7 +4196,7 @@ export const GetTeamDashboardResponse = zod
           })
           .optional()
           .describe(
-            "Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.3.0"
+            "Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.4.0"
           ),
       })
       .describe(
@@ -28183,7 +28183,7 @@ export const ChangeTeamSlugResponse = zod
       })
       .optional()
       .describe(
-        "Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.3.0"
+        "Where the caller's own request to join stands, for a signed-in non-member: PENDING, or DECLINED with the date from which they may ask again. Null otherwise. Read on a single team only. Since 23.4.0"
       ),
   })
   .describe('Detailed team information')

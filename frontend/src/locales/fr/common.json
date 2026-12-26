@@ -3454,7 +3454,7 @@
   "routes.surface.traffic.CALM": "Asphalte, trafic faible",
   "routes.surface.traffic.HEAVY": "Asphalte, trafic dense",
   "routes.surface.traffic.MODERATE": "Asphalte, trafic modéré",
-  "routes.surface.trafficHint": "Trafic à attendre d'après le type de route, sans comptage.",
+  "routes.surface.trafficHint": "Trafic estimé d'après le type de route, et non mesuré sur place.",
   "routes.surfaceType.GRAVEL": "Gravel",
   "routes.surfaceType.MIXED": "Mixte",
   "routes.surfaceType.MTB": "VTT",

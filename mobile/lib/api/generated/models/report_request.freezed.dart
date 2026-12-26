@@ -22,7 +22,7 @@ mixin _$ReportRequest {
  String get targetId;/// Why
  String get reason;/// Optional free text for the moderators, up to 500 characters
  String? get message;/// For a MEMBER report only: ID of a notification of the reporter carrying a message that member wrote to the people registered to a ride (changes MESSAGE), of the same team. The moderators then read the message. Since 22.13.0
- String? get notificationId;/// For a MEMBER report only: ID of a pending request to join the team, made by that user (not a member). Team administrators only; the report, which quotes the request's message, is seen by them alone. Not with notificationId. Since 23.3.0
+ String? get notificationId;/// For a MEMBER report only: ID of a pending request to join the team, made by that user (not a member). Team administrators only; the report, which quotes the request's message, is seen by them alone. Not with notificationId. Since 23.4.0
  String? get joinRequestId;
 /// Create a copy of ReportRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -243,7 +243,7 @@ class _ReportRequest implements ReportRequest {
 @override final  String? message;
 /// For a MEMBER report only: ID of a notification of the reporter carrying a message that member wrote to the people registered to a ride (changes MESSAGE), of the same team. The moderators then read the message. Since 22.13.0
 @override final  String? notificationId;
-/// For a MEMBER report only: ID of a pending request to join the team, made by that user (not a member). Team administrators only; the report, which quotes the request's message, is seen by them alone. Not with notificationId. Since 23.3.0
+/// For a MEMBER report only: ID of a pending request to join the team, made by that user (not a member). Team administrators only; the report, which quotes the request's message, is seen by them alone. Not with notificationId. Since 23.4.0
 @override final  String? joinRequestId;
 
 /// Create a copy of ReportRequest

@@ -55,6 +55,13 @@ public record ConfigDto(
     @Nullable
         @Schema(
             description =
+                "The contour lines the mobile app may draw over a basemap. Null when the deployment"
+                    + " serves none — the app then offers no switch. The site ignores it: it"
+                    + " computes finer lines from 'terrain'.")
+        MapContoursDto contours,
+    @Nullable
+        @Schema(
+            description =
                 "Oldest mobile build this server still serves, as a semver string. Null when no"
                     + " floor is enforced; a client older than this should tell the user to"
                     + " update.")

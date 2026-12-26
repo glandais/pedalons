@@ -1999,7 +1999,7 @@
       "shareBelowOne": "< 1 %",
       "tipUnknown": "Revêtement inconnu",
       "attribution": "© contributeurs OpenStreetMap",
-      "trafficHint": "Trafic à attendre d'après le type de route, sans comptage.",
+      "trafficHint": "Trafic estimé d'après le type de route, et non mesuré sur place.",
       "traffic": {
         "calm": "Asphalte, trafic faible",
         "moderate": "Asphalte, trafic modéré",
@@ -3090,6 +3090,7 @@
     "background": "Fond de carte",
     "chooseBackground": "Choisir le fond de carte",
     "hillshade": "Ombrage du relief",
+    "contours": "Courbes de niveau",
     "hillshadeBuiltIn": "Relief déjà dessiné sur cette carte",
     "tracks": "Tracés",
     "attribution": "Crédits cartographiques",

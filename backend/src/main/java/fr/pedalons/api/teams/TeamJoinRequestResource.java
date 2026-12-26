@@ -43,7 +43,7 @@ public class TeamJoinRequestResource {
       description =
           "For a visible team that is not open to free joining. The team's administrators are"
               + " notified. Asking again while a request is pending returns it. A private team"
-              + " answers a non-member as an unknown one. Since 23.3.0.")
+              + " answers a non-member as an unknown one. Since 23.4.0.")
   @APIResponses({
     @APIResponse(
         responseCode = "200",
@@ -90,7 +90,7 @@ public class TeamJoinRequestResource {
   @Operation(
       operationId = "withdrawJoinRequest",
       summary = "Withdraw my request to join",
-      description = "Nothing pending is fine. Since 23.3.0.")
+      description = "Nothing pending is fine. Since 23.4.0.")
   @APIResponses({
     @APIResponse(responseCode = "204", description = "No pending request remains"),
     @APIResponse(
@@ -114,7 +114,7 @@ public class TeamJoinRequestResource {
   @Operation(
       operationId = "listJoinRequests",
       summary = "List the pending requests to join",
-      description = "Administrators only, oldest first. Since 23.3.0.")
+      description = "Administrators only, oldest first. Since 23.4.0.")
   @APIResponses({
     @APIResponse(
         responseCode = "200",
@@ -150,7 +150,7 @@ public class TeamJoinRequestResource {
       summary = "Accept a request to join",
       description =
           "Administrators only. The person becomes a member and is notified. A full team leaves the"
-              + " request pending. Since 23.3.0.")
+              + " request pending. Since 23.4.0.")
   @APIResponses({
     @APIResponse(
         responseCode = "200",
@@ -187,7 +187,7 @@ public class TeamJoinRequestResource {
       operationId = "declineJoinRequest",
       summary = "Decline a request to join",
       description =
-          "Administrators only. The person is told, without the name of who decided. Since 23.3.0.")
+          "Administrators only. The person is told, without the name of who decided. Since 23.4.0.")
   @APIResponses({
     @APIResponse(responseCode = "204", description = "Declined"),
     @APIResponse(
