@@ -115,6 +115,61 @@ class TeamMemberSortResourceTest extends AbstractResourceTest {
         .body("members.user.displayName", contains("Test User 5"));
   }
 
+  /** The export reads the list by join date (docs/LEDGER_*.md API-342): refused below an admin. */
+  @Test
+  void joinedAt_asMemberOfAClosedDirectory_shouldBeRefused() {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER3))
+        .queryParam("sortBy", "JOINED_AT")
+        .when()
+        .get(members())
+        .then()
+        .statusCode(403);
+  }
+
+  @Test
+  void joinedAt_asMemberOfAnotherTeam_shouldBeRefused() {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER4))
+        .queryParam("sortBy", "JOINED_AT")
+        .when()
+        .get("/api/teams/" + namedTeam().slug() + "/members")
+        .then()
+        .statusCode(403);
+  }
+
+  /** Two pages of the largest size give the whole team, each membership once (API-342). */
+  @Test
+  void joinedAt_of201Members_shouldBeReadInTwoPagesWithoutOverlap() {
+    for (int i = 0; i < 196; i++) {
+      add(team1, "export" + i + "@example.com", "Export " + i);
+    }
+    List<String> ids = new ArrayList<>();
+    for (int page = 0; page < 2; page++) {
+      ids.addAll(
+          given()
+              .auth()
+              .oauth2(getAccessToken(USER1))
+              .queryParam("sortBy", "JOINED_AT")
+              .queryParam("sortDir", "ASC")
+              .queryParam("page", page)
+              .queryParam("size", 200)
+              .when()
+              .get(members())
+              .then()
+              .statusCode(200)
+              .body("total", equalTo(201))
+              .extract()
+              .jsonPath()
+              .getList("members.id", String.class));
+    }
+
+    assertEquals(201, ids.size());
+    assertEquals(201, ids.stream().distinct().count());
+  }
+
   // ------------------------------------------------------------------ name order
 
   /**
