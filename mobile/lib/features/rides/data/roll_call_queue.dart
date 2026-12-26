@@ -67,23 +67,67 @@ class RollCallQueue {
   final Map<String, Map<String, RollCallEntry>> _memory =
       <String, Map<String, RollCallEntry>>{};
   final Set<String> _unwritten = <String>{};
+  final Map<String, int> _lost = <String, int>{};
 
-  static String keyOf(String userId) => 'pedalons.rollCall.$userId';
+  static const String _prefix = 'pedalons.rollCall.';
+
+  static String keyOf(String userId) => '$_prefix$userId';
+
+  /// Le nombre de coches perdues que la personne n'a pas encore vu : un
+  /// compte, aucun identifiant de personne pointée.
+  static String lostKeyOf(String userId) => 'pedalons.rollCallLost.$userId';
 
   bool persisted(String userId) => !_unwritten.contains(userId);
 
-  /// Les entrées du compte, par groupe ; les périmées sont supprimées.
+  /// Au démarrage et au premier plan : les entrées périmées de **tous** les
+  /// comptes de l'appareil partent, pas seulement celles du compte connecté.
+  void purge() {
+    for (final String key in _preferences.getKeys().toList()) {
+      if (key.startsWith(_prefix)) read(key.substring(_prefix.length));
+    }
+  }
+
+  int lost(String userId) =>
+      _lost[userId] ??= _preferences.getInt(lostKeyOf(userId)) ?? 0;
+
+  Future<void> addLost(String userId, int count) =>
+      _setLost(userId, lost(userId) + count);
+
+  /// La personne a vu [count] coches perdues.
+  Future<void> seeLost(String userId, int count) =>
+      _setLost(userId, lost(userId) - count);
+
+  Future<void> _setLost(String userId, int count) async {
+    _lost[userId] = count < 0 ? 0 : count;
+    try {
+      if (count <= 0) {
+        await _preferences.remove(lostKeyOf(userId));
+      } else {
+        await _preferences.setInt(lostKeyOf(userId), count);
+      }
+    } catch (_) {
+      // Reste en mémoire.
+    }
+  }
+
+  /// Les entrées du compte, par groupe ; les périmées sont supprimées, et
+  /// leurs coches comptées perdues.
   Map<String, RollCallEntry> read(String userId) {
     final Map<String, RollCallEntry> entries = _memory[userId] ??= _load(
       userId,
     );
     final DateTime limit = _now().subtract(kRollCallQueueRetention);
     final int before = entries.length;
-    entries.removeWhere(
-      (String _, RollCallEntry e) =>
-          e.marks.isEmpty || e.savedAt.isBefore(limit),
-    );
+    int expired = 0;
+    entries.removeWhere((String _, RollCallEntry e) {
+      if (e.marks.isEmpty) return true;
+      if (!e.savedAt.isBefore(limit)) return false;
+      expired += e.marks.length;
+      return true;
+    });
     if (entries.length != before) _store(userId);
+    // Jamais en silence.
+    if (expired > 0) addLost(userId, expired);
     return Map<String, RollCallEntry>.of(entries);
   }
 
@@ -100,9 +144,10 @@ class RollCallQueue {
   }
 
   /// Le compte est supprimé : sa file part avec lui.
-  Future<void> clear(String userId) {
+  Future<void> clear(String userId) async {
     _memory[userId] = <String, RollCallEntry>{};
-    return _store(userId);
+    await _setLost(userId, 0);
+    await _store(userId);
   }
 
   Map<String, RollCallEntry> _load(String userId) {

@@ -75,6 +75,7 @@ class RollCallState {
     this.pending = const <String, RollCallEntry>{},
     this.groups = const <String, RollCallGroupState>{},
     this.persisted = true,
+    this.unseenLost = 0,
   });
 
   /// La file du compte, par groupe.
@@ -83,6 +84,10 @@ class RollCallState {
 
   /// Faux : l'appareil n'a pas pu garder la file.
   final bool persisted;
+
+  /// Les coches perdues du compte que personne n'a encore vues, gardées d'un
+  /// lancement à l'autre.
+  final int unseenLost;
 
   RollCallGroupState group(String groupId) =>
       groups[groupId] ?? const RollCallGroupState();
@@ -123,7 +128,11 @@ class RollCallController extends Notifier<RollCallState> {
     _attempts.clear();
     _writes.clear();
     final AppLifecycleListener lifecycle = AppLifecycleListener(
-      onResume: flushAll,
+      onResume: () {
+        ref.read(rollCallQueueProvider).purge();
+        _readQueue();
+        flushAll();
+      },
     );
     ref.onDispose(() {
       lifecycle.dispose();
@@ -135,11 +144,29 @@ class RollCallController extends Notifier<RollCallState> {
     final String? userId = _userId;
     if (userId == null) return const RollCallState();
     final RollCallQueue queue = ref.watch(rollCallQueueProvider);
+    final Map<String, RollCallEntry> pending = queue.read(userId);
+    // Ce qu'un lancement précédent n'a pas envoyé part sans attendre qu'on
+    // rouvre la sortie.
+    final int generation = _generation;
+    scheduleMicrotask(() {
+      if (!ref.mounted || generation != _generation) return;
+      for (final String id in pending.keys) {
+        unawaited(flush(id));
+      }
+    });
     return RollCallState(
-      pending: queue.read(userId),
+      pending: pending,
       persisted: queue.persisted(userId),
+      unseenLost: queue.lost(userId),
     );
   }
+
+  /// Faux dès que le compte a changé, même avant que le contrôleur ne soit
+  /// reconstruit.
+  bool _isCurrent(int generation, String account) =>
+      ref.mounted &&
+      generation == _generation &&
+      ref.read(authProvider).user?.id == account;
 
   /// La page de la sortie s'ouvre : ses coches en attente suivent l'adresse
   /// actuelle de la sortie et repartent.
@@ -149,7 +176,8 @@ class RollCallController extends Notifier<RollCallState> {
     Iterable<String> groupIds,
   ) async {
     final String? userId = _userId;
-    if (userId == null) return;
+    final int generation = _generation;
+    if (userId == null || !_isCurrent(generation, userId)) return;
     for (final String id in groupIds) {
       final RollCallEntry? entry = state.pending[id];
       if (entry == null) continue;
@@ -166,6 +194,7 @@ class RollCallController extends Notifier<RollCallState> {
         );
       }
     }
+    if (!_isCurrent(generation, userId)) return;
     _readQueue();
     for (final String id in groupIds) {
       if (state.pending.containsKey(id)) unawaited(flush(id));
@@ -175,6 +204,8 @@ class RollCallController extends Notifier<RollCallState> {
   /// Lit la liste d'un groupe. Sans réseau, la dernière lue reste.
   Future<void> load(String teamSlug, String rideSlug, String groupId) async {
     final int generation = _generation;
+    final String? account = _userId;
+    if (account == null || !_isCurrent(generation, account)) return;
     final int writes = _writes[groupId] ?? 0;
     _update(
       groupId,
@@ -188,7 +219,7 @@ class RollCallController extends Notifier<RollCallState> {
       final RollCallDto list = await ref
           .read(rideRepositoryProvider)
           .getRollCall(teamSlug, rideSlug, groupId);
-      if (generation != _generation) return;
+      if (!_isCurrent(generation, account)) return;
       _update(
         groupId,
         (RollCallGroupState g) => g.copyWith(
@@ -197,7 +228,7 @@ class RollCallController extends Notifier<RollCallState> {
       );
       if (state.pending.containsKey(groupId)) unawaited(flush(groupId));
     } catch (error, stackTrace) {
-      if (generation != _generation) return;
+      if (!_isCurrent(generation, account)) return;
       final ApiError resolved = resolveApiError(error, stackTrace);
       final bool refused = _refuses(error, resolved);
       _update(
@@ -224,7 +255,7 @@ class RollCallController extends Notifier<RollCallState> {
     required bool present,
   }) async {
     final String? account = _userId;
-    if (account == null) return;
+    if (account == null || !_isCurrent(_generation, account)) return;
     final RollCallEntry? entry = state.pending[groupId];
     final Future<void> written = _queue.put(
       account,
@@ -245,7 +276,7 @@ class RollCallController extends Notifier<RollCallState> {
     _schedule(groupId, kRollCallSendDelay);
     final int generation = _generation;
     await written;
-    if (generation == _generation) _readQueue();
+    if (_isCurrent(generation, account)) _readQueue();
   }
 
   void flushAll() {
@@ -261,7 +292,7 @@ class RollCallController extends Notifier<RollCallState> {
     _timers.remove(groupId)?.cancel();
     if (account == null || entry == null || _sending.contains(groupId)) return;
     // Jamais sous le jeton d'un autre compte.
-    if (ref.read(authProvider).user?.id != account) return;
+    if (!_isCurrent(_generation, account)) return;
     final Map<String, bool> sent = Map<String, bool>.fromEntries(
       entry.marks.entries.take(kRollCallBatch),
     );
@@ -271,17 +302,24 @@ class RollCallController extends Notifier<RollCallState> {
       final RollCallDto list = await ref
           .read(rideRepositoryProvider)
           .markRollCall(entry.teamSlug, entry.rideSlug, groupId, sent);
-      if (generation != _generation) return;
+      // Le compte a changé pendant l'envoi : la file reste telle quelle.
+      if (!_isCurrent(generation, account)) {
+        if (generation == _generation) _sending.remove(groupId);
+        return;
+      }
       _sending.remove(groupId);
       _attempts.remove(groupId);
       _writes[groupId] = (_writes[groupId] ?? 0) + 1;
       await _confirm(account, groupId, sent, list);
-      if (generation != _generation) return;
+      if (!_isCurrent(generation, account)) return;
       if (state.pending.containsKey(groupId)) {
         _schedule(groupId, kRollCallSendDelay);
       }
     } catch (error, stackTrace) {
-      if (generation != _generation) return;
+      if (!_isCurrent(generation, account)) {
+        if (generation == _generation) _sending.remove(groupId);
+        return;
+      }
       _sending.remove(groupId);
       final ApiError resolved = resolveApiError(error, stackTrace);
       if (_refuses(error, resolved)) {
@@ -299,6 +337,14 @@ class RollCallController extends Notifier<RollCallState> {
 
   /// La personne a lu le message des coches perdues.
   void dismissLost(Iterable<String> groupIds) {
+    final String? account = _userId;
+    if (account == null) return;
+    int seen = 0;
+    for (final String id in groupIds) {
+      seen += state.group(id).lost + state.group(id).gone.length;
+    }
+    unawaited(_queue.seeLost(account, seen));
+    _readQueue();
     for (final String id in groupIds) {
       if (!state.groups.containsKey(id)) continue;
       _update(
@@ -309,14 +355,31 @@ class RollCallController extends Notifier<RollCallState> {
     }
   }
 
+  /// L'annonce au niveau de l'app a été vue : tout ce qui était perdu.
+  void dismissAllLost() {
+    final String? account = _userId;
+    if (account == null) return;
+    unawaited(_queue.seeLost(account, _queue.lost(account)));
+    _readQueue();
+    for (final String id in state.groups.keys.toList()) {
+      _update(
+        id,
+        (RollCallGroupState g) =>
+            g.copyWith(lost: 0, lostReason: () => null, gone: const <String>[]),
+      );
+    }
+  }
+
   /// Une réponse qui ne changera pas en réessayant. Sans réponse, un 5xx, une
-  /// session à renouveler ou un quota : on garde.
+  /// session à renouveler, un quota, ou un 4xx sans code métier (la page d'un
+  /// intermédiaire, pas le serveur) : on garde.
   bool _refuses(Object error, ApiError resolved) {
     if (resolved.code == 'ROLL_CALL_CLOSED') return true;
     final int? status = error is DioException
         ? error.response?.statusCode
         : null;
-    return status != null &&
+    return resolved.code != null &&
+        status != null &&
         status >= 400 &&
         status < 500 &&
         !const <int>[401, 408, 429].contains(status);
@@ -366,6 +429,9 @@ class RollCallController extends Notifier<RollCallState> {
               savedAt: entry.savedAt,
             ),
           );
+    final Future<void> counted = gone.isEmpty && unnamed == 0
+        ? Future<void>.value()
+        : _queue.addLost(account, gone.length + unnamed);
     // La liste et la file dans le même cadre : la coche ne clignote pas.
     _readQueue();
     _update(
@@ -380,11 +446,16 @@ class RollCallController extends Notifier<RollCallState> {
       ),
     );
     await written;
+    await counted;
   }
 
   Future<void> _drop(String account, String groupId, String reason) async {
     final RollCallEntry? entry = state.pending[groupId];
     final Future<void> written = _queue.put(account, groupId, null);
+    final Future<void> counted = _queue.addLost(
+      account,
+      entry?.marks.length ?? 0,
+    );
     _readQueue();
     _update(
       groupId,
@@ -396,6 +467,7 @@ class RollCallController extends Notifier<RollCallState> {
       ),
     );
     await written;
+    await counted;
   }
 
   void _schedule(String groupId, Duration delay) {
@@ -410,6 +482,7 @@ class RollCallController extends Notifier<RollCallState> {
       pending: _queue.read(account),
       groups: state.groups,
       persisted: _queue.persisted(account),
+      unseenLost: _queue.lost(account),
     );
   }
 
@@ -424,6 +497,7 @@ class RollCallController extends Notifier<RollCallState> {
         groupId: change(state.group(groupId)),
       },
       persisted: state.persisted,
+      unseenLost: state.unseenLost,
     );
   }
 }

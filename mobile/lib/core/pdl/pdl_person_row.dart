@@ -34,6 +34,7 @@ class PdlPersonRow extends StatelessWidget {
     this.onTap,
     this.showDivider = false,
     this.avatarSize = 40,
+    this.wrapName = false,
   }) : assert(
          !organizerFlag || organizerLabel != null,
          'le libellé « Organisateur » appartient à l\'écran, pas à core/pdl',
@@ -63,6 +64,10 @@ class PdlPersonRow extends StatelessWidget {
   final bool showDivider;
   final double avatarSize;
 
+  /// Le nom passe à la ligne au lieu d'être coupé, et le badge de rôle vient
+  /// dessous : pour une liste où il faut reconnaître la personne.
+  final bool wrapName;
+
   /// Hauteur minimale imposée par la charte.
   static const double minHeight = 56;
 
@@ -87,22 +92,29 @@ class PdlPersonRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Flexible(
-                      child: Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: t.bodyStrong,
-                      ),
-                    ),
-                    if (roleBadge != null) ...<Widget>[
-                      const SizedBox(width: 8),
-                      roleBadge!,
-                    ],
+                if (wrapName) ...<Widget>[
+                  Text(name, style: t.bodyStrong),
+                  if (roleBadge != null) ...<Widget>[
+                    const SizedBox(height: 3),
+                    roleBadge!,
                   ],
-                ),
+                ] else
+                  Row(
+                    children: <Widget>[
+                      Flexible(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.bodyStrong,
+                        ),
+                      ),
+                      if (roleBadge != null) ...<Widget>[
+                        const SizedBox(width: 8),
+                        roleBadge!,
+                      ],
+                    ],
+                  ),
                 if (organizerFlag) ...<Widget>[
                   const SizedBox(height: 3),
                   Row(

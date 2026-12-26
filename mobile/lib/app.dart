@@ -12,6 +12,7 @@ import 'core/utils/rebuild_all.dart';
 import 'core/widgets/plausible_view_insets.dart';
 import 'features/auth/providers/auth_provider.dart';
 import 'features/changes/change_stream_provider.dart';
+import 'features/rides/presentation/widgets/roll_call_announcer.dart';
 
 class PedalonsApp extends ConsumerStatefulWidget {
   const PedalonsApp({super.key});
@@ -21,6 +22,10 @@ class PedalonsApp extends ConsumerStatefulWidget {
 }
 
 class _PedalonsAppState extends ConsumerState<PedalonsApp> {
+  /// Pour ce que l'app dit hors de tout écran (pointages perdus).
+  final GlobalKey<ScaffoldMessengerState> _messenger =
+      GlobalKey<ScaffoldMessengerState>();
+
   @override
   void initState() {
     super.initState();
@@ -131,8 +136,11 @@ class _PedalonsAppState extends ConsumerState<PedalonsApp> {
       supportedLocales: context.supportedLocales,
       locale: context.locale,
       routerConfig: router,
-      builder: (BuildContext context, Widget? child) =>
-          PlausibleViewInsets(child: child!),
+      scaffoldMessengerKey: _messenger,
+      builder: (BuildContext context, Widget? child) => RollCallAnnouncer(
+        messenger: _messenger,
+        child: PlausibleViewInsets(child: child!),
+      ),
       debugShowCheckedModeBanner: false,
     );
   }

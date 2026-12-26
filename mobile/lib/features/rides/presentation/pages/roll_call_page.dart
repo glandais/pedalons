@@ -57,12 +57,22 @@ class _RollCallPageState extends ConsumerState<RollCallPage> {
   RideGroupDto get _group =>
       widget.ride.groups.firstWhere((RideGroupDto g) => g.id == widget.groupId);
 
+  /// Les coches des autres se lisent au retour dans l'app.
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(_load()));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_load());
     });
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   Future<void> _load() => ref
@@ -251,6 +261,7 @@ class _RollCallPageState extends ConsumerState<RollCallPage> {
             // La ligne fait 60 px : de quoi la toucher avec des gants.
             avatarSize: 44,
             showDivider: true,
+            wrapName: true,
             roleBadge: _group.leader?.id == person.user.id
                 ? PdlBadge(
                     label: 'rides.rollCall.captain'.tr(),

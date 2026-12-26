@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/api/generated/export.dart';
@@ -11,6 +12,7 @@ import 'package:pedalons/features/auth/providers/auth_provider.dart';
 import 'package:pedalons/features/rides/data/ride_repository.dart';
 import 'package:pedalons/features/rides/data/roll_call_queue.dart';
 import 'package:pedalons/features/rides/presentation/pages/roll_call_page.dart';
+import 'package:pedalons/features/rides/presentation/widgets/roll_call_announcer.dart';
 import 'package:pedalons/features/rides/presentation/widgets/roll_call_banners.dart';
 import 'package:pedalons/features/rides/presentation/widgets/roll_call_button.dart';
 import 'package:pedalons/features/rides/providers/roll_call_controller.dart';
@@ -55,11 +57,16 @@ class _Server implements RideRepository {
   /// Appelé pendant l'envoi, avant la réponse.
   Future<void> Function()? whileSending;
 
+  final Map<String, String> names = <String, String>{};
+
   RollCallDto _list() => RollCallDto(
     people: <RollCallPersonDto>[
       for (final MapEntry<String, bool> p in people.entries)
         RollCallPersonDto(
-          user: PublicUserDto(id: p.key, displayName: 'Personne ${p.key}'),
+          user: PublicUserDto(
+            id: p.key,
+            displayName: names[p.key] ?? 'Personne ${p.key}',
+          ),
           present: p.value,
         ),
     ],
@@ -105,6 +112,12 @@ class _RefusingPreferences implements SharedPreferences {
 
   @override
   Future<bool> remove(String key) async => false;
+
+  @override
+  int? getInt(String key) => null;
+
+  @override
+  Future<bool> setInt(String key, int value) async => false;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -290,8 +303,8 @@ void main() {
 
     for (final (String label, Object error) in <(String, Object)>[
       ('ROLL_CALL_CLOSED', _refusal(409, 'ROLL_CALL_CLOSED')),
-      ('403', _refusal(403)),
-      ('404', _refusal(404)),
+      ('403', _refusal(403, 'FORBIDDEN')),
+      ('404', _refusal(404, 'RIDE_NOT_FOUND')),
     ]) {
       testWidgets('$label : la file est vidée et les coches perdues comptées', (
         WidgetTester tester,
@@ -354,6 +367,51 @@ void main() {
       expect(server.sent, hasLength(1));
       c.dispose();
     });
+
+    testWidgets(
+      '4xx sans code métier (un intermédiaire) : la file est gardée',
+      (WidgetTester tester) async {
+        final ProviderContainer c = container();
+        server.writeError = _refusal(403);
+        await mark(c, 'u2', true);
+        await tester.pump(debounce);
+        expect(stored(), contains('"u2":true'));
+        expect(c.read(rollCallProvider).unseenLost, 0);
+        await tester.pump(const Duration(seconds: 5));
+        expect(server.calls, 2);
+        c.dispose();
+      },
+    );
+
+    for (final (String label, Object? error) in <(String, Object?)>[
+      ('réponse', null),
+      ('refus', _refusal(403, 'FORBIDDEN')),
+    ]) {
+      testWidgets(
+        'le compte change pendant l\'envoi ($label) : la file reste',
+        (WidgetTester tester) async {
+          final ProviderContainer c = container();
+          server.whileSending = () async {
+            server.whileSending = null;
+            auth.set(
+              memberSignedIn.copyWith(user: stubMember.copyWith(id: 'autre')),
+            );
+            if (error != null) throw error;
+          };
+          await mark(c, 'u2', true);
+          await tester.pump(debounce);
+          await tester.pump();
+
+          expect(stored(), contains('"u2":true'));
+          expect(stored('autre'), isNull);
+          expect(c.read(rollCallProvider).pending, isEmpty);
+          expect(c.read(rollCallProvider).unseenLost, 0);
+          await tester.pump(const Duration(minutes: 5));
+          expect(server.calls, 1);
+          c.dispose();
+        },
+      );
+    }
 
     testWidgets('une entrée de plus de 30 jours est supprimée à la lecture', (
       WidgetTester tester,
@@ -450,6 +508,80 @@ void main() {
         ),
       )
       .icon;
+
+  Future<void> seed(String account, DateTime at) => prefs.setString(
+    RollCallQueue.keyOf(account),
+    '{"g1":{"teamSlug":"n-peloton","rideSlug":"r","marks":{"u2":true},'
+    '"savedAt":${at.millisecondsSinceEpoch}}}',
+  );
+
+  group('au niveau de l\'app', () {
+    final GlobalKey<ScaffoldMessengerState> messenger =
+        GlobalKey<ScaffoldMessengerState>();
+
+    Future<void> launch(WidgetTester tester) async {
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container(),
+          child: MaterialApp(
+            scaffoldMessengerKey: messenger,
+            theme: PedalonsTheme.build(Brightness.light),
+            builder: (BuildContext context, Widget? child) =>
+                RollCallAnnouncer(messenger: messenger, child: child!),
+            home: const Scaffold(body: SizedBox.shrink()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    const String lost = '1 pointage n\'a pas pu être enregistré.';
+
+    testWidgets('ce qui attendait part au lancement, sans ouvrir la sortie', (
+      WidgetTester tester,
+    ) async {
+      await seed('u1', _before);
+      await launch(tester);
+      expect(server.people['u2'], isTrue);
+      expect(stored(), isNull);
+      expect(find.text(lost), findsNothing);
+      await close(tester);
+    });
+
+    testWidgets('un refus se dit hors de la sortie, et au lancement suivant '
+        'tant qu\'il n\'a pas été lu', (WidgetTester tester) async {
+      await seed('u1', _before);
+      server.writeError = _refusal(409, 'ROLL_CALL_CLOSED');
+      await launch(tester);
+      expect(find.text(lost), findsOneWidget);
+      await close(tester);
+
+      await launch(tester);
+      expect(find.text(lost), findsOneWidget);
+      await tester.tap(find.text('Fermer'));
+      await tester.pumpAndSettle();
+      expect(find.text(lost), findsNothing);
+      expect(prefs.getInt(RollCallQueue.lostKeyOf('u1')), isNull);
+      await close(tester);
+    });
+
+    testWidgets(
+      'les files périmées de tous les comptes partent, et se disent',
+      (WidgetTester tester) async {
+        final DateTime old = _before.subtract(const Duration(days: 31));
+        await seed('u1', old);
+        await seed('autre', old);
+        await launch(tester);
+
+        expect(stored(), isNull);
+        expect(stored('autre'), isNull);
+        expect(server.calls, 0);
+        expect(find.text(lost), findsOneWidget);
+        expect(prefs.getInt(RollCallQueue.lostKeyOf('autre')), 1);
+        await close(tester);
+      },
+    );
+  });
 
   group('page', () {
     testWidgets('toute la ligne coche, le compteur suit', (
@@ -574,6 +706,39 @@ void main() {
       await close(tester);
     });
 
+    testWidgets('texte à 200 % : les noms entiers, « Capitaine » dessous', (
+      WidgetTester tester,
+    ) async {
+      const String name = 'Marie-Charlotte Delacroix-Beaumont';
+      server.names['u2'] = name;
+      await pump(tester, page(), textScale: 2);
+
+      final RenderParagraph paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(of: find.text(name), matching: find.byType(RichText)),
+      );
+      expect(paragraph.maxLines, isNull);
+      expect(paragraph.didExceedMaxLines, isFalse);
+      // Passé à la ligne, et le badge dessous.
+      expect(tester.getSize(find.text(name)).height, greaterThan(60));
+      expect(
+        tester.getTopLeft(find.text('CAPITAINE')).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text(name)).dy),
+      );
+      await close(tester);
+    });
+
+    testWidgets('au retour dans l\'app, la page relit la liste', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, page());
+      server.people['u3'] = true;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(box(tester, 'u3'), PdlIcons.checkboxOn);
+      await close(tester);
+    });
+
     testWidgets(
       '« Écrire au groupe » : qui modifie la sortie, avant le départ',
       (WidgetTester tester) async {
@@ -613,6 +778,34 @@ void main() {
       );
       await expectButton(_ride(), DateTime.utc(2026, 10, 11, 2), findsNothing);
       await expectButton(_ride(), DateTime.utc(2026, 11, 11), findsNothing);
+    });
+
+    testWidgets('paraît et disparaît aux bords de la fenêtre, page ouverte', (
+      WidgetTester tester,
+    ) async {
+      now = DateTime.utc(2026, 10, 11, 2, 59);
+      final RideDto ride = _ride(
+        window: const RollCallWindowDto(
+          opensAt: '2026-10-11T03:00:00Z',
+          closesAt: '2026-10-11T03:02:00Z',
+        ),
+      );
+      await pump(
+        tester,
+        Scaffold(
+          body: RideRollCallButton(ride: ride, group: ride.groups.first),
+        ),
+      );
+      expect(find.byKey(keys.rollCall.open), findsNothing);
+
+      now = DateTime.utc(2026, 10, 11, 3);
+      await tester.pump(const Duration(minutes: 1));
+      expect(find.byKey(keys.rollCall.open), findsOneWidget);
+
+      now = DateTime.utc(2026, 10, 11, 3, 2);
+      await tester.pump(const Duration(minutes: 2));
+      expect(find.byKey(keys.rollCall.open), findsNothing);
+      await close(tester);
     });
 
     testWidgets('la sortie dit les coches qui attendent', (
