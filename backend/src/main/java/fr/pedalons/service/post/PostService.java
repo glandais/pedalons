@@ -89,6 +89,7 @@ public class PostService extends TeamEntityService<Post, PostRepository, PostDto
             request.visibility());
     post.setTimezone(zone.getId());
     post.setStatus(request.status());
+    post.noteStatusChange(null, request.status());
     PublishAtRule.check(request.status(), request.publishAt(), zone, null, null);
     if (request.status() == Status.DRAFT) {
       post.setPublishAt(EventDateTime.toInstant(request.publishAt(), zone));
@@ -130,12 +131,14 @@ public class PostService extends TeamEntityService<Post, PostRepository, PostDto
         PostDateRule.onUpdate(
             previousStatus,
             request.status(),
+            post.isEverPublished(),
             request.dateTime(),
             zone,
             post.getDateTime(),
             previousZone,
             Instant.now()));
     post.setStatus(request.status());
+    post.noteStatusChange(previousStatus, request.status());
     PublishAtRule.check(
         request.status(), request.publishAt(), zone, previousPublishAt, previousZone);
     if (request.status() == Status.DRAFT) {
@@ -158,7 +161,7 @@ public class PostService extends TeamEntityService<Post, PostRepository, PostDto
 
   /**
    * Changes the status alone, with the side effects of a status change through the update — a draft
-   * published takes the date of the day ({@link PostDateRule}).
+   * published for the first time takes the date of the day ({@link PostDateRule}).
    */
   @Transactional
   @CheckAccess(entityType = EntityType.POST, action = ActionType.UPDATE)
@@ -168,7 +171,9 @@ public class PostService extends TeamEntityService<Post, PostRepository, PostDto
     Status previousStatus = post.getStatus();
     post.setStatus(status);
     post.setDateTime(
-        PostDateRule.onStatusChange(previousStatus, status, post.getDateTime(), Instant.now()));
+        PostDateRule.onStatusChange(
+            previousStatus, status, post.isEverPublished(), post.getDateTime(), Instant.now()));
+    post.noteStatusChange(previousStatus, status);
     if (status != Status.DRAFT) {
       post.setPublishAt(null);
     }

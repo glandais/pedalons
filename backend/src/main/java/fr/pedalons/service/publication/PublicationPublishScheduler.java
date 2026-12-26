@@ -78,14 +78,19 @@ public class PublicationPublishScheduler {
       boolean late =
           publication.getPublishAt() != null
               && publication.getPublishAt().isBefore(now.minus(NOTIFY_GRACE));
-      // Only Posts update dateTime to publishAt
+      // Only a post's first publication moves its date, to publishAt (docs/LEDGER_*.md API-323)
       Instant dateTime =
-          publication instanceof Post ? publication.getPublishAt() : publication.getDateTime();
+          publication instanceof Post post && !post.isEverPublished()
+              ? publication.getPublishAt()
+              : publication.getDateTime();
       if (!publicationRepository.claimAutoPublish(publication, dateTime, now)) {
         continue;
       }
       publicationRepository.getEntityManager().refresh(publication);
-      // A post's date moves to publishAt; a ride or a trip keeps its own, but its end is computed
+      if (publication instanceof Post post) {
+        post.noteStatusChange(Status.DRAFT, Status.PUBLISHED);
+      }
+      // A post's date may have moved; a ride or a trip keeps its own, but its end is computed
       // again all the same — a draft an older backend wrote may have none (docs/LEDGER_*.md
       // API-85). Writes only when the value changes.
       publicationEndCalculator.refresh(publication);

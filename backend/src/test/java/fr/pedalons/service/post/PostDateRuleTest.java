@@ -19,7 +19,7 @@ class PostDateRuleTest {
 
   private static Instant publish(EventDateTime requested, Instant previous, ZoneId previousZone) {
     return PostDateRule.onUpdate(
-        Status.DRAFT, Status.PUBLISHED, requested, PARIS, previous, previousZone, NOW);
+        Status.DRAFT, Status.PUBLISHED, false, requested, PARIS, previous, previousZone, NOW);
   }
 
   @Test
@@ -44,7 +44,8 @@ class PostDateRuleTest {
   void aDateToCome_isKept() {
     Instant future = NOW.plusSeconds(3600);
     assertEquals(future, publish(WallTimes.wallIn(future, PARIS), future, PARIS));
-    assertEquals(future, PostDateRule.onStatusChange(Status.DRAFT, Status.PUBLISHED, future, NOW));
+    assertEquals(
+        future, PostDateRule.onStatusChange(Status.DRAFT, Status.PUBLISHED, false, future, NOW));
   }
 
   @Test
@@ -53,13 +54,32 @@ class PostDateRuleTest {
       for (Status to : Status.values()) {
         Instant expected = from == Status.DRAFT && to == Status.PUBLISHED ? NOW : OPENED;
         assertEquals(
-            expected, PostDateRule.onStatusChange(from, to, OPENED, NOW), from + " to " + to);
+            expected,
+            PostDateRule.onStatusChange(from, to, false, OPENED, NOW),
+            from + " to " + to);
         assertEquals(
             expected,
             PostDateRule.onUpdate(
-                from, to, WallTimes.wallIn(OPENED, PARIS), PARIS, OPENED, PARIS, NOW),
+                from, to, false, WallTimes.wallIn(OPENED, PARIS), PARIS, OPENED, PARIS, NOW),
             from + " to " + to);
       }
     }
+  }
+
+  @Test
+  void aPostAlreadyPublishedOnce_keepsItsDate() {
+    assertEquals(
+        OPENED, PostDateRule.onStatusChange(Status.DRAFT, Status.PUBLISHED, true, OPENED, NOW));
+    assertEquals(
+        OPENED,
+        PostDateRule.onUpdate(
+            Status.DRAFT,
+            Status.PUBLISHED,
+            true,
+            WallTimes.wallIn(OPENED, PARIS),
+            PARIS,
+            OPENED,
+            PARIS,
+            NOW));
   }
 }
