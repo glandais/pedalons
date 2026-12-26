@@ -45,6 +45,11 @@ void main() async {
   }
 
   WidgetsFlutterBinding.ensureInitialized();
+  // Lu dès le démarrage : une valeur inconnue s'arrête ici. La ligne est
+  // relue dans logcat par `tool/scroll_fps.dart`, qui refuse une mesure mal
+  // étiquetée (docs/LEDGER_*.md MOB-20).
+  final PdlBlurVariant blur = PdlBlurVariant.current;
+  if (!kReleaseMode) debugPrint('PDL_BLUR=${blur.name}');
   runApp(await createApp());
 }
 

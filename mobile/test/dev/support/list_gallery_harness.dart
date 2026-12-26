@@ -15,15 +15,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// fait à `/dev/listes/<section>/<cas>`, joue ses gestes, et rend son serveur
 /// factice.
 ///
-/// [images] et [prepareImages] : voir `ListGalleryPage`.
+/// [images], [prepareImages] et [brightness] : voir `ListGalleryPage`.
+/// [wrapPage] habille la page elle-même, sous l'application : la coquille à
+/// onglets, par exemple.
 Future<GalleryApi> pumpListCase(
   WidgetTester tester, {
   required ListSection section,
   required ListCase item,
   required SharedPreferences prefs,
   bool images = false,
+  Brightness brightness = Brightness.light,
   Future<void> Function()? prepareImages,
   Widget Function(Widget app)? wrap,
+  Widget Function(Widget page)? wrapPage,
   void Function(GalleryApi api)? beforeSteps,
 }) async {
   GalleryApi? api;
@@ -32,13 +36,17 @@ Future<GalleryApi> pumpListCase(
     routes: <RouteBase>[
       GoRoute(
         path: '$kListGalleryPath/:section/:case',
-        builder: (BuildContext _, GoRouterState state) => ListGalleryPage(
-          sectionId: state.pathParameters['section'],
-          caseId: state.pathParameters['case'],
-          images: images,
-          prepareImages: prepareImages ?? () async {},
-          scoped: false,
-        ),
+        builder: (BuildContext _, GoRouterState state) {
+          final Widget page = ListGalleryPage(
+            sectionId: state.pathParameters['section'],
+            caseId: state.pathParameters['case'],
+            images: images,
+            prepareImages: prepareImages ?? () async {},
+            scoped: false,
+            brightness: brightness,
+          );
+          return wrapPage == null ? page : wrapPage(page);
+        },
       ),
     ],
   );
@@ -53,7 +61,7 @@ Future<GalleryApi> pumpListCase(
       onApi: (GalleryApi a) => api = a,
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,
-        theme: PedalonsTheme.build(Brightness.light),
+        theme: PedalonsTheme.build(brightness),
         routerConfig: router,
       ),
     ),

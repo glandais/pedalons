@@ -42,6 +42,7 @@ export 'pdl_avatar_stack.dart';
 export 'pdl_badge.dart';
 export 'pdl_badge_stack.dart';
 export 'pdl_banner.dart';
+export 'pdl_blur_group.dart';
 export 'pdl_blur_surface.dart';
 export 'pdl_bottom_tabs.dart';
 export 'pdl_button.dart';

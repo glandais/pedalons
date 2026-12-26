@@ -108,6 +108,8 @@ Les noms sont tranchés (plan v2 §1.0.3-3) et **les alias sont interdits** :
 
 Ajouté depuis : `PdlColorRamp` (`pdl_color_ramp.dart`), une rampe de couleurs, ses repères en mots et
 son curseur — la légende et l'échelle des tracés (`MOB-223`).
+`PdlBlurGroup` (`pdl_blur_group.dart`), les `PdlBlurSurface` de même σ qui partagent une capture du fond ; sans effet hors de la
+variante d'essai `PDL_BLUR=grouped` (`MOB-20`).
 
 Un fichier par widget, une entrée par fichier dans `pdl.dart`.
 
