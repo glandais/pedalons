@@ -24,6 +24,7 @@ pnpm lint:fix                      # oxlint with auto-fix
 pnpm format                        # i18next-cli extract (sorts the catalogues, scaffolds new keys) + Prettier
 pnpm test                          # Vitest (watch mode)
 pnpm e2e                           # Playwright against the e2e stack (scripts/e2e.sh up first) — see e2e/README.md
+pnpm e2e:csp                       # Build, then the main pages under the enforced CSP, fake API, no stack — see e2e/README.md
 pnpm i18n:check                    # extract --ci (sorted, nothing missing) + i18n:lint + i18n:status — in CI and `pnpm check`
 pnpm i18n:lint                     # Interpolation params of each t() call vs the French string (+ hardcoded strings)
 pnpm i18n:status                   # English vs French, key by key

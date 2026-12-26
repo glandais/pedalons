@@ -105,6 +105,7 @@ frontend/e2e/.auth/
 frontend/e2e/.results/
 frontend/e2e/.results-recette/
 frontend/e2e/.results-help/
+frontend/e2e/.results-csp/
 frontend/e2e/.report/
 
 # Store screenshots: demo account passwords and raw/framed captures

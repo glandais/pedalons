@@ -4,9 +4,9 @@ title: "La CSP complète du site n'est encore que rapportée (`Content-Security-
 status: open
 kind: code
 priority: P2
-e2e: web:todo
+e2e: web:green
 recette: browser:todo phone-web:todo prod:todo
-verified: 2026-12-22
+verified: 2026-12-26
 ---
 
 ## Reste à faire
@@ -30,18 +30,45 @@ le web push, la passkey, Strava.
 depuis `data-vendor`, sur toutes les pages vues (accueil, `/equipes`, une sortie). `src/lib/zodConfig.ts`
 (`jitless`, `SEC-31`) était rangé dans le chunk d'entrée, exécuté après le chunk partagé qui construit déjà les
 schémas de filtres. `vite.config.ts` le met désormais dans le chunk de Zod (`data-vendor`) : ne pas l'en sortir.
-Vérifié sur un build de production local branché sur staging, en anonyme : plus aucune violation sur ces pages ;
-aucun test automatique ne le couvre. Avant de basculer, relire les rapports une fois ce correctif déployé.
+Vérifié sur un build de production local branché sur staging, en anonyme : plus aucune violation sur ces pages.
+`pnpm e2e:csp` le couvre depuis le 26 décembre (voir « Livré »). Avant de basculer, relire les rapports une fois ce correctif déployé.
 
 **Vu le 9 décembre 2026** (pile e2e `d7ad50f`, Chromium) : aucune violation en créant une publication avec un PDF ni en l'ouvrant (il
 s'ouvre dans un nouvel onglet). Les images externes en `https:` sont permises par `img-src`. Restent la PWA et le web push, la
 passkey, Strava.
+
+**Ce qui reste à vérifier à la main avant de basculer** (`pnpm e2e:csp` ne le voit pas) :
+
+- la connexion par passkey ;
+- la connexion et la synchronisation Strava ;
+- l'inscription au web push, en production (hôtes Firebase), et l'installation de la PWA ;
+- le contenu réel des styles de carte des fournisseurs, simulé dans le test ;
+- Safari et Firefox.
+
+Lire les rapports `[csp-report]`, pas seulement la console : Chromium n'y écrit rien pour un `eval` que le code attrape.
+
+**Le test n'est pas dans la CI** : il ne protège que si on le lance. Le travail « Frontend » de `ci.yml` construit déjà
+le site, l'y ajouter serait court.
 
 **Solution de fond pour un changement de fournisseur de carte**, non commencée : versionner l'URL du style côté
 backend (`osm.json?v=<empreinte>`). Le cache des navigateurs serait invalidé avec, et l'ancien hôte n'aurait plus à
 rester permis un jour. Elle touche ce que reçoivent l'app et les compteurs GPS.
 
 ## Livré
+
+**Le 26 décembre 2026**, un test automatique de la politique appliquée, `pnpm e2e:csp` (`frontend/e2e/csp/`,
+`playwright.csp.config.ts`), sans changement de `CSP_MODE` ni du site : le build de production servi par le vrai
+`server.js` en `CSP_MODE=enforce`, sur une fausse API locale. Il échoue à la moindre violation sur l'accueil, les équipes,
+une sortie et sa carte, la carte vierge (fonds vectoriels cycling-style et IGN, rasters ESRI et OpenStreetMap, recherche de lieu,
+terrain 3D, ombrage, courbes de niveau), l'éditeur Tiptap, le service worker et le manifeste. Aucune violation réelle
+trouvée. Vérifié par régression : `zodConfig.ts` sorti de `data-vendor` fait échouer tous les tests sur `script-src` /
+`eval` ; `worker: true` dans `ContourLines.tsx` fait échouer la carte sur `worker-src` / `blob`.
+
+À ne pas défaire :
+
+- les violations se lisent par l'événement `securitypolicyviolation`, jamais par la console, et un test témoin exige
+  qu'un `eval` attrapé soit vu ;
+- aucune liste d'exceptions : ce navigateur n'a pas d'extension, une violation y est toujours celle du site.
 
 **Le 17 décembre 2026**, les deux durcissements qui précèdent la bascule, sans changement de contrat ni de
 `CSP_MODE` :
