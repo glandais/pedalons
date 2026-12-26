@@ -28,6 +28,7 @@ export 'map/pdl_map_marker.dart';
 export 'map/pdl_map_obstacles.dart';
 export 'map/pdl_map_scale.dart';
 export 'map/pdl_mass_layer.dart';
+export 'map/pdl_measure_size.dart';
 export 'map/pdl_waypoint_mark.dart';
 // ── Vague C — coquilles d'écran ─────────────────────────────────────────────
 export 'pdl_action_bar.dart';

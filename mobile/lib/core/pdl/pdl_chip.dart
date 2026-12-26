@@ -23,6 +23,10 @@ import '../theme/pdl_typography.dart';
 /// [onRemoved] ajoute la croix de retrait, et **toute la pastille** devient
 /// alors la cible du retrait : viser une croix de 16 px dans une chip de 34
 /// est hors de portée d'un pouce, et une chip retirable n'a pas d'autre action.
+///
+/// 34 et 44 px sont des **planchers** : au texte agrandi, la pastille suit son
+/// libellé au lieu de le couper (docs/LEDGER_*.md MOB-303).
+///
 /// [tone] remplace le primaire de l'état actif par le fond doux d'une famille
 /// métier : une puce qui **choisit** une valeur d'énumération (la pratique
 /// d'un groupe, ledger `MOB-199`) en porte la couleur, comme son badge.
@@ -84,8 +88,9 @@ class PdlChip extends StatelessWidget {
     );
 
     final Widget pill = Container(
-      height: PdlMetrics.chipVisual,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      constraints: const BoxConstraints(minHeight: PdlMetrics.chipVisual),
+      // La marge verticale ne se voit qu'une fois le plancher dépassé.
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
         color: selected ? (tone?.soft ?? c.primarySoft) : null,
         borderRadius: PdlRadii.pillAll,
@@ -135,12 +140,13 @@ class PdlChip extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       excludeFromSemantics: true,
       onTap: action,
-      child: SizedBox(
-        height: PdlMetrics.tapTarget,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: PdlMetrics.tapTarget),
         // La largeur de la pastille, pas celle offerte : dans un `Wrap`, chaque
         // chip prenait sinon une ligne entière (ledger `MOB-228`).
         child: Center(
           widthFactor: 1,
+          heightFactor: 1,
           child: Semantics(
             button: action != null,
             selected: selected,
