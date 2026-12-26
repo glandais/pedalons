@@ -80,9 +80,13 @@ function buildRoutesForConfig(config: RouteConfig, queryClient: QueryClient): Ro
     </MainSiteHandoff>
   )
 
-  // Gated redirects carry no prefetch: the component never renders here.
-  const loader =
-    (config.prefetch || config.redirect || config.dataRedirect) && !gated
+  // A gated route never renders its component, so it prefetches nothing: its loader only leaves, for
+  // the server to answer a real 302 (docs/LEDGER_*.md WEB-378).
+  const loader = gated
+    ? () => {
+        throw replace(paths.home())
+      }
+    : config.prefetch || config.redirect || config.dataRedirect
       ? makeLoader(config, queryClient)
       : undefined
 

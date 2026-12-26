@@ -17,7 +17,7 @@ import { getGetTeamDashboardQueryKey } from '../../api/endpoints/teams/teams'
 import { useLeaveGuard } from '@/hooks/useLeaveGuard'
 import { saveSheetRide } from '@/pages/ride/rideSheetSave'
 import type { SheetPersistence } from '../../components/ride/form/rideFormTypes'
-import { useEditRideFormData, rideToRequest } from '@/pages/ride/rideFormData'
+import { editRideLeavesTo, useEditRideFormData, rideToRequest } from '@/pages/ride/rideFormData'
 import { invalidateTeamPublications } from '@/lib/teamDashboardCache'
 import { invalidateRideWeather } from '@/pages/ride/rideDetailData'
 import { LoadingPage } from '../../components/common/LoadingSpinner'
@@ -54,15 +54,9 @@ export function EditRidePage() {
     return <Navigate to={paths.team(teamSlug!)} replace />
   }
 
-  if (!team.enableRides || !team.enableRoutes) {
-    return <Navigate to={paths.team(teamSlug!)} replace />
-  }
-
-  // The backend's answer for this ride (docs/LEDGER_*.md WEB-166, decision D7).
-  const canEdit = ride.permissions.canEdit
-
-  if (!canEdit) {
-    return <Navigate to={paths.ride(teamSlug!, rideSlug!)} replace />
+  const leavesTo = editRideLeavesTo(team, ride)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   modeAtOpen.current ??= ride.status === Status.DRAFT ? 'draft' : 'edit'
@@ -163,7 +157,7 @@ export function EditRidePage() {
         }
         currentSlug={rideSlug!}
         onSlugChange={handleSlugChange}
-        canEditSlug={canEdit}
+        canEditSlug={ride.permissions.canEdit}
       />
       {alignment.dialog}
       {guard.dialog}

@@ -1,8 +1,8 @@
-import type { QueryClient } from '@tanstack/react-query'
+import type { QueryClient, QueryKey } from '@tanstack/react-query'
 import type { TeamDetailDto } from '@/api/dto'
 import { getGetTeamQueryKey } from '@/api/endpoints/teams/teams'
-import { useAuthStore } from '@/store/authStore'
-import type { AuthRequirement, RouteParams } from './routes.types'
+import { selectIsPlatformAdmin, useAuthStore } from '@/store/authStore'
+import type { AuthRequirement, RouteConfig, RouteParams } from './routes.types'
 
 /**
  * The team a `dataRedirect` may decide on (docs/LEDGER_*.md WEB-378), read from the cache the
@@ -26,4 +26,44 @@ export function readGuardTeam(
   if (auth === 'authenticated' && !isAuthenticated) return undefined
   const team = queryClient.getQueryData<TeamDetailDto>(getGetTeamQueryKey(params.teamSlug))
   return team?.slug === params.teamSlug ? team : undefined
+}
+
+type DataRedirect = NonNullable<RouteConfig['dataRedirect']>
+
+/**
+ * The `dataRedirect` of an `authenticated` page guarded by its team alone — a module, a role:
+ * `leavesTo` is the page's own rule, applied to the team {@link readGuardTeam} lets it decide on.
+ */
+export function teamDataRedirect(
+  leavesTo: (team: TeamDetailDto, isPlatformAdmin: boolean) => string | undefined
+): DataRedirect {
+  return (queryClient, params) => {
+    const team = readGuardTeam(queryClient, params, 'authenticated')
+    return team && leavesTo(team, selectIsPlatformAdmin(useAuthStore.getState()))
+  }
+}
+
+/**
+ * The `dataRedirect` of an edit page, which also needs the content it edits: nothing when that was
+ * not read, so that a missing ride, trip, post, route or page stays a 404.
+ */
+export function teamContentDataRedirect<T>(
+  contentKey: (params: RouteParams) => QueryKey,
+  leavesTo: (team: TeamDetailDto, content: T) => string | undefined
+): DataRedirect {
+  return (queryClient, params) => {
+    const team = readGuardTeam(queryClient, params, 'authenticated')
+    const content = team && queryClient.getQueryData<T>(contentKey(params))
+    return team && content && leavesTo(team, content)
+  }
+}
+
+/**
+ * Whether the team was read under a former slug, for the fullscreen maps, which decide on the ride or
+ * the trip alone (a link reader of a private team has no team in the cache): the 301 to the team's
+ * address comes first.
+ */
+export function underFormerTeamSlug(queryClient: QueryClient, teamSlug: string): boolean {
+  const team = queryClient.getQueryData<TeamDetailDto>(getGetTeamQueryKey(teamSlug))
+  return !!team && team.slug !== teamSlug
 }

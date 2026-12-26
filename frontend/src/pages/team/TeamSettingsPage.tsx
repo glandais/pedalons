@@ -14,6 +14,7 @@ import {
   getListTeamsQueryKey,
   getGetTeamQueryKey,
 } from '@/api/endpoints/teams/teams'
+import { teamAdminLeavesTo } from './teamAdminData'
 import { useTeamSettingsData } from './teamSettingsData'
 import { LoadingPage } from '../../components/common/LoadingSpinner'
 import { ConfirmDialog } from '../../components/common/ConfirmDialog'
@@ -25,7 +26,6 @@ import {
 } from '../../components/team/TeamWebhookSettings'
 import { TeamDetailDto } from '@/api/dto'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
-import { teamAccess } from '@/lib/teamAccess'
 
 export function TeamSettingsPage() {
   const { t } = useTranslation()
@@ -64,8 +64,9 @@ export function TeamSettingsPage() {
     )
   }
 
-  if (!teamAccess(team, isPlatformAdmin).isAdmin) {
-    return <Navigate to={paths.team(teamSlug!)} replace />
+  const leavesTo = teamAdminLeavesTo(team, isPlatformAdmin)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   const handleSuccess = (updatedTeam: TeamDetailDto) => {

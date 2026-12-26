@@ -17,6 +17,7 @@ import {
   type RideRequest,
   type RideTemplateDto,
   type Status,
+  type TeamDetailDto,
 } from '@/api/dto'
 import {
   getGetTemplateQueryKey,
@@ -31,6 +32,8 @@ import {
   useListPublications,
 } from '@/api/endpoints/publications/publications'
 import { LIST_QUERY, LIST_REQUEST } from '@/lib/listQuery'
+import { teamAccess } from '@/lib/teamAccess'
+import { paths } from '@/config/paths'
 import { getGetMembersQueryOptions } from '@/api/endpoints/team-members/team-members'
 import { useRoutesBulk } from '@/hooks/useRoutesBulk'
 import { readUrlFilters } from '@/hooks/useUrlFilters'
@@ -441,4 +444,28 @@ export function rideToRequest(ride: RideDto): RideRequest {
  */
 export function rideStatusRequest(ride: RideDto, status: Status): RideRequest {
   return { ...rideToRequest(ride), status, tagIds: undefined }
+}
+
+/**
+ * Where a new ride's form leaves to: the team, when it switched the module off or for anyone but its
+ * organizers. One rule for the route's
+ * loader and the page's own `<Navigate>` (docs/LEDGER_*.md WEB-378).
+ */
+export function createRideLeavesTo(
+  team: TeamDetailDto,
+  isPlatformAdmin: boolean
+): string | undefined {
+  const open =
+    team.enableRides && team.enableRoutes && teamAccess(team, isPlatformAdmin).isOrganizer
+  return open ? undefined : paths.team(team.slug)
+}
+
+/**
+ * Where a ride's edit form leaves to: the team, when it switched the module off; the ride, for whom
+ * the backend's answer (docs/LEDGER_*.md WEB-166, decision D7) says may not edit it. One rule for the
+ * route's loader and the page's own `<Navigate>` (docs/LEDGER_*.md WEB-378).
+ */
+export function editRideLeavesTo(team: TeamDetailDto, ride: RideDto): string | undefined {
+  if (!(team.enableRides && team.enableRoutes)) return paths.team(team.slug)
+  return ride.permissions.canEdit ? undefined : paths.ride(team.slug, ride.slug)
 }

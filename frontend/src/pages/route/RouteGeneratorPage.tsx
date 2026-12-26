@@ -16,8 +16,8 @@ import {
   routeGeneratorFiltersAlias,
   routeGeneratorFiltersSchema,
 } from '@/hooks/filters/routeGeneratorFilters'
-import { teamAccess } from '@/lib/teamAccess'
 import { selectIsPlatformAdmin, useAuthStore } from '@/store/authStore'
+import { createRouteLeavesTo } from './routeFormData'
 import { useRouteGeneratorData } from './routeGeneratorData'
 
 /**
@@ -45,9 +45,9 @@ export function RouteGeneratorPage() {
   if (!team) {
     return <TeamUnavailable query={teamQuery} />
   }
-  if (!team.enableRoutes) return <Navigate to={paths.team(team.slug)} replace />
-  if (!teamAccess(team, isPlatformAdmin).isOrganizer) {
-    return <Navigate to={paths.routes(team.slug)} replace />
+  const leavesTo = createRouteLeavesTo(team, isPlatformAdmin)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   const change = (patch: GeneratorParamPatch) => setFilters(generatorParamPatch(patch))

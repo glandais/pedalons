@@ -25,12 +25,17 @@ import { useLeaveGuard, type LeaveQuestions } from '@/hooks/useLeaveGuard'
 import { useOwnedAddress } from '@/hooks/useOwnedAddress'
 import { defaultMedia } from '@/lib/apiUtils'
 import { invalidateRouteQueries } from '@/lib/routeCacheInvalidation'
-import { teamAccess } from '@/lib/teamAccess'
 import { invalidateTeamPublications } from '@/lib/teamDashboardCache'
 import { selectIsPlatformAdmin, useAuthStore } from '@/store/authStore'
 import { nextWeekdayWallTime } from '@/utils/wallTime'
 import { invalidateTripWeather } from './tripDetailData'
-import { tripStageTimezones, tripToRequest, useEditTripFormData } from './tripFormData'
+import {
+  createTripLeavesTo,
+  editTripLeavesTo,
+  tripStageTimezones,
+  tripToRequest,
+  useEditTripFormData,
+} from './tripFormData'
 import { saveSheetTrip } from './tripSheetSave'
 
 /**
@@ -70,16 +75,15 @@ export function TripFormPage() {
   if (!team) {
     return <Navigate to={paths.teams()} replace />
   }
-  if (!team.enableTrips || !team.enableRoutes) {
+  if (editedSlug && !trip) {
     return <Navigate to={paths.team(teamSlug!)} replace />
   }
-  if (editedSlug) {
-    if (!trip) return <Navigate to={paths.team(teamSlug!)} replace />
-    // The backend's answer for this trip (docs/LEDGER_*.md WEB-166, decision D7).
-    if (!trip.permissions.canEdit)
-      return <Navigate to={paths.trip(teamSlug!, editedSlug)} replace />
-  } else if (!onOwnAddress && !teamAccess(team, isPlatformAdmin).isOrganizer) {
-    return <Navigate to={paths.team(teamSlug!)} replace />
+  // The draft the editor holds was made here: only the module can still send its author away
+  const leavesTo = trip
+    ? editTripLeavesTo(team, trip)
+    : createTripLeavesTo(team, isPlatformAdmin || onOwnAddress)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   return (

@@ -35,7 +35,8 @@ const state = vi.hoisted(() => ({
   defaults: {} as { defaultStartPlace?: { id: string }; defaultEndPlace?: { id: string } },
 }))
 
-vi.mock('@/pages/ride/rideFormData', () => ({
+vi.mock('@/pages/ride/rideFormData', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/pages/ride/rideFormData')>()),
   RECENT_RIDES_PAGE_SIZE: 5,
   useRideBaseData: (_team: string, _page: number, enabled: boolean) => ({
     templates: {

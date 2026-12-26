@@ -13,7 +13,8 @@ vi.mock('react-i18next', async () => {
 
 const state = vi.hoisted(() => ({ team: undefined as unknown }))
 
-vi.mock('./teamPageFormData', () => ({
+vi.mock('./teamPageFormData', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./teamPageFormData')>()),
   useCreateTeamPageFormData: () => ({ team: { data: state.team, isLoading: false } }),
 }))
 vi.mock('../../hooks/useCanonicalPath', () => ({ useCanonicalPath: () => {} }))

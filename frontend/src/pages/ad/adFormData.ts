@@ -1,6 +1,17 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { useGetTeam } from '@/api/endpoints/teams/teams'
-import { useGetAdEdit, prefetchGetAdEditQuery, prefetchGetAdQuery } from '@/api/endpoints/ads/ads'
+import {
+  getGetAdQueryKey,
+  useGetAdEdit,
+  prefetchGetAdEditQuery,
+  prefetchGetAdQuery,
+} from '@/api/endpoints/ads/ads'
+import type { AdDto } from '@/api/dto'
+import { readGuardTeam } from '@/config/guardTeam'
+import { paths } from '@/config/paths'
+import type { RouteParams } from '@/config/routes.types'
+import { selectIsPlatformAdmin, useAuthStore } from '@/store/authStore'
+import { adDetailLeavesTo } from './adDetailData'
 import { prefetchTeamTags } from '@/config/prefetchHelpers'
 
 /**
@@ -67,4 +78,21 @@ export async function prefetchEditAdForm(
     prefetchGetAdQuery(queryClient, teamSlug, adSlug),
     prefetchCreateAdForm(queryClient, teamSlug),
   ])
+}
+
+/**
+ * The `ad-edit` route's `dataRedirect`: {@link adDetailLeavesTo}, as for the ad itself, then the ad list for a member who may
+ * not edit the ad. The right is read on `getAd`, which {@link prefetchEditAdForm} caches too: the API
+ * refuses `getAdEdit` to them, so the page has no ad to decide on and leaves for the list as well.
+ */
+export function editAdDataRedirect(
+  queryClient: QueryClient,
+  params: RouteParams
+): string | undefined {
+  const team = readGuardTeam(queryClient, params, 'authenticated')
+  if (!team || !params.adSlug) return undefined
+  const leavesTo = adDetailLeavesTo(team, selectIsPlatformAdmin(useAuthStore.getState()))
+  if (leavesTo) return leavesTo
+  const ad = queryClient.getQueryData<AdDto>(getGetAdQueryKey(team.slug, params.adSlug))
+  return ad && !ad.permissions.canEdit ? paths.ads(team.slug) : undefined
 }

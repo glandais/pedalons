@@ -29,7 +29,8 @@ const state = vi.hoisted(() => ({
   view: {} as Record<string, unknown>,
 }))
 
-vi.mock('./stageMapData', () => ({
+vi.mock('./stageMapData', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./stageMapData')>()),
   useStageMapData: () => ({
     team: { data: { slug: 'np', name: 'N Peloton' } as TeamDetailDto },
     trip: { data: state.trip, isLoading: false },

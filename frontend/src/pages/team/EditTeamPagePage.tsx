@@ -6,7 +6,7 @@ import { Box, Paper, Title } from '@mantine/core'
 import { LoadingPage } from '../../components/common/LoadingSpinner'
 import { TeamAdminLayout } from '../../components/team/TeamAdminLayout'
 import { TeamPageForm } from '../../components/team/TeamPageForm'
-import { useEditTeamPageFormData } from './teamPageFormData'
+import { editTeamPageLeavesTo, useEditTeamPageFormData } from './teamPageFormData'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamAccess } from '@/lib/teamAccess'
 import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels'
@@ -41,8 +41,9 @@ export function EditTeamPagePage() {
   }
 
   // Whether the page may be edited is the backend's answer (docs/LEDGER_*.md WEB-166, D7).
-  if (!page.permissions.canEdit) {
-    return <Navigate to={paths.team(team.slug)} replace />
+  const leavesTo = editTeamPageLeavesTo(team, page)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   return (

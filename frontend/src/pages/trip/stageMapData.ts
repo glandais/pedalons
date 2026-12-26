@@ -11,6 +11,9 @@ import { useGetRoute, prefetchGetRouteQuery } from '@/api/endpoints/routes/route
 import { stageRouteSlug } from './tripDetailData'
 import { TRIP_WEATHER_REQUEST } from './tripDetailData'
 import type { TripDto } from '@/api/dto'
+import { underFormerTeamSlug } from '@/config/guardTeam'
+import { paths } from '@/config/paths'
+import type { RouteParams } from '@/config/routes.types'
 
 /**
  * The one description of what the stage fullscreen map screen reads, consumed two ways:
@@ -75,4 +78,23 @@ export async function prefetchStageMap(
     prefetchEntityTeam(queryClient, teamSlug, trip?.team),
     routeSlug ? prefetchGetRouteQuery(queryClient, teamSlug, routeSlug) : Promise.resolve(),
   ])
+}
+
+/**
+ * The `stage-map` route's `dataRedirect` (docs/LEDGER_*.md WEB-378): a stage the trip does not have, or
+ * that names no route, has no map, and its page says so. Reads only the trip {@link prefetchStageMap}
+ * cached; without it, or when the route is named but was not read, `StageFullscreenMapPage` decides.
+ * The query string (`?color=`) means nothing on the stage's page: dropped.
+ */
+export function stageMapDataRedirect(
+  queryClient: QueryClient,
+  params: RouteParams
+): string | undefined {
+  if (!params.teamSlug || !params.tripSlug || !params.stageSlug) return undefined
+  const trip = queryClient.getQueryData<TripDto>(
+    getGetTripQueryKey(params.teamSlug, params.tripSlug)
+  )
+  if (!trip || stageRouteSlug(trip, params.stageSlug)) return undefined
+  if (underFormerTeamSlug(queryClient, params.teamSlug)) return undefined
+  return paths.stage(params.teamSlug, trip.slug, params.stageSlug)
 }

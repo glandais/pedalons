@@ -1,4 +1,7 @@
 import { useGetTeam } from '@/api/endpoints/teams/teams'
+import type { TeamDetailDto } from '@/api/dto'
+import { paths } from '@/config/paths'
+import { teamAccess } from '@/lib/teamAccess'
 
 /**
  * `TeamAdminPage` reads nothing beyond the team itself — it only checks the role and redirects
@@ -12,4 +15,16 @@ export function useTeamAdminData(teamSlug: string | undefined) {
   return useGetTeam(teamSlug!, {
     query: { enabled: !!teamSlug },
   })
+}
+
+/**
+ * Where the pages kept to a team's administrators leave to — its settings, members, tags and pages:
+ * the team. One rule for the routes' loaders and the pages' own `<Navigate>` (docs/LEDGER_*.md
+ * WEB-378).
+ */
+export function teamAdminLeavesTo(
+  team: TeamDetailDto,
+  isPlatformAdmin: boolean
+): string | undefined {
+  return teamAccess(team, isPlatformAdmin).isAdmin ? undefined : paths.team(team.slug)
 }

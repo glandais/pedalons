@@ -2,7 +2,9 @@ import type { QueryClient } from '@tanstack/react-query'
 import { useGetTeam } from '@/api/endpoints/teams/teams'
 import { useGetPost, prefetchGetPostQuery } from '@/api/endpoints/posts/posts'
 import { prefetchTeamTags } from '@/config/prefetchHelpers'
-import type { PostDto, PostRequest, Status } from '@/api/dto'
+import type { PostDto, PostRequest, Status, TeamDetailDto } from '@/api/dto'
+import { teamAccess } from '@/lib/teamAccess'
+import { paths } from '@/config/paths'
 import { instantToWallTime, optionalWallTime } from '@/utils/wallTime'
 
 /**
@@ -79,4 +81,27 @@ export function postToRequest(post: PostDto): PostRequest {
  */
 export function postStatusRequest(post: PostDto, status: Status): PostRequest {
   return { ...postToRequest(post), status, tagIds: undefined }
+}
+
+/**
+ * Where a new post's form leaves to: the team, when it switched the module off or for anyone but its
+ * organizers. One rule for the route's
+ * loader and the page's own `<Navigate>` (docs/LEDGER_*.md WEB-378).
+ */
+export function createPostLeavesTo(
+  team: TeamDetailDto,
+  isPlatformAdmin: boolean
+): string | undefined {
+  const open = team.enablePosts && teamAccess(team, isPlatformAdmin).isOrganizer
+  return open ? undefined : paths.team(team.slug)
+}
+
+/**
+ * Where a post's edit form leaves to: the team, when it switched the module off; the post, for whom
+ * the backend's answer (docs/LEDGER_*.md WEB-166, decision D7) says may not edit it. One rule for the
+ * route's loader and the page's own `<Navigate>` (docs/LEDGER_*.md WEB-378).
+ */
+export function editPostLeavesTo(team: TeamDetailDto, post: PostDto): string | undefined {
+  if (!team.enablePosts) return paths.team(team.slug)
+  return post.permissions.canEdit ? undefined : paths.post(team.slug, post.slug)
 }

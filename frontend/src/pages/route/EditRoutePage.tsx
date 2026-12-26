@@ -13,7 +13,8 @@ import { SurfaceType, RouteRequest } from '@/api/dto'
 import { LoadingPage } from '@/components/common/LoadingSpinner'
 import { RouteEditor } from '@/components/route/RouteEditor'
 import { suggestSurfaceType } from '@/lib/trackSurface'
-import { useEditRouteFormData } from './routeFormData'
+import { editRouteLeavesTo, useEditRouteFormData } from './routeFormData'
+import { teamRoutesLeavesTo } from './routeListData'
 import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels'
 import { useRouteUsagesRefusal } from '@/components/visibility/useVisibilityAlignment'
 import { useRouteEditorHandoff } from '@/hooks/useRouteEditorHandoff'
@@ -82,8 +83,10 @@ export function EditRoutePage() {
     return <Navigate to={paths.teams()} replace />
   }
 
-  if (!team.enableRoutes) {
-    return <Navigate to={paths.team(teamSlug!)} replace />
+  // Before the route, which the page may still be reading
+  const moduleOff = teamRoutesLeavesTo(team)
+  if (moduleOff) {
+    return <Navigate to={moduleOff} replace />
   }
 
   // The planner takes its initial state once, on mounting: the editor waits for the saved state
@@ -130,11 +133,9 @@ export function EditRoutePage() {
     return <Navigate to={paths.routes(teamSlug!)} replace />
   }
 
-  // The backend's answer for this route (docs/LEDGER_*.md WEB-166, decision D7).
-  const canEdit = shownRoute.permissions.canEdit
-
-  if (!canEdit) {
-    return <Navigate to={paths.routes(teamSlug!)} replace />
+  const leavesTo = editRouteLeavesTo(team, shownRoute)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   // Prepare initial values from fetched route data
@@ -231,7 +232,7 @@ export function EditRoutePage() {
         submitButtonText={t('actions.save')}
         currentSlug={routeSlug!}
         onSlugChange={handleSlugChange}
-        canEditSlug={canEdit}
+        canEditSlug={shownRoute.permissions.canEdit}
         dirtyRef={dirtyRef}
       />
       {usagesRefusal.dialog}
