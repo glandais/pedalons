@@ -15149,8 +15149,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: "SESSION_EXPIRED — the session is over: sign in again. Answered\
+            \ until the nightly purge removes the session; its token is then unknown\
+            \ (403)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: Invalid or expired refresh token
+          description: "No refresh token (without a body then), an unknown or revoked\
+            \ one, or a session that does not refresh here: an application's, a paired\
+            \ device's, or another site's"
           content:
             application/json:
               schema:
@@ -15281,6 +15291,13 @@ paths:
                 $ref: "#/components/schemas/AuthResponse"
         "400":
           description: "Invalid, spent or expired link, or not a sign-up link"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: "EMAIL_ALREADY_EXISTS — an account took the address since the\
+            \ sign-up: sign in instead"
           content:
             application/json:
               schema:
@@ -29314,7 +29331,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 23.0.0
+  version: 23.1.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /
