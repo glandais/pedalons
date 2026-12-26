@@ -29318,7 +29318,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 22.13.1
+  version: 22.13.2
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /
