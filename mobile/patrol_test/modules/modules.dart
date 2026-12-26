@@ -11,6 +11,7 @@ import 'device.dart';
 import 'gpx_tools.dart';
 import 'home.dart';
 import 'lists.dart';
+import 'map_layers.dart';
 import 'moderation.dart';
 import 'navigation.dart';
 import 'notifications.dart';
@@ -58,6 +59,7 @@ final class Modules {
   late final gpxTools = GpxTools(_$);
   late final home = Home(_$);
   late final lists = Lists(_$);
+  late final mapLayers = MapLayers(_$);
   late final moderation = Moderation(_$);
   late final navigation = Navigation(_$);
   late final notifications = Notifications(_$);
