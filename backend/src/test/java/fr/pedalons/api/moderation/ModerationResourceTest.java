@@ -119,6 +119,77 @@ class ModerationResourceTest extends AbstractResourceTest {
     get(ADMIN, "/api/admin/reports").statusCode(200);
   }
 
+  // ------------------------------------------------------------------ reporting again (MOD-7)
+
+  @Test
+  void aMemberReportedInTwoTeams_isInBothQueues() {
+    for (String team : List.of(team1Slug, team2Slug)) {
+      given()
+          .auth()
+          .oauth2(getAccessToken(USER3))
+          .contentType("application/json")
+          .body(
+              new ReportRequest(
+                  team,
+                  ReportTargetType.MEMBER,
+                  TsidUtils.toString(user2.getId()),
+                  ReportReason.HARASSMENT,
+                  null))
+          .when()
+          .post("/api/reports")
+          .then()
+          .statusCode(204);
+    }
+
+    get(USER1, teamReports()).body("total", equalTo(1));
+    get(USER1, "/api/teams/" + team2Slug + "/reports").body("total", equalTo(1));
+  }
+
+  @Test
+  void aReportAfterADismissal_isBackInTheQueue_once() {
+    report(USER3, ReportTargetType.MEMBER, user6.getId(), ReportReason.SPAM, "Avant");
+    resolve(
+            USER1,
+            teamReports() + "/resolve",
+            ReportTargetType.MEMBER,
+            user6.getId(),
+            ModerationAction.DISMISS)
+        .statusCode(204);
+    get(USER1, teamReports()).body("total", equalTo(0));
+
+    report(USER3, ReportTargetType.MEMBER, user6.getId(), ReportReason.HARASSMENT, "Après");
+    report(USER3, ReportTargetType.MEMBER, user6.getId(), ReportReason.HARASSMENT, "Double appui");
+
+    get(USER1, teamReports())
+        .body("total", equalTo(1))
+        .body("items[0].reasons", equalTo(List.of("HARASSMENT")))
+        .body("items[0].messages", equalTo(List.of("Après")));
+    assertEquals(
+        List.of(ReportStatus.DISMISSED, ReportStatus.OPEN),
+        dataService.reportStatuses(ReportTargetType.MEMBER, user6.getId()));
+  }
+
+  /** The moderators hear of it, but those they answered do not hide the content a second time. */
+  @Test
+  void theSameThreeReportersAfterADismissal_doNotHideThePostAgain() {
+    for (String user : List.of(USER3, USER4, USER5)) {
+      report(user, ReportTargetType.POST, post.getId());
+    }
+    get(USER2, teamReports()).body("items[0].hidden", equalTo(true));
+    resolve(
+            USER2,
+            teamReports() + "/resolve",
+            ReportTargetType.POST,
+            post.getId(),
+            ModerationAction.DISMISS)
+        .statusCode(204);
+
+    for (String user : List.of(USER3, USER4, USER5)) {
+      report(user, ReportTargetType.POST, post.getId());
+    }
+    get(USER2, teamReports()).body("total", equalTo(1)).body("items[0].hidden", equalTo(false));
+  }
+
   // ------------------------------------------------------------------ grouping and reporters
 
   @Test

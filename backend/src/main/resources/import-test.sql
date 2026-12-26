@@ -46,3 +46,6 @@ ALTER TABLE preview_forecast_daily_saves ADD CONSTRAINT fk_preview_forecast_dail
 -- Mirrors V139__unaccent.sql: every text search goes through unaccent (docs/LEDGER_*.md API-313).
 CREATE EXTENSION IF NOT EXISTS unaccent;
 ALTER TABLE geocode_daily_credits ADD CONSTRAINT fk_geocode_daily_credits_user FOREIGN KEY (user_id) REFERENCES users;
+-- Mirrors V156__content_reports_one_open_per_team.sql: one open report per reporter, team and target,
+-- which insertIfAbsent relies on (docs/LEDGER_*.md MOD-7). Hibernate cannot express a partial index.
+CREATE UNIQUE INDEX uk_content_reports_open ON content_reports (reporter_id, team_id, target_type, target_id) WHERE status = 'OPEN';
