@@ -8,6 +8,7 @@ import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.place.Place;
 import fr.pedalons.domain.post.Post;
 import fr.pedalons.domain.ride.Ride;
+import fr.pedalons.domain.ride.RideGroup;
 import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.dto.common.EventDateTime;
@@ -134,6 +135,26 @@ class TeamTimezoneChangeTest extends AbstractResourceTest {
     assertEquals("2030-06-02T13:30:00Z", ride.getString("dateTime"));
     // The group follows its ride: 10:00 in Montreal.
     assertEquals("2030-06-02T14:00:00Z", ride.getString("groups[0].startAt"));
+  }
+
+  /** One group has left, the ride's own time is ahead: only what is still to come moves (API-345). */
+  @Test
+  void aGroupAlreadyGone_keepsItsDeparture_whileItsRideMoves() {
+    Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+    Instant start = now.plus(Duration.ofHours(1));
+    Instant gone = now.minus(Duration.ofHours(1));
+    Instant late = now.plus(Duration.ofHours(2));
+    Ride ride = dataService.createRide(team1, user1, "En cours", "en-cours", start);
+    RideGroup early = dataService.createRideGroup(user1, ride, "Tôt", 0);
+    RideGroup later = dataService.createRideGroup(user1, ride, "Tard", 1);
+    dataService.setRideGroupStart(early, gone);
+    dataService.setRideGroupStart(later, late);
+
+    changeTeamZone("America/Montreal");
+
+    assertEquals(sameWallTime(start), dataService.getDateTime(ride.getId()));
+    assertEquals(gone, dataService.getGroupStartAt(early.getId()));
+    assertEquals(sameWallTime(late), dataService.getGroupStartAt(later.getId()));
   }
 
   @Test
