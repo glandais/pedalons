@@ -76,6 +76,9 @@ export function useRollCall(teamSlug: string, rideSlug: string, groupId: string)
       refetchOnWindowFocus: true,
       retry: false,
       networkMode: 'always',
+      // The last list stays in memory, to be ticked again where there is no network.
+      gcTime: Infinity,
+      meta: { keepDataWithoutVerdict: true },
     },
     request: { skipErrorToast: true },
   })

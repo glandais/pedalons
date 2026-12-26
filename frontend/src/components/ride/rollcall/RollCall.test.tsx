@@ -20,13 +20,23 @@ const state = vi.hoisted(() => ({
   answer: (() => Promise.resolve({})) as (body: unknown) => Promise<unknown>,
   warnings: [] as string[],
   reads: 0,
+  signIn: (() => {}) as (userId: string) => void,
 }))
 
 vi.mock('@/store/authStore', () => ({
   selectUser: (s: { user: unknown }) => s.user,
   useAuthStore: Object.assign(
     (selector: (s: unknown) => unknown) => selector({ user: { id: state.userId } }),
-    { getState: () => ({ user: { id: state.userId } }) }
+    {
+      getState: () => ({ user: state.userId ? { id: state.userId } : null }),
+      subscribe: (listener: (s: unknown) => void) => {
+        state.signIn = (userId: string) => {
+          state.userId = userId
+          listener({ user: { id: userId } })
+        }
+        return () => {}
+      },
+    }
   ),
 }))
 vi.mock('@mantine/notifications', () => ({
@@ -41,15 +51,14 @@ vi.mock('@/api/endpoints/rides/rides', () => ({
     state.sent.push({ slug, groupId, marks: body.marks })
     return state.answer(body)
   },
-  useGetRollCall: (t: string, r: string, g: string) =>
+  useGetRollCall: (t: string, r: string, g: string, options: { query: object }) =>
     useQuery({
+      ...options.query,
       queryKey: [`/api/teams/${t}/rides/${r}/groups/${g}/roll-call`],
       queryFn: () => {
         state.reads += 1
         return state.readError ? Promise.reject(state.readError) : Promise.resolve(state.read)
       },
-      retry: false,
-      networkMode: 'always',
     }),
 }))
 vi.mock('@/components/ride/RideMessageModal', () => ({
@@ -67,7 +76,8 @@ import {
   readRollCallQueue,
   rollCallQueueSnapshot,
 } from '@/lib/rollCallQueue'
-import { resetRollCallSync } from '@/lib/rollCallSync'
+import { makeQueryClient } from '@/lib/queryClient'
+import { resetRollCallSync, startRollCallSync } from '@/lib/rollCallSync'
 import { useMemoryStorage } from '@/test/memoryStorage'
 import { RollCallButton } from './RollCallButton'
 import { RollCallModal } from './RollCallModal'
@@ -393,5 +403,97 @@ describe('Roll call (API-348)', () => {
     await open()
     fireEvent.click(write()!)
     expect(screen.getByTestId('message-modal').textContent).toBe('g1')
+  })
+
+  it('shows the last list again offline, after the dialog was closed (site’s own cache)', async () => {
+    client = makeQueryClient()
+    const view = await open()
+    state.readError = new Error('Network Error')
+    // A refetch that fails while the dialog is open, then a long while closed.
+    await act(async () => void (await client.refetchQueries()))
+    view.unmount()
+    await advance(20 * 60_000)
+    await open()
+    expect(box('Dominique')).toBeTruthy()
+  })
+
+  it('drops the cached list once the server has refused it', async () => {
+    client = makeQueryClient()
+    const view = await open()
+    state.readError = new ApiClientError(403, { code: 'FORBIDDEN' } as ApiClientError['error'])
+    await act(async () => void (await client.refetchQueries()))
+    view.unmount()
+    await advance(10)
+    expect(client.getQueryCache().getAll()).toEqual([])
+  })
+
+  it.each([
+    ['answer', takes],
+    ['refusal', () => refusal('FORBIDDEN', 403)],
+  ])('keeps the queue when another account signs in before the %s', async (_, then) => {
+    let release = () => {}
+    state.answer = (body) =>
+      new Promise((resolve, reject) => {
+        release = () => void then(body).then(resolve, reject)
+      })
+    await open()
+    fireEvent.click(box('Dominique'))
+    await advance(400)
+    state.userId = 'other'
+    release()
+    await advance(120_000)
+    expect(state.sent).toHaveLength(1)
+    expect(state.warnings).toEqual([])
+    expect(queued('me')).toEqual({ u2: true })
+    expect(queued('other')).toBeUndefined()
+  })
+
+  it('keeps the queue on a 4xx that is not the API’s (a proxy page)', async () => {
+    state.answer = () =>
+      Promise.reject(
+        Object.assign(new Error('Request failed'), {
+          isAxiosError: true,
+          response: { status: 403 },
+        })
+      )
+    await open()
+    fireEvent.click(box('Dominique'))
+    await advance(400)
+    expect(queued()).toEqual({ u2: true })
+    expect(state.warnings).toEqual([])
+    await advance(5_000)
+    expect(state.sent).toHaveLength(2)
+  })
+
+  it('sends the whole queue at startup and at sign-in, whatever the page', async () => {
+    const ride = { teamSlug: 'np', rideSlug: 'sortie' }
+    queueRollCallMark('me', 'g1', ride, 'u1', true)
+    queueRollCallMark('me', 'g2', ride, 'u2', true)
+    queueRollCallMark('other', 'g3', ride, 'u2', true)
+    state.answer = () => Promise.resolve(list(person('u1', 'Camille'), person('u2', 'Dominique')))
+    const stop = startRollCallSync(client)
+    await advance(10)
+    expect(state.sent.map((s) => s.groupId).sort()).toEqual(['g1', 'g2'])
+    state.signIn('other')
+    await advance(10)
+    expect(state.sent.map((s) => s.groupId).sort()).toEqual(['g1', 'g2', 'g3'])
+    stop()
+  })
+
+  it('purges at startup what is older than 30 days, of every account, and says it', async () => {
+    const ride = { teamSlug: 'np', rideSlug: 'sortie' }
+    queueRollCallMark('me', 'g1', ride, 'u1', true)
+    queueRollCallMark('other', 'g2', ride, 'u1', true)
+    queueRollCallMark('other', 'g2', ride, 'u2', false)
+    vi.setSystemTime(new Date(NOW.getTime() + 31 * 24 * 3600 * 1000))
+    const stop = startRollCallSync(client)
+    await advance(10)
+    expect(window.localStorage.length).toBe(0)
+    expect(state.warnings.sort()).toEqual([
+      "1 pointage n'a pas pu être enregistré.",
+      "2 pointages n'ont pas pu être enregistrés.",
+    ])
+    expect(state.sent).toEqual([])
+    stop()
   })
 })

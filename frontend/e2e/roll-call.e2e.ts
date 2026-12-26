@@ -5,7 +5,7 @@ import { addMember, newTeam, newUser, signIn } from './support/data'
 import { wallTimeOf } from './support/dates'
 import { expect, test, unique } from './support/fixtures'
 import { groupId, joinGroup, newRide, openRide } from './support/rides'
-import { hydrated } from './support/ui'
+import { hydrated, pageHydrated } from './support/ui'
 
 /**
  * « Pointer les personnes » (docs/LEDGER_*.md API-348), on a ride leaving in one hour: nothing
@@ -52,6 +52,8 @@ test('a captain calls the roll, without a network too, and nobody else sees it',
   await test.step('off by default, nothing is offered', async () => {
     await openRide(page, team.slug, ride)
     await expect(page.getByTestId('solo-group')).toBeVisible()
+    // The button only shows once the page is the app's: before that, its absence says nothing.
+    await pageHydrated(page)
     await expect(openButton(page)).toHaveCount(0)
   })
 
@@ -86,9 +88,8 @@ test('a captain calls the roll, without a network too, and nobody else sees it',
     await box(first).click()
     await expect(box(first)).toBeChecked()
     await expect.poll(ticked).toEqual([first.user.id])
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
-    )
+    // The dialog scrolls in its own box: the page behind it says nothing.
+    const overflow = await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)
     expect(overflow, 'nothing overflows a phone').toBeLessThanOrEqual(0)
   })
 
@@ -99,11 +100,20 @@ test('a captain calls the roll, without a network too, and nobody else sees it',
     await expect(dialog.getByTestId('roll-call-modal-pending')).toContainText(
       '1 pointage pas encore envoyé'
     )
-    // Back online, the send still fails until the page is loaded again.
-    await page.route('**/roll-call', (route) => route.abort())
+    // Back online, every send still fails, until the page is loaded again.
+    let blocked = true
+    await page.route('**/roll-call', (route) => (blocked ? route.abort() : route.fallback()))
     await context.setOffline(false)
+    const stored = await page.evaluate(
+      (key) => window.localStorage.getItem(key),
+      `pedalons.rollCall.${captain.user.id}`
+    )
+    expect(stored, 'the tick waits on the device').toContain(second.user.id)
     expect(await ticked()).toEqual([first.user.id])
-    await page.unroute('**/roll-call')
+    // The new document's sends go through, not one of the old page's.
+    page.once('framenavigated', () => {
+      blocked = false
+    })
     await page.reload()
     await expect
       .poll(async () => (await ticked()).sort())
@@ -117,6 +127,7 @@ test('a captain calls the roll, without a network too, and nobody else sees it',
     const other = await reader.newPage()
     await openRide(other, team.slug, ride)
     await expect(other.getByTestId('solo-group')).toBeVisible()
+    await pageHydrated(other)
     await expect(openButton(other)).toHaveCount(0)
     await reader.close()
   })

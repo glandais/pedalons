@@ -12,8 +12,14 @@ import {
   markRollCall,
 } from '@/api/endpoints/rides/rides'
 import type { RollCallDto } from '@/api/dto'
-import { apiErrorStatus } from '@/lib/apiError'
-import { confirmRollCallMarks, dropRollCallGroup, readRollCallQueue } from '@/lib/rollCallQueue'
+import { ApiClientError } from '@/lib/apiError'
+import {
+  confirmRollCallMarks,
+  dropRollCallGroup,
+  onRollCallExpired,
+  purgeExpiredRollCalls,
+  readRollCallQueue,
+} from '@/lib/rollCallQueue'
 import { useAuthStore } from '@/store/authStore'
 
 export const ROLL_CALL_DEBOUNCE_MS = 300
@@ -55,15 +61,54 @@ export function scheduleRollCall(
   sender.timer = setTimeout(() => void send(queryClient, userId, groupId, sender), delay)
 }
 
-/** A refusal that sending again would not change. */
-const isFinal = (status: number | undefined) =>
-  status !== undefined && status >= 400 && status < 500 && ![401, 408, 429].includes(status)
+/**
+ * A refusal that sending again would not change. Only the API's own, which carries a code: a 4xx
+ * page from a proxy says nothing of the ticks.
+ */
+const isFinal = (error: unknown) =>
+  error instanceof ApiClientError &&
+  !!error.error.code &&
+  error.status >= 400 &&
+  error.status < 500 &&
+  ![401, 408, 429].includes(error.status)
 
 const warn = (message: string) => notifications.show({ message, color: 'orange', autoClose: false })
 
+onRollCallExpired((count) => {
+  if (count > 0) warn(i18next.t('rides.rollCall.lost', { count }))
+})
+
+const isSignedIn = (userId: string) => useAuthStore.getState().user?.id === userId
+
+/**
+ * For the whole visit, whatever the page: what has expired is purged and said, and the signed-in
+ * account's queue is sent at startup, at sign-in and when the network comes back. Returns the stop.
+ */
+export function startRollCallSync(queryClient: QueryClient): () => void {
+  purgeExpiredRollCalls()
+  let userId = useAuthStore.getState().user?.id
+  const flush = () => {
+    if (!userId) return
+    for (const groupId of Object.keys(readRollCallQueue(userId))) {
+      scheduleRollCall(queryClient, userId, groupId, 0)
+    }
+  }
+  flush()
+  const unsubscribe = useAuthStore.subscribe((state) => {
+    if (state.user?.id === userId) return
+    userId = state.user?.id
+    flush()
+  })
+  window.addEventListener('online', flush)
+  return () => {
+    unsubscribe()
+    window.removeEventListener('online', flush)
+  }
+}
+
 async function send(queryClient: QueryClient, userId: string, groupId: string, sender: Sender) {
   // The send under way looks at the queue again once it is over.
-  if (sender.sending || useAuthStore.getState().user?.id !== userId) return
+  if (sender.sending || !isSignedIn(userId)) return
   const entry = readRollCallQueue(userId)[groupId]
   if (!entry) return
   const marks = Object.entries(entry.marks)
@@ -79,8 +124,10 @@ async function send(queryClient: QueryClient, userId: string, groupId: string, s
       rideSlug,
       groupId,
       { marks },
-      { skipErrorToast: true, timeout: 30_000 }
+      { skipErrorToast: true, timeout: 30_000, asUser: userId }
     )
+    // Another account signed in meanwhile: the queue waits for its own.
+    if (!isSignedIn(userId)) return
     sender.failures = 0
     // An older read still on its way would put the previous ticks back.
     await queryClient.cancelQueries({ queryKey, exact: true })
@@ -103,7 +150,8 @@ async function send(queryClient: QueryClient, userId: string, groupId: string, s
     ])
     next = ROLL_CALL_DEBOUNCE_MS
   } catch (error) {
-    if (isFinal(apiErrorStatus(error))) {
+    if (!isSignedIn(userId)) return
+    if (isFinal(error)) {
       const count = Object.keys(readRollCallQueue(userId)[groupId]?.marks ?? {}).length
       dropRollCallGroup(userId, groupId)
       sender.failures = 0

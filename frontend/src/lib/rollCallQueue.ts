@@ -17,11 +17,18 @@ export type RollCallQueue = Record<string, QueuedRollCall>
 
 const MAX_AGE_MS = 30 * 24 * 3600 * 1000
 
-const storageKey = (userId: string) => `pedalons.rollCall.${userId}`
+const KEY_PREFIX = 'pedalons.rollCall.'
+const storageKey = (userId: string) => `${KEY_PREFIX}${userId}`
 
 /** Where the storage refused a write: the queue then lives here, and is lost with the page. */
 const memory = new Map<string, RollCallQueue>()
 const listeners = new Set<() => void>()
+let announceExpired: (count: number) => void = () => {}
+
+/** Who says that ticks have expired unsent: they never go silently (decision D9). */
+export function onRollCallExpired(announce: (count: number) => void) {
+  announceExpired = announce
+}
 
 function load(userId: string): RollCallQueue {
   const held = memory.get(userId)
@@ -64,8 +71,30 @@ function save(userId: string, queue: RollCallQueue) {
 export function readRollCallQueue(userId: string): RollCallQueue {
   const stored = load(userId)
   const kept = fresh(stored)
-  if (Object.keys(kept).length !== Object.keys(stored).length) save(userId, kept)
+  const expired = Object.keys(stored).filter((id) => !(id in kept))
+  if (expired.length > 0) {
+    save(userId, kept)
+    announceExpired(
+      expired.reduce((total, id) => total + Object.keys(stored[id]!.marks ?? {}).length, 0)
+    )
+  }
   return kept
+}
+
+/**
+ * The entries older than 30 days of every account that used this browser: the privacy policy
+ * promises no longer, whoever is signed in.
+ */
+export function purgeExpiredRollCalls() {
+  let keys: (string | null)[]
+  try {
+    keys = Array.from({ length: window.localStorage.length }, (_, i) => window.localStorage.key(i))
+  } catch {
+    return
+  }
+  for (const key of keys) {
+    if (key?.startsWith(KEY_PREFIX)) readRollCallQueue(key.slice(KEY_PREFIX.length))
+  }
 }
 
 /** The queue as a string, for `useSyncExternalStore`: it writes nothing. */

@@ -20,6 +20,7 @@ import { installErrorCapture } from './lib/feedback/errorReporter'
 import { installStaleChunkReload } from './lib/staleChunk'
 import { captureInstallPrompt } from './lib/install/installStore'
 import { startChangeStream } from './lib/changeStream'
+import { startRollCallSync } from './lib/rollCallSync'
 import './fonts.css'
 import './index.css'
 
@@ -109,6 +110,8 @@ async function bootstrap() {
   // Outside React, so the tree stays the server's (see AppProviders): pushed changes of what the
   // server computes — weather, HD elevation, thumbnails — for a signed-in person (ledger `WEB-248`).
   startChangeStream(queryClient)
+  // Ticks of a roll call still waiting on this device (ledger `API-348`).
+  startRollCallSync(queryClient)
 
   registerServiceWorker()
 }
