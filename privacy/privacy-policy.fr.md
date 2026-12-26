@@ -191,7 +191,7 @@ Si vous connectez un service GPS externe (Hammerhead, Garmin, Wahoo) :
 - **Fichiers que vous téléchargez** : un itinéraire ou une pièce jointe que vous téléchargez est enregistré dans le dossier temporaire de l'application, puis transmis au menu de partage ; il y reste jusqu'à ce que le système le vide ou que vous désinstalliez l'application.
 - **Jeton push** : le composant Firebase Cloud Messaging conserve sur l'appareil un identifiant d'installation et un jeton push. Ils restent après la déconnexion, car ils identifient l'installation et non votre personne, mais notre serveur cesse alors de les utiliser pour votre compte.
 - **Journal des dernières actions et rapports d'erreur** : vos dernières actions (200 entrées au plus), les rapports d'erreur pas encore envoyés et votre réglage des rapports automatiques. Rien de cela ne quitte votre téléphone, sauf dans les cas décrits dans « Signalements de problèmes et rapports d'erreur ».
-- **Pointages pas encore envoyés** : si vous pointez les personnes d'un groupe sans réseau, leurs identifiants (jamais leurs noms) et vos coches restent sur l'appareil jusqu'à l'envoi, 30 jours au plus, même après une déconnexion.
+- **Pointages pas encore envoyés** : si vous pointez les personnes d'un groupe sans réseau, leurs identifiants (jamais leurs noms) et vos coches restent sur l'appareil jusqu'à l'envoi, 30 jours au plus, même après une déconnexion ; passé ce délai, ils sont effacés dès que vous rouvrez l'application. Si des coches n'ont pas pu être envoyées, seul leur nombre est gardé, jusqu'à ce que vous fermiez le message qui l'annonce.
 - **Pas de sauvegarde** : sur Android, les données de l'application sont exclues de la sauvegarde dans le cloud et du transfert vers un nouvel appareil.
 
 **Sur votre appareil GPS (Karoo, Garmin)** : l'extension Pedalons ne stocke que vos jetons de session et leur expiration (plus, pendant l'appairage, le code temporaire), dans son stockage privé, sans chiffrement supplémentaire : une personne ayant accès à l'appareil déverrouillé ou à une de ses sauvegardes pourrait les lire. Aucun contenu de sortie ou d'itinéraire n'y est conservé. Se déconnecter sur l'appareil n'efface les jetons que de l'appareil : la session reste valide sur nos serveurs jusqu'à son expiration (90 jours). Pour y mettre fin immédiatement, par exemple si vous perdez l'appareil, utilisez « Déconnecter tous les appareils » dans **Profil → Connexion et sécurité**, sur le site ou dans l'application mobile.
@@ -524,8 +524,8 @@ Pedalons utilise un nombre minimal de cookies et de données de stockage local :
   - *Durée* : Jusqu'à ce que vous retiriez votre opposition ou effaciez les données du site dans votre navigateur
 - **`pedalons.rollCall.<compte>`**
   - *Type* : localStorage
-  - *Finalité* : Garder les pointages faits sans réseau jusqu'à leur envoi
-  - *Durée* : 30 jours au plus
+  - *Finalité* : Garder les pointages faits sans réseau jusqu'à leur envoi (des identifiants, jamais de noms)
+  - *Durée* : 30 jours au plus, même après une déconnexion ; passé ce délai, ils sont effacés dès que vous rouvrez le site
 
 Lorsque votre session est ouverte, la langue, les unités et le thème enregistrés dans votre compte prévalent sur la copie locale. Pour les autres données conservées par l'application mobile et par les extensions Karoo et Garmin, voir « Données stockées localement sur votre appareil » à la section 1.
 

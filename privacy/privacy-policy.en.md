@@ -191,7 +191,7 @@ If you connect an external GPS service (Hammerhead, Garmin, Wahoo):
 - **Files you download**: a route or an attachment you download is saved in the app's temporary folder, then handed to the share sheet; it stays there until the system clears it or you uninstall the app.
 - **Push token**: the Firebase Cloud Messaging component keeps an installation identifier and a push token on the device. They remain after you sign out, because they identify the installation rather than you, but our server then stops using them for your account.
 - **Log of your last actions and error reports**: your last actions (200 entries at most), the error reports not yet sent and your automatic-error-report setting. None of this leaves your phone except in the cases described in "Problem Reports and Error Reports".
-- **Roll-call ticks not sent yet**: if you call the roll without a network, the people's identifiers (never their names) and your ticks stay on the device until they are sent, for 30 days at most, even after you sign out.
+- **Roll-call ticks not sent yet**: if you call the roll without a network, the people's identifiers (never their names) and your ticks stay on the device until they are sent, for 30 days at most, even after you sign out; past that, they are erased as soon as you open the app again. If some ticks could not be sent, only their number is kept, until you close the message that says so.
 - **No backup**: on Android, the app's data is excluded from cloud backup and from transfer to a new device.
 
 **On your GPS device (Karoo, Garmin)**: the Pedalons extension stores only your session tokens and their expiry (plus, during pairing, the temporary code), in its private storage, without additional encryption: anyone with access to the unlocked device or to a backup of it could read them. No ride or route content is kept on it. Signing out on the device erases the tokens from the device only: the session stays valid on our servers until it expires (90 days). To end it immediately, for example if you lose the device, use "Sign out of every device" under **Profile → Sign-in and security**, on the website or in the mobile app.
@@ -524,8 +524,8 @@ Pedalons uses a minimal number of cookies and local storage items:
   - *Duration*: Until you withdraw your objection or clear the site's data in your browser
 - **`pedalons.rollCall.<account>`**
   - *Type*: localStorage
-  - *Purpose*: Keep the ticks made without a network until they are sent
-  - *Duration*: 30 days at most
+  - *Purpose*: Keep the ticks made without a network until they are sent (identifiers, never names)
+  - *Duration*: 30 days at most, even after you sign out; past that, they are erased as soon as you open the website again
 
 When you are signed in, the language, units and theme saved in your account take precedence over the local copy. For the other data kept by the mobile app and by the Karoo and Garmin extensions, see "Data Stored Locally on Your Device" in section 1.
 
