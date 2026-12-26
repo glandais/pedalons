@@ -1,6 +1,7 @@
 import type { AnalyticsConfigDto } from './analyticsConfigDto.ts'
 import type { MainSiteDto } from './mainSiteDto.ts'
 import type { MapCenterDto } from './mapCenterDto.ts'
+import type { MapContoursDto } from './mapContoursDto.ts'
 import type { MapStyleDto } from './mapStyleDto.ts'
 import type { MapTerrainDto } from './mapTerrainDto.ts'
 import type { WebPushConfigDto } from './webPushConfigDto.ts'
@@ -27,6 +28,8 @@ export interface ConfigDto {
   defaultCenter: MapCenterDto
   /** The elevation source the clients may shade the relief with. Null when the deployment configures none — the clients then offer no relief at all rather than falling back to a provider of their own. */
   terrain?: MapTerrainDto
+  /** The contour lines the mobile app may draw over a basemap. Null when the deployment serves none — the app then offers no switch. The site ignores it: it computes finer lines from 'terrain'. */
+  contours?: MapContoursDto
   /** Oldest mobile build this server still serves, as a semver string. Null when no floor is enforced; a client older than this should tell the user to update. */
   minSupportedAppVersion?: string
   /** How the site subscribes a browser to push notifications. Null when the push channel is unavailable or the deployment configures no web app — the site then offers no notification on this device. */

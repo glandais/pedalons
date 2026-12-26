@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../geo/polyline_index.dart';
 import '../../theme/map_colors.generated.dart';
 import '../../theme/pdl_tokens.dart';
+import 'pdl_contours.dart';
 import 'pdl_hillshade_placement.dart';
 import 'pdl_map.dart';
 import 'pdl_map_camera.dart';
@@ -486,6 +487,7 @@ class PdlMapController extends ChangeNotifier {
   String? _selectedId;
   PdlMapPoint? _cursor;
   PdlHillshade? _hillshade;
+  PdlContours? _contours;
   bool _styleReady = false;
   String? _massTileUrl;
   PdlMassStyle _massStyle = PdlMassStyle.traces;
@@ -514,6 +516,7 @@ class PdlMapController extends ChangeNotifier {
   String get _waypointLabelLayerId => '$layerPrefix-waypoints-label';
   String get _cursorSourceId => '$layerPrefix-cursor';
   String get _hillshadeSourceId => '$layerPrefix-hillshade';
+  String get _contoursSourceId => '$layerPrefix-contours';
   String get _massSourceId => '$layerPrefix-mass-src';
   String get _arrowsSourceId => '$layerPrefix-arrows';
   String get _arrowsLayerId => '$_arrowsSourceId-layer';
@@ -611,6 +614,17 @@ class PdlMapController extends ChangeNotifier {
   Future<void> setHillshade(PdlHillshade? hillshade) async {
     if (_hillshade == hillshade) return;
     _hillshade = hillshade;
+    if (_style != null) await _applyAll();
+    if (_disposed) return;
+    notifyListeners();
+  }
+
+  /// Allume ou éteint les courbes de niveau, ou en change la source.
+  ///
+  /// Repose toutes les couches, pour la même raison que [setHillshade].
+  Future<void> setContours(PdlContours? contours) async {
+    if (_contours == contours) return;
+    _contours = contours;
     if (_style != null) await _applyAll();
     if (_disposed) return;
     notifyListeners();
@@ -952,6 +966,7 @@ class PdlMapController extends ChangeNotifier {
     _labelsRun++;
 
     await _addHillshadeLayer(style);
+    await _addContourLayers(style);
 
     await _safe(() => style.layers.remove(_pointsSourceId));
     // Les couches des points de parcours avant leurs sources : une source
@@ -1041,6 +1056,55 @@ class PdlMapController extends ChangeNotifier {
           exaggeration: .literal(hillshade.exaggeration),
           shadowColor: _singleColor(hillshade.shadowColor),
           highlightColor: _singleColor(hillshade.highlightColor),
+        ),
+        belowLayerId: below,
+      ),
+    );
+  }
+
+  /// Pose — ou retire — les courbes de niveau, au-dessus de l'ombrage et sous
+  /// les noms du fond ([contoursBelowLayerId]) : les tracés, posés ensuite au
+  /// sommet, restent au-dessus.
+  Future<void> _addContourLayers(StyleController style) async {
+    final String lineId = '$_contoursSourceId-line';
+    final String labelId = '$_contoursSourceId-label';
+    await _safe(() => style.layers.remove(labelId));
+    await _safe(() => style.layers.remove(lineId));
+    await _safe(() => style.sources.remove(_contoursSourceId));
+    final PdlContours? contours = _contours;
+    if (contours == null) return;
+    final String ownPrefix = '$layerPrefix-';
+    final String? below = contoursBelowLayerId(
+      style.layers,
+      ownPrefix: ownPrefix,
+    );
+    final List<String>? font = pdlContourLabelFont(
+      style.layers,
+      ownPrefix: ownPrefix,
+    );
+    await _safe(
+      () => style.sources.add(
+        PdlContourTiles.source(_contoursSourceId, contours),
+      ),
+    );
+    await _safe(
+      () => style.layers.add(
+        PdlContourTiles.lineLayer(
+          id: lineId,
+          sourceId: _contoursSourceId,
+          contours: contours,
+        ),
+        belowLayerId: below,
+      ),
+    );
+    if (font == null) return;
+    await _safe(
+      () => style.layers.add(
+        PdlContourTiles.labelLayer(
+          id: labelId,
+          sourceId: _contoursSourceId,
+          contours: contours,
+          font: font,
         ),
         belowLayerId: below,
       ),

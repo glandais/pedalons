@@ -23,6 +23,9 @@ _ConfigDto _$ConfigDtoFromJson(Map<String, dynamic> json) => _ConfigDto(
   terrain: json['terrain'] == null
       ? null
       : MapTerrainDto.fromJson(json['terrain'] as Map<String, dynamic>),
+  contours: json['contours'] == null
+      ? null
+      : MapContoursDto.fromJson(json['contours'] as Map<String, dynamic>),
   minSupportedAppVersion: json['minSupportedAppVersion'] as String?,
   webPush: json['webPush'] == null
       ? null
@@ -48,6 +51,7 @@ Map<String, dynamic> _$ConfigDtoToJson(_ConfigDto instance) =>
       'gpsAutoSyncEnabled': instance.gpsAutoSyncEnabled,
       'pinnedTeamSlug': instance.pinnedTeamSlug,
       'terrain': instance.terrain?.toJson(),
+      'contours': instance.contours?.toJson(),
       'minSupportedAppVersion': instance.minSupportedAppVersion,
       'webPush': instance.webPush?.toJson(),
       'analytics': instance.analytics?.toJson(),

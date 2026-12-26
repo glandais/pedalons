@@ -3047,6 +3047,7 @@
     "background": "Fond de carte",
     "chooseBackground": "Choisir le fond de carte",
     "hillshade": "Ombrage du relief",
+    "contours": "Courbes de niveau",
     "hillshadeBuiltIn": "Relief déjà dessiné sur cette carte",
     "tracks": "Tracés",
     "attribution": "Crédits cartographiques",

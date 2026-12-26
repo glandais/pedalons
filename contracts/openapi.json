@@ -2411,6 +2411,11 @@
             "type" : "object",
             "$ref" : "#/components/schemas/MapTerrainDto"
           },
+          "contours" : {
+            "description" : "The contour lines the mobile app may draw over a basemap. Null when the deployment serves none — the app then offers no switch. The site ignores it: it computes finer lines from 'terrain'.",
+            "type" : "object",
+            "$ref" : "#/components/schemas/MapContoursDto"
+          },
           "minSupportedAppVersion" : {
             "type" : "string",
             "description" : "Oldest mobile build this server still serves, as a semver string. Null when no floor is enforced; a client older than this should tell the user to update."
@@ -4437,6 +4442,31 @@
             "format" : "double",
             "description" : "Initial zoom level",
             "examples" : [ 5 ]
+          }
+        }
+      },
+      "MapContoursDto" : {
+        "type" : "object",
+        "description" : "The contour lines served as vector tiles",
+        "required" : [ "tileUrl", "minZoom", "maxZoom", "attribution" ],
+        "properties" : {
+          "tileUrl" : {
+            "type" : "string",
+            "description" : "Absolute template of the vector tiles, with {z}, {x} and {y}. Their only layer is 'contours': one line per height, 'ele' in metres, 'level' 1 for a major line and 0 for a minor one."
+          },
+          "minZoom" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Shallowest zoom that has tiles"
+          },
+          "maxZoom" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Deepest zoom that has tiles; a client enlarges them above it"
+          },
+          "attribution" : {
+            "type" : "string",
+            "description" : "Credit to show while the lines are on, an HTML fragment with links"
           }
         }
       },
@@ -34707,7 +34737,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "23.2.2",
+    "version" : "23.3.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

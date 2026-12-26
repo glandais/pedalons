@@ -312,7 +312,7 @@ Le calcul d'itinéraires du planificateur passe aussi par notre serveur, qui int
   - *Rôle* : Fond « Satellite (ESRI) »
   - *Données concernées* : Adresse IP, zone de carte affichée
 
-Le fond de carte « Michelin » est servi par nos soins (tiles.pedalons.fr) : le choisir n'implique aucun tiers. Le traitement des images et le rendu des cartes sont également auto-hébergés, et les polices du site et de l'application y sont intégrées (sauf celles des étiquettes de carte, fournies par VersaTiles).
+Le fond de carte « Michelin » est servi par nos soins (tiles.pedalons.fr) : le choisir n'implique aucun tiers. Il en va de même des courbes de niveau des cartes de l'application mobile (hors planificateur, dont les courbes viennent de Mapterhorn), désactivées par défaut. Le traitement des images et le rendu des cartes sont également auto-hébergés, et les polices du site et de l'application y sont intégrées (sauf celles des étiquettes de carte, fournies par VersaTiles).
 
 ### Autorités
 

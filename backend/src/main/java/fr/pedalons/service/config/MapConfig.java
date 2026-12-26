@@ -38,6 +38,9 @@ public interface MapConfig {
   /** The elevation source the clients shade the relief with. */
   Terrain terrain();
 
+  /** The contour lines the mobile app may draw, as vector tiles. */
+  Contours contours();
+
   /**
    * One basemap.
    *
@@ -161,6 +164,23 @@ public interface MapConfig {
     /** The deepest zoom the provider renders. */
     @WithDefault("16")
     int maxZoom();
+  }
+
+  /**
+   * Vector tiles of contour lines, the {@code versatiles/contours@1.0} schema (docs/OPERATIONS.md
+   * « The contour tiles »).
+   */
+  interface Contours {
+    /** Absolute template with {@code {z}}, {@code {x}} and {@code {y}}. Empty: no contour lines. */
+    Optional<String> tileUrl();
+
+    @WithDefault("4")
+    int minZoom();
+
+    @WithDefault("13")
+    int maxZoom();
+
+    String attribution();
   }
 
   interface DefaultCenter {
