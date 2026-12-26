@@ -285,7 +285,16 @@ void main() {
     );
     // « 11 personnes », à côté de la grappe, sans barre (règle R5).
     expect(shown, contains('11\u00a0personnes'));
-    expect(shown.where((String s) => s.contains('31')), isEmpty);
+    // La case de la date peut dire « 31 » : la galerie date ses sorties du jour
+    // où elle tourne. Elle seule est mise à part.
+    final Finder dayBox = inCase(
+      'prochaine-sortie-sans-maximum',
+      find.byType(PdlDayBox),
+    );
+    expect(dayBox, findsOneWidget);
+    final List<String> counts = List<String>.of(shown);
+    texts(dayBox).forEach(counts.remove);
+    expect(counts.where((String s) => s.contains('31')), isEmpty);
     expect(
       inCase(
         'prochaine-sortie-sans-maximum',
