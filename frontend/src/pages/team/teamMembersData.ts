@@ -5,6 +5,8 @@ import {
   getMembers,
   getGetMembersQueryKey,
   prefetchGetMembersQuery,
+  useGetMembersPushReach,
+  prefetchGetMembersPushReachQuery,
 } from '@/api/endpoints/team-members/team-members'
 import { prefetchListInvitationsQuery } from '@/api/endpoints/team-invitations/team-invitations'
 import { prefetchListJoinRequestsQuery } from '@/api/endpoints/team-join-requests/team-join-requests'
@@ -21,7 +23,7 @@ import { LIST_QUERY, LIST_REQUEST } from '@/lib/listQuery'
 /**
  * `team-members` admin screen: the member list the page owns, plus the pending-invitations query
  * `TeamInvitationList` (a child it always mounts) owns and, for an administrator, the join requests
- * of `TeamJoinRequestList`. Both sides share the filter schema/alias pair and those params so the prefetch and the hooks land on the same query keys.
+ * of `TeamJoinRequestList` and the push reach of `MembersPushReach`. Both sides share the filter schema/alias pair and those params so the prefetch and the hooks land on the same query keys.
  *
  * The prefetch reads the request's query string through the same `teamMemberFilterOptions` the
  * page's `useUrlFilters` uses, then primes the page the URL asks for plus the neighbours
@@ -38,6 +40,11 @@ export const pendingInvitationsParams = { status: InvitationStatus.PENDING } as 
 
 /** Params of the join requests `TeamJoinRequestList` renders — part of its key. */
 export const joinRequestsParams = { size: 50 } as const
+
+/** `MembersPushReach`'s read, declared once for its hook and the prefetch (NOTIF-34). */
+export function useMembersPushReach(teamSlug: string) {
+  return useGetMembersPushReach(teamSlug, { request: LIST_REQUEST })
+}
 
 /**
  * The team's own member list: the filter state (the page needs the setters for its Select/
@@ -102,6 +109,9 @@ export async function prefetchTeamMembers(
     prefetchListInvitationsQuery(queryClient, teamSlug, pendingInvitationsParams),
     isAdmin
       ? prefetchListJoinRequestsQuery(queryClient, teamSlug, joinRequestsParams)
+      : Promise.resolve(),
+    isAdmin
+      ? prefetchGetMembersPushReachQuery(queryClient, teamSlug, { request: LIST_REQUEST })
       : Promise.resolve(),
   ])
 }

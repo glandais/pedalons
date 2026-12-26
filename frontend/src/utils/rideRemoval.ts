@@ -15,3 +15,16 @@ export function peopleToWarn(ride: RideDto, now: number = Date.now()): number {
     0
   )
 }
+
+/**
+ * The first departure of the ride still to come, among its groups; the ride's own date when none
+ * is (docs/LEDGER_*.md NOTIF-34).
+ */
+export function nextDeparture(ride: RideDto, now: number = Date.now()): string {
+  const groups = ride.groups?.length ? ride.groups : (ride.groupSummaries ?? [])
+  const upcoming = groups
+    .map((group) => group.startAt)
+    .filter((startAt) => Date.parse(startAt) > now)
+    .sort((a, b) => Date.parse(a) - Date.parse(b))
+  return upcoming[0] ?? ride.dateTime
+}

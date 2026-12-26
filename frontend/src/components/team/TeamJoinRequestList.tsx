@@ -23,7 +23,10 @@ import {
   useDeclineJoinRequest,
   useListJoinRequests,
 } from '@/api/endpoints/team-join-requests/team-join-requests'
-import { getGetMembersQueryKey } from '@/api/endpoints/team-members/team-members'
+import {
+  getGetMembersPushReachQueryKey,
+  getGetMembersQueryKey,
+} from '@/api/endpoints/team-members/team-members'
 import { getGetTeamQueryKey } from '@/api/endpoints/teams/teams'
 import { ReportTargetType, type TeamDetailDto, type TeamJoinRequestDto } from '@/api/dto'
 import { PrefetchLink } from '@/components/common/PrefetchLink'
@@ -78,6 +81,7 @@ export function TeamJoinRequestList({ team }: { team: TeamDetailDto }) {
     void queryClient.invalidateQueries({ queryKey: getListJoinRequestsQueryKey(team.slug) })
     void queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey(team.slug) })
     void queryClient.invalidateQueries({ queryKey: getGetMembersQueryKey(team.slug) })
+    void queryClient.invalidateQueries({ queryKey: getGetMembersPushReachQueryKey(team.slug) })
     invalidateTeamDashboard(queryClient, team.slug)
   }
 
