@@ -422,7 +422,7 @@
           "legendFormat": "{{env}} en attente"
         }
       ],
-      "description": "Pool de 20 connexions. Des requêtes en attente : le pool est saturé."
+      "description": "Pool de 30 connexions par instance. Des requêtes en attente : le pool est saturé."
     },
     {
       "type": "timeseries",

@@ -540,7 +540,7 @@ limit is killed by the kernel (`OOMKilled` in `docker inspect`, `task: non-zero 
 | backend | `BACKEND_MEMORY`, 1536M | JVM heap = 60 % of the limit; the rest is metaspace (capped at 256 MB), code cache, threads, Netty buffers, Magika's ONNX runtime |
 | varnish | `VARNISH_MEMORY`, 1536M | the image cache, **in memory**: `VARNISH_SIZE`, 1G |
 | imgproxy | 1536M | 4 images at once (`IMGPROXY_WORKERS`), each up to 50 Mpx |
-| postgres | 1G | `shared_buffers` 128 MB, 20 pooled connections, autovacuum |
+| postgres | 1G | `shared_buffers` 128 MB, 30 pooled connections at most per backend task, autovacuum |
 | minio | 1G | |
 | frontend | 512M | Node sizes its heap from the limit |
 | static-map | 1G | ≈ 360 Mo résidents, 2 rendus à la fois, renderer recréé tous les 250 rendus, `MALLOC_ARENA_MAX=2` |
@@ -587,8 +587,15 @@ and versatiles (4.5 GB), and the monitoring stack (2 GB). Two environments with 
 (Caddy, Docker, the OS): a 32 GB host holds them with room to spare — since 2026-10-17 no routing
 tiles compete for its page cache (`OPS-48`). A staging environment can take less through its own `.env` (`BACKEND_MEMORY=1G`,
 `VARNISH_SIZE=256M`, `VARNISH_MEMORY=512M`); prod, more `BACKEND_MEMORY` if `docker stats` shows the
-backend near its limit. On the current host production has `BACKEND_MEMORY=8G`: the limits add up to
-30.4 GiB of its 31.25 (2026-12-08), for about 10 in use — the next raise has to take from another service.
+backend near its limit.
+
+**Production's backend should run at `BACKEND_MEMORY=3G`**, with the image's own ratio (no
+`JAVA_MAX_MEM_RATIO` in `.env`): a 1.8 GiB heap whose old gen is 1.2 GiB, and 1.2 GiB for the rest.
+Measured from 11 to 26 December 2026: 448 MiB at most still live after a full GC, 292 MiB of
+non-heap. 8G dates from the route generator that has since left the backend; the
+3.2 GiB it peaked at was mostly garbage, a heap of 4 GiB being in no hurry to collect. At 3G the
+limits of the current host add up to about 26 GiB of its 31.25, against 30.8 with 8G. Ledger `OPS-56`
+says whether the host has been changed.
 
 ### Only Caddy may reach traefik
 
@@ -2079,7 +2086,7 @@ through, whose outage would then silence its own alert. Severity only says how s
 | `BackendHeapFull` | over 90 % of the heap still live after GC for 15 min | raise `BACKEND_MEMORY`; `jcmd 1 GC.class_histogram` in the backend container says what fills it |
 | `BackendConnectionPoolExhausted` | requests waiting for a database connection for 5 min | slow queries, a stuck transaction |
 | `PostgresDown` (critical) | an environment's database does not answer its exporter for 2 min | `docker service ps <env>_postgres`, its logs in Loki |
-| `PostgresConnectionsHigh` | over 80 % of `max_connections` in use for 10 min (the backend's pool is 20 per task: a rolling update holds 40) | `select usename, application_name, state, count(*) from pg_stat_activity group by 1, 2, 3` through `docker exec` |
+| `PostgresConnectionsHigh` | over 80 % of `max_connections` in use for 10 min (the backend's pool is 30 per task: a rolling update can hold 60) | `select usename, application_name, state, count(*) from pg_stat_activity group by 1, 2, 3` through `docker exec` |
 | `BackendErrors` (Loki) | more than 10 `ERROR` lines in 10 min, for 5 min | the lines themselves, in Loki |
 | `TargetDown` | a scrape target unreachable for 5 min | `docker stack ps` of its stack |
 | `BackendMissing` (critical) | an environment scraped in the last day has no backend task for 5 min (`TargetDown` cannot see a target that is gone); resolves a day later — silence it after a deliberate teardown | `docker service ps <env>_backend` |
