@@ -200,13 +200,14 @@ class PdlMapPill extends StatelessWidget {
       return Semantics(label: semanticLabel ?? label, child: pill);
     }
 
-    // Le visuel reste à ~32 px ; la cible, elle, ne descend jamais sous 44.
+    // Le visuel reste à ~32 px ; la cible, elle, ne descend jamais sous 44, et
+    // les deux suivent un texte agrandi (docs/LEDGER_*.md MOB-303).
     return Semantics(
       button: true,
       label: semanticLabel ?? label,
-      child: SizedBox(
-        height: PdlMetrics.tapTarget,
-        child: Center(child: pill),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: PdlMetrics.tapTarget),
+        child: Center(heightFactor: 1, child: pill),
       ),
     );
   }
@@ -223,18 +224,30 @@ class PdlMapFloatingCard extends StatelessWidget {
     required this.child,
     this.onTap,
     this.padding = const EdgeInsets.all(10),
+    this.scrollable = false,
+    this.semanticLabel,
   });
 
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsets padding;
 
+  /// Le contenu défile s'il dépasse la hauteur offerte.
+  final bool scrollable;
+
+  /// Ce que fait [onTap], déjà traduit : la carte se lit alors comme un seul
+  /// bouton, ce libellé puis son contenu.
+  final String? semanticLabel;
+
   @override
   Widget build(BuildContext context) {
     final PdlColors c = context.pdl;
-    final Widget body = Padding(padding: padding, child: child);
+    final Widget padded = Padding(padding: padding, child: child);
+    final Widget body = scrollable
+        ? SingleChildScrollView(primary: false, child: padded)
+        : padded;
 
-    return DecoratedBox(
+    final Widget card = DecoratedBox(
       decoration: const BoxDecoration(
         borderRadius: PdlRadii.cardAll,
         boxShadow: PdlShadows.sheet,
@@ -254,6 +267,10 @@ class PdlMapFloatingCard extends StatelessWidget {
                 ),
               ),
       ),
+    );
+    if (semanticLabel == null) return card;
+    return MergeSemantics(
+      child: Semantics(button: true, label: semanticLabel, child: card),
     );
   }
 }

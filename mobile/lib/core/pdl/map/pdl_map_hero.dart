@@ -171,6 +171,7 @@ class PdlMapHero extends StatefulWidget {
     this.extraButtons = const <Widget>[],
     this.pill,
     this.floatingCard,
+    this.boundFloatingCard = false,
     this.bottomLayer,
     this.legend,
     this.bottomInset = 0,
@@ -240,6 +241,10 @@ class PdlMapHero extends StatefulWidget {
   /// se pose au-dessus ([PdlMapBottomInset]).
   final Widget? floatingCard;
 
+  /// Vrai : [floatingCard] ne dépasse jamais la carte. Son contenu doit alors
+  /// savoir défiler (`PdlMapFloatingCard.scrollable`).
+  final bool boundFloatingCard;
+
   /// La légende du tracé, **en plein écran seulement** : encastrée, la carte ne
   /// garde qu'« Agrandir », et c'est la page qui explique ses couleurs.
   /// Panneau fermé à l'arrivée. `null` : pas de bouton.
@@ -264,8 +269,9 @@ class PdlMapHero extends StatefulWidget {
   /// Météo se règlent en plein écran. Sans effet en plein écran.
   final bool vignette;
 
-  /// Contenu libre posé au-dessus de tout (barre superposée, titre) — sauf
-  /// « Fermer », qui reste toujours touchable.
+  /// Contenu libre posé au-dessus de la carte et de ses boutons (barre
+  /// superposée, titre). Le panneau de la légende, [floatingCard] et « Fermer »
+  /// passent devant.
   final Widget? foreground;
 
   /// Vrai dans la page plein écran : « Agrandir » y devient « Fermer ».
@@ -513,10 +519,25 @@ class _PdlMapHeroState extends State<PdlMapHero> {
               child: PdlMapButtonColumn(children: buttons),
             ),
           ),
-        // Borné entre « Fermer » et le bas de la colonne ; au-delà, il défile.
-        // Une clé par calque à partir d'ici : sans elle, refermer le panneau
+        // Une clé par calque à partir d'ici : sans elle, refermer un panneau
         // donnerait son élément au calque du bas, et le tiroir ouvert se
         // replierait.
+        if (w.bottomLayer != null)
+          _bottomOccupant(
+            key: const ValueKey<String>('pdlMapHeroBottomLayer'),
+            fullscreen: fullscreen,
+            onHeight: (double h) => _setHeight(h, card: false),
+            child: w.bottomLayer!,
+          ),
+        if (w.foreground != null)
+          KeyedSubtree(
+            key: const ValueKey<String>('pdlMapHeroForeground'),
+            child: w.foreground!,
+          ),
+        // Ce que la personne vient d'ouvrir passe devant le reste : au texte
+        // agrandi, sur un petit écran, tout ne tient pas côte à côte
+        // (docs/LEDGER_*.md MOB-303).
+        // Borné entre « Fermer » et le bas de la colonne ; au-delà, il défile.
         if (legend != null && _legendOpen)
           Positioned(
             key: const ValueKey<String>('pdlMapHeroLegend'),
@@ -546,17 +567,10 @@ class _PdlMapHeroState extends State<PdlMapHero> {
           _bottomOccupant(
             key: const ValueKey<String>('pdlMapHeroFloatingCard'),
             fullscreen: fullscreen,
+            bounded: w.boundFloatingCard,
             onHeight: (double h) => _setHeight(h, card: true),
             child: w.floatingCard!,
           ),
-        if (w.bottomLayer != null)
-          _bottomOccupant(
-            key: const ValueKey<String>('pdlMapHeroBottomLayer'),
-            fullscreen: fullscreen,
-            onHeight: (double h) => _setHeight(h, card: false),
-            child: w.bottomLayer!,
-          ),
-        ?w.foreground,
         // En dernier : la sortie du plein écran reste touchable quoi que
         // l'écran pose au-dessus de la carte.
         if (showClose)
@@ -580,17 +594,18 @@ class _PdlMapHeroState extends State<PdlMapHero> {
   /// Un occupant du bas : à [_edge] des bords, au-dessus de la zone sûre en
   /// plein écran (la page plein écran la laisse au hero), et mesuré — zone
   /// sûre comprise, puisque l'inset se compte depuis le bord de la carte.
+  ///
+  /// [bounded] : jamais plus haut que la carte ; au-delà, il défile au lieu
+  /// d'être coupé en haut (docs/LEDGER_*.md MOB-303). La place libre au-dessus
+  /// laisse les gestes à la carte.
   Widget _bottomOccupant({
     required Key key,
     required bool fullscreen,
     required ValueChanged<double> onHeight,
     required Widget child,
-  }) => Positioned(
-    key: key,
-    left: _edge,
-    right: _edge,
-    bottom: _edge,
-    child: PdlMeasureSize(
+    bool bounded = false,
+  }) {
+    final Widget occupant = PdlMeasureSize(
       onSize: (Size size) => onHeight(size.height),
       child: SafeArea(
         top: false,
@@ -599,8 +614,21 @@ class _PdlMapHeroState extends State<PdlMapHero> {
         bottom: fullscreen,
         child: child,
       ),
-    ),
-  );
+    );
+    return Positioned(
+      key: key,
+      left: _edge,
+      right: _edge,
+      top: bounded ? _edge : null,
+      bottom: _edge,
+      child: bounded
+          ? Align(
+              alignment: Alignment.bottomCenter,
+              child: SizedBox(width: double.infinity, child: occupant),
+            )
+          : occupant,
+    );
+  }
 
   void _setHeight(double height, {required bool card}) {
     if (!mounted) return;
