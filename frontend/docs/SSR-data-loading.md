@@ -141,7 +141,7 @@ added to the page and forgotten in the prefetch. Don't reintroduce the exception
 | `pages/team/teamAboutData.ts` | `team-about` | the team query |
 | `pages/team/teamPageData.ts` | `team-page` | team + page pair |
 | `pages/team/teamAdminData.ts` | `team-admin` | the team query (no prefetch — see below) |
-| `pages/team/teamSettingsData.ts` | `team-settings` | idem |
+| `pages/team/teamSettingsData.ts` | `team-settings` and its seven sub-pages | for a team admin, beyond the team: index and `-webhooks`, both webhooks; `-departures`, the two `PlaceSelect` lists and each default place; `-plan`, the admin record (platform admin only); `-identity`, `-visibility`, `-features`, `-delete`, nothing (bare `teamScopedPrefetch()`) |
 | `pages/team/teamPagesAdminData.ts` | `team-admin-pages` | the pages list |
 | `pages/team/teamPageFormData.ts` | `team-admin-page-new`, `team-admin-page-edit` | the page being edited |
 | `pages/trip/tripFormData.ts` | `trip-new`, `trip-edit` | the trip being edited |
@@ -173,7 +173,7 @@ added to the page and forgotten in the prefetch. Don't reintroduce the exception
 The admin screens keep the `teamScopedPrefetch(...)` wrapper in `routes.config.ts` — the auth gate and the
 team query are shared by ~15 routes, so the companion exports only the screen-specific part.
 
-**The team-only screen** (`team-admin`, `team-settings`, and every `…-new` form) reads nothing but the team,
+**The team-only screen** (`team-admin`, the `team-settings-*` pages that need nothing more, and every `…-new` form) reads nothing but the team,
 and its route is a bare `teamScopedPrefetch()`. Its companion exports the **hook only, no `prefetch`
 function**: the wrapper already primes that exact key, and a companion prefetching it again would write the
 same key twice. The docblock says where the prefetch side lives, so the module is still the one place to

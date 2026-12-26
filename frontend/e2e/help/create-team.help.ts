@@ -19,25 +19,16 @@ test('create-team', async ({ page, language, label, signInAs, shot, openInTeam }
   })
 
   await openInTeam('/admin/parametres')
-  const visibility = page.getByText(label('teams.create.form.visibility.label'), { exact: true })
-  await visibility.waitFor()
-  // A checkbox with its hint, not only its label: the row is kept whole.
-  const feature = (key: 'enablePosts' | 'enableAds') =>
-    page
-      .locator('.mantine-Checkbox-root')
-      .filter({ hasText: label(`teams.create.form.${key}.label`) })
-      .first()
+  const main = page.getByRole('main')
+  // A row's name is its label followed by where the subject stands.
+  const row = (subject: 'identity' | 'visibility' | 'features' | 'delete') =>
+    main.getByRole('link', { name: label(`teams.settings.subject.${subject}`) })
+  const list = (subject: 'identity' | 'delete') =>
+    main.getByRole('list').filter({ has: row(subject) })
+  await row('features').waitFor()
   await shot('create-team-settings', {
-    region: [
-      visibility,
-      page.getByRole('combobox', { name: label('teams.create.form.visibility.label') }),
-      feature('enablePosts'),
-      feature('enableAds'),
-    ],
-    highlight: [
-      page.getByRole('combobox', { name: label('teams.create.form.visibility.label') }),
-      feature('enableAds'),
-    ],
+    region: [list('identity'), list('delete')],
+    highlight: [row('visibility'), row('features')],
     padding: 12,
   })
 })
