@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **125 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **126 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
 78 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (5) et par surface de [recette](#recettes-à-faire) (57) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (5) et par surface de [recette](#recettes-à-faire) (58) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -31,6 +31,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 - [ ] **P2** [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander (M) · *recette*
 - [ ] **P2** [`MOB-290`](ledger/MOB/MOB-290.md) Lots livrés jamais vus sur un appareil : flux des parcours, QR d'appairage Karoo et Garmin (S) · *recette*
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
+- [ ] **P3** [`MOB-309`](ledger/MOB/MOB-309.md) App : un bouton collé « Choisir un groupe » sous « Tous », comme sur le site (S)
 - [ ] **P3** [`MOB-308`](ledger/MOB/MOB-308.md) Texte à la taille maximale : champ de recherche, barre de titre et en-tête d'équipe encore coupés (S)
 - [ ] **P3** [`MOB-303`](ledger/MOB/MOB-303.md) Texte à la taille maximale : carte des parcours écrasée par sa légende, onglets et « Autour de moi » coupés (S) · *recette*
 - [ ] **P3** [`MOB-299`](ledger/MOB/MOB-299.md) iPhone : si iOS arrête la page de l'éditeur riche, l'écran reste vide (S) · *recette*
@@ -89,7 +90,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 ### Évaluation du site par un regard de cycliste (23 décembre 2026)
 
-- [ ] **P3** [`WEB-407`](ledger/WEB/WEB-407.md) Page d'une sortie au téléphone, vue « Tous » : le premier « Rejoindre » est à plus de trois écrans (S) · *decision*
+- [ ] **P3** [`WEB-407`](ledger/WEB/WEB-407.md) Page d'une sortie au téléphone, vue « Tous » : le premier « Rejoindre » est à plus de trois écrans (S) · *recette*
 
 ### Feuille de sortie : plan du 2026-12-01
 
@@ -345,6 +346,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`WEB-317`](ledger/WEB/WEB-317.md) Domaines d'équipe : la connexion renvoie à l'écran du domaine principal
 - **P2** [`WEB-289`](ledger/WEB/WEB-289.md) Centre d'aide : pages orientées tâche pour les membres, l'organisation et l'administration d'équipe
 - **P2** [`WEB-202`](ledger/WEB/WEB-202.md) Planificateur : refonte du volet de réglages du tracé (pratique, calcul, circulation, côtes, recalcul)
+- **P3** [`WEB-407`](ledger/WEB/WEB-407.md) Page d'une sortie au téléphone, vue « Tous » : le premier « Rejoindre » est à plus de trois écrans
 - **P3** [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur
 - **P3** [`WEB-172`](ledger/WEB/WEB-172.md) Cartes homogènes : recette en navigateur de `WEB-167`
 - **P1** [`API-320`](ledger/API/API-320.md) Garmin : rouvrir l'app après dix minutes redemande l'appairage, et une session finie laisse « erreur de connexion »
@@ -401,7 +403,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 ### Attend une décision (`decision`)
 
 - **P3** [`WEB-414`](ledger/WEB/WEB-414.md) Paramètres d'équipe : découper la page, trop longue
-- **P3** [`WEB-407`](ledger/WEB/WEB-407.md) Page d'une sortie au téléphone, vue « Tous » : le premier « Rejoindre » est à plus de trois écrans
 - **P3** [`WEB-378`](ledger/WEB/WEB-378.md) Gardes de page au SSR : un vrai 302 au lieu d'un 200 vide (`<Navigate>` ne fait rien côté serveur)
 - **P2** [`API-341`](ledger/API/API-341.md) Demander à rejoindre une équipe, avec validation par son administration
 - **P2** [`API-336`](ledger/API/API-336.md) Catalogue nocturne : une boucle sur deux ne part pas vers le cap annoncé
@@ -445,6 +446,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Site sur un téléphone (`phone-web`)
 
+- **P3** [`WEB-407`](ledger/WEB/WEB-407.md) Page d'une sortie au téléphone, vue « Tous » : le premier « Rejoindre » est à plus de trois écrans
 - **P3** [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur
 - **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier »
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…

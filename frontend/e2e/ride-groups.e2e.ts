@@ -222,3 +222,31 @@ test("a group's link, opened without a session, shows that group and changes it 
   await page.goBack()
   await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}$`))
 })
+
+test('on a phone, « Choisir un groupe » leads from « Tous » to the cards, on the same map', async ({
+  page,
+  context,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'the bar is stuck below 64em only')
+  const { team, viewer, ride } = await world()
+  await signIn(context, viewer)
+  await openRide(page, team.slug, ride)
+  const address = page.url()
+  const choose = page.getByRole('button', { name: 'Choisir un groupe' })
+  await hydrated(choose)
+  await expect(choose).toBeInViewport()
+  await showMap(page)
+  await markCanvas(page)
+
+  await choose.click()
+  await expect(page.getByRole('heading', { level: 2, name: 'Groupes', exact: true })).toBeFocused()
+  const join = page.getByTestId('ride-groups').getByRole('button', { name: 'Rejoindre' }).first()
+  await expect(join).toBeInViewport()
+  await expect(choose).toBeHidden()
+  expect(page.url()).toBe(address)
+  await expectSameCanvas(page)
+
+  // Registered, the reader has nothing left to choose.
+  await join.click()
+  await expect(page.getByTestId('choose-group-bar')).toHaveCount(0)
+})

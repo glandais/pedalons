@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1192 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
+Index des **1192 entrées livrées**, et des 50 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -313,6 +313,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-410`](ledger/WEB/WEB-410.md) Programme de sorties : publier ou programmer la parution de toute la série d'un geste — 2026-12-24
 - [x] [`WEB-409`](ledger/WEB/WEB-409.md) Ouvrir une sortie suffit à la marquer « Modifications non publiées » : l'éditeur de texte réécrit l'annonce au montage — 2026-12-24
 - [x] [`WEB-408`](ledger/WEB/WEB-408.md) Programme et sortie créés depuis un modèle : dimanche 08:00 proposé, l'heure du modèle est ignorée — 2026-12-24
+- [x] [`WEB-407`](ledger/WEB/WEB-407.md) Page d'une sortie au téléphone, vue « Tous » : le premier « Rejoindre » est à plus de trois écrans — en partie, le reste est ouvert
 - [x] [`WEB-406`](ledger/WEB/WEB-406.md) « S'inscrire » sur le tableau de bord d'équipe, « Rejoindre » sur la sortie — 2026-12-24
 - [x] [`WEB-405`](ledger/WEB/WEB-405.md) Choix de la base d'une sortie : « Enregistrer comme modèle » coupé, et le modèle présélectionné est le premier par ordre alphabétique — 2026-12-24
 - [x] [`WEB-404`](ledger/WEB/WEB-404.md) Un groupe qui part avant l'heure de la sortie : l'en-tête annonce une heure trop tardive, et « premier départ » est faux — 2026-12-24

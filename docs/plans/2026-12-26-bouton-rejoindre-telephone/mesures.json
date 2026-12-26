@@ -1,0 +1,1429 @@
+{
+  "chromium": "161.0.8219.4",
+  "versions": {
+    "aujourdhui": {
+      "code": "76a5b685f",
+      "cas": {
+        "membre, consignes courtes": {
+          "360x740": {
+            "arrivee": {
+              "premierRejoindre": 1418,
+              "ecrans": 1.92,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 694,
+              "titreGroupes": 1361,
+              "personnes": 2283,
+              "consignes": 1211,
+              "meteo": 2999,
+              "hauteurPage": 4314,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 1,
+              "defilementALaMain": true,
+              "inscriptionEnvoyee": true
+            }
+          },
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": 1433,
+              "ecrans": 1.7,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 670,
+              "titreGroupes": 1376,
+              "personnes": 2238,
+              "consignes": 1252,
+              "meteo": 2953,
+              "hauteurPage": 4219,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 1,
+              "defilementALaMain": true,
+              "inscriptionEnvoyee": true
+            }
+          },
+          "500x844": {
+            "arrivee": {
+              "premierRejoindre": 1381,
+              "ecrans": 1.64,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 618,
+              "titreGroupes": 1324,
+              "personnes": 2155,
+              "consignes": 1200,
+              "meteo": 2871,
+              "hauteurPage": 4106,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 1,
+              "defilementALaMain": true,
+              "inscriptionEnvoyee": true
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": 750,
+              "ecrans": 0.83,
+              "actionALArrivee": "Rejoindre",
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 566,
+              "titreGroupes": 690,
+              "personnes": 1500,
+              "consignes": 566,
+              "meteo": 2219,
+              "hauteurPage": 3440,
+              "debordement": false
+            }
+          }
+        },
+        "membre, consignes longues": {
+          "360x740": {
+            "arrivee": {
+              "premierRejoindre": 2055,
+              "ecrans": 2.78,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 694,
+              "titreGroupes": 1998,
+              "personnes": 2920,
+              "consignes": 1211,
+              "meteo": 3635,
+              "hauteurPage": 4951,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 1,
+              "defilementALaMain": true,
+              "inscriptionEnvoyee": true
+            }
+          },
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": 2019,
+              "ecrans": 2.39,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 670,
+              "titreGroupes": 1962,
+              "personnes": 2823,
+              "consignes": 1252,
+              "meteo": 3539,
+              "hauteurPage": 4804,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 1,
+              "defilementALaMain": true,
+              "inscriptionEnvoyee": true
+            }
+          },
+          "500x844": {
+            "arrivee": {
+              "premierRejoindre": 1864,
+              "ecrans": 2.21,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 618,
+              "titreGroupes": 1807,
+              "personnes": 2638,
+              "consignes": 1200,
+              "meteo": 3354,
+              "hauteurPage": 4589,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 1,
+              "defilementALaMain": true,
+              "inscriptionEnvoyee": true
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": 1233,
+              "ecrans": 1.37,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 566,
+              "titreGroupes": 1173,
+              "personnes": 1983,
+              "consignes": 566,
+              "meteo": 2702,
+              "hauteurPage": 3923,
+              "debordement": false
+            }
+          }
+        },
+        "inscrit, adresse nue": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 712,
+              "titreGroupes": null,
+              "personnes": 1798,
+              "consignes": 1657,
+              "meteo": 2510,
+              "hauteurPage": 4645,
+              "debordement": false
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 567,
+              "titreGroupes": null,
+              "personnes": 1063,
+              "consignes": 922,
+              "meteo": 1782,
+              "hauteurPage": 3352,
+              "debordement": false
+            }
+          }
+        },
+        "inscrit, ?vue=tous": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 1,
+              "carte": 720,
+              "titreGroupes": 1426,
+              "personnes": 2412,
+              "consignes": 1302,
+              "meteo": 3128,
+              "hauteurPage": 4393,
+              "debordement": false
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 1,
+              "carte": 567,
+              "titreGroupes": 691,
+              "personnes": 1604,
+              "consignes": 567,
+              "meteo": 2323,
+              "hauteurPage": 3544,
+              "debordement": false
+            }
+          }
+        },
+        "sans compte": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 670,
+              "titreGroupes": 1376,
+              "personnes": 2133,
+              "consignes": 1252,
+              "meteo": 2198,
+              "hauteurPage": 3121,
+              "debordement": false
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 566,
+              "titreGroupes": 690,
+              "personnes": 1449,
+              "consignes": 566,
+              "meteo": 1517,
+              "hauteurPage": 2370,
+              "debordement": false
+            }
+          }
+        },
+        "sortie annulée": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 670,
+              "titreGroupes": 1376,
+              "personnes": 2119,
+              "consignes": 1252,
+              "meteo": null,
+              "hauteurPage": 3847,
+              "debordement": false
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 566,
+              "titreGroupes": 690,
+              "personnes": 1406,
+              "consignes": 566,
+              "meteo": null,
+              "hauteurPage": 2871,
+              "debordement": false
+            }
+          }
+        },
+        "sortie finie": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 670,
+              "titreGroupes": 1376,
+              "personnes": 2119,
+              "consignes": 1252,
+              "meteo": null,
+              "hauteurPage": 3847,
+              "debordement": false
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 566,
+              "titreGroupes": 690,
+              "personnes": 1406,
+              "consignes": 566,
+              "meteo": null,
+              "hauteurPage": 2871,
+              "debordement": false
+            }
+          }
+        },
+        "groupes tous complets": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 670,
+              "titreGroupes": 1376,
+              "personnes": 2180,
+              "consignes": 1252,
+              "meteo": 2896,
+              "hauteurPage": 4161,
+              "debordement": false
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 566,
+              "titreGroupes": 690,
+              "personnes": 1467,
+              "consignes": 566,
+              "meteo": 2185,
+              "hauteurPage": 3407,
+              "debordement": false
+            }
+          }
+        },
+        "un seul groupe": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": 1318,
+              "ecrans": 1.56,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 589,
+              "titreGroupes": null,
+              "personnes": 1687,
+              "consignes": 1177,
+              "meteo": 2400,
+              "hauteurPage": 4535,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 1,
+              "defilementALaMain": true,
+              "inscriptionEnvoyee": true
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": 618,
+              "ecrans": 0.69,
+              "actionALArrivee": "Rejoindre",
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 477,
+              "titreGroupes": null,
+              "personnes": 986,
+              "consignes": 477,
+              "meteo": 1706,
+              "hauteurPage": 3277,
+              "debordement": false
+            }
+          }
+        },
+        "aucun parcours": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": 851,
+              "ecrans": 1.01,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": null,
+              "titreGroupes": 794,
+              "personnes": 1595,
+              "consignes": 670,
+              "meteo": 2311,
+              "hauteurPage": 3576,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 1,
+              "defilementALaMain": true,
+              "inscriptionEnvoyee": true
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": 724,
+              "ecrans": 0.8,
+              "actionALArrivee": "Rejoindre",
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": null,
+              "titreGroupes": 664,
+              "personnes": 1413,
+              "consignes": 566,
+              "meteo": 2132,
+              "hauteurPage": 3074,
+              "debordement": false
+            }
+          }
+        }
+      },
+      "carte": {
+        "calque": {
+          "carteVisibleAvant": 100,
+          "carteVisibleApres": 100,
+          "carteAvant": 160,
+          "carteApres": 146,
+          "pageDeplaceeDe": 14,
+          "memeCanvas": true
+        },
+        "memeCanvasTousPuisGroupe": true
+      }
+    },
+    "option-2": {
+      "code": "5bd0895b1",
+      "cas": {
+        "membre, consignes courtes": {
+          "360x740": {
+            "arrivee": {
+              "premierRejoindre": 1418,
+              "ecrans": 1.92,
+              "actionALArrivee": "Choisir un groupe",
+              "barreCollee": "Choisir un groupe",
+              "changerPour": 0,
+              "carte": 694,
+              "titreGroupes": 1361,
+              "personnes": 2283,
+              "consignes": 1211,
+              "meteo": 2999,
+              "hauteurPage": 4399,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 2,
+              "defilementALaMain": false,
+              "inscriptionEnvoyee": true,
+              "apresChoisir": {
+                "rejoindreVisible": true,
+                "boutonColleEfface": true,
+                "focus": "Groupes",
+                "adresse": "/equipes/velo-club-des-monts/sorties/boucle-des-monts-d-arree"
+              }
+            }
+          },
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": 1433,
+              "ecrans": 1.7,
+              "actionALArrivee": "Choisir un groupe",
+              "barreCollee": "Choisir un groupe",
+              "changerPour": 0,
+              "carte": 670,
+              "titreGroupes": 1376,
+              "personnes": 2238,
+              "consignes": 1252,
+              "meteo": 2953,
+              "hauteurPage": 4304,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 2,
+              "defilementALaMain": false,
+              "inscriptionEnvoyee": true,
+              "apresChoisir": {
+                "rejoindreVisible": true,
+                "boutonColleEfface": true,
+                "focus": "Groupes",
+                "adresse": "/equipes/velo-club-des-monts/sorties/boucle-des-monts-d-arree"
+              }
+            }
+          },
+          "500x844": {
+            "arrivee": {
+              "premierRejoindre": 1381,
+              "ecrans": 1.64,
+              "actionALArrivee": "Choisir un groupe",
+              "barreCollee": "Choisir un groupe",
+              "changerPour": 0,
+              "carte": 618,
+              "titreGroupes": 1324,
+              "personnes": 2155,
+              "consignes": 1200,
+              "meteo": 2871,
+              "hauteurPage": 4191,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 2,
+              "defilementALaMain": false,
+              "inscriptionEnvoyee": true,
+              "apresChoisir": {
+                "rejoindreVisible": true,
+                "boutonColleEfface": true,
+                "focus": "Groupes",
+                "adresse": "/equipes/velo-club-des-monts/sorties/boucle-des-monts-d-arree"
+              }
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": 750,
+              "ecrans": 0.83,
+              "actionALArrivee": "Rejoindre",
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 566,
+              "titreGroupes": 690,
+              "personnes": 1500,
+              "consignes": 566,
+              "meteo": 2219,
+              "hauteurPage": 3440,
+              "debordement": false
+            }
+          }
+        },
+        "membre, consignes longues": {
+          "360x740": {
+            "arrivee": {
+              "premierRejoindre": 2055,
+              "ecrans": 2.78,
+              "actionALArrivee": "Choisir un groupe",
+              "barreCollee": "Choisir un groupe",
+              "changerPour": 0,
+              "carte": 694,
+              "titreGroupes": 1998,
+              "personnes": 2920,
+              "consignes": 1211,
+              "meteo": 3635,
+              "hauteurPage": 5036,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 2,
+              "defilementALaMain": false,
+              "inscriptionEnvoyee": true,
+              "apresChoisir": {
+                "rejoindreVisible": true,
+                "boutonColleEfface": true,
+                "focus": "Groupes",
+                "adresse": "/equipes/velo-club-des-monts/sorties/boucle-des-monts-d-arree"
+              }
+            }
+          },
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": 2019,
+              "ecrans": 2.39,
+              "actionALArrivee": "Choisir un groupe",
+              "barreCollee": "Choisir un groupe",
+              "changerPour": 0,
+              "carte": 670,
+              "titreGroupes": 1962,
+              "personnes": 2823,
+              "consignes": 1252,
+              "meteo": 3539,
+              "hauteurPage": 4889,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 2,
+              "defilementALaMain": false,
+              "inscriptionEnvoyee": true,
+              "apresChoisir": {
+                "rejoindreVisible": true,
+                "boutonColleEfface": true,
+                "focus": "Groupes",
+                "adresse": "/equipes/velo-club-des-monts/sorties/boucle-des-monts-d-arree"
+              }
+            }
+          },
+          "500x844": {
+            "arrivee": {
+              "premierRejoindre": 1864,
+              "ecrans": 2.21,
+              "actionALArrivee": "Choisir un groupe",
+              "barreCollee": "Choisir un groupe",
+              "changerPour": 0,
+              "carte": 618,
+              "titreGroupes": 1807,
+              "personnes": 2638,
+              "consignes": 1200,
+              "meteo": 3354,
+              "hauteurPage": 4674,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 2,
+              "defilementALaMain": false,
+              "inscriptionEnvoyee": true,
+              "apresChoisir": {
+                "rejoindreVisible": true,
+                "boutonColleEfface": true,
+                "focus": "Groupes",
+                "adresse": "/equipes/velo-club-des-monts/sorties/boucle-des-monts-d-arree"
+              }
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": 1233,
+              "ecrans": 1.37,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 566,
+              "titreGroupes": 1173,
+              "personnes": 1983,
+              "consignes": 566,
+              "meteo": 2702,
+              "hauteurPage": 3923,
+              "debordement": false
+            }
+          }
+        },
+        "inscrit, adresse nue": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 712,
+              "titreGroupes": null,
+              "personnes": 1798,
+              "consignes": 1657,
+              "meteo": 2510,
+              "hauteurPage": 4645,
+              "debordement": false
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 567,
+              "titreGroupes": null,
+              "personnes": 1063,
+              "consignes": 922,
+              "meteo": 1782,
+              "hauteurPage": 3352,
+              "debordement": false
+            }
+          }
+        },
+        "inscrit, ?vue=tous": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 1,
+              "carte": 720,
+              "titreGroupes": 1426,
+              "personnes": 2412,
+              "consignes": 1302,
+              "meteo": 3128,
+              "hauteurPage": 4393,
+              "debordement": false
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 1,
+              "carte": 567,
+              "titreGroupes": 691,
+              "personnes": 1604,
+              "consignes": 567,
+              "meteo": 2323,
+              "hauteurPage": 3544,
+              "debordement": false
+            }
+          }
+        },
+        "sans compte": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 670,
+              "titreGroupes": 1376,
+              "personnes": 2133,
+              "consignes": 1252,
+              "meteo": 2198,
+              "hauteurPage": 3121,
+              "debordement": false
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 566,
+              "titreGroupes": 690,
+              "personnes": 1449,
+              "consignes": 566,
+              "meteo": 1517,
+              "hauteurPage": 2370,
+              "debordement": false
+            }
+          }
+        },
+        "sortie annulée": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 670,
+              "titreGroupes": 1376,
+              "personnes": 2119,
+              "consignes": 1252,
+              "meteo": null,
+              "hauteurPage": 3847,
+              "debordement": false
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 566,
+              "titreGroupes": 690,
+              "personnes": 1406,
+              "consignes": 566,
+              "meteo": null,
+              "hauteurPage": 2871,
+              "debordement": false
+            }
+          }
+        },
+        "sortie finie": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 670,
+              "titreGroupes": 1376,
+              "personnes": 2119,
+              "consignes": 1252,
+              "meteo": null,
+              "hauteurPage": 3847,
+              "debordement": false
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 566,
+              "titreGroupes": 690,
+              "personnes": 1406,
+              "consignes": 566,
+              "meteo": null,
+              "hauteurPage": 2871,
+              "debordement": false
+            }
+          }
+        },
+        "groupes tous complets": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 670,
+              "titreGroupes": 1376,
+              "personnes": 2180,
+              "consignes": 1252,
+              "meteo": 2896,
+              "hauteurPage": 4161,
+              "debordement": false
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 566,
+              "titreGroupes": 690,
+              "personnes": 1467,
+              "consignes": 566,
+              "meteo": 2185,
+              "hauteurPage": 3407,
+              "debordement": false
+            }
+          }
+        },
+        "un seul groupe": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": 1318,
+              "ecrans": 1.56,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 589,
+              "titreGroupes": null,
+              "personnes": 1687,
+              "consignes": 1177,
+              "meteo": 2400,
+              "hauteurPage": 4535,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 1,
+              "defilementALaMain": true,
+              "inscriptionEnvoyee": true
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": 618,
+              "ecrans": 0.69,
+              "actionALArrivee": "Rejoindre",
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 477,
+              "titreGroupes": null,
+              "personnes": 986,
+              "consignes": 477,
+              "meteo": 1706,
+              "hauteurPage": 3277,
+              "debordement": false
+            }
+          }
+        },
+        "aucun parcours": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": 851,
+              "ecrans": 1.01,
+              "actionALArrivee": "Choisir un groupe",
+              "barreCollee": "Choisir un groupe",
+              "changerPour": 0,
+              "carte": null,
+              "titreGroupes": 794,
+              "personnes": 1595,
+              "consignes": 670,
+              "meteo": 2311,
+              "hauteurPage": 3661,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 2,
+              "defilementALaMain": false,
+              "inscriptionEnvoyee": true,
+              "apresChoisir": {
+                "rejoindreVisible": true,
+                "boutonColleEfface": true,
+                "focus": "Groupes",
+                "adresse": "/equipes/velo-club-des-monts/sorties/boucle-des-monts-d-arree"
+              }
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": 724,
+              "ecrans": 0.8,
+              "actionALArrivee": "Rejoindre",
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": null,
+              "titreGroupes": 664,
+              "personnes": 1413,
+              "consignes": 566,
+              "meteo": 2132,
+              "hauteurPage": 3074,
+              "debordement": false
+            }
+          }
+        }
+      },
+      "carte": {
+        "calque": {
+          "carteVisibleAvant": 100,
+          "carteVisibleApres": 100,
+          "carteAvant": 160,
+          "carteApres": 146,
+          "pageDeplaceeDe": 14,
+          "memeCanvas": true
+        },
+        "memeCanvasTousPuisGroupe": true
+      }
+    },
+    "option-3": {
+      "code": "1148410d1",
+      "cas": {
+        "membre, consignes courtes": {
+          "360x740": {
+            "arrivee": {
+              "premierRejoindre": 751,
+              "ecrans": 1.01,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 1595,
+              "titreGroupes": 694,
+              "personnes": 2137,
+              "consignes": 2853,
+              "meteo": 3003,
+              "hauteurPage": 4318,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 1,
+              "defilementALaMain": true,
+              "inscriptionEnvoyee": true
+            }
+          },
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": 727,
+              "ecrans": 0.86,
+              "actionALArrivee": "Rejoindre",
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 1511,
+              "titreGroupes": 670,
+              "personnes": 2118,
+              "consignes": 2833,
+              "meteo": 2957,
+              "hauteurPage": 4223,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 1,
+              "defilementALaMain": false,
+              "inscriptionEnvoyee": true
+            }
+          },
+          "500x844": {
+            "arrivee": {
+              "premierRejoindre": 675,
+              "ecrans": 0.8,
+              "actionALArrivee": "Rejoindre",
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 1428,
+              "titreGroupes": 618,
+              "personnes": 2035,
+              "consignes": 2751,
+              "meteo": 2875,
+              "hauteurPage": 4110,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 1,
+              "defilementALaMain": false,
+              "inscriptionEnvoyee": true
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": 750,
+              "ecrans": 0.83,
+              "actionALArrivee": "Rejoindre",
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 566,
+              "titreGroupes": 690,
+              "personnes": 1500,
+              "consignes": 566,
+              "meteo": 2219,
+              "hauteurPage": 3440,
+              "debordement": false
+            }
+          }
+        },
+        "membre, consignes longues": {
+          "360x740": {
+            "arrivee": {
+              "premierRejoindre": 751,
+              "ecrans": 1.01,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 1595,
+              "titreGroupes": 694,
+              "personnes": 2137,
+              "consignes": 2853,
+              "meteo": 3639,
+              "hauteurPage": 4955,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 1,
+              "defilementALaMain": true,
+              "inscriptionEnvoyee": true
+            }
+          },
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": 727,
+              "ecrans": 0.86,
+              "actionALArrivee": "Rejoindre",
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 1511,
+              "titreGroupes": 670,
+              "personnes": 2118,
+              "consignes": 2833,
+              "meteo": 3543,
+              "hauteurPage": 4808,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 1,
+              "defilementALaMain": false,
+              "inscriptionEnvoyee": true
+            }
+          },
+          "500x844": {
+            "arrivee": {
+              "premierRejoindre": 675,
+              "ecrans": 0.8,
+              "actionALArrivee": "Rejoindre",
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 1428,
+              "titreGroupes": 618,
+              "personnes": 2035,
+              "consignes": 2751,
+              "meteo": 3358,
+              "hauteurPage": 4593,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 1,
+              "defilementALaMain": false,
+              "inscriptionEnvoyee": true
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": 1233,
+              "ecrans": 1.37,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 566,
+              "titreGroupes": 1173,
+              "personnes": 1983,
+              "consignes": 566,
+              "meteo": 2702,
+              "hauteurPage": 3923,
+              "debordement": false
+            }
+          }
+        },
+        "inscrit, adresse nue": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 712,
+              "titreGroupes": null,
+              "personnes": 1798,
+              "consignes": 1657,
+              "meteo": 2510,
+              "hauteurPage": 4645,
+              "debordement": false
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 567,
+              "titreGroupes": null,
+              "personnes": 1063,
+              "consignes": 922,
+              "meteo": 1782,
+              "hauteurPage": 3352,
+              "debordement": false
+            }
+          }
+        },
+        "inscrit, ?vue=tous": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 1,
+              "carte": 1685,
+              "titreGroupes": 720,
+              "personnes": 2292,
+              "consignes": 3008,
+              "meteo": 3132,
+              "hauteurPage": 4397,
+              "debordement": false
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 1,
+              "carte": 567,
+              "titreGroupes": 691,
+              "personnes": 1604,
+              "consignes": 567,
+              "meteo": 2323,
+              "hauteurPage": 3544,
+              "debordement": false
+            }
+          }
+        },
+        "sans compte": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 1406,
+              "titreGroupes": 670,
+              "personnes": 2013,
+              "consignes": 2078,
+              "meteo": 2202,
+              "hauteurPage": 3125,
+              "debordement": false
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 566,
+              "titreGroupes": 690,
+              "personnes": 1449,
+              "consignes": 566,
+              "meteo": 1517,
+              "hauteurPage": 2370,
+              "debordement": false
+            }
+          }
+        },
+        "sortie annulée": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 1392,
+              "titreGroupes": 670,
+              "personnes": 1999,
+              "consignes": 2715,
+              "meteo": null,
+              "hauteurPage": 3851,
+              "debordement": false
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 566,
+              "titreGroupes": 690,
+              "personnes": 1406,
+              "consignes": 566,
+              "meteo": null,
+              "hauteurPage": 2871,
+              "debordement": false
+            }
+          }
+        },
+        "sortie finie": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 1392,
+              "titreGroupes": 670,
+              "personnes": 1999,
+              "consignes": 2715,
+              "meteo": null,
+              "hauteurPage": 3851,
+              "debordement": false
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 566,
+              "titreGroupes": 690,
+              "personnes": 1406,
+              "consignes": 566,
+              "meteo": null,
+              "hauteurPage": 2871,
+              "debordement": false
+            }
+          }
+        },
+        "groupes tous complets": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 1453,
+              "titreGroupes": 670,
+              "personnes": 2060,
+              "consignes": 2776,
+              "meteo": 2900,
+              "hauteurPage": 4165,
+              "debordement": false
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": null,
+              "ecrans": null,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 566,
+              "titreGroupes": 690,
+              "personnes": 1467,
+              "consignes": 566,
+              "meteo": 2185,
+              "hauteurPage": 3407,
+              "debordement": false
+            }
+          }
+        },
+        "un seul groupe": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": 1318,
+              "ecrans": 1.56,
+              "actionALArrivee": null,
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 589,
+              "titreGroupes": null,
+              "personnes": 1687,
+              "consignes": 1177,
+              "meteo": 2400,
+              "hauteurPage": 4535,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 1,
+              "defilementALaMain": true,
+              "inscriptionEnvoyee": true
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": 618,
+              "ecrans": 0.69,
+              "actionALArrivee": "Rejoindre",
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": 477,
+              "titreGroupes": null,
+              "personnes": 986,
+              "consignes": 477,
+              "meteo": 1706,
+              "hauteurPage": 3277,
+              "debordement": false
+            }
+          }
+        },
+        "aucun parcours": {
+          "390x844": {
+            "arrivee": {
+              "premierRejoindre": 727,
+              "ecrans": 0.86,
+              "actionALArrivee": "Rejoindre",
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": null,
+              "titreGroupes": 670,
+              "personnes": 1471,
+              "consignes": 2187,
+              "meteo": 2311,
+              "hauteurPage": 3576,
+              "debordement": false
+            },
+            "inscription": {
+              "touchers": 1,
+              "defilementALaMain": false,
+              "inscriptionEnvoyee": true
+            }
+          },
+          "1280x900": {
+            "arrivee": {
+              "premierRejoindre": 724,
+              "ecrans": 0.8,
+              "actionALArrivee": "Rejoindre",
+              "barreCollee": null,
+              "changerPour": 0,
+              "carte": null,
+              "titreGroupes": 664,
+              "personnes": 1413,
+              "consignes": 566,
+              "meteo": 2132,
+              "hauteurPage": 3074,
+              "debordement": false
+            }
+          }
+        }
+      },
+      "carte": {
+        "calque": {
+          "carteVisibleAvant": 100,
+          "carteVisibleApres": 100,
+          "carteAvant": 161,
+          "carteApres": 146,
+          "pageDeplaceeDe": -826,
+          "memeCanvas": true
+        },
+        "memeCanvasTousPuisGroupe": true
+      }
+    }
+  },
+  "requetesNonServies": [],
+  "erreursDePage": []
+}

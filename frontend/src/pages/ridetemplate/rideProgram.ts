@@ -1,4 +1,4 @@
-import type { RideDto, RideTemplateDto } from '@/api/dto'
+import { Status, type RideDto, type RideTemplateDto, type RouteDetailDto } from '@/api/dto'
 import {
   addDaysToWallTime,
   instantToWallTime,
@@ -113,8 +113,16 @@ export function defaultUnchecked(
   return new Set(proposed.filter((d) => programmed.has(wallDay(d))))
 }
 
+/** What a route is worth, as the ride's row gives it; either figure may be absent. */
+export interface ProgrammeRouteFigures {
+  /** In meters. */
+  distance?: number
+  /** In meters; 0 is a real value. */
+  elevationGain?: number
+}
+
 /** One cell of a programme's row: one or several neighbouring groups on the same route. */
-export interface ProgrammeCell {
+export interface ProgrammeCell extends ProgrammeRouteFigures {
   /** The template groups (columns) the cell spans, in order. */
   columns: string[]
   /** The ids of the ride's groups in those columns, in the same order: two groups may share a name. */
@@ -126,16 +134,28 @@ export interface ProgrammeCell {
 }
 
 /** A group of the ride that matches no column of the template any more. */
-export interface ProgrammeOtherGroup {
+export interface ProgrammeOtherGroup extends ProgrammeRouteFigures {
   id: string
   name: string
+  /** In km/h: no column header carries it for such a group. */
+  averageSpeed?: number
   routeSlug?: string
 }
 
 /** The columns of the table: the template's groups as they are today, in their order. */
 export function programmeColumns(template: Pick<RideTemplateDto, 'groups'>): string[] {
-  return [...template.groups].sort((a, b) => a.sortOrder - b.sortOrder).map((g) => g.name)
+  return columnGroups(template).map((g) => g.name)
 }
+
+/** The average speed (km/h) of each column of {@link programmeColumns}, in the same order. */
+export function programmeColumnSpeeds(
+  template: Pick<RideTemplateDto, 'groups'>
+): (number | undefined)[] {
+  return columnGroups(template).map((g) => g.averageSpeed ?? undefined)
+}
+
+const columnGroups = (template: Pick<RideTemplateDto, 'groups'>) =>
+  [...template.groups].sort((a, b) => a.sortOrder - b.sortOrder)
 
 /**
  * A ride's row: its groups matched to the columns by name (a ride keeps no link to the template's
@@ -161,15 +181,60 @@ export function programmeRow(
       previous.columns.push(column)
       previous.groupIds.push(group.id)
     } else {
-      cells.push({ columns: [column], groupIds: group ? [group.id] : [], routeSlug, missing })
+      cells.push({
+        columns: [column],
+        groupIds: group ? [group.id] : [],
+        routeSlug,
+        missing,
+        distance: group?.distance ?? undefined,
+        elevationGain: group?.elevationGain ?? undefined,
+      })
     }
   }
   const others = unmatched.map((g) => ({
     id: g.id,
     name: g.name,
     routeSlug: g.routeSlug ?? undefined,
+    averageSpeed: g.averageSpeed ?? undefined,
+    distance: g.distance ?? undefined,
+    elevationGain: g.elevationGain ?? undefined,
   }))
   return { cells, others }
+}
+
+/** What a row says of its ride: how many routes it still waits for, or that it may be published. */
+export interface ProgrammeRowState {
+  /** The ride's groups without a route; a column the ride has no group for does not count. */
+  missingRoutes: number
+  ready: boolean
+}
+
+/**
+ * Whether a ride still waits for routes, or is ready to be published. Information only: nothing is
+ * blocked, and a scheduled draft is published even without its routes (docs/LEDGER_*.md WEB-410),
+ * which is why it is told what it lacks but never « ready ». A deleted route stays attached to its
+ * group and keeps its slug in the row: « ready » needs every route confirmed by `routes`, so the row
+ * says nothing while they load or when they cannot be read.
+ */
+export function programmeRowState(
+  ride: Pick<RideDto, 'groupSummaries' | 'status' | 'finished' | 'publishAt' | 'permissions'>,
+  routes: ReadonlyMap<string, Pick<RouteDetailDto, 'deleted'>>
+): ProgrammeRowState {
+  if (ride.finished || ride.status === Status.CANCELLED) return { missingRoutes: 0, ready: false }
+  const groups = ride.groupSummaries
+  const usable = (slug: string | undefined) => {
+    const route = slug ? routes.get(slug) : undefined
+    return !!route && !route.deleted
+  }
+  return {
+    missingRoutes: groups.filter((g) => !g.routeSlug).length,
+    ready:
+      ride.status === Status.DRAFT &&
+      !ride.publishAt &&
+      ride.permissions.canEdit &&
+      groups.length > 0 &&
+      groups.every((g) => usable(g.routeSlug)),
+  }
 }
 
 /** Every route slug the rows name, deduplicated and sorted — the `/routes/bulk` call's key. */

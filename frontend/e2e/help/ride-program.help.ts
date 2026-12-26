@@ -1,4 +1,9 @@
-import type { PublicationListResponse, RideDto, RideGroupDto } from '../../src/api/dto'
+import type {
+  PublicationListResponse,
+  RideDto,
+  RideGroupDto,
+  RouteDetailDto,
+} from '../../src/api/dto'
 import { apiGet } from '../support/api'
 import { nightLoops } from './answers'
 import { test } from './capture'
@@ -15,6 +20,12 @@ test('ride-program', async ({ page, club, language, label, signInAs, shot, openI
   const template = await demoTemplate(julien, club.team, language)
   const ride = await apiGet<RideDto>(julien, `/api/teams/${club.team}/rides/${club.ride}`)
   const { lac, forclaz } = club.routes
+  // The row gives a route's figures with its group, as the API does.
+  const figures = new Map<string | undefined, { distance: number; elevationGain: number }>()
+  for (const slug of [lac, forclaz]) {
+    const route = await apiGet<RouteDetailDto>(julien, `/api/teams/${club.team}/routes/${slug}`)
+    figures.set(slug, { distance: route.distance, elevationGain: route.elevationGain })
+  }
   // Two Saturdays: the first has its routes but one, the second is still to do.
   const routes = [
     [forclaz, lac, undefined],
@@ -38,6 +49,7 @@ test('ride-program', async ({ page, club, language, label, signInAs, shot, openI
       countParticipants: 0,
       full: false,
       routeSlug: slugs[g],
+      ...figures.get(slugs[g]),
       sortOrder: g,
     })),
   }))

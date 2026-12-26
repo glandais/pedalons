@@ -1024,7 +1024,8 @@ body {
   }
 }
 
-/* « Rejoindre » / « Changer pour… » of the group chosen, on a phone: stuck at the bottom of the screen,
+/* « Rejoindre » / « Changer pour… » of the group chosen, « Choisir un groupe » on « Tous »
+   (docs/LEDGER_*.md WEB-407), on a phone: stuck at the bottom of the screen,
    in the page's flow (last in the page, so the end of the page is never covered), above the safe area
    of iOS. */
 .group-join-bar {

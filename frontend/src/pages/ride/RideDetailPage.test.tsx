@@ -1,5 +1,5 @@
 import type { TraceLegendContent } from '@/lib/traceLegend'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
@@ -1848,7 +1848,7 @@ describe('RideDetailPage — the join button stuck at the foot of a phone (WEB-3
     expect(button.style.height).toBe('auto')
   })
 
-  it('sticks nothing for « Complet », a group of the reader, « Tous » or a solo ride', () => {
+  it('sticks no « Rejoindre » for « Complet », a group of the reader, « Tous » or a solo ride', () => {
     state.ride = two({ groups: [group({ full: true, countParticipants: 12 }), cool()] })
     renderPage(groupUrl('g1'))
     expect(stuck()).toBeNull()
@@ -1865,6 +1865,105 @@ describe('RideDetailPage — the join button stuck at the foot of a phone (WEB-3
     state.ride = ride({ groups: [group()] })
     renderPage()
     expect(stuck()).toBeNull()
+  })
+})
+
+describe('RideDetailPage — « Choisir un groupe » at the foot of a phone, on « Tous » (WEB-407)', () => {
+  const scrollIntoView = vi.fn()
+  /** Says whether the cards are on screen, as the browser would. */
+  let showCards: (shown: boolean) => void = () => {}
+  beforeEach(() => {
+    state.team = member
+    state.weather = okWeather
+    state.join = vi.fn()
+    scrollIntoView.mockClear()
+    Element.prototype.scrollIntoView = scrollIntoView
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(private readonly cb: (entries: unknown[]) => void) {}
+        observe = (target: Element) => {
+          if (target.contains(screen.queryAllByRole('button', { name: 'Rejoindre' })[0] ?? null))
+            showCards = (isIntersecting) => act(() => this.cb([{ target, isIntersecting }]))
+        }
+        unobserve = () => {}
+        disconnect = () => {}
+      }
+    )
+  })
+  afterEach(cleanup)
+
+  const choose = () => screen.queryByTestId('choose-group-bar')
+
+  it('is there for a member registered nowhere, one group full or not', () => {
+    state.ride = two()
+    renderPage()
+    expect(within(choose()!).getByRole('button', { name: 'Choisir un groupe' })).toBeTruthy()
+    cleanup()
+    state.ride = two({ groups: [group({ full: true, countParticipants: 12 }), cool()] })
+    renderPage()
+    expect(choose()).not.toBeNull()
+  })
+
+  it('is absent when no card offers « Rejoindre », on a chosen group and on a solo ride', () => {
+    const full = { full: true, countParticipants: 12 }
+    const cases: [string, RideDto, string?][] = [
+      ['registered', registeredIn('g1'), ALL],
+      ['may not register', two({ permissions: OUTSIDER_RIGHTS })],
+      ['cancelled', two({ status: Status.CANCELLED })],
+      ['over', two({ finished: true, endDateTime: '2020-10-08T10:00:00Z' })],
+      ['all full', two({ groups: [group(full), { ...cool(), ...full }] })],
+      ['solo', ride({ groups: [group()] })],
+      ['no group', ride({ groups: [] })],
+    ]
+    for (const [name, dto, path] of cases) {
+      state.ride = dto
+      renderPage(path)
+      expect(choose(), name).toBeNull()
+      cleanup()
+    }
+    // A chosen group keeps its own « Rejoindre »
+    state.ride = two()
+    renderPage(groupUrl('g1'))
+    expect(choose()).toBeNull()
+    expect(screen.getByTestId('group-join-bar')).toBeTruthy()
+  })
+
+  it('goes down to « Groupes » with the focus, the address and the registration unchanged', () => {
+    state.ride = two()
+    renderPage()
+    const before = router.location
+    fireEvent.click(screen.getByRole('button', { name: 'Choisir un groupe' }))
+    const heading = screen.getByRole('heading', { level: 2, name: 'Groupes' })
+    expect(document.activeElement).toBe(heading)
+    expect(scrollIntoView.mock.contexts).toEqual([heading])
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'smooth' })
+    expect(router.location).toBe(before)
+    expect(state.join).not.toHaveBeenCalled()
+  })
+
+  it('goes there at once under reduced motion', () => {
+    const matchMedia = window.matchMedia
+    window.matchMedia = ((query: string) => ({
+      ...matchMedia(query),
+      matches: query.includes('prefers-reduced-motion'),
+    })) as typeof window.matchMedia
+    onTestFinished(() => {
+      window.matchMedia = matchMedia
+    })
+    state.ride = two()
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Choisir un groupe' }))
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'auto' })
+  })
+
+  it('steps aside while the cards are on screen, its room kept, and comes back after', () => {
+    state.ride = two()
+    renderPage()
+    showCards(true)
+    expect(choose()!.style.visibility).toBe('hidden')
+    showCards(false)
+    expect(choose()!.style.visibility).toBe('')
   })
 })
 
