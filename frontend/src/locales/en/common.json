@@ -3351,7 +3351,7 @@
   "routes.surface.traffic.CALM": "Asphalt, light traffic",
   "routes.surface.traffic.HEAVY": "Asphalt, heavy traffic",
   "routes.surface.traffic.MODERATE": "Asphalt, moderate traffic",
-  "routes.surface.trafficHint": "Traffic to expect from the type of road, not a count.",
+  "routes.surface.trafficHint": "Traffic estimated from the type of road, not measured on site.",
   "routes.surfaceType.GRAVEL": "Gravel",
   "routes.surfaceType.MIXED": "Mixed",
   "routes.surfaceType.MTB": "MTB",

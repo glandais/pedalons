@@ -70,7 +70,7 @@ describe('RouteSurfaceSummary', () => {
     expect(screen.getByTestId('route-surface-legend').textContent).toBe(
       'Asphalte, trafic faible 70 %Asphalte, trafic soutenu 20 %Asphalte, trafic dense 10 %'
     )
-    expect(screen.getByTestId('route-traffic-hint').textContent).toContain('sans comptage')
+    expect(screen.getByTestId('route-traffic-hint').textContent).toContain('non mesuré sur place')
   })
 
   it('says the surface is being computed, with no bar', () => {
