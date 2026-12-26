@@ -137,6 +137,10 @@ abstract final class PdlContourTiles {
       ' ${contours.unitSymbol}',
     ]),
     textFont: .literal(font),
+    // 45° par défaut, ce qui écarte presque toutes les altitudes : en montagne
+    // les courbes sont trop sinueuses. Au-delà de 90°, les chiffres s'empilent
+    // (comparé sur simulateur, MOB-252).
+    textMaxAngle: const .literal(90),
     textSize: const .literal(10),
     textColor: .literal(contours.textColor),
     textHaloColor: .literal(contours.haloColor),

@@ -87,5 +87,7 @@ void main() {
       ' ft',
     ]);
     expect(layout['symbol-placement'], 'line');
+    // 45° par défaut : presque aucune altitude en montagne.
+    expect(layout['text-max-angle'], 90);
   });
 }
