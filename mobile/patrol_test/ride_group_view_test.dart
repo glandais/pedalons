@@ -92,7 +92,7 @@ void main() {
       await openAppSignedIn($, member);
       await openLink($, Paths.ride(teamSlug, rideSlug));
       await modules.ride.waitUntilShown();
-      expect(modules.ride.offersGroupChoice, isTrue);
+      await modules.ride.waitUntilGroupChoiceIsOffered();
 
       await modules.ride.chooseGroup();
       await modules.ride.join(groupId);
