@@ -23,6 +23,7 @@ const full = {
   defaultEndPlace: { id: 'p2', name: 'Port' },
   enableGroupCapacity: false,
   enableGroupLeader: false,
+  enableRideStories: false,
 } as unknown as TeamDetailDto
 
 describe('teamToRequest (WEB-414)', () => {
@@ -45,6 +46,7 @@ describe('teamToRequest (WEB-414)', () => {
       defaultEndPlaceId: 'p2',
       enableGroupCapacity: false,
       enableGroupLeader: false,
+      enableRideStories: false,
     })
   })
 })

@@ -9,54 +9,59 @@ part of 'team_detail_dto.dart';
 _TeamDetailDto _$TeamDetailDtoFromJson(
   Map<String, dynamic> json,
 ) => _TeamDetailDto(
-  tier: json['tier'] as String,
+  enableMemberDirectory: json['enableMemberDirectory'] as bool,
   name: json['name'] as String,
   slug: json['slug'] as String,
   about: MediaDto.fromJson(json['about'] as Map<String, dynamic>),
-  enableGroupCapacity: json['enableGroupCapacity'] as bool,
   visibility: json['visibility'] as String,
   enableTrips: json['enableTrips'] as bool,
   enableAds: json['enableAds'] as bool,
   enablePosts: json['enablePosts'] as bool,
   enableRides: json['enableRides'] as bool,
   enableRoutes: json['enableRoutes'] as bool,
-  enableMemberDirectory: json['enableMemberDirectory'] as bool,
   id: json['id'] as String,
+  enableGroupCapacity: json['enableGroupCapacity'] as bool,
   enableGroupLeader: json['enableGroupLeader'] as bool,
+  enableRideStories: json['enableRideStories'] as bool,
   postsAsTeamByDefault: json['postsAsTeamByDefault'] as bool,
   joinable: json['joinable'] as bool,
+  defaultContentVisibility: json['defaultContentVisibility'] as String,
   memberCount: (json['memberCount'] as num).toInt(),
   upcomingRideCount: (json['upcomingRideCount'] as num).toInt(),
   routeCount: (json['routeCount'] as num).toInt(),
   upcomingTripCount: (json['upcomingTripCount'] as num).toInt(),
   recentPostCount: (json['recentPostCount'] as num).toInt(),
-  permissions: TeamPermissionsDto.fromJson(
-    json['permissions'] as Map<String, dynamic>,
-  ),
-  createdAt: json['createdAt'] as String,
-  timezone: json['timezone'] as String,
   allowedContentVisibilities: ContentVisibilitiesDto.fromJson(
     json['allowedContentVisibilities'] as Map<String, dynamic>,
   ),
-  defaultContentVisibility: json['defaultContentVisibility'] as String,
-  pages: (json['pages'] as List<dynamic>?)
-      ?.map((e) => TeamPageSummaryDto.fromJson(e as Map<String, dynamic>))
-      .toList(),
+  createdAt: json['createdAt'] as String,
+  timezone: json['timezone'] as String,
+  tier: json['tier'] as String,
+  permissions: TeamPermissionsDto.fromJson(
+    json['permissions'] as Map<String, dynamic>,
+  ),
+  joinRequest: json['joinRequest'] == null
+      ? null
+      : JoinRequestDto.fromJson(json['joinRequest'] as Map<String, dynamic>),
   role: json['role'] as String?,
-  excerpt: json['excerpt'] as String?,
+  enableRoutePlanner: json['enableRoutePlanner'] as bool?,
   visibilityEditable: json['visibilityEditable'] as bool?,
   geometry: json['geometry'] == null
       ? null
       : TeamDetailDtoGeometry.fromJson(
           json['geometry'] as Map<String, dynamic>,
         ),
+  pages: (json['pages'] as List<dynamic>?)
+      ?.map((e) => TeamPageSummaryDto.fromJson(e as Map<String, dynamic>))
+      .toList(),
   logoUrl: json['logoUrl'] as String?,
-  addMemberAllowed: json['addMemberAllowed'] as bool?,
-  enableRoutePlanner: json['enableRoutePlanner'] as bool?,
-  publicContentAllowed: json['publicContentAllowed'] as bool?,
-  joinRequest: json['joinRequest'] == null
+  memberCountByRole: json['memberCountByRole'] == null
       ? null
-      : JoinRequestDto.fromJson(json['joinRequest'] as Map<String, dynamic>),
+      : MemberCountByRoleDto.fromJson(
+          json['memberCountByRole'] as Map<String, dynamic>,
+        ),
+  publicContentAllowed: json['publicContentAllowed'] as bool?,
+  excerpt: json['excerpt'] as String?,
   memberLimit: (json['memberLimit'] as num?)?.toInt(),
   plannerQuota: json['plannerQuota'] == null
       ? null
@@ -71,55 +76,52 @@ _TeamDetailDto _$TeamDetailDtoFromJson(
       : PlaceDetailDto.fromJson(
           json['defaultEndPlace'] as Map<String, dynamic>,
         ),
-  memberCountByRole: json['memberCountByRole'] == null
-      ? null
-      : MemberCountByRoleDto.fromJson(
-          json['memberCountByRole'] as Map<String, dynamic>,
-        ),
+  addMemberAllowed: json['addMemberAllowed'] as bool?,
 );
 
 Map<String, dynamic> _$TeamDetailDtoToJson(
   _TeamDetailDto instance,
 ) => <String, dynamic>{
-  'tier': instance.tier,
+  'enableMemberDirectory': instance.enableMemberDirectory,
   'name': instance.name,
   'slug': instance.slug,
   'about': instance.about.toJson(),
-  'enableGroupCapacity': instance.enableGroupCapacity,
   'visibility': instance.visibility,
   'enableTrips': instance.enableTrips,
   'enableAds': instance.enableAds,
   'enablePosts': instance.enablePosts,
   'enableRides': instance.enableRides,
   'enableRoutes': instance.enableRoutes,
-  'enableMemberDirectory': instance.enableMemberDirectory,
   'id': instance.id,
+  'enableGroupCapacity': instance.enableGroupCapacity,
   'enableGroupLeader': instance.enableGroupLeader,
+  'enableRideStories': instance.enableRideStories,
   'postsAsTeamByDefault': instance.postsAsTeamByDefault,
   'joinable': instance.joinable,
+  'defaultContentVisibility': instance.defaultContentVisibility,
   'memberCount': instance.memberCount,
   'upcomingRideCount': instance.upcomingRideCount,
   'routeCount': instance.routeCount,
   'upcomingTripCount': instance.upcomingTripCount,
   'recentPostCount': instance.recentPostCount,
-  'permissions': instance.permissions.toJson(),
+  'allowedContentVisibilities': instance.allowedContentVisibilities.toJson(),
   'createdAt': instance.createdAt,
   'timezone': instance.timezone,
-  'allowedContentVisibilities': instance.allowedContentVisibilities.toJson(),
-  'defaultContentVisibility': instance.defaultContentVisibility,
-  'pages': instance.pages?.map((e) => e.toJson()).toList(),
+  'tier': instance.tier,
+  'permissions': instance.permissions.toJson(),
+  'joinRequest': instance.joinRequest?.toJson(),
   'role': instance.role,
-  'excerpt': instance.excerpt,
+  'enableRoutePlanner': instance.enableRoutePlanner,
   'visibilityEditable': instance.visibilityEditable,
   'geometry': instance.geometry?.toJson(),
+  'pages': instance.pages?.map((e) => e.toJson()).toList(),
   'logoUrl': instance.logoUrl,
-  'addMemberAllowed': instance.addMemberAllowed,
-  'enableRoutePlanner': instance.enableRoutePlanner,
+  'memberCountByRole': instance.memberCountByRole?.toJson(),
   'publicContentAllowed': instance.publicContentAllowed,
-  'joinRequest': instance.joinRequest?.toJson(),
+  'excerpt': instance.excerpt,
   'memberLimit': instance.memberLimit,
   'plannerQuota': instance.plannerQuota?.toJson(),
   'defaultStartPlace': instance.defaultStartPlace?.toJson(),
   'defaultEndPlace': instance.defaultEndPlace?.toJson(),
-  'memberCountByRole': instance.memberCountByRole?.toJson(),
+  'addMemberAllowed': instance.addMemberAllowed,
 };

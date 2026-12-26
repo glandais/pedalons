@@ -893,6 +893,8 @@
   "errors.api.RIDE_MESSAGE_RATE_LIMITED": "Too many messages sent for now. Try again later.",
   "errors.api.RIDE_PAST": "This ride is over: registration is closed",
   "errors.api.RIDE_SERIES_DUPLICATE_DATE": "The same date appears twice in the programme.",
+  "errors.api.RIDE_STORY_CLOSED": "This ride can't be told: it has not left, it is cancelled, or the team turned this off.",
+  "errors.api.RIDE_STORY_CONFLICT": "Someone else saved a text in the meantime. What you typed is kept here.",
   "errors.api.RIDE_VERSION_CONFLICT": "This ride was changed in the meantime. Reload it to see the latest version.",
   "errors.api.ROUTE_GENERATOR_BUSY": "The route generator is busy. Please try again in a moment.",
   "errors.api.ROUTE_GENERATOR_RATE_LIMITED": "Too many route requests. Please try again in a few minutes.",

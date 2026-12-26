@@ -51,4 +51,6 @@ export interface TeamRequest {
   enableGroupLeader?: boolean
   /** The team's meeting place, read on a creation only (ignored on an update). Creates a place of the team, usable as start and end, located at `geometry` of this request (without a position when it is absent), and sets it as the default start and end place. Null: no place is created. */
   meetingPlace?: TeamMeetingPlaceRequest
+  /** Whether captains and organizers may tell, after a ride, who came and how it went. Off: the texts already written are hidden but kept. Omitted: true on a creation, left as it is on an update. Since 23.5.0 */
+  enableRideStories?: boolean
 }

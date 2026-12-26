@@ -8,10 +8,13 @@ import 'package:retrofit/error_logger.dart';
 
 import '../models/participant_list_response.dart';
 import '../models/ride_dto.dart';
+import '../models/ride_group_story_dto.dart';
 import '../models/ride_message_answer.dart';
 import '../models/ride_message_request.dart';
 import '../models/ride_participation_dto.dart';
 import '../models/ride_request.dart';
+import '../models/ride_stories_response.dart';
+import '../models/ride_story_request.dart';
 import '../models/ride_weather_dto.dart';
 import '../models/slug_change_request.dart';
 import '../models/status_change_request.dart';
@@ -107,6 +110,25 @@ abstract class RidesClient {
     @Path('groupId') required String groupId,
     @Path('rideSlug') required String rideSlug,
     @Path('teamSlug') required String teamSlug,
+  });
+
+  /// Tell how a group's ride went.
+  ///
+  /// Writes the whole after-ride text of one group, once it has left; both fields empty removes it. Organizers, or the group's capitaine while a member of the team.
+  ///
+  /// [groupId] - Group ID (TSID).
+  ///
+  /// [rideSlug] - Ride URL slug.
+  ///
+  /// [teamSlug] - Team URL slug.
+  ///
+  /// [body] - Name not received - field will be skipped.
+  @PUT('/api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/story')
+  Future<RideGroupStoryDto> saveRideStory({
+    @Path('groupId') required String groupId,
+    @Path('rideSlug') required String rideSlug,
+    @Path('teamSlug') required String teamSlug,
+    @Body() required RideStoryRequest body,
   });
 
   /// Switch ride group.
@@ -222,6 +244,19 @@ abstract class RidesClient {
     @Path('rideSlug') required String rideSlug,
     @Path('teamSlug') required String teamSlug,
     @Body() required StatusChangeRequest body,
+  });
+
+  /// What was written after a ride.
+  ///
+  /// Who came and how it went, per group that has left. Team members and platform administrators only; never open to an application or a device.
+  ///
+  /// [rideSlug] - Ride URL slug.
+  ///
+  /// [teamSlug] - Team URL slug.
+  @GET('/api/teams/{teamSlug}/rides/{rideSlug}/stories')
+  Future<RideStoriesResponse> getRideStories({
+    @Path('rideSlug') required String rideSlug,
+    @Path('teamSlug') required String teamSlug,
   });
 
   /// Restore ride.

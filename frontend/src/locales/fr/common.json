@@ -910,6 +910,8 @@
   "errors.api.RIDE_MESSAGE_RATE_LIMITED": "Trop de messages envoyés pour le moment. Réessayez plus tard.",
   "errors.api.RIDE_PAST": "Cette sortie est passée : on ne peut plus s'y inscrire",
   "errors.api.RIDE_SERIES_DUPLICATE_DATE": "La même date figure deux fois dans le programme.",
+  "errors.api.RIDE_STORY_CLOSED": "On ne peut pas raconter cette sortie : elle n'est pas partie, elle est annulée, ou l'équipe a coupé cette fonction.",
+  "errors.api.RIDE_STORY_CONFLICT": "Une autre personne a enregistré un texte entre-temps. Votre saisie est conservée ici.",
   "errors.api.RIDE_VERSION_CONFLICT": "La sortie a été modifiée entre-temps. Rechargez-la pour voir la dernière version.",
   "errors.api.ROUTE_GENERATOR_BUSY": "Le générateur de parcours est occupé. Réessayez dans un instant.",
   "errors.api.ROUTE_GENERATOR_RATE_LIMITED": "Trop de demandes de parcours. Réessayez dans quelques minutes.",
