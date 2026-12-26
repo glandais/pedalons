@@ -26,6 +26,14 @@ Everything the Organizer role allows, plus:
 - Edit the team's settings, [pages and tags](/help/manage-places-tags-and-pages).
 - Edit other members' ads.
 
+## How many members get push notifications
+
+At the top of **Members**, the Administrator role, and only it, reads how many members at least get push notifications. It counts a person who has a device registered for push, has not turned off cancellations and has not muted the team's announcements. The number is rounded down to ten and never says who. Nothing is shown when it could point at someone (fewer than 10 members, fewer than 3 who get, or do not get, the push), or when fewer than 10 get them.
+
+**Copy the help link** copies the address of [Set up notifications](/help/set-up-notifications), to pass on to the others.
+
+<!-- capture: manage-roles-push-reach — The number of members who get push notifications and the help link to copy -->
+
 ## Change a role
 
 1. Tap **Manage** (the gear on a phone), then **Members**.

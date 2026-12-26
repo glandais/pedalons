@@ -145,6 +145,9 @@ The capabilities added, and their exact boundary:
   initialised at every launch, before sign-in (`lib/main.dart`), with FCM auto-init left at its
   default.
   `device_info_plus` is now on an executed path — it supplies that device name, and nothing else.
+  Since `NOTIF-34` the server also **uses** these registrations, with the notification settings, to tell a
+  team how many people get its push notifications (a rounded number, never who; `cancellation-reach` and
+  `members/push-reach`). A new use, **no new collection**: the app sends nothing more.
 
 - **Reports and blocks** — `api.moderation` (`lib/api/generated/clients/moderation_client.dart`):
   `reportContent` → `POST /api/reports` with the team, the target, a reason from a fixed list and

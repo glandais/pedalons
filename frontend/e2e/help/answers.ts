@@ -11,6 +11,7 @@ import type {
   NotificationPreferencesDto,
   OAuthAuthorizationRequestDto,
   PostDto,
+  PushReachDto,
   RideDto,
   RouteDetailDto,
   RouteGeneratorCatalogResponse,
@@ -296,7 +297,9 @@ export const answersFor = (page: string, language: string): Answers => ({
         ? teamSite(language)
         : page === 'write-post'
           ? datedPosts()
-          : byPage[page]),
+          : page === 'edit-ride' || page === 'manage-roles'
+            ? pushReach()
+            : byPage[page]),
 })
 
 /**
@@ -367,6 +370,20 @@ function datedPosts(): Answers {
         dateTime: ['2027-05-28T06:30:00Z', '2027-05-31T16:00:00Z'][i] ?? post.dateTime,
       }))
     })
+  }
+  return answers
+}
+
+/**
+ * The stack sends no push, so it gives no number (NOTIF-34): a demo club of fourteen, ten of them
+ * reached, for a cancellation and for the members page.
+ */
+function pushReach(): Answers {
+  const replace = (): PushReachDto => ({ available: true, total: 14, reachable: 10 })
+  const answers: Answers = {}
+  for (const { team, ride } of Object.values(demoClubs())) {
+    answers[`GET /api/teams/${team}/rides/${ride}/cancellation-reach`] = { replace }
+    answers[`GET /api/teams/${team}/members/push-reach`] = { replace }
   }
   return answers
 }

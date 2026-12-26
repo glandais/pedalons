@@ -25,6 +25,8 @@ Couper une équipe ne retire pas ce qui vous concerne personnellement : annulati
 
 Une personne qui organise peut aussi écrire aux personnes inscrites à une sortie. Le message arrive dans la boîte de réception, même pour une équipe coupée ; son push se règle avec la ligne **Sortie modifiée ou message**.
 
+Les personnes qui organisent voient combien de personnes recevront une annulation en push, et le rôle Administrateur combien de membres reçoivent les push : un nombre arrondi, jamais lesquelles.
+
 ## Activer le push sur cet appareil
 
 - Dans l'application, touchez **Activer** dans l'encadré **Notifications sur cet appareil**, en haut de la boîte, puis acceptez la demande du téléphone.
