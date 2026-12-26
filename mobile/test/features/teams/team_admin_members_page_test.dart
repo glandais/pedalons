@@ -433,6 +433,39 @@ void main() {
       expect(find.text('Lien copié'), findsOneWidget);
     });
 
+    testWidgets('presse-papiers refusé : c\'est dit, et l\'adresse se lit', (
+      WidgetTester tester,
+    ) async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (
+            MethodCall call,
+          ) async {
+            if (call.method == 'Clipboard.setData') {
+              throw PlatformException(code: 'refused');
+            }
+            return null;
+          });
+      await open(tester, teams: _Teams(role: 'ADMIN'));
+      expect(find.byType(SelectableText), findsNothing);
+
+      await tester.tap(find.byKey(k.copyHelp));
+      await settle(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.text('Copie impossible : sélectionnez l\'adresse pour la copier.'),
+        findsOneWidget,
+      );
+      expect(find.text('Lien copié'), findsNothing);
+      expect(
+        tester.widget<SelectableText>(find.byType(SelectableText)).data,
+        allOf(
+          startsWith('https://'),
+          endsWith('/aide/regler-ses-notifications'),
+        ),
+      );
+    });
+
     for (final (String name, PushReachDto? answer) in <(String, PushReachDto?)>[
       ('nombre retenu', const PushReachDto(available: true, total: 4)),
       (

@@ -37,14 +37,22 @@ class TeamPushReachCard extends ConsumerStatefulWidget {
 }
 
 class _TeamPushReachCardState extends ConsumerState<TeamPushReachCard> {
-  bool _copied = false;
+  /// `null` tant qu'on n'a pas essayé, puis si la copie a réussi.
+  bool? _copied;
+
+  String _helpUrl() {
+    final String slug = _helpSlugs[getCurrentLocale()] ?? _helpSlugs['en']!;
+    return webPageUrl('${Paths.help()}/$slug');
+  }
 
   Future<void> _copyHelpLink() async {
-    final String slug = _helpSlugs[getCurrentLocale()] ?? _helpSlugs['en']!;
-    await Clipboard.setData(
-      ClipboardData(text: webPageUrl('${Paths.help()}/$slug')),
-    );
-    if (mounted) setState(() => _copied = true);
+    bool copied = true;
+    try {
+      await Clipboard.setData(ClipboardData(text: _helpUrl()));
+    } on Object {
+      copied = false;
+    }
+    if (mounted) setState(() => _copied = copied);
   }
 
   @override
@@ -98,16 +106,22 @@ class _TeamPushReachCardState extends ConsumerState<TeamPushReachCard> {
             const SizedBox(height: PdlSpacing.chipGap),
             PdlButton(
               key: keys.teamAdminMembers.copyHelp,
-              label: _copied
+              label: _copied == true
                   ? 'teams.reach.copiedHelp'.tr()
                   : 'teams.reach.copyHelp'.tr(),
-              icon: _copied ? PdlIcons.check : PdlIcons.link,
+              icon: _copied == true ? PdlIcons.check : PdlIcons.link,
               variant: PdlButtonVariant.outline,
               size: PdlButtonSize.sm,
               fullWidth: true,
               wrapLabel: true,
               onPressed: _copyHelpLink,
             ),
+            // Presse-papiers refusé : l'adresse, à copier à la main.
+            if (_copied == false) ...<Widget>[
+              const SizedBox(height: PdlSpacing.chipGap),
+              Text('teams.reach.copyFailed'.tr(), style: t.sub),
+              SelectableText(_helpUrl(), style: t.body),
+            ],
           ],
         ),
       ),

@@ -875,7 +875,8 @@
       "title": "At least {reachable} of {total} members get push notifications",
       "hint": "The others have not turned push on, or have turned off the team's announcements or cancellations.",
       "copyHelp": "Copy the help link",
-      "copiedHelp": "Link copied"
+      "copiedHelp": "Link copied",
+      "copyFailed": "Couldn't copy: select the address to copy it."
     }
   },
   "rides": {
@@ -1411,7 +1412,8 @@
       "elsewhere": "Tell them elsewhere too",
       "message": "The ride \"{name}\" ({date}) is cancelled.",
       "copy": "Copy this message",
-      "copied": "Message copied"
+      "copied": "Message copied",
+      "copyFailed": "Could not copy: select the message to copy it."
     }
   },
   "posts": {

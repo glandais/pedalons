@@ -30,12 +30,18 @@ class RideCancelReach extends ConsumerStatefulWidget {
 }
 
 class _RideCancelReachState extends ConsumerState<RideCancelReach> {
-  bool _copied = false;
+  /// `null` tant qu'on n'a pas essayé, puis si la copie a réussi.
+  bool? _copied;
 
   Future<void> _copy(String message) async {
-    await Clipboard.setData(ClipboardData(text: message));
+    bool copied = true;
+    try {
+      await Clipboard.setData(ClipboardData(text: message));
+    } on Object {
+      copied = false;
+    }
     // Dans la feuille : une `SnackBar` passerait dessous.
-    if (mounted) setState(() => _copied = true);
+    if (mounted) setState(() => _copied = copied);
   }
 
   /// Le message à coller ailleurs : le nom de la sortie et son premier départ
@@ -114,15 +120,20 @@ class _RideCancelReachState extends ConsumerState<RideCancelReach> {
           const SizedBox(height: PdlSpacing.chipGap),
           PdlButton(
             key: keys.rideManage.copyMessage,
-            label: _copied
+            label: _copied == true
                 ? 'rides.reach.copied'.tr()
                 : 'rides.reach.copy'.tr(),
-            icon: _copied ? PdlIcons.check : PdlIcons.copy,
+            icon: _copied == true ? PdlIcons.check : PdlIcons.copy,
             variant: PdlButtonVariant.outline,
             fullWidth: true,
             wrapLabel: true,
             onPressed: () => _copy(message),
           ),
+          // Le message, sélectionnable au-dessus, se copie à la main.
+          if (_copied == false) ...<Widget>[
+            const SizedBox(height: PdlSpacing.chipGap),
+            Text('rides.reach.copyFailed'.tr(), style: t.sub),
+          ],
         ],
       ),
     );

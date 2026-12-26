@@ -875,7 +875,8 @@
       "title": "Au moins {reachable} membres sur {total} reçoivent les notifications push",
       "hint": "Les autres n'ont pas activé le push, ou ont coupé les annonces de l'équipe ou les annulations.",
       "copyHelp": "Copier le lien d'aide",
-      "copiedHelp": "Lien copié"
+      "copiedHelp": "Lien copié",
+      "copyFailed": "Copie impossible : sélectionnez l'adresse pour la copier."
     }
   },
   "rides": {
@@ -1411,7 +1412,8 @@
       "elsewhere": "Prévenir aussi ailleurs",
       "message": "La sortie « {name} » ({date}) est annulée.",
       "copy": "Copier ce message",
-      "copied": "Message copié"
+      "copied": "Message copié",
+      "copyFailed": "Copie impossible : sélectionnez le message pour le copier."
     }
   },
   "posts": {

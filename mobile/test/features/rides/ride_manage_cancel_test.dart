@@ -80,6 +80,7 @@ void main() {
     RideDto? of,
     Brightness brightness = Brightness.light,
     double textScale = 1,
+    bool sheet = true,
   }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -122,6 +123,8 @@ void main() {
         ),
       ),
     );
+    await settle(tester);
+    if (!sheet) return;
     await tester.tap(find.text('annuler la sortie'));
     await settle(tester);
   }
@@ -165,14 +168,14 @@ void main() {
     final k = keys.rideManage;
     final Finder confirm = find.byKey(keys.profile.confirmDestructiveButton);
 
-    /// Deux groupes : un parti, un à venir le 29 juillet 2035 à 21 h 30, à
-    /// Paris.
+    /// Deux groupes : un parti, un à venir le 30 juillet 2035 à 4 h 30 à
+    /// Tokyo, le 29 au soir à Paris.
     RideDto ride() => fixtureRide(
       groups: <RideGroupDto>[
         fixtureGroup(id: 'g0', startAt: '2020-01-01T08:00:00Z'),
         fixtureGroup(startAt: '2035-07-29T19:30:00Z'),
       ],
-    );
+    ).copyWith(timezone: 'Asia/Tokyo');
 
     String? copied;
     setUp(() {
@@ -196,8 +199,12 @@ void main() {
     testWidgets('le nombre, lu à l\'ouverture seulement', (
       WidgetTester tester,
     ) async {
+      await open(tester, of: ride(), sheet: false);
+      expect(find.text('annuler la sortie'), findsOneWidget);
       expect(rides.reachCalls, isEmpty);
-      await open(tester, of: ride());
+
+      await tester.tap(find.text('annuler la sortie'));
+      await settle(tester);
 
       expect(rides.reachCalls, <String>['n-peloton/np-665']);
       expect(
@@ -215,6 +222,53 @@ void main() {
       expect(find.text('Prévenir aussi ailleurs'), findsOneWidget);
     });
 
+    testWidgets('une seconde ouverture relit le nombre', (
+      WidgetTester tester,
+    ) async {
+      await open(tester, of: ride());
+      await tester.tap(find.text('Garder la sortie'));
+      await settle(tester);
+      expect(rides.reachCalls, hasLength(1));
+
+      rides.reach = const PushReachDto(
+        available: true,
+        total: 38,
+        reachable: 20,
+      );
+      await tester.tap(find.text('annuler la sortie'));
+      await settle(tester);
+
+      expect(rides.reachCalls, hasLength(2));
+      expect(find.textContaining('20 personnes sur 38'), findsOneWidget);
+      expect(find.textContaining('30 personnes sur 38'), findsNothing);
+    });
+
+    testWidgets('presse-papiers refusé : c\'est dit, le message reste', (
+      WidgetTester tester,
+    ) async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (
+            MethodCall call,
+          ) async {
+            if (call.method == 'Clipboard.setData') {
+              throw PlatformException(code: 'refused');
+            }
+            return null;
+          });
+      await open(tester, of: ride());
+
+      await tester.tap(find.byKey(k.copyMessage));
+      await settle(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.text('Copie impossible : sélectionnez le message pour le copier.'),
+        findsOneWidget,
+      );
+      expect(find.text('Message copié'), findsNothing);
+      expect(find.textContaining('est annulée.'), findsOneWidget);
+    });
+
     testWidgets('copier : le message en entier, le départ à venir dans le '
         'fuseau de la sortie, et le retour dans la feuille', (
       WidgetTester tester,
@@ -226,7 +280,7 @@ void main() {
 
       expect(
         copied,
-        'La sortie « N-Peloton #665 » (dim. 29 juil. 2035 · 21:30) est annulée.',
+        'La sortie « N-Peloton #665 » (lun. 30 juil. 2035 · 04:30) est annulée.',
       );
       expect(find.text(copied!), findsOneWidget);
       expect(find.text('Message copié'), findsOneWidget);
