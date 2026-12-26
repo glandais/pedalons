@@ -14,6 +14,7 @@ import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.rides.request.RideStoryRequest;
 import fr.pedalons.enums.Status;
 import fr.pedalons.enums.Visibility;
+import fr.pedalons.infrastructure.exception.NotFoundException;
 import fr.pedalons.repository.ride.RideGroupStoryRepository;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.util.TestDataCleaner;
@@ -22,6 +23,7 @@ import fr.pedalons.util.TransactionRace;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,6 +37,7 @@ import org.junit.jupiter.api.Test;
 class RideStoryRaceTest extends AbstractBaseTest {
 
   @Inject RideStoryService storyService;
+  @Inject EntityManager em;
   @Inject RideGroupStoryRepository storyRepository;
   @Inject TransactionRace race;
   @Inject TestDataService dataService;
@@ -77,6 +80,22 @@ class RideStoryRaceTest extends AbstractBaseTest {
         "Premier",
         QuarkusTransaction.requiringNew()
             .call(() -> storyRepository.listAll().getFirst().getText()));
+  }
+
+  @Test
+  void aSaveWaitsForTheGroupBeingRemoved_andFindsNothing() {
+    assertThrows(
+        NotFoundException.class,
+        () ->
+            race.run(
+                domain,
+                admin,
+                () ->
+                    em.createQuery("delete from RideGroup g where g.id = :id")
+                        .setParameter("id", group.getId())
+                        .executeUpdate(),
+                admin,
+                () -> save("Trop tard")));
   }
 
   private void save(String text) {

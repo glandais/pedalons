@@ -66,8 +66,14 @@ public class ReportService {
   /** Distinct members with an open report after which the content is hidden from members. */
   public static final int AUTO_HIDE_REPORTERS = 3;
 
-  /** Longest copy of the reported text kept for the moderator: {@code content_reports.excerpt}. */
+  /** Longest copy of the reported text kept for the moderator, after-ride texts apart. */
   static final int EXCERPT_LENGTH = 1000;
+
+  /**
+   * The cut for a report of an after-ride text, the column's size: the evidence holds the whole
+   * turnout and text, with the names before them (docs/LEDGER_*.md API-347).
+   */
+  static final int STORY_EXCERPT_LENGTH = 3000;
 
   @Inject PedalonsQueryContext pedalonsContext;
   @Inject TeamService teamService;
@@ -140,7 +146,7 @@ public class ReportService {
             target.user().getId(),
             request.reason(),
             blankToNull(request.message()),
-            excerpt(target.excerpt()),
+            excerpt(target.excerpt(), rideGroupId != null ? STORY_EXCERPT_LENGTH : EXCERPT_LENGTH),
             joinRequestId != null,
             Instant.now());
     if (reportId.isEmpty()) {
@@ -268,6 +274,7 @@ public class ReportService {
             .filter(r -> r.getStatus() == Status.PUBLISHED)
             .orElseThrow(() -> notFound(type, targetId));
     if (!team.isEnableRideStories()
+        || !group.hasLeft(Instant.now())
         || !author.getId().equals(targetId)
         || author.isDeleted()
         || story.getCreatedBy().isDeleted()) {
@@ -383,7 +390,7 @@ public class ReportService {
   }
 
   /** The reported text, cut to what the column holds. */
-  static @Nullable String excerpt(@Nullable String text) {
+  static @Nullable String excerpt(@Nullable String text, int length) {
     if (text == null) {
       return null;
     }
@@ -391,8 +398,8 @@ public class ReportService {
     if (stripped.isEmpty()) {
       return null;
     }
-    return stripped.length() <= EXCERPT_LENGTH
+    return stripped.length() <= length
         ? stripped
-        : stripped.substring(0, EXCERPT_LENGTH - 1).stripTrailing() + "…";
+        : stripped.substring(0, length - 1).stripTrailing() + "…";
   }
 }

@@ -26,3 +26,7 @@ alter table ride_group_stories add constraint fk_ride_group_stories_creator
     foreign key (created_by_id) references users;
 create index idx_ride_group_stories_editor on ride_group_stories (last_editor_id);
 create index idx_ride_group_stories_creator on ride_group_stories (created_by_id);
+
+-- A report of a text keeps the whole of it (2000 characters and its names). Widening only: the
+-- previous release still writes at most 1000.
+alter table content_reports alter column excerpt type varchar(3000);

@@ -19,6 +19,7 @@ import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.EntityTag;
@@ -485,7 +486,7 @@ public class RideResource {
       @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
       @Parameter(description = "Ride URL slug") @PathParam("rideSlug") String rideSlug,
       @Parameter(description = "Group ID (TSID)") @PathParam("groupId") String groupId,
-      @Valid RideStoryRequest request) {
+      @NotNull @Valid RideStoryRequest request) {
     return Response.ok(
             rideStoryService.save(teamSlug, rideSlug, TsidUtils.toLong(groupId), request))
         .build();

@@ -119,6 +119,11 @@ public class RideStoryService {
       throw new ConflictException(ErrorCode.RIDE_STORY_CLOSED);
     }
 
+    // Held to the commit: a ride update removing the group waits, and one already under way is
+    // waited for. A key share lock bumps no version.
+    if (!rideGroupRepository.lockForKeyShare(groupId)) {
+      throw new NotFoundException(EntityType.RIDE_GROUP, groupId);
+    }
     // Taken before the row is read: two first writes cannot both see none.
     advisoryLock.lockUntilEndOfTransaction("ride-story:" + groupId);
     RideGroupStory story = storyRepository.findByGroup(groupId).orElse(null);
@@ -143,6 +148,9 @@ public class RideStoryService {
     } else {
       if (story == null) {
         story = new RideGroupStory(caller, group);
+        // Never a version this group had before: a text emptied then written again would
+        // otherwise start over, and a stale expectedVersion would overwrite it unseen.
+        story.setVersion(System.currentTimeMillis());
       }
       story.setTurnout(turnout);
       story.setText(text);

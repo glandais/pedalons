@@ -21,6 +21,7 @@ import fr.pedalons.common.TsidUtils;
 import fr.pedalons.domain.moderation.ContentReport;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.ride.RideGroup;
+import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.common.EventDateTime;
 import fr.pedalons.dto.common.asset.MediaDto;
@@ -394,7 +395,7 @@ class RideStoryResourceTest extends AbstractResourceTest {
 
   @Test
   void savingTheRide_keepsTheTexts_andARemovedGroupTakesItsOwn() {
-    write(USER1, first, "12", TEXT);
+    long version = write(USER1, first, "12", TEXT);
     write(USER1, second, "4", "Second");
 
     // Renamed, moved, groups swapped: nothing of the stories is in the request.
@@ -403,7 +404,7 @@ class RideStoryResourceTest extends AbstractResourceTest {
         .statusCode(200)
         .body("groups.groupId", contains(id(second), id(first)))
         .body(storyOf(first) + ".story.text", equalTo(TEXT))
-        .body(storyOf(first) + ".story.version", equalTo(0));
+        .body(storyOf(first) + ".story.version", equalTo(version));
 
     saveRide(List.of(group(first, "A")));
     assertEquals(1, count());
@@ -472,6 +473,92 @@ class RideStoryResourceTest extends AbstractResourceTest {
     stories(USER3).body("groups[0].story.text", equalTo(TEXT));
     // A version for a text that is gone is stale too.
     put(USER1, second, "1", null, 0L).statusCode(409);
+  }
+
+  @Test
+  void aTextEmptiedThenWrittenAgain_refusesTheOldVersion() {
+    long old = write(USER4, first, "12", TEXT);
+    put(USER4, first, null, null, old).statusCode(200);
+    long rewritten = write(USER1, first, "3", "Nouveau");
+    assertTrue(rewritten > old, rewritten + " after " + old);
+
+    put(USER4, first, "12", "Périmé", old)
+        .statusCode(409)
+        .body("code", equalTo("RIDE_STORY_CONFLICT"));
+    stories(USER3).body("groups[0].story.text", equalTo("Nouveau"));
+    // An edit moves on from the seeded version.
+    put(USER1, first, "3", "Retouché", rewritten)
+        .statusCode(200)
+        .body("story.version", equalTo(rewritten + 1));
+  }
+
+  @Test
+  void aPutWithoutABody_is400() {
+    as(getAccessToken(USER1))
+        .when()
+        .put("/api/teams/" + team1Slug + "/rides/sortie/groups/" + id(first) + "/story")
+        .then()
+        .statusCode(400);
+  }
+
+  @Test
+  void aPrivateTeam_isNotReadNorWritten_fromOutside() {
+    Ride hidden =
+        dataService.createRide(
+            team2, user2, "Secrète", "secrete", yesterday, Visibility.TEAM, Status.PUBLISHED);
+    RideGroup group = dataService.createRideGroup(user2, hidden, "G");
+    String base = "/api/teams/" + team2Slug + "/rides/secrete";
+    as(getAccessToken(USER5)).when().get(base + "/stories").then().statusCode(404);
+    as(getAccessToken(USER5))
+        .body(Map.of("turnout", "1"))
+        .when()
+        .put(base + "/groups/" + id(group) + "/story")
+        .then()
+        .statusCode(404);
+    assertEquals(0, count());
+  }
+
+  /** A team, a ride gone and its text on another site. */
+  private RideGroup elsewhere() {
+    var other = dataService.createDomain("autre.example.com", "Autre", "https://autre.example.com");
+    User there = dataService.createUser(other, "there@example.com", "There");
+    Team team = dataService.createTeam(other, there, "Ailleurs", "ailleurs", Visibility.PUBLIC);
+    Ride far =
+        dataService.createRide(
+            team, there, "Loin", "loin", yesterday, Visibility.PUBLIC, Status.PUBLISHED);
+    RideGroup group = dataService.createRideGroup(there, far, "G");
+    dataService.createRideStory(group, there, there, "1", "Ailleurs");
+    return group;
+  }
+
+  @Test
+  void aRideOfAnotherSite_is404() {
+    RideGroup group = elsewhere();
+    String base = "/api/teams/ailleurs/rides/loin";
+    as(getAccessToken(USER1)).when().get(base + "/stories").then().statusCode(404);
+    as(getAccessToken(USER1))
+        .body(Map.of("turnout", "2"))
+        .when()
+        .put(base + "/groups/" + id(group) + "/story")
+        .then()
+        .statusCode(404);
+    // Nor through a ride of this site.
+    put(USER1, group, "2", null, null).statusCode(404);
+  }
+
+  @Test
+  void thePlatform_onATrashedRide_findsNothingToReadOrWrite() {
+    long version = write(USER1, first, "12", TEXT);
+    User platform = dataService.createPlatformAdminUser("root@example.com", "Root");
+    status(Status.PUBLISHED, true);
+    String token = testTokens.site(platform);
+    as(token)
+        .when()
+        .get("/api/teams/" + team1Slug + "/rides/sortie/stories")
+        .then()
+        .statusCode(404);
+    putAt(token, "sortie", id(first), "1", null, version).statusCode(404);
+    assertEquals(1, count());
   }
 
   @Test
@@ -571,6 +658,35 @@ class RideStoryResourceTest extends AbstractResourceTest {
     ContentReport filed = reports().getFirst();
     assertEquals("Test User 4 — Sortie, G1 — 12 — " + TEXT, filed.getExcerpt());
     assertFalse(filed.isAdminOnly());
+  }
+
+  @Test
+  void aReport_keepsTheWholeText() {
+    String turnout = "t".repeat(120);
+    String text = "x".repeat(1999) + "!";
+    write(USER4, first, turnout, text);
+    report(USER3, user4, first, null).statusCode(204);
+    assertEquals(
+        "Test User 4 — Sortie, G1 — " + turnout + " — " + text, reports().getFirst().getExcerpt());
+  }
+
+  @Test
+  void aReport_isRefused_onAnotherTeamsGroup_orWithTheSettingOff_orBeforeTheGroupLeft() {
+    Ride hidden =
+        dataService.createRide(
+            team2, user2, "Secrète", "secrete", yesterday, Visibility.TEAM, Status.PUBLISHED);
+    RideGroup theirs = dataService.createRideGroup(user2, hidden, "G");
+    dataService.createRideStory(theirs, user4, user4, "1", "Chez eux");
+    report(USER3, user4, theirs, null).statusCode(404);
+    report(USER3, user4, elsewhere(), null).statusCode(404);
+
+    write(USER4, first, "12", TEXT);
+    teamPut(false);
+    report(USER3, user4, first, null).statusCode(404);
+    teamPut(true);
+    start(first, Instant.now().plus(1, ChronoUnit.HOURS));
+    report(USER3, user4, first, null).statusCode(404);
+    assertTrue(reports().isEmpty());
   }
 
   // ── Erasure ────────────────────────────────────────────────────────────────
