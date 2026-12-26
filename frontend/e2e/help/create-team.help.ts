@@ -22,13 +22,13 @@ test('create-team', async ({ page, language, label, signInAs, shot, openInTeam }
   const main = page.getByRole('main')
   // A row's name is its label followed by where the subject stands.
   const row = (subject: 'identity' | 'visibility' | 'features' | 'delete') =>
-    main.getByRole('link', { name: label(`teams.settings.subject.${subject}`) })
+    page.getByRole('link', { name: label(`teams.settings.subject.${subject}`) })
   const list = (subject: 'identity' | 'delete') =>
     main.getByRole('list').filter({ has: row(subject) })
-  await row('features').waitFor()
+  await main.getByRole('list').getByRole('link').first().waitFor()
   await shot('create-team-settings', {
     region: [list('identity'), list('delete')],
-    highlight: [row('visibility'), row('features')],
+    highlight: [main.locator(row('visibility')), main.locator(row('features'))],
     padding: 12,
   })
 })
