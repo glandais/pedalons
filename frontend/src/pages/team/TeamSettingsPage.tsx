@@ -19,6 +19,7 @@ import { useTeamSettingsData } from './teamSettingsData'
 import { LoadingPage } from '../../components/common/LoadingSpinner'
 import { ConfirmDialog } from '../../components/common/ConfirmDialog'
 import { TeamForm } from '../../components/team/TeamForm'
+import { SettingsSection } from '../../components/team/SettingsSection'
 import { TeamAdminLayout } from '../../components/team/TeamAdminLayout'
 import {
   TeamWebhookSettings,
@@ -127,26 +128,27 @@ export function TeamSettingsPage() {
           onSlugChange={handleSlugChange}
         />
 
-        <TeamWebhookSettings teamSlug={team.slug} />
-        <TeamCommentWebhookSettings teamSlug={team.slug} />
-
-        {/* Danger Zone */}
-        <Box mt="xl" pt="xl" style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}>
-          <Title order={3} size="lg" c="red">
-            {t('teams.settings.dangerZone.title')}
-          </Title>
-          <Text size="sm" c="dimmed" mt="xs">
-            {t('teams.settings.dangerZone.description')}
-          </Text>
-
-          <Button
-            variant="outline"
-            color="danger"
-            mt="md"
-            onClick={() => setShowDeleteConfirm(true)}
+        {/* What is set once then left alone is folded, each row telling its state (WEB-414). */}
+        <Box mt="xl" style={{ borderBottom: '1px solid var(--mantine-color-default-border)' }}>
+          <TeamWebhookSettings teamSlug={team.slug} />
+          <TeamCommentWebhookSettings teamSlug={team.slug} />
+          <SettingsSection
+            title={t('teams.settings.dangerZone.title')}
+            state={t('teams.settings.dangerZone.deleteTeam')}
+            danger
           >
-            {t('teams.settings.dangerZone.deleteTeam')}
-          </Button>
+            <Text size="sm" c="dimmed">
+              {t('teams.settings.dangerZone.description')}
+            </Text>
+            <Button
+              variant="outline"
+              color="danger"
+              mt="md"
+              onClick={() => setShowDeleteConfirm(true)}
+            >
+              {t('teams.settings.dangerZone.deleteTeam')}
+            </Button>
+          </SettingsSection>
         </Box>
 
         <ConfirmDialog

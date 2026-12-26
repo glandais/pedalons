@@ -4,12 +4,12 @@ What is announced: new rides, new trips and new posts, cancellations of rides an
 
 ## Connect the webhook
 
-On the site, tap **Manage** (the cog on a phone), then the **Settings** tab: the **Webhook** section follows the team's form. In the app, tap the cog (**Manage the team**), then **Settings**, and the **Webhook** row, which opens its own sheet.
+On the site, tap **Manage** (the cog on a phone), then the **Settings** tab: the **Webhook** section, below the team's form, is folded: tap it to open it. In the app, tap the cog (**Manage the team**), then **Settings**, and the **Webhook** row, which opens its own sheet.
 
 1. Paste the address into **Webhook URL**. It must start with https and point to a public address.
 2. Choose the **Language** of the messages sent.
 3. Leave **Send announcements** on.
-4. Tap **Save**.
+4. Tap **Save the webhook** (in the app, **Save**).
 
 ![the Webhook section of the team's settings, with the masked address](webhook-form)
 
@@ -21,11 +21,11 @@ Tap **Send a test message**: a message goes to the channel right away, and the r
 
 ![the result of a successful test message](webhook-test)
 
-The **Last delivery** line tells you how the last message sent by this webhook went: **Delivered**, **Failed** or **Pending** (another attempt is planned). On a failure, the cause is shown below. A message refused with a service error (5xx), a timeout (a 408 answer included), a rate limit, a refused connection or a network error is sent again later, up to 5 attempts in all; other refusals are not retried.
+The **Last delivery** line tells you how the last message sent by this webhook went: **Delivered**, **Failed** or **Pending** (another attempt is planned). On a failure, the cause is shown below. On the site, the folded section shows this too, and opens by itself when the last delivery of an enabled webhook failed. A message refused with a service error (5xx), a timeout (a 408 answer included), a rate limit, a refused connection or a network error is sent again later, up to 5 attempts in all; other refusals are not retried.
 
 ## Relay comments to another channel
 
-A second, optional webhook posts the comments to a separate channel. It is set up like the first: on the site, the **Comments webhook** section follows the **Webhook** section; in the app, it is the **Comments webhook** row. The settings are the same: **Webhook URL**, **Language**, **Send comments**, **Save** and **Send a test message**.
+A second, optional webhook posts the comments to a separate channel. It is set up like the first: on the site, the **Comments webhook** section follows the **Webhook** section; in the app, it is the **Comments webhook** row. The settings are the same: **Webhook URL**, **Language**, **Send comments**, **Save the webhook** (**Save** in the app) and **Send a test message**.
 
 - Comments on rides, trips and their stages are relayed, replies included. Posts, routes and drafts are not.
 - Each message gives the ride or trip (with its date), the comment's text and a link to reply. The name of whoever wrote it is never sent: the channel may be read outside the team.

@@ -2,11 +2,11 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **125 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **124 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-77 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+76 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (5) et par surface de [recette](#recettes-à-faire) (58) : ce qui reste à faire.
 
@@ -82,10 +82,6 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 ### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
 
 - [ ] **P2** [`WEB-317`](ledger/WEB/WEB-317.md) Domaines d'équipe : la connexion renvoie à l'écran du domaine principal (M) · *recette*
-
-### Évaluation du site par un regard d'administration d'équipe (23 décembre 2026)
-
-- [ ] **P3** [`WEB-414`](ledger/WEB/WEB-414.md) Paramètres d'équipe : découper la page, trop longue (S) · *decision*
 
 ### Évaluation du site par un regard de cycliste (23 décembre 2026)
 
@@ -402,7 +398,6 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 ### Attend une décision (`decision`)
 
-- **P3** [`WEB-414`](ledger/WEB/WEB-414.md) Paramètres d'équipe : découper la page, trop longue
 - **P2** [`API-341`](ledger/API/API-341.md) Demander à rejoindre une équipe, avec validation par son administration
 - **P2** [`API-336`](ledger/API/API-336.md) Catalogue nocturne : une boucle sur deux ne part pas vers le cap annoncé
 - **P3** [`API-271`](ledger/API/API-271.md) OAuth : un consentement limité à certaines équipes

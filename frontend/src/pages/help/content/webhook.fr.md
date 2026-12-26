@@ -4,12 +4,12 @@ Ce qui est annoncé : les nouvelles sorties, les nouveaux voyages et les nouvell
 
 ## Brancher le webhook
 
-Sur le site, touchez **Gérer** (la roue dentée sur téléphone), puis l'onglet **Paramètres** : la section **Webhook** suit le formulaire de l'équipe. Dans l'application, touchez la roue dentée (**Gérer l'équipe**), puis **Paramètres**, et la ligne **Webhook**, qui ouvre sa propre feuille.
+Sur le site, touchez **Gérer** (la roue dentée sur téléphone), puis l'onglet **Paramètres** : la section **Webhook**, sous le formulaire de l'équipe, est repliée : touchez-la pour l'ouvrir. Dans l'application, touchez la roue dentée (**Gérer l'équipe**), puis **Paramètres**, et la ligne **Webhook**, qui ouvre sa propre feuille.
 
 1. Collez l'adresse dans **URL du webhook**. Elle doit commencer par https et pointer vers une adresse publique.
 2. Choisissez la **Langue** des messages envoyés.
 3. Laissez **Envoyer les annonces** activé.
-4. Touchez **Enregistrer**.
+4. Touchez **Enregistrer le webhook** (dans l'application, **Enregistrer**).
 
 ![la section Webhook des paramètres de l'équipe, avec l'adresse masquée](webhook-form)
 
@@ -21,11 +21,11 @@ Touchez **Envoyer un message de test** : un message part tout de suite vers le s
 
 ![le résultat d'un message de test réussi](webhook-test)
 
-La ligne **Dernier envoi** indique l'état du dernier message envoyé par ce webhook : **Réussi**, **Échec** ou **En attente** (une nouvelle tentative est prévue). En cas d'échec, la cause s'affiche dessous. Un message refusé par une erreur du service (5xx), un délai dépassé (y compris une réponse 408), une limite de débit, une connexion refusée ou une erreur réseau est renvoyé plus tard, jusqu'à 5 tentatives en tout ; les autres refus ne sont pas renvoyés.
+La ligne **Dernier envoi** indique l'état du dernier message envoyé par ce webhook : **Réussi**, **Échec** ou **En attente** (une nouvelle tentative est prévue). En cas d'échec, la cause s'affiche dessous. Sur le site, l'état se lit aussi sur la section repliée, qui s'ouvre toute seule quand le dernier envoi d'un webhook activé a échoué. Un message refusé par une erreur du service (5xx), un délai dépassé (y compris une réponse 408), une limite de débit, une connexion refusée ou une erreur réseau est renvoyé plus tard, jusqu'à 5 tentatives en tout ; les autres refus ne sont pas renvoyés.
 
 ## Relayer les commentaires dans un autre salon
 
-Un second webhook, facultatif, publie les commentaires dans un salon à part. Il se règle comme le premier : sur le site, la section **Webhook des commentaires** suit la section **Webhook** ; dans l'application, c'est la ligne **Webhook des commentaires**. Les réglages sont les mêmes : **URL du webhook**, **Langue**, **Envoyer les commentaires**, **Enregistrer** et **Envoyer un message de test**.
+Un second webhook, facultatif, publie les commentaires dans un salon à part. Il se règle comme le premier : sur le site, la section **Webhook des commentaires** suit la section **Webhook** ; dans l'application, c'est la ligne **Webhook des commentaires**. Les réglages sont les mêmes : **URL du webhook**, **Langue**, **Envoyer les commentaires**, **Enregistrer le webhook** (**Enregistrer** dans l'application) et **Envoyer un message de test**.
 
 - Sont relayés les commentaires des sorties, des voyages et de leurs étapes, réponses comprises. Les publications, les parcours et les brouillons ne le sont pas.
 - Chaque message donne la sortie ou le voyage (avec sa date), le texte du commentaire et un lien pour y répondre. Le nom de la personne qui a écrit n'est jamais envoyé : le salon peut être lu hors de l'équipe.

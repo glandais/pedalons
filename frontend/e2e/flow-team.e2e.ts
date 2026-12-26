@@ -25,7 +25,14 @@ import {
 } from './support/flow-team'
 import { findRide, groupCard, newRide, openRide, readRide, ridePath } from './support/rides'
 import { rawDocument, reactQueryState, sessionCookie } from './support/ssr'
-import { entityCard, hydrated, pageAs, pageHydrated, watchToasts } from './support/ui'
+import {
+  entityCard,
+  hydrated,
+  openSettingsSection,
+  pageAs,
+  pageHydrated,
+  watchToasts,
+} from './support/ui'
 
 /**
  * The team journey, through the UI only — the minimum nominal path: a user creates a team with the
@@ -816,6 +823,7 @@ test.describe('deleting a team', () => {
     await expect(
       main(page).getByRole('heading', { level: 3, name: 'Zone de danger' })
     ).toBeVisible()
+    await openSettingsSection(main(page).getByRole('region', { name: 'Zone de danger' }))
     const remove = main(page).getByRole('button', { name: "Supprimer l'équipe" })
     await hydrated(remove)
 
@@ -916,6 +924,7 @@ test.describe('regressions', () => {
     const team = await newTeam(owner, unique('Balises'))
     await signIn(context, owner)
     await page.goto(`/equipes/${team.slug}/admin/parametres`)
+    await openSettingsSection(main(page).getByRole('region', { name: 'Zone de danger' }))
     const remove = main(page).getByRole('button', { name: "Supprimer l'équipe" })
     await hydrated(remove)
     await remove.click()
@@ -972,8 +981,9 @@ test.describe('the team webhook', () => {
     await page.goto(`/equipes/${team.slug}/admin/parametres`)
     // The webhook's own block, below the team form — which has an « Enregistrer » of its own.
     const section = main(page).getByRole('region', { name: 'Webhook', exact: true })
+    await openSettingsSection(section)
     const url = section.getByRole('textbox', { name: 'URL du webhook' })
-    const save = section.getByRole('button', { name: 'Enregistrer' })
+    const save = section.getByRole('button', { name: 'Enregistrer le webhook' })
     await hydrated(url)
     await expect(url).toHaveValue('')
     // The first save needs a URL.
@@ -1026,6 +1036,7 @@ test.describe('the team webhook', () => {
     })
     // A fresh load reads it back from the server.
     await page.reload()
+    await openSettingsSection(section)
     await expect(section.getByText(masked, { exact: true })).toBeVisible()
     await expect(section.getByRole('combobox', { name: 'Langue' })).toHaveValue('English')
 
@@ -1098,8 +1109,9 @@ test.describe('the team webhook', () => {
       name: 'Webhook des commentaires',
       exact: true,
     })
+    await openSettingsSection(section)
     const url = section.getByRole('textbox', { name: 'URL du webhook' })
-    const save = section.getByRole('button', { name: 'Enregistrer' })
+    const save = section.getByRole('button', { name: 'Enregistrer le webhook' })
     await hydrated(url)
     await expect(url).toHaveValue('')
     await expect(save).toBeDisabled()

@@ -261,3 +261,11 @@ export async function closeLegendSheet(page: Page, hasTouch: boolean | undefined
   await page.keyboard.press('Escape')
   await expect(layers).toBeHidden()
 }
+
+/** Opens a folded section of the team's settings (SettingsSection.tsx), found as its region. */
+export async function openSettingsSection(section: Locator) {
+  const row = section.getByRole('heading').getByRole('button')
+  await hydrated(row)
+  if ((await row.getAttribute('aria-expanded')) === 'false') await row.click()
+  await expect(row).toHaveAttribute('aria-expanded', 'true')
+}
