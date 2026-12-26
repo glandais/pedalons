@@ -14,21 +14,29 @@ Par défaut, elle est visible de ses seuls membres (**Équipe uniquement**) et s
 
 ## Régler l'équipe
 
-Touchez **Gérer** (la roue dentée sur téléphone), puis **Paramètres**.
+Touchez **Gérer** (la roue dentée sur téléphone), puis **Paramètres**. Sur le site, **Paramètres** est un sommaire : chaque ligne dit où en est un sujet et ouvre sa page, avec son propre bouton **Enregistrer**. Dans l'application, tout est sur un seul écran.
 
-- **Visibilité de l'équipe** : **Équipe uniquement**, **Non répertorié** ou **Public**. Rendre l'équipe privée demande une confirmation : tout son contenu passe en **Équipe uniquement**, et le rouvrir ensuite se fait un contenu après l'autre.
-- **Comment rejoindre l'équipe** (l'interrupteur **Permettre à tout le monde de rejoindre librement** dans l'application) : proposé quand l'équipe n'est pas privée. Choisissez **Libre** ou **Sur demande** ; sur demande, chaque personne demande et l'administration de l'équipe accepte ou refuse.
-- Les fonctionnalités : **Activer les parcours**, **Activer les sorties**, **Activer les voyages**, **Activer les publications** et **Activer les annonces**. Sans parcours, il n'y a ni sorties ni voyages.
+**Identité** : le nom, le logo, l'adresse de l'équipe sur le site, la description et la localisation.
+
+**Départs et horaires** :
+
 - **Fuseau horaire** : les sorties, voyages et publications sans lieu de départ le suivent. Un changement affiche d'abord les rendez-vous touchés, puis **Changer le fuseau** le confirme.
 - **Lieu de départ par défaut** et **Lieu d'arrivée par défaut** (**Lieux par défaut** dans l'application) : proposés pour toute nouvelle sortie, parmi les lieux déjà créés pour l'équipe.
 
-![Les paramètres de l'équipe : visibilité et fonctionnalités](create-team-settings)
+**Visibilité et adhésion** :
 
-Touchez **Enregistrer**.
+- **Visibilité de l'équipe** : **Équipe uniquement**, **Non répertorié** ou **Public**. Rendre l'équipe privée demande une confirmation : tout son contenu passe en **Équipe uniquement**, et le rouvrir ensuite se fait un contenu après l'autre.
+- **Comment rejoindre l'équipe** (l'interrupteur **Permettre à tout le monde de rejoindre librement** dans l'application) : proposé quand l'équipe n'est pas privée. Choisissez **Libre** ou **Sur demande** ; sur demande, chaque personne demande et l'administration de l'équipe accepte ou refuse.
+
+**Fonctions** : **Activer les parcours**, **Activer les sorties**, **Activer les voyages**, **Activer les publications** et **Activer les annonces**, entre autres. Sans parcours, il n'y a ni sorties ni voyages.
+
+![Les paramètres de l'équipe](create-team-settings)
+
+Touchez **Enregistrer** sur chaque page modifiée : la quitter avant fait apparaître **Quitter sans enregistrer ?**
 
 ## Supprimer l'équipe
 
-Au bas de **Paramètres**, ouvrez la **Zone de danger**, touchez **Supprimer l'équipe**, puis **Oui, supprimer l'équipe**. L'équipe et son contenu disparaissent alors pour tout le monde. Les données sont conservées : [contactez-nous](/support) pour rétablir l'équipe ou l'effacer définitivement.
+Dans **Paramètres**, ouvrez **Supprimer l'équipe** (dans l'application, la **Zone de danger**, en bas de l'écran), touchez **Supprimer l'équipe**, puis **Oui, supprimer l'équipe**. L'équipe et son contenu disparaissent alors pour tout le monde. Les données sont conservées : [contactez-nous](/support) pour rétablir l'équipe ou l'effacer définitivement.
 
 ## Si vous ne pouvez pas créer ou régler l'équipe
 

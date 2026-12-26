@@ -159,7 +159,7 @@ test.describe('the 26th member', () => {
     await expect(row.getByText('Essentielle', { exact: true })).toBeVisible()
 
     // …and the team's settings change it
-    await page.goto(`/equipes/${team.slug}/admin/parametres`)
+    await page.goto(`/equipes/${team.slug}/admin/parametres/offre`)
     const main = page.getByRole('main')
     const tier = main.getByTestId('team-tier')
     await hydrated(tier)

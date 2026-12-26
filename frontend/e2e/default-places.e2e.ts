@@ -234,16 +234,12 @@ test.describe("the team's default places", () => {
     const endLabel = "Lieu d'arrivée par défaut"
     const proposal = page.getByTestId('team-default-start-location-proposal')
     const save = async () => {
-      await main(page)
-        .locator('form')
-        .filter({ has: page.getByRole('textbox', { name: "Nom de l'équipe" }) })
-        .getByRole('button', { name: 'Enregistrer' })
-        .click()
-      await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}$`))
+      await main(page).locator('form').getByRole('button', { name: 'Enregistrer' }).click()
+      await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/admin/parametres$`))
     }
 
     // Declined: the places are saved, the team does not move.
-    await page.goto(`/equipes/${team.slug}/admin/parametres`)
+    await page.goto(`/equipes/${team.slug}/admin/parametres/departs`)
     await pickPlace(page, endLabel, end)
     await expect(proposal, 'only the start place moves the team').toHaveCount(0)
     await pickPlace(page, startLabel, first)
@@ -257,7 +253,7 @@ test.describe("the team's default places", () => {
     expect(saved.geometry ?? null).toBeNull()
 
     // Accepted, on another start place: the team takes its position.
-    await page.goto(`/equipes/${team.slug}/admin/parametres`)
+    await page.goto(`/equipes/${team.slug}/admin/parametres/departs`)
     await expect(placeButton(page, startLabel)).toContainText(first.name)
     await expect(placeButton(page, endLabel)).toContainText(end.name)
     await expect(proposal, 'nothing changed yet: nothing proposed').toHaveCount(0)
@@ -272,7 +268,7 @@ test.describe("the team's default places", () => {
     expect(saved.geometry).toMatchObject({ type: 'Point', coordinates: [1.5, 48.5] })
 
     // The end cleared: gone for good, the start stays.
-    await page.goto(`/equipes/${team.slug}/admin/parametres`)
+    await page.goto(`/equipes/${team.slug}/admin/parametres/departs`)
     await expect(placeButton(page, endLabel)).toContainText(end.name)
     const clear = placeField(page, endLabel).getByRole('button', { name: 'Effacer' })
     await hydrated(clear)
@@ -356,7 +352,7 @@ test.describe("the team's default places", () => {
 
     const label = 'Lieu de départ par défaut'
     const name = unique('Place du marché')
-    await page.goto(`/equipes/${team.slug}/admin/parametres`)
+    await page.goto(`/equipes/${team.slug}/admin/parametres/departs`)
     await openPlaces(page, label)
     await page.locator('.mantine-Combobox-dropdown:visible').getByRole('textbox').fill(name)
     await page.getByRole('button', { name: `Créer « ${name} »` }).click()
@@ -366,10 +362,10 @@ test.describe("the team's default places", () => {
     await expect(dialog).toHaveCount(0)
     await expect(placeButton(page, label)).toContainText(name)
     expect(teamSaves).toEqual([])
-    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/admin/parametres$`))
+    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/admin/parametres/departs$`))
 
     await main(page).getByRole('button', { name: 'Enregistrer', exact: true }).first().click()
-    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}$`))
+    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/admin/parametres$`))
     expect(teamSaves).toHaveLength(1)
     expect((await getTeam(owner, team.slug)).defaultStartPlace?.name).toBe(name)
   })
@@ -411,11 +407,12 @@ test.describe("the team's default places", () => {
     const { places } = await apiGet<PlaceListResponse>(owner, `/api/teams/${team.slug}/places`)
     expect(places.map((p) => p.id)).toEqual([end.id])
 
-    // Back to the agenda, then « Créer une sortie », the team still in the cache.
-    await expect(async () => {
-      if (!/\/agenda$/.test(new URL(page.url()).pathname)) await page.goBack()
-      expect(new URL(page.url()).pathname).toMatch(/\/agenda$/)
-    }).toPass()
+    // Back to the agenda, then « Créer une sortie », the team still in the cache. « Gérer » redirected
+    // on the way in: it left the agenda behind it (docs/LEDGER_*.md WEB-427).
+    await page.goBack()
+    await expect(page).toHaveURL(/\/admin\/parametres$/)
+    await page.goBack()
+    await expect(page).toHaveURL(/\/agenda$/)
     await create.click()
     await sheetReady(page)
     expect(

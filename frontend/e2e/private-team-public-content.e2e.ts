@@ -153,11 +153,9 @@ test.describe('a private team publishes by link', () => {
       )
 
       // The team form: no platform-admin checkbox, the information line, no way to join to choose.
-      await ownerPage.goto(`/equipes/${team.slug}/admin/parametres`)
-      await hydrated(main(ownerPage).getByRole('textbox', { name: "Nom de l'équipe" }))
-      const form = main(ownerPage)
-        .locator('form')
-        .filter({ has: ownerPage.getByRole('textbox', { name: "Nom de l'équipe" }) })
+      await ownerPage.goto(`/equipes/${team.slug}/admin/parametres/visibilite`)
+      const form = main(ownerPage).locator('form')
+      await hydrated(form.getByRole('combobox', { name: "Visibilité de l'équipe" }))
       await expect(form.getByTestId('team-private-hint')).toBeVisible()
       await expect(
         form.getByRole('switch', { name: 'Autoriser le contenu public par lien' })
@@ -185,15 +183,10 @@ test.describe('making a team private', () => {
       visibility: 'PUBLIC',
     })
 
-    await page.goto(`/equipes/${team.slug}/admin/parametres`)
-    const nameInput = main(page).getByRole('textbox', { name: "Nom de l'équipe" })
-    await hydrated(nameInput)
-    const form = main(page)
-      .locator('form')
-      .filter({
-        has: page.getByRole('textbox', { name: "Nom de l'équipe" }),
-      })
+    await page.goto(`/equipes/${team.slug}/admin/parametres/visibilite`)
+    const form = main(page).locator('form')
     const visibility = form.getByRole('combobox', { name: "Visibilité de l'équipe" })
+    await hydrated(visibility)
     await visibility.click()
     await page.getByRole('option', { name: 'Équipe uniquement', exact: true }).click()
     await form.getByRole('button', { name: 'Enregistrer' }).click()

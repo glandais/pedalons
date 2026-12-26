@@ -429,6 +429,7 @@ describe('routes kept out of the index', () => {
     'profile',
     'calendar',
     'team-settings',
+    'team-settings-features',
     'ride-edit',
     'all-routes',
     'all-routes-map',

@@ -68,27 +68,31 @@ test.describe('team settings loaded directly', () => {
     await signIn(context, owner)
     const { hydrationErrors, pageErrors } = await watchHydration(page)
 
-    const response = await page.goto(`/equipes/${team.slug}/admin/parametres`)
+    const settings = `/equipes/${team.slug}/admin/parametres`
+    const response = await page.goto(`${settings}/identite`)
     expect(response?.status()).toBe(200)
     // Rendered by the server, for the owner: the form itself, not a spinner or a redirect.
     const html = await response!.text()
-    expect(html).toContain('Gérez le profil et les paramètres de votre équipe')
+    expect(html).toContain(team.name)
     expect(html).toContain('le dimanche')
-    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}/admin/parametres$`))
+    await expect(page).toHaveURL(new RegExp(`${settings}/identite$`))
     await expect(
-      page.getByRole('heading', { level: 2, name: 'Paramètres', exact: true })
+      page.getByRole('heading', { level: 2, name: 'Identité', exact: true })
     ).toBeVisible()
     const name = page.getByRole('textbox', { name: "Nom de l'équipe" })
     await expect(name).toHaveValue(team.name)
     await expect(page.getByText('le dimanche', { exact: false })).toBeVisible()
 
-    // And it works once hydrated: a rename is saved and lands on the renamed team.
+    // And it works once hydrated: a rename is saved and lands back on the index.
     await hydrated(name)
     const renamed = unique('Renommée')
     await name.fill(renamed)
     const form = page.locator('form').filter({ has: name })
     await form.getByRole('button', { name: 'Enregistrer' }).click()
-    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}$`))
+    await expect(page).toHaveURL(new RegExp(`${settings}$`))
+    const index = await page.goto(settings)
+    expect(await index!.text()).toContain('Gérez le profil et les paramètres de votre équipe')
+    await page.goto(`/equipes/${team.slug}`)
     await expect(page.getByRole('heading', { level: 1, name: renamed })).toBeVisible()
 
     expect((await getTeam(owner, team.slug)).name).toBe(renamed)

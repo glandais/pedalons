@@ -8,7 +8,8 @@
  *   born initialized and `subscribe` never fires for it; without, it fires once `initialized`.
  * - **A navigation** counts once it is idle on a new `location.key`: a PUSH or a POP always, a
  *   REPLACE only when the route changes — a filter edit (`useUrlFilters`) replaces on the same route.
- * - **A loader redirect** lands as a single state, recorded as a REPLACE (`throw replace(…)`), even
+ * - **A loader redirect** lands as a single state: a PUSH when it follows a PUSH (`loaderRedirect`),
+ *   counted like any other; otherwise a REPLACE, even
  *   on the route the visitor came from (ride A's `ride-detail` → ride B's `ride-group` → back on
  *   `ride-detail`). It is told apart from a filter edit by where it lands: elsewhere than the
  *   pathname the navigation aimed at when it left `idle`. A filter edit or a `useCanonicalPath`
