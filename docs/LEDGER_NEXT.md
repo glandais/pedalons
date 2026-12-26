@@ -8,7 +8,7 @@ dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 
 75 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (7) et par surface de [recette](#recettes-à-faire) (62) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (7) et par surface de [recette](#recettes-à-faire) (61) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -37,7 +37,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 - [ ] **P3** [`MOB-303`](ledger/MOB/MOB-303.md) Texte à la taille maximale : carte des parcours écrasée par sa légende, onglets et « Autour de moi » coupés (S) · *recette*
 - [ ] **P3** [`MOB-299`](ledger/MOB/MOB-299.md) iPhone : si iOS arrête la page de l'éditeur riche, l'écran reste vide (S) · *recette*
 - [ ] **P3** [`MOB-285`](ledger/MOB/MOB-285.md) La page du Karoo annonce « Votre Karoo est prêt » sans Karoo associé (S) · *recette*
-- [ ] **P3** [`MOB-252`](ledger/MOB/MOB-252.md) Courbes de niveau dans l'application, servies par notre serveur de tuiles (M)
+- [ ] **P3** [`MOB-252`](ledger/MOB/MOB-252.md) Courbes de niveau dans l'application, servies par notre serveur de tuiles (M) · *tests*
 
 ### Authentification : défauts relevés par l'audit du 2026-12-12
 
@@ -464,7 +464,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`MOB-191`](ledger/MOB/MOB-191.md) « Ouvrir avec Pédalons » : un .gpx reçu d'une autre app
 - **P2** [`MOB-73`](ledger/MOB/MOB-73.md) Vérifier l'APK sur un Android sans Google Play Services
 - **P3** [`MOB-303`](ledger/MOB/MOB-303.md) Texte à la taille maximale : carte des parcours écrasée par sa légende, onglets et « Autour de moi » coupés
-- **P3** [`MOB-252`](ledger/MOB/MOB-252.md) Courbes de niveau dans l'application, servies par notre serveur de tuiles
 - **P3** [`MOB-203`](ledger/MOB/MOB-203.md) Où mène le retour après « Connecter un compteur » et après une suppression
 - **P3** [`MOB-161`](ledger/MOB/MOB-161.md) Éditeur riche : insérer un tableau et en ajouter ou retirer lignes et colonnes
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
@@ -486,7 +485,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`MOB-303`](ledger/MOB/MOB-303.md) Texte à la taille maximale : carte des parcours écrasée par sa légende, onglets et « Autour de moi » coupés
 - **P3** [`MOB-299`](ledger/MOB/MOB-299.md) iPhone : si iOS arrête la page de l'éditeur riche, l'écran reste vide
 - **P3** [`MOB-285`](ledger/MOB/MOB-285.md) La page du Karoo annonce « Votre Karoo est prêt » sans Karoo associé
-- **P3** [`MOB-252`](ledger/MOB/MOB-252.md) Courbes de niveau dans l'application, servies par notre serveur de tuiles
 - **P3** [`MOB-250`](ledger/MOB/MOB-250.md) Le refresh token de l'app survit à une désinstallation sur iOS
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
 - **P3** [`API-275`](ledger/API/API-275.md) OAuth : reconnexion forcée (prompt=login, max_age, auth_time)
