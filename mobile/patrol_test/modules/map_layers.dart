@@ -1,11 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pedalons/core/pdl/pdl.dart' show PdlMap;
+import 'package:pedalons/core/pdl/pdl.dart' show PdlMap, PdlMapButton;
+import 'package:pedalons/core/theme/pdl_icons.dart' show PdlIcons;
 
 import 'module.dart';
 
-/// The sheet of a map's « Choisir le fond de carte » button: the basemaps, then the switches every
-/// map shares (ledger `MOB-252`). The same on every map, hence a module of its own.
+/// The sheet of a map's layers button: the basemaps, then the switches every map shares (ledger
+/// `MOB-252`). The same on every map, hence a module of its own.
 final class MapLayers extends Module {
   MapLayers(super.$);
 
@@ -15,13 +16,17 @@ final class MapLayers extends Module {
 
   /// Flips « Courbes de niveau » in the sheet of the map on screen, then closes the sheet.
   Future<void> toggleContours() async {
+    // By its icon: its label differs from one map to another (« Choisir le fond de carte » on the
+    // blank map, « Fond de carte » on the routes' one).
     final button = find
-        .bySemanticsLabel('Choisir le fond de carte')
+        .byWidgetPredicate(
+          (widget) => widget is PdlMapButton && widget.icon == PdlIcons.layers,
+        )
         .hitTestable();
     final deadline = DateTime.now().add(const Duration(seconds: 20));
     while (button.evaluate().isEmpty) {
       if (DateTime.now().isAfter(deadline)) {
-        throw TestFailure('no « Choisir le fond de carte » to tap on the map');
+        throw TestFailure('no layers button to tap on the map');
       }
       await $.pump(const Duration(milliseconds: 200));
     }
