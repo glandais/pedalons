@@ -1,5 +1,6 @@
 import 'core/adaptive/keys.dart';
 import 'core/utils/keys.dart';
+import 'core/widgets/keys.dart';
 import 'features/ads/keys.dart';
 import 'features/apps/keys.dart';
 import 'features/auth/keys.dart';
@@ -34,6 +35,7 @@ class Keys {
   final login = LoginPageKeys();
   final navigation = NavigationKeys();
   final assetDestination = AssetDestinationKeys();
+  final refreshFailure = RefreshFailureKeys();
   final profile = ProfilePageKeys();
   final teams = TeamsPageKeys();
   final teamsDiscover = TeamsDiscoverKeys();
