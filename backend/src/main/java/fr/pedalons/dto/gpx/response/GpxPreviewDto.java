@@ -99,12 +99,8 @@ public record GpxPreviewDto(
     List<PreviewWaypointDetail> waypoints = sorted(preview.readableWaypoints());
     List<NamedPoint> namedPoints =
         waypoints.stream()
-            .map(w ->
-                new NamedPoint(
-                    w.name(),
-                    w.lat(),
-                    w.lng(),
-                    WaypointType.parseOrInfo(w.type()) == WaypointType.SUMMIT))
+            .map(
+                w -> new NamedPoint(w.name(), w.lat(), w.lng(), WaypointType.parseOrInfo(w.type())))
             .toList();
     List<List<NamedFeaturesDocument.Feature>> features = preview.readableNamedFeatures();
     return new GpxPreviewDto(

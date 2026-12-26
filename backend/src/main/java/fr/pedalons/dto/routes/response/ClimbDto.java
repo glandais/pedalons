@@ -46,7 +46,8 @@ public record ClimbDto(
         @Schema(
             description =
                 "Name of the climb: the route waypoint lying near its top (within 300 m), a SUMMIT"
-                    + " one first; otherwise the OpenStreetMap pass, saddle or peak at its top, as"
+                    + " one first, never a WATER, SUPPLY, TOILETS, DANGER, BIKE_SHOP, REGROUP or"
+                    + " SPLIT one; otherwise the OpenStreetMap pass, saddle or peak at its top, as"
                     + " named there, or a pass on the road within a kilometre ahead of the top and"
                     + " at its elevation; otherwise the town or village the climb ends in (within"
                     + " 300 m of the top, at its elevation), as \"Côte de X\" under 300 m of"
