@@ -426,6 +426,27 @@ final class Ride extends Module {
     }
   }
 
+  /// Whether « Choisir un groupe » is stuck at the bottom of « Tous » and can be tapped (ledger
+  /// `MOB-309`): hidden, it keeps its place in the tree but takes no tap.
+  bool get offersGroupChoice =>
+      find.byKey(keys.ride.chooseGroup).hitTestable().evaluate().isNotEmpty;
+
+  /// Taps « Choisir un groupe », then waits for it to fade out, the group cards on screen.
+  ///
+  /// [scrolledTo] needs no care for this bar: it stops on a hit-testable target, which a widget
+  /// under the bar is not, and the hidden bar lets taps through.
+  Future<void> chooseGroup() async {
+    await $(keys.ride.chooseGroup).tap();
+    await $.pumpAndTrySettle();
+    final DateTime deadline = DateTime.now().add(const Duration(seconds: 10));
+    while (offersGroupChoice) {
+      if (DateTime.now().isAfter(deadline)) {
+        throw TestFailure('« Choisir un groupe » still offered on the cards');
+      }
+      await $.pump(const Duration(milliseconds: 200));
+    }
+  }
+
   /// Taps the card of [groupId] on the « Tous » view, which opens the group's view in place
   /// (ledgers `MOB-67`, `MOB-244`): the same page, the group bar on that group. A ride of two
   /// groups or more only: a single group has no card and no bar (ledger `MOB-69`).

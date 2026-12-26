@@ -32,6 +32,7 @@ class DetailSection extends StatelessWidget {
     this.child,
     this.level = DetailSectionLevel.section,
     this.bleed = false,
+    this.headerKey,
   });
 
   /// La même section, posée dans un `SliverToBoxAdapter`.
@@ -67,6 +68,9 @@ class DetailSection extends StatelessWidget {
   /// [child] occupe toute la largeur, sans la marge latérale.
   final bool bleed;
 
+  /// Sur le titre, pour qui lui donne le focus d'accessibilité.
+  final Key? headerKey;
+
   /// L'espace au-dessus d'un titre de ce rang.
   static double gapAbove(DetailSectionLevel level) => switch (level) {
     DetailSectionLevel.section => PdlSpacing.detailSectionGap,
@@ -79,6 +83,7 @@ class DetailSection extends StatelessWidget {
       horizontal: PdlSpacing.section,
     );
     final Widget header = Semantics(
+      key: headerKey,
       header: true,
       child: PdlSectionHeader(
         title: title,

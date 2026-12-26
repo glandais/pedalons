@@ -58,6 +58,7 @@ class RideGroupsSection extends ConsumerStatefulWidget {
     this.onShowParticipants,
     this.onShowRideParticipants,
     this.onViewTeam,
+    this.headerKey,
     this.now,
   });
 
@@ -86,6 +87,10 @@ class RideGroupsSection extends ConsumerStatefulWidget {
   /// noms n'a que les comptes).
   final VoidCallback? onShowRideParticipants;
   final VoidCallback? onViewTeam;
+
+  /// Sur le titre « Groupes » : « Choisir un groupe » y porte le focus
+  /// d'accessibilité (ledger `MOB-309`).
+  final Key? headerKey;
 
   /// Un instant, pour les tests ; maintenant sinon.
   final DateTime? now;
@@ -142,6 +147,7 @@ class _RideGroupsSectionState extends ConsumerState<RideGroupsSection> {
 
     return DetailSection(
       key: keys.ride.groupsSection,
+      headerKey: widget.headerKey,
       title: 'rides.groups'.tr(),
       count: 'rides.groupCount'.plural(groups.length),
       child: Column(

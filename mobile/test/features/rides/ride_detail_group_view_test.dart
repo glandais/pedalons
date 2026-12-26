@@ -880,6 +880,49 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('« Choisir un groupe » apparaît et part (vue, clavier, '
+        'inscription) : la même carte (ledger MOB-309)', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        weather(),
+        groupId: null,
+        ride: twoRoutes,
+        overrides: mapOverrides(),
+        // Un écran de téléphone : sur la page de 6 000 px des autres tests,
+        // les cartes sont à l'écran et le bouton effacé.
+        height: 800,
+      );
+      expect(find.byKey(keys.ride.chooseGroup).hitTestable(), findsOneWidget);
+      final Element map = tester.element(find.byType(RideGroupsMap));
+      void expectSameMap() =>
+          expect(tester.element(find.byType(RideGroupsMap)), same(map));
+
+      await tester.tap(find.byKey(keys.ride.chooseGroup));
+      await settle(tester);
+      expectSameMap();
+
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      await settle(tester);
+      expect(find.byKey(keys.ride.chooseGroup), findsNothing);
+      expectSameMap();
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await settle(tester);
+      expectSameMap();
+
+      // Inscrite au rechargement : la barre part pour de bon.
+      repository.ride = twoRoutes.copyWith(
+        registered: true,
+        registeredGroupId: 'g1',
+      );
+      container.invalidate(rideDetailProvider(key));
+      await settle(tester);
+      expect(find.byKey(keys.ride.chooseGroup), findsNothing);
+      expectSameMap();
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('la vue d\'un groupe : tous les tracés, le sien coloré et '
         'devant, les autres en bleu neutre ; toucher un autre tracé ouvre '
         'son groupe', (WidgetTester tester) async {

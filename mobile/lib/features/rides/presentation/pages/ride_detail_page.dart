@@ -1,4 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/rendering.dart'
+    show RenderAbstractViewport, RenderSliver;
+import 'package:flutter/semantics.dart' show FocusSemanticEvent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Visibility;
@@ -57,6 +62,7 @@ import '../../providers/ride_registration_controller.dart';
 import '../../providers/ride_stories_provider.dart';
 import '../../providers/ride_weather_provider.dart';
 import '../../providers/roll_call_controller.dart';
+import '../widgets/choose_group_bar.dart';
 import '../widgets/registration_failure_banner.dart';
 import '../widgets/ride_climbs_overview.dart';
 import '../widgets/ride_climbs_section.dart';
@@ -87,6 +93,11 @@ const String kRideGroupWeatherTab = 'weather';
 /// l'honore pour un lien partagé depuis le site.
 const String kRideAllGroupsView = 'tous';
 
+/// La hauteur d'une carte de groupe jusqu'à son « Rejoindre », à la taille de
+/// texte normale (la valeur du site) : il faut au moins cela au-dessus de la
+/// barre du bas pour que « Choisir un groupe » s'efface (ledger `MOB-309`).
+const double _kGroupCardToJoin = 140;
+
 /// L'écran 12 — détail d'une sortie et inscription à un groupe.
 ///
 /// Trois variantes, selon le nombre de groupes :
@@ -110,7 +121,9 @@ const String kRideAllGroupsView = 'tous';
 ///     groupe : B », « Parcours » de toutes les couches, « Description »,
 ///     « Groupes » (une carte par groupe, l'inscription sur chacune ; la
 ///     toucher ouvre la vue du groupe), « Météo » au départ de mon groupe,
-///     « Commentaires » ;
+///     « Commentaires ». Qui peut rejoindre et n'est dans aucun groupe y a
+///     « Choisir un groupe » collé en bas, qui descend aux cartes
+///     ([ChooseGroupBar], ledger `MOB-309`) ;
 ///   * **un groupe** — ce qu'était sa page à part, supprimée :
 ///     son bloc de départ et son inscription, sa pratique, ses tuiles, son
 ///     parcours en avant sur la carte de tous, « Description », ses
@@ -224,6 +237,16 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
   final GlobalKey _groupsAnchor = GlobalKey();
   bool _scrollToGroups = false;
 
+  /// Les cartes de groupe sont à l'écran : « Choisir un groupe » s'efface
+  /// (ledger `MOB-309`). Un notifieur, pas un `setState` : ni la page ni la
+  /// carte ne se reconstruisent pendant le défilement.
+  final ValueNotifier<bool> _groupCardsShown = ValueNotifier<bool>(false);
+
+  /// La barre « Choisir un groupe », pour sa hauteur, et le titre « Groupes »,
+  /// pour le focus d'accessibilité.
+  final GlobalKey _chooseBarKey = GlobalKey();
+  final GlobalKey _groupsHeaderKey = GlobalKey();
+
   /// La carte de « Parcours » : le toucher d'un point de la frise météo la
   /// remonte à l'écran, pour qu'on y voie le réticule.
   final GlobalKey _mapAnchor = GlobalKey();
@@ -267,6 +290,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(_updateGroupCardsShown);
     // Calculée une fois : s'inscrire ne déplace pas la vue.
     if (ride.groups.length < 2) return;
     final String? asked = widget.groupId;
@@ -299,6 +323,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
   @override
   void dispose() {
     _scroll.dispose();
+    _groupCardsShown.dispose();
     super.dispose();
   }
 
@@ -441,6 +466,61 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     await revealFarInScroll(context, _scroll, anchor);
   }
 
+  /// Met à jour [_groupCardsShown] d'après la boîte de [_groupsAnchor] :
+  /// la section à l'écran, sous la barre épinglée des groupes, avec au moins
+  /// une carte jusqu'à son « Rejoindre » au-dessus de la barre du bas. Sans
+  /// barre du bas, rien à faire.
+  void _updateGroupCardsShown() {
+    if (!mounted || !_scroll.hasClients) return;
+    final RenderObject? bar = _chooseBarKey.currentContext?.findRenderObject();
+    if (bar is! RenderBox || !bar.hasSize) return;
+    final RenderObject? cards = _groupsAnchor.currentContext
+        ?.findRenderObject();
+    if (cards is! RenderBox || !cards.attached || !cards.hasSize) {
+      _groupCardsShown.value = false;
+      return;
+    }
+    final RenderObject? pinned = _barKey.currentContext?.findRenderObject();
+    final double pinnedHeight = pinned is RenderSliver
+        ? pinned.geometry?.maxScrollObstructionExtent ?? 0
+        : 0;
+    final ScrollPosition position = _scroll.position;
+    // Du bas de la barre épinglée au haut de la section : le défileur en
+    // tient déjà compte.
+    final double top =
+        RenderAbstractViewport.of(cards).getOffsetToReveal(cards, 0).offset -
+        position.pixels;
+    final double room =
+        position.viewportDimension - bar.size.height - pinnedHeight;
+    final double needed = MediaQuery.textScalerOf(context)
+        .scale(_kGroupCardToJoin);
+    // Calée sous la barre épinglée, la section compte toujours comme montrée :
+    // au plus grand texte, la place manque pour la hauteur à l'échelle.
+    _groupCardsShown.value =
+        top + cards.size.height > 0 && top <= math.max(room - needed, 0) + 0.5;
+  }
+
+  /// La même mesure après le cadre : ce qui arrive après coup — la météo, le
+  /// profil — déplace les cartes sans défilement.
+  void _scheduleGroupCardsUpdate() {
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) => _updateGroupCardsShown())
+      ..ensureVisualUpdate();
+  }
+
+  /// « Choisir un groupe » : défiler jusqu'aux cartes, puis donner le focus
+  /// d'accessibilité au titre « Groupes » (ledger `MOB-309`). Ni la vue, ni
+  /// l'adresse, ni la sélection de la carte ne changent.
+  Future<void> _goToGroups() async {
+    await _revealFar(_groupsAnchor);
+    // Le titre doit être dans l'arbre sémantique à sa nouvelle place.
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    _groupsHeaderKey.currentContext?.findRenderObject()?.sendSemanticsEvent(
+      const FocusSemanticEvent(),
+    );
+  }
+
   /// Choisit la vue — un groupe, ou « Tous » ([id] `null`) — sans quitter la
   /// page (ledger `MOB-244`). Le réticule part avec l'ancien groupe.
   ///
@@ -580,8 +660,24 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
       });
     }
 
-    return PdlScreenScaffold(
+    // Clavier ouvert, pas de barre : la coquille la remonterait sur le
+    // commentaire en cours de saisie (ledger `MOB-309`).
+    final bool offersChoice =
+        multi &&
+        view == null &&
+        rideOffersGroupChoice(ride, now: widget.now) &&
+        MediaQuery.viewInsetsOf(context).bottom == 0;
+    if (offersChoice) _scheduleGroupCardsUpdate();
+
+    final Widget page = PdlScreenScaffold(
       scrollController: _scroll,
+      actionBar: offersChoice
+          ? ChooseGroupBar(
+              key: _chooseBarKey,
+              cardsShown: _groupCardsShown,
+              onPressed: _goToGroups,
+            )
+          : null,
       onRefresh: _refresh,
       appBar: PdlAppBar(
         // Pas de titre : le corps le porte déjà en 22/700, juste dessous,
@@ -652,6 +748,16 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
             ? _multiGroupSlivers(context)
             : _groupSlivers(context, view)),
       ],
+    );
+
+    // Les hauteurs qui changent sans que la page se reconstruise (profil,
+    // parcours) se lisent dans les mesures du défileur.
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (ScrollMetricsNotification notification) {
+        if (notification.depth == 0) _scheduleGroupCardsUpdate();
+        return false;
+      },
+      child: page,
     );
   }
 
@@ -1138,6 +1244,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
         child: KeyedSubtree(
           key: _groupsAnchor,
           child: RideGroupsSection(
+            headerKey: _groupsHeaderKey,
             rideKey: rideKey,
             ride: ride,
             selectedRouteSlug: selectedRoute,

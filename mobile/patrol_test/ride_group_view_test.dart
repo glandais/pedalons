@@ -1,3 +1,4 @@
+import 'api/rides_home_trips_seed.dart';
 import 'common.dart';
 
 /// A group's view on its ride's page (ledgers `MOB-67`, `MOB-134`, `MOB-244` — it was a page of
@@ -5,6 +6,7 @@ import 'common.dart';
 /// never the ride's creator —, joins from its departure block, shows the group's weather, and,
 /// registered in one group, offers « Changer pour » on another rather than « Rejoindre »: the
 /// server allows one group per ride. « Tous » of the group bar brings the whole ride back.
+/// On « Tous », « Choisir un groupe » (ledger `MOB-309`) goes down to the cards.
 void main() {
   testApp(
     'A group card opens its view in place, which names its leader, joins and shows its weather',
@@ -61,6 +63,43 @@ void main() {
       await modules.ride.waitUntilGroupWeatherIsShown();
 
       await modules.ride.closeGroup();
+    },
+  );
+
+  testApp(
+    'Choisir un groupe goes down to the cards, where Rejoindre registers',
+    ($, modules, apiClients) async {
+      final backend = apiClients.backend;
+      final owner = await backend.newUser('Choose group owner');
+      final member = await backend.newUser('Choose group member');
+      final team = await backend.newTeam(owner, 'Equipe choisir groupe');
+      final teamSlug = team['slug'] as String;
+      await backend.addMember(teamSlug, member);
+      final ride = await backend.newRide(
+        owner,
+        teamSlug,
+        'Sortie choisir groupe',
+        // Long enough to push the group cards below any phone screen.
+        description: List.generate(30, (i) => 'Paragraphe $i.').join('\n\n'),
+        groups: [
+          {'name': 'Groupe un'},
+          {'name': 'Groupe deux'},
+        ],
+      );
+      final rideSlug = ride['slug'] as String;
+      final groupId = groupIdNamed(ride, 'Groupe un');
+
+      await openAppSignedIn($, member);
+      await openLink($, Paths.ride(teamSlug, rideSlug));
+      await modules.ride.waitUntilShown();
+      expect(modules.ride.offersGroupChoice, isTrue);
+
+      await modules.ride.chooseGroup();
+      await modules.ride.join(groupId);
+      expect(await backend.registeredGroupIds(member, teamSlug, rideSlug), [
+        groupId,
+      ]);
+      expect(modules.ride.offersGroupChoice, isFalse);
     },
   );
 }

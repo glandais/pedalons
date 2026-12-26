@@ -81,6 +81,25 @@ RideGroupAction rideGroupCardAction({
   return action;
 }
 
+/// « Choisir un groupe » sous « Tous » se propose-t-il (ledger `MOB-309`) ?
+/// Sortie à plusieurs groupes, personne dans aucun, et au moins un groupe dont
+/// la carte offre « Rejoindre » — la même règle que les cartes, comme au site
+/// (`WEB-407`) : le bouton ne promet jamais ce qu'une carte refuse.
+bool rideOffersGroupChoice(RideDto ride, {DateTime? now}) =>
+    !ride.deleted &&
+    ride.groups.length > 1 &&
+    ride.joinedGroup == null &&
+    ride.groups.any(
+      (RideGroupDto group) =>
+          rideRegistrationControlAction(
+            ride: ride,
+            group: group,
+            canRegister: ride.permissions.canRegister ?? false,
+            now: now,
+          ) ==
+          RideGroupAction.join,
+    );
+
 /// « GPS » sur une carte de groupe : la sienne, sortie maintenue, jusqu'à la
 /// fin de la sortie (règle R7, KIT §9).
 bool rideGroupCardOffersGps(
