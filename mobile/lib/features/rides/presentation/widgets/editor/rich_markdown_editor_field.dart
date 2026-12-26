@@ -21,6 +21,7 @@ import '../../../../../core/theme/pdl_typography.dart';
 import '../../../../../core/widgets/authenticated_image.dart';
 import '../../../../../core/widgets/markdown_content.dart';
 import '../../../../../keys.dart';
+import '../../../domain/markdown_edit.dart';
 import 'markdown_link_sheet.dart';
 import 'rich_editor_web_view.dart';
 
@@ -251,6 +252,22 @@ class _RichMarkdownEditorScreenState
   bool _loaded = false;
   Map<String, bool> _active = const <String, bool>{};
 
+  /// Au-delà, une page que le système arrête sans cesse (mémoire épuisée)
+  /// bouclerait : on le dit, et la personne choisit de réessayer.
+  static const int _maxReloads = 3;
+
+  /// Rechargements automatiques depuis la dernière preuve que la page sert (un
+  /// `change`) ou le dernier « Réessayer ». Un chargement réussi ne prouve
+  /// rien : une page qui charge puis s'arrête bouclerait.
+  int _reloads = 0;
+
+  /// Change à chaque arrêt de la page : ce qui a commencé pour une page ne
+  /// s'adresse pas à la suivante.
+  int _page = 0;
+
+  /// La page est arrêtée et ne se recharge plus seule.
+  bool _stopped = false;
+
   static const MethodChannel _editorChannel = MethodChannel(
     'fr.pedalons.mobile/rich_editor',
   );
@@ -262,7 +279,45 @@ class _RichMarkdownEditorScreenState
     _web = ref.read(richEditorWebViewFactoryProvider)(
       onMessage: (String raw) => _onMessage(raw),
       onPageFinished: () => _onReady(),
+      onStopped: _onStopped,
     );
+  }
+
+  /// Le système a arrêté la page (docs/LEDGER_*.md MOB-299). Le texte est dans
+  /// le formulaire à chaque frappe : la page se recharge seule, et [_onReady]
+  /// le lui rend.
+  void _onStopped() {
+    if (!mounted) return;
+    AppLog.instance.warn('rich_editor', 'page arrêtée par le système');
+    final bool reload = !_stopped && _reloads < _maxReloads;
+    _page++;
+    _ready = false;
+    RichMarkdownEditorDebug.loaded = false;
+    setState(() {
+      _loaded = false;
+      _active = const <String, bool>{};
+      _stopped = !reload;
+    });
+    if (!reload) return;
+    _reloads++;
+    unawaited(_reload());
+  }
+
+  void _retry() {
+    _reloads = 0;
+    setState(() => _stopped = false);
+    unawaited(_reload());
+  }
+
+  Future<void> _reload() async {
+    final int page = _page;
+    try {
+      await _web.reload();
+    } on Object catch (error) {
+      if (!mounted || page != _page) return;
+      _logFailure('reload', error);
+      setState(() => _stopped = true);
+    }
   }
 
   @override
@@ -351,22 +406,34 @@ class _RichMarkdownEditorScreenState
   Future<void> _onReady() async {
     if (_ready || !mounted) return;
     _ready = true;
+    final int page = _page;
     final String theme = _themeJson();
     _sentTheme = theme;
     // Sans [_js] : un texte qui ne se charge pas doit être remonté, et la barre
     // rester inactive.
-    await _web.runJavaScript(
-      'pedalons.load(${jsonEncode(widget.controller.text)}, '
-      '${jsonEncode(_assetRefs())}, ${jsonEncode(widget.hintText ?? '')}, '
-      '$theme)',
-    );
-    if (!mounted) return;
+    try {
+      await _web.runJavaScript(
+        'pedalons.load(${jsonEncode(widget.controller.text)}, '
+        '${jsonEncode(_assetRefs())}, ${jsonEncode(widget.hintText ?? '')}, '
+        '$theme)',
+      );
+    } on Object catch (error) {
+      // La page s'est arrêtée pendant le chargement : la suivante le refait.
+      if (page == _page) rethrow;
+      _logFailure('pedalons.load', error);
+      return;
+    }
+    if (!mounted || page != _page) return;
     setState(() => _loaded = true);
     // Un changement survenu pendant le chargement.
     _syncTheme();
-    await _js('pedalons.focusEnd()');
-    await _showKeyboard();
-    if (!mounted) return;
+    // Page rechargée sous une feuille (l'adresse d'un lien) : le focus et le
+    // clavier restent à la feuille.
+    if (ModalRoute.of(context)?.isCurrent ?? true) {
+      await _js('pedalons.focusEnd()');
+      await _showKeyboard();
+    }
+    if (!mounted || page != _page) return;
     RichMarkdownEditorDebug.insertText = _debugInsertText;
     RichMarkdownEditorDebug.typeAtCaret = _debugType;
     RichMarkdownEditorDebug.pressEnter = _debugEnter;
@@ -432,6 +499,9 @@ class _RichMarkdownEditorScreenState
       case 'ready':
         await _onReady();
       case 'change':
+        // Une page qui n'a pas encore reçu le texte ne l'écrase pas.
+        if (!_ready) return;
+        _reloads = 0;
         widget.controller.text = msg['markdown'] as String;
       case 'state':
         if (!mounted) return;
@@ -506,6 +576,19 @@ class _RichMarkdownEditorScreenState
     if (insert == null) return;
     final String? directive = await insert();
     if (directive == null || !mounted) return;
+    if (!_ready) {
+      // La page s'est arrêtée pendant le choix : l'image, déjà envoyée, va au
+      // bout du texte, que la page rechargée recevra.
+      final String text = widget.controller.text;
+      widget.controller.value = insertBlock(
+        TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: text.length),
+        ),
+        directive,
+      );
+      return;
+    }
     // La nouvelle image n'arrive dans [widget.images] qu'au prochain build du
     // formulaire : la page la redemande à `setImages` ([_onImages]).
     await _js('pedalons.insertDirective(${jsonEncode(directive)})');
@@ -696,7 +779,33 @@ class _RichMarkdownEditorScreenState
         backKey: keys.richEditor.back,
       ),
       actionBar: toolbar,
-      body: _web.build(context),
+      body: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          _web.build(context),
+          if (_stopped)
+            ColoredBox(
+              color: c.surface,
+              child: Center(
+                child: SingleChildScrollView(
+                  child: PdlEmptyState(
+                    variant: PdlEmptyVariant.error,
+                    title: 'rides.editor.stopped.title'.tr(),
+                    message: 'rides.editor.stopped.message'.tr(),
+                    actions: <Widget>[
+                      PdlButton(label: 'common.retry'.tr(), onPressed: _retry),
+                      PdlButton(
+                        label: 'common.back'.tr(),
+                        variant: PdlButtonVariant.outline,
+                        onPressed: () => Navigator.of(context).maybePop(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

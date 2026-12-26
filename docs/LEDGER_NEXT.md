@@ -6,9 +6,9 @@ Index des **129 entrées ouvertes** et des 102 entrées écartées. Chaque entr�
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-76 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+77 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (6) et par surface de [recette](#recettes-à-faire) (55) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (6) et par surface de [recette](#recettes-à-faire) (56) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -33,7 +33,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 - [ ] **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français (S) · *recette*
 - [ ] **P3** [`MOB-308`](ledger/MOB/MOB-308.md) Texte à la taille maximale : champ de recherche, barre de titre et en-tête d'équipe encore coupés (S)
 - [ ] **P3** [`MOB-303`](ledger/MOB/MOB-303.md) Texte à la taille maximale : carte des parcours écrasée par sa légende, onglets et « Autour de moi » coupés (S) · *recette*
-- [ ] **P3** [`MOB-299`](ledger/MOB/MOB-299.md) iPhone : si iOS arrête la page de l'éditeur riche, l'écran reste vide (S)
+- [ ] **P3** [`MOB-299`](ledger/MOB/MOB-299.md) iPhone : si iOS arrête la page de l'éditeur riche, l'écran reste vide (S) · *recette*
 - [ ] **P3** [`MOB-285`](ledger/MOB/MOB-285.md) La page du Karoo annonce « Votre Karoo est prêt » sans Karoo associé (S) · *recette*
 
 ### Authentification : défauts relevés par l'audit du 2026-12-12
@@ -341,6 +341,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P2** [`MOB-73`](ledger/MOB/MOB-73.md) Vérifier l'APK sur un Android sans Google Play Services
 - **P2** [`MOB-37`](ledger/MOB/MOB-37.md) Les tests Patrol la nuit sur un émulateur Android : passage de nuit rétabli, premières nuits à surveiller
 - **P3** [`MOB-303`](ledger/MOB/MOB-303.md) Texte à la taille maximale : carte des parcours écrasée par sa légende, onglets et « Autour de moi » coupés
+- **P3** [`MOB-299`](ledger/MOB/MOB-299.md) iPhone : si iOS arrête la page de l'éditeur riche, l'écran reste vide
 - **P3** [`MOB-285`](ledger/MOB/MOB-285.md) La page du Karoo annonce « Votre Karoo est prêt » sans Karoo associé
 - **P3** [`MOB-250`](ledger/MOB/MOB-250.md) Le refresh token de l'app survit à une désinstallation sur iOS
 - **P3** [`MOB-203`](ledger/MOB/MOB-203.md) Où mène le retour après « Connecter un compteur » et après une suppression
@@ -477,6 +478,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`MOB-248`](ledger/MOB/MOB-248.md) OAuth : le consentement de l'app nomme l'application enregistrée et ses scopes
 - **P2** [`MOB-198`](ledger/MOB/MOB-198.md) Carte d'un voyage vide sur iPad en français
 - **P3** [`MOB-303`](ledger/MOB/MOB-303.md) Texte à la taille maximale : carte des parcours écrasée par sa légende, onglets et « Autour de moi » coupés
+- **P3** [`MOB-299`](ledger/MOB/MOB-299.md) iPhone : si iOS arrête la page de l'éditeur riche, l'écran reste vide
 - **P3** [`MOB-285`](ledger/MOB/MOB-285.md) La page du Karoo annonce « Votre Karoo est prêt » sans Karoo associé
 - **P3** [`MOB-250`](ledger/MOB/MOB-250.md) Le refresh token de l'app survit à une désinstallation sur iOS
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation

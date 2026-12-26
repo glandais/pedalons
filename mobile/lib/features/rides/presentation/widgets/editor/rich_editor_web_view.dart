@@ -23,13 +23,20 @@ abstract interface class RichEditorWebView {
 
   /// La page, corps entier de l'écran plein.
   Widget build(BuildContext context);
+
+  /// Recharge la page depuis le début, après son arrêt : elle postera un
+  /// nouveau `ready`.
+  Future<void> reload();
 }
 
 /// Fabrique la page ; [onMessage] reçoit chaque message qu'elle poste sur
-/// `PedalonsBridge`, en JSON, et [onPageFinished] la fin de son chargement.
+/// `PedalonsBridge`, en JSON, [onPageFinished] la fin de son chargement, et
+/// [onStopped] apprend que le système a arrêté la page : elle ne montre plus
+/// rien et ne répond plus.
 typedef RichEditorWebViewFactory = RichEditorWebView Function({
   required void Function(String raw) onMessage,
   required VoidCallback onPageFinished,
+  required VoidCallback onStopped,
 });
 
 final richEditorWebViewFactoryProvider = Provider<RichEditorWebViewFactory>(
@@ -41,6 +48,7 @@ class SystemRichEditorWebView implements RichEditorWebView {
   SystemRichEditorWebView({
     required void Function(String raw) onMessage,
     required VoidCallback onPageFinished,
+    required VoidCallback onStopped,
   }) {
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -57,10 +65,21 @@ class SystemRichEditorWebView implements RichEditorWebView {
               r.url.startsWith('file:') || r.url.startsWith('about:')
               ? NavigationDecision.navigate
               : NavigationDecision.prevent,
+          // iOS arrête le processus de la page quand la mémoire manque
+          // (docs/LEDGER_*.md MOB-299). Lui seul : une autre ressource en
+          // échec ne doit pas recharger une page qui marche.
+          onWebResourceError: (WebResourceError error) {
+            if (error.errorType ==
+                WebResourceErrorType.webContentProcessTerminated) {
+              onStopped();
+            }
+          },
         ),
       )
-      ..loadFlutterAsset('assets/editor/index.html');
+      ..loadFlutterAsset(_asset);
   }
+
+  static const String _asset = 'assets/editor/index.html';
 
   late final WebViewController _controller;
 
@@ -83,4 +102,7 @@ class SystemRichEditorWebView implements RichEditorWebView {
       Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new),
     },
   );
+
+  @override
+  Future<void> reload() => _controller.loadFlutterAsset(_asset);
 }
