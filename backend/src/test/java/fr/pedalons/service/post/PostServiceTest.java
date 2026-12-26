@@ -483,23 +483,42 @@ class PostServiceTest extends AbstractBaseTest {
       assertEquals(toCome, storedDate());
     }
 
-    // The next two pin a rule the product has yet to confirm (docs/LEDGER_*.md API-323): published
-    // again after a return to draft, a post is dated now, as a scheduled publication would be.
+    // Published again after a return to draft, a post keeps the date of its first publication.
 
     @Test
-    void unpublishedThenPublishedAgain_isDatedNow() {
+    void unpublishedThenPublishedAgain_keepsItsDate() {
       draft = dataService.createPost(publicTeam, admin, "En ligne", opened, Visibility.PUBLIC);
 
       changeStatus(Status.DRAFT);
-      assertEquals(opened, storedDate());
-
-      Instant before = Instant.now().truncatedTo(ChronoUnit.MILLIS);
       changeStatus(Status.PUBLISHED);
-      assertFalse(storedDate().isBefore(before));
+
+      assertEquals(opened, storedDate());
     }
 
     @Test
-    void cancelledThenReinstated_isDatedNowOnlyOncePublished() {
+    void unpublishedThenPublishedAgain_throughTheUpdate_keepsItsDate() {
+      draft = dataService.createPost(publicTeam, admin, "En ligne", opened, Visibility.PUBLIC);
+
+      changeStatus(Status.DRAFT);
+      postService.updatePost(publicTeam.getSlug(), draft.getSlug(), publishedAt(opened));
+
+      assertEquals(opened, storedDate());
+    }
+
+    @Test
+    void publishedCancelledThenReinstated_keepsTheDateOfItsPublication() {
+      changeStatus(Status.PUBLISHED);
+      Instant published = storedDate();
+
+      changeStatus(Status.CANCELLED);
+      changeStatus(Status.DRAFT);
+      changeStatus(Status.PUBLISHED);
+
+      assertEquals(published, storedDate());
+    }
+
+    @Test
+    void cancelledWithoutEverBeingPublished_isDatedNowOncePublished() {
       draft =
           dataService.createPost(
               publicTeam, admin, "Annulée", opened, Visibility.PUBLIC, Status.CANCELLED, null);

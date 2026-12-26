@@ -243,7 +243,8 @@ public class PostResource {
       summary = "Change post status",
       description =
           "Change the post's status without sending the full post — what a list row can do. A draft"
-              + " published this way is dated now, unless its date is still to come, and a"
+              + " published this way for the first time is dated now, unless its date is still to"
+              + " come; published again after a return to draft, it keeps its date. A"
               + " scheduled publication time is cleared once the post is no longer a draft. Same"
               + " side effects as a status change through the update. Requires organizer"
               + " permissions.")
