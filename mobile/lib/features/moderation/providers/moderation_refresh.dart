@@ -16,6 +16,7 @@ import '../../routes/providers/route_detail_provider.dart';
 import '../../routes/providers/route_list_provider.dart';
 import '../../teams/providers/team_dashboard_provider.dart';
 import '../../trips/providers/trip_detail_provider.dart';
+import '../../rides/providers/ride_stories_provider.dart';
 import '../data/moderation_repository.dart';
 import 'team_reports_provider.dart';
 
@@ -112,6 +113,8 @@ void refreshAfterModerationDecision(
 /// Sorties, voyages et parcours ne changent pas : ce sont des objets
 /// d'organisation, et un blocage ne les touche pas.
 void refreshAfterBlockChange(ProviderContainer container) {
+  // Le texte d'une personne bloquée n'est plus rendu (ledger `API-347`).
+  container.invalidate(rideStoriesProvider);
   container.invalidate(blockedUsersProvider);
   // Le compteur « personnes bloquées » de la vue d'ensemble du profil.
   container.invalidate(profileSummaryProvider);

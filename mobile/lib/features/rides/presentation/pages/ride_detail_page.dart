@@ -54,6 +54,7 @@ import '../../providers/departure_weather_provider.dart';
 import '../../providers/ride_detail_provider.dart';
 import '../../providers/ride_group_selection_provider.dart';
 import '../../providers/ride_registration_controller.dart';
+import '../../providers/ride_stories_provider.dart';
 import '../../providers/ride_weather_provider.dart';
 import '../widgets/registration_failure_banner.dart';
 import '../widgets/ride_climbs_overview.dart';
@@ -67,6 +68,7 @@ import '../widgets/ride_groups_section.dart';
 import '../widgets/ride_manage_menu.dart';
 import '../widgets/ride_registration_control.dart';
 import '../widgets/ride_route_section.dart';
+import '../widgets/ride_stories_section.dart';
 import '../widgets/draft_ride_weather.dart';
 import '../widgets/ride_weather_widgets.dart';
 import '../widgets/weather_section.dart';
@@ -658,6 +660,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
   Future<void> _refresh() {
     ref.invalidate(rideWeatherProvider(rideKey));
     ref.invalidate(departureWeatherProvider);
+    ref.invalidate(rideStoriesProvider(rideKey));
     // La feuille des personnes inscrites relit sa liste à sa prochaine
     // ouverture.
     ref.invalidate(participantListProvider);
@@ -688,6 +691,19 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     ride: ride,
     selectedGroupId: _viewGroup?.id,
     onSelected: _selectView,
+  );
+
+  /// « Après la sortie » (ledger `API-347`) : sous les bandeaux et la barre,
+  /// la carte du groupe montré, ou celles de tous. Toujours un sliver, vide
+  /// sans rien à dire : les voisins ne changent pas de rang.
+  Widget _stories({RideGroupDto? group}) => SliverToBoxAdapter(
+    key: const ValueKey<String>('rideStoriesSliver'),
+    child: RideStoriesSection(
+      rideKey: rideKey,
+      ride: ride,
+      groupId: group?.id,
+      now: widget.now,
+    ),
   );
 
   /// La section « Parcours » d'une sortie à plusieurs groupes : un sliver de
@@ -732,6 +748,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     return <Widget>[
       SliverToBoxAdapter(child: _identity(context, single: true)),
       ..._banners(),
+      _stories(),
       // Les échecs d'inscription, juste au-dessus du bouton qui les cause :
       // persistants, ils nomment le groupe et portent l'action qui résout
       // l'exclusivité.
@@ -1039,6 +1056,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
           ),
         ),
       _bar(),
+      _stories(),
       SliverPadding(
         padding: block(),
         sliver: SliverToBoxAdapter(
@@ -1195,6 +1213,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
       SliverToBoxAdapter(child: _identity(context, single: false)),
       ..._banners(),
       _bar(),
+      _stories(group: group),
       // Les échecs d'inscription, juste au-dessus du bouton qui les cause.
       if (registration.failure != null)
         SliverPadding(

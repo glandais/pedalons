@@ -28,6 +28,7 @@ class ModerationSubject {
     this.memberName,
     this.notificationId,
     this.joinRequestId,
+    this.rideGroupId,
   });
 
   final String teamSlug;
@@ -50,6 +51,10 @@ class ModerationSubject {
   /// La demande d'adhésion signalée (ledger `API-341`) : la personne n'est pas
   /// membre, et seul le rôle Administrateur lira le signalement.
   final String? joinRequestId;
+
+  /// Le groupe dont on signale le texte d'après la sortie (ledger `API-347`) :
+  /// [id] est la dernière personne qui l'a écrit.
+  final String? rideGroupId;
 }
 
 /// Ouvre la feuille de signalement. `true` une fois le signalement accepté.
@@ -110,6 +115,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
             message: _message.text,
             notificationId: _subject.notificationId,
             joinRequestId: _subject.joinRequestId,
+            rideGroupId: _subject.rideGroupId,
           );
       if (!mounted) return;
       Navigator.of(context).pop(true);
@@ -125,6 +131,8 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
   // Une demande d'adhésion vise une personne qui n'est pas membre.
   String get _title => _subject.joinRequestId != null
       ? 'teams.joinRequests.report'.tr()
+      : _subject.rideGroupId != null
+      ? 'rides.story.report'.tr()
       : 'moderation.reportTitle.${_subject.type.toJson()}'.tr(
           namedArgs: <String, String>{'name': _subject.memberName ?? ''},
         );

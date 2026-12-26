@@ -24,6 +24,7 @@ const api = vi.hoisted(() => ({
   getTeam: vi.fn(),
   updateTeam: vi.fn(),
   changeSlug: vi.fn(),
+  invalidateStories: vi.fn(),
 }))
 
 vi.mock('@/api/endpoints/teams/teams', () => ({
@@ -34,6 +35,7 @@ vi.mock('@/api/endpoints/teams/teams', () => ({
   getGetTeamQueryKey: (slug: string) => ['team', slug],
   usePreviewTeamTimezoneChange: () => ({ ...api.preview, refetch: api.refetch }),
 }))
+vi.mock('@/lib/rideStoryCache', () => ({ invalidateTeamRideStories: api.invalidateStories }))
 vi.mock('@/lib/teamDashboardCache', () => ({
   invalidateTeamDashboard: vi.fn(),
   invalidateTeamEventTimes: vi.fn(),
@@ -150,6 +152,7 @@ function teamOf(overrides: Record<string, unknown> = {}): TeamDetailDto {
     postsAsTeamByDefault: true,
     enableGroupCapacity: true,
     enableGroupLeader: true,
+    enableRideStories: true,
     timezone: 'Europe/Paris',
     tier: TeamTier.FREE,
     memberCount: 3,
@@ -545,6 +548,32 @@ describe('features, visibility and places being resolved', () => {
     save()
     await waitFor(() => expect(api.updateTeam).toHaveBeenCalled())
     expect(sent()).toMatchObject({ enableGroupCapacity: false, enableGroupLeader: false })
+  })
+
+  it('sends « Raconter la sortie » once switched off, and keeps what the team has (API-347)', async () => {
+    renderPage('features')
+    fireEvent.click(screen.getByTestId('team-enable-ride-stories'))
+    save()
+    await waitFor(() => expect(api.updateTeam).toHaveBeenCalled())
+    expect(sent()).toMatchObject({ enableRideStories: false, enableGroupLeader: true })
+    await waitFor(() =>
+      expect(api.invalidateStories).toHaveBeenCalledWith(expect.anything(), 'velo-club')
+    )
+  })
+
+  it('leaves the texts read alone when that setting did not change (API-347)', async () => {
+    api.invalidateStories.mockClear()
+    renderPage('features')
+    fireEvent.click(screen.getByTestId('team-enable-group-leader'))
+    save()
+    await waitFor(() => expect(api.updateTeam).toHaveBeenCalled())
+    await waitFor(() => expect(screen.getByText('sommaire')).toBeTruthy())
+    expect(api.invalidateStories).not.toHaveBeenCalled()
+  })
+
+  it('greys « Raconter la sortie » without rides (API-347)', () => {
+    renderPage('features', teamOf({ enableRides: false }))
+    expect(screen.getByTestId('team-enable-ride-stories')).toBeDisabled()
   })
 
   it('keeps Save disabled while a picked place has no position yet (API-129)', () => {

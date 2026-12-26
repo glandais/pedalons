@@ -31,6 +31,7 @@ _TeamRequest _$TeamRequestFromJson(Map<String, dynamic> json) => _TeamRequest(
       : TeamMeetingPlaceRequest.fromJson(
           json['meetingPlace'] as Map<String, dynamic>,
         ),
+  enableRideStories: json['enableRideStories'] as bool?,
 );
 
 Map<String, dynamic> _$TeamRequestToJson(_TeamRequest instance) =>
@@ -53,4 +54,5 @@ Map<String, dynamic> _$TeamRequestToJson(_TeamRequest instance) =>
       'enableGroupCapacity': instance.enableGroupCapacity,
       'enableGroupLeader': instance.enableGroupLeader,
       'meetingPlace': instance.meetingPlace?.toJson(),
+      'enableRideStories': instance.enableRideStories,
     };

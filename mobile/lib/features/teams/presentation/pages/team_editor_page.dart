@@ -600,6 +600,7 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
             (team != null &&
                 (team.enableGroupCapacity != saved.enableGroupCapacity ||
                     team.enableGroupLeader != saved.enableGroupLeader ||
+                    team.enableRideStories != saved.enableRideStories ||
                     _modulesChanged(team, saved))),
       );
       if (!mounted) return;
@@ -1141,6 +1142,15 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
                         available: _form.enableRides,
                         onChanged: (bool v) =>
                             _update(_form.copyWith(enableGroupLeader: v)),
+                      ),
+                      _switchRow(
+                        key: keys.teamEditor.enableRideStories,
+                        label: 'teams.editor.enableRideStories'.tr(),
+                        hint: 'teams.editor.enableRideStoriesHint'.tr(),
+                        value: _form.enableRideStories,
+                        available: _form.enableRides,
+                        onChanged: (bool v) =>
+                            _update(_form.copyWith(enableRideStories: v)),
                       ),
                       _switchRow(
                         key: keys.teamEditor.postsAsTeamByDefault,

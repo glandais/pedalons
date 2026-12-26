@@ -28,4 +28,6 @@ export interface ReportRequest {
   notificationId?: string
   /** For a MEMBER report only: ID of a pending request to join the team, made by that user (not a member). Team administrators only; the report, which quotes the request's message, is seen by them alone. Not with notificationId. Since 23.4.0 */
   joinRequestId?: string
+  /** For a MEMBER report only: ID of a ride group whose after-ride text that user wrote last, of the same team. The moderators then read the text. Not with notificationId nor joinRequestId. Since 23.5.0 */
+  rideGroupId?: string
 }

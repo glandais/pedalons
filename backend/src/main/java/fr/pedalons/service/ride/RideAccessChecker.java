@@ -1,6 +1,7 @@
 package fr.pedalons.service.ride;
 
 import fr.pedalons.domain.ride.Ride;
+import fr.pedalons.domain.ride.RideGroup;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.ActionType;
@@ -68,7 +69,19 @@ public class RideAccessChecker implements AccessChecker {
     };
   }
 
-  /** Rides are on: a team without routes has no rides either. */
+  /**
+   * Who acts for one group on the day: an organizer, or its capitaine while still a member
+   * (docs/LEDGER_*.md API-347). The platform admin's bypass is the caller's to apply; never {@code
+   * createdBy}.
+   */
+  public static boolean canLeadGroup(
+      Team team, @Nullable TeamRole role, @Nullable Long userId, RideGroup group) {
+    User leader = group.effectiveLeader();
+    return isEnabled(team)
+        && role != null
+        && (role.isOrganizer() || (leader != null && leader.getId().equals(userId)));
+  }
+
   /**
    * Whether the module is on for the team. The listing and detail queries hide the content of a
    * module that is off from everyone, platform admin included (docs/LEDGER_*.md API-176).

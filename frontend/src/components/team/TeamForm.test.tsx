@@ -68,6 +68,7 @@ function renderForm(visibility: Visibility = Visibility.TEAM) {
               postsAsTeamByDefault: true,
               enableGroupCapacity: true,
               enableGroupLeader: true,
+              enableRideStories: true,
               timezone: 'Europe/Paris',
             }}
           />
@@ -110,6 +111,16 @@ describe('TeamForm — creation', () => {
     submit()
     await waitFor(() => expect(state.mutate).toHaveBeenCalled())
     expect(sent().joinable).toBe(name === 'free')
+  })
+
+  it('offers « Raconter la sortie », on, and sends it off once unticked (API-347)', async () => {
+    renderForm()
+    const box = screen.getByTestId('team-enable-ride-stories')
+    expect(box).toBeChecked()
+    fireEvent.click(box)
+    submit()
+    await waitFor(() => expect(state.mutate).toHaveBeenCalled())
+    expect(sent().enableRideStories).toBe(false)
   })
 
   it('says a private team can still publish by link, and offers no way to join', () => {

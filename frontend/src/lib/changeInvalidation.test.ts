@@ -19,6 +19,7 @@ import { getListRideCommentsQueryKey } from '@/api/endpoints/ride-comments/ride-
 import {
   getGetRideParticipantsQueryKey,
   getGetRideQueryKey,
+  getGetRideStoriesQueryKey,
   getGetRideWeatherQueryKey,
 } from '@/api/endpoints/rides/rides'
 import {
@@ -50,6 +51,7 @@ const K = {
   rideWeather: getGetRideWeatherQueryKey('t', 'r'),
   rideComments: getListRideCommentsQueryKey('t', 'r', { page: 0 }),
   rideParticipants: getGetRideParticipantsQueryKey('t', 'r'),
+  rideStories: getGetRideStoriesQueryKey('t', 'r'),
   otherRide: getGetRideQueryKey('t', 'other'),
   trip: getGetTripQueryKey('t', 'tr'),
   tripWeather: getGetTripWeatherQueryKey('t', 'tr'),
@@ -149,6 +151,18 @@ describe('invalidateForChange, RIDE and TRIP', () => {
     expect(stale).not.toContain('rideComments')
   })
 
+  it('STORY on a ride: only what was written after it, never as a change of content', () => {
+    expect(run(change({ type: 'RIDE', team: 't', slug: 'r', natures: ['STORY'] }))).toEqual([
+      'rideStories',
+    ])
+  })
+
+  it('STORY and WEATHER together: the texts and the weather, nothing else', () => {
+    expect(
+      run(change({ type: 'RIDE', team: 't', slug: 'r', natures: ['STORY', 'WEATHER'] })).sort()
+    ).toEqual(['rideStories', 'rideWeather'])
+  })
+
   it.each(['EDITED', 'STATUS', 'DELETED', 'CREATED'])(
     '%s on a ride: everything under it, every view of the publications, the routes’ usages',
     (nature) => {
@@ -159,6 +173,7 @@ describe('invalidateForChange, RIDE and TRIP', () => {
           'rideWeather',
           'rideComments',
           'rideParticipants',
+          'rideStories',
           ...PUBLICATION_VIEWS,
           'routeUsages',
           'otherRouteUsages',

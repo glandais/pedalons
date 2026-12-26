@@ -43,6 +43,7 @@ import fr.pedalons.repository.notification.NotificationTeamMuteRepository;
 import fr.pedalons.repository.notification.PushDeviceRepository;
 import fr.pedalons.repository.place.PlaceRepository;
 import fr.pedalons.repository.ride.RideGroupRepository;
+import fr.pedalons.repository.ride.RideGroupStoryRepository;
 import fr.pedalons.repository.ride.RideParticipationRepository;
 import fr.pedalons.repository.ridetemplate.RideTemplateRepository;
 import fr.pedalons.repository.route.RouteRepository;
@@ -141,6 +142,7 @@ public class UserExportBuilder {
   @Inject PlaceRepository placeRepository;
   @Inject CommentRepository commentRepository;
   @Inject RideGroupRepository rideGroupRepository;
+  @Inject RideGroupStoryRepository rideGroupStoryRepository;
   @Inject RideTemplateRepository rideTemplateRepository;
   @Inject GpxPreviewRepository gpxPreviewRepository;
   @Inject NotificationRepository notificationRepository;
@@ -220,6 +222,7 @@ public class UserExportBuilder {
       writeSection(zip, "content/places.json", counts, () -> places(ctx));
       writeSection(zip, "content/comments.json", counts, () -> comments(ctx));
       writeSection(zip, "content/ride-messages.json", counts, () -> rideMessages(ctx));
+      writeSection(zip, "content/ride-stories.json", counts, () -> rideStories(ctx));
       writeSection(zip, "content/ride-groups.json", counts, () -> rideGroups(ctx));
       writeSection(zip, "content/ride-templates.json", counts, () -> rideTemplates(ctx));
       writeSection(zip, "content/gpx-previews.json", counts, () -> gpxPreviews(ctx));
@@ -475,6 +478,12 @@ public class UserExportBuilder {
         .toList();
   }
 
+  private List<ContentExport.RideStoryEntry> rideStories(ExportJobContext ctx) {
+    return rideGroupStoryRepository.findForExport(ctx.domainId(), ctx.userId()).stream()
+        .map(story -> ContentExport.RideStoryEntry.from(story, ctx.userId()))
+        .toList();
+  }
+
   private List<ContentExport.RideGroupEntry> rideGroups(ExportJobContext ctx) {
     return rideGroupRepository.findByCreator(ctx.domainId(), ctx.userId()).stream()
         .map(ContentExport.RideGroupEntry::from)
@@ -647,7 +656,8 @@ public class UserExportBuilder {
       content/          Ce que vous avez publié : sorties, articles, voyages, parcours,
                         annonces, pages, lieux, commentaires, messages écrits aux personnes
                         inscrites à une sortie ces derniers mois, modèles de sortie, et
-                        les liens d'invitation d'équipe que vous avez créés.
+                        les liens d'invitation d'équipe que vous avez créés, et ce que vous avez écrit
+                        après une sortie.
       files/            Vos fichiers : photo de profil, images et documents envoyés,
                         fichiers GPX et FIT de vos parcours.
       manifest.json     Le décompte de chaque section, et la liste des fichiers

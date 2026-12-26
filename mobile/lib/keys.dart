@@ -59,6 +59,7 @@ class Keys {
   final rideEditor = RideEditorKeys();
   final rideManage = RideManageKeys();
   final rideMessage = RideMessageKeys();
+  final rideStory = RideStoryKeys();
   final rideTemplates = RideTemplateKeys();
   final rideTemplateEditor = RideTemplateEditorKeys();
   final richEditor = RichEditorKeys();

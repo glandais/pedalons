@@ -19,10 +19,13 @@ import type {
   GetRideParticipantsParams,
   ParticipantListResponse,
   RideDto,
+  RideGroupStoryDto,
   RideMessageAnswer,
   RideMessageRequest,
   RideParticipationDto,
   RideRequest,
+  RideStoriesResponse,
+  RideStoryRequest,
   RideWeatherDto,
   SlugChangeRequest,
   StatusChangeRequest,
@@ -661,6 +664,101 @@ export const useLeaveGroup = <TError = ErrorType<ErrorResponse | void>, TContext
   TContext
 > => {
   return useMutation(getLeaveGroupMutationOptions(options), queryClient)
+}
+/**
+ * Writes the whole after-ride text of one group, once it has left; both fields empty removes it. Organizers, or the group's capitaine while a member of the team.
+ * @summary Tell how a group's ride went
+ */
+export const saveRideStory = (
+  teamSlug: string,
+  rideSlug: string,
+  groupId: string,
+  rideStoryRequest: BodyType<RideStoryRequest>,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<RideGroupStoryDto>(
+    {
+      url: `/api/teams/${teamSlug}/rides/${rideSlug}/groups/${groupId}/story`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: rideStoryRequest,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSaveRideStoryMutationKey = () => ['saveRideStory'] as const
+
+export const getSaveRideStoryMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveRideStory>>,
+    TError,
+    SaveRideStoryMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof saveRideStory>>,
+  TError,
+  SaveRideStoryMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSaveRideStoryMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof saveRideStory>>,
+    SaveRideStoryMutationVariables
+  > = (props) => {
+    const { teamSlug, rideSlug, groupId, data } = props ?? {}
+
+    return saveRideStory(teamSlug, rideSlug, groupId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SaveRideStoryMutationResult = NonNullable<Awaited<ReturnType<typeof saveRideStory>>>
+export type SaveRideStoryMutationBody = BodyType<RideStoryRequest>
+export type SaveRideStoryMutationError = ErrorType<ErrorResponse>
+export type SaveRideStoryMutationVariables = {
+  teamSlug: string
+  rideSlug: string
+  groupId: string
+  data: BodyType<RideStoryRequest>
+}
+
+/**
+ * Writes the whole after-ride text of one group, once it has left; both fields empty removes it. Organizers, or the group's capitaine while a member of the team.
+ * @summary Tell how a group's ride went
+ */
+export const useSaveRideStory = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof saveRideStory>>,
+      TError,
+      SaveRideStoryMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof saveRideStory>>,
+  TError,
+  SaveRideStoryMutationVariables,
+  TContext
+> => {
+  return useMutation(getSaveRideStoryMutationOptions(options), queryClient)
 }
 /**
  * Moves the caller from their group of the ride to this one, in one transaction: on any refusal the registration stays where it was. The same checks as join for the group joined (full, already left, ride cancelled or not readable). Switching to the group already joined changes nothing (200). The organisers are told of the new group as of a join.
@@ -1487,6 +1585,183 @@ export const useChangeRideStatus = <TError = ErrorType<ErrorResponse>, TContext 
 > => {
   return useMutation(getChangeRideStatusMutationOptions(options), queryClient)
 }
+/**
+ * Who came and how it went, per group that has left. Team members and platform administrators only; never open to an application or a device.
+ * @summary What was written after a ride
+ */
+export const getRideStories = (
+  teamSlug: string,
+  rideSlug: string,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<RideStoriesResponse>(
+    { url: `/api/teams/${teamSlug}/rides/${rideSlug}/stories`, method: 'GET', signal },
+    options
+  )
+}
+
+export const getGetRideStoriesQueryKey = (teamSlug: string, rideSlug: string) => {
+  const queryKey = [`/api/teams/${teamSlug}/rides/${rideSlug}/stories`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getRideStories>>,
+    ErrorType<ErrorResponse>
+  >
+}
+
+export const getGetRideStoriesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRideStories>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  rideSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideStories>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getGetRideStoriesQueryKey(teamSlug, rideSlug)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRideStories>>> = ({ signal }) =>
+    getRideStories(teamSlug, rideSlug, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      teamSlug !== null && teamSlug !== undefined && rideSlug !== null && rideSlug !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getRideStories>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRideStories>>, TError>
+  }
+}
+
+export type GetRideStoriesQueryResult = NonNullable<Awaited<ReturnType<typeof getRideStories>>>
+export type GetRideStoriesQueryError = ErrorType<ErrorResponse>
+
+/**
+ * Who came and how it went, per group that has left. Team members and platform administrators only; never open to an application or a device.
+ * @summary What was written after a ride
+ */
+export function useGetRideStories<
+  TData = Awaited<ReturnType<typeof getRideStories>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  rideSlug: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideStories>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRideStories>>,
+          TError,
+          Awaited<ReturnType<typeof getRideStories>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRideStories>>, TError>
+}
+/**
+ * Who came and how it went, per group that has left. Team members and platform administrators only; never open to an application or a device.
+ * @summary What was written after a ride
+ */
+export function useGetRideStories<
+  TData = Awaited<ReturnType<typeof getRideStories>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  rideSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideStories>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRideStories>>,
+          TError,
+          Awaited<ReturnType<typeof getRideStories>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRideStories>>, TError>
+}
+/**
+ * Who came and how it went, per group that has left. Team members and platform administrators only; never open to an application or a device.
+ * @summary What was written after a ride
+ */
+export function useGetRideStories<
+  TData = Awaited<ReturnType<typeof getRideStories>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  rideSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideStories>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRideStories>>, TError>
+}
+/**
+ * Who came and how it went, per group that has left. Team members and platform administrators only; never open to an application or a device.
+ * @summary What was written after a ride
+ */
+export function useGetRideStories<
+  TData = Awaited<ReturnType<typeof getRideStories>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  rideSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideStories>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRideStories>>, TError>
+} {
+  const queryOptions = getGetRideStoriesQueryOptions(teamSlug, rideSlug, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRideStories>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * Who came and how it went, per group that has left. Team members and platform administrators only; never open to an application or a device.
+ * @summary What was written after a ride
+ */
+export const prefetchGetRideStoriesQuery = async <
+  TData = Awaited<ReturnType<typeof getRideStories>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  queryClient: QueryClient,
+  teamSlug: string,
+  rideSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideStories>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  }
+): Promise<QueryClient> => {
+  const queryOptions = getGetRideStoriesQueryOptions(teamSlug, rideSlug, options)
+
+  await queryClient.query(queryOptions).catch(() => {})
+
+  return queryClient
+}
+
 /**
  * Restore a soft-deleted ride. Requires organizer permissions.
  * @summary Restore ride

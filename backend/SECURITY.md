@@ -511,7 +511,21 @@ A visible team that is not `joinable` takes requests. What must hold:
 - The message goes into no notification, log or webhook; the publication filter applies to it. Ten requests a person
   a day, one pending per person and team (team row lock, then the person's advisory lock), 30 days after a refusal.
 
-### SQL Filtering Logic
+### After the ride (API-347)
+
+A short text per ride group: who came, and how it went. It may name people, so:
+
+- **Read** by the team's members and platform admins only, like the participant names above (`MemberNamesVisibility`):
+  anonymous 401, outsiders 403. No list, `RideDto`, calendar feed, notification or webhook carries it, and no log.
+- **Written** by organizers, administrators and platform admins for every group, or by the group's
+  `effectiveLeader()` for that group only, **while still a member** (`RideAccessChecker.canLeadGroup`, checked at
+  every call; never `createdBy`). A captain who left the team keeps the row in `leader_id` and no right.
+- **Both endpoints are `@MemberSessionOnly`**: no OAuth application, device or MCP tool reads or writes a text.
+- **A report** is a `MEMBER` report carrying `rideGroupId`, refused to delegated tokens; it keeps its own whole copy
+  of the text.
+- **Account erasure** deletes the texts the person wrote first or last; `RideDaySweep` does it again at night for an
+  account erased by a release that did not know the table.
+
 
 #### Anonymous Users (not authenticated)
 

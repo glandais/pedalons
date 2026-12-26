@@ -4,6 +4,7 @@ import {
   Navigate,
   useLocation,
   useNavigate,
+  useNavigationType,
   useParams,
   useSearchParams,
 } from 'react-router-dom'
@@ -13,9 +14,11 @@ import { Alert, Container, Stack, Title, Box, Divider, Menu } from '@mantine/cor
 import {
   allGroupsPath,
   leavesGroupPage,
+  showsStories,
   rideRouteSlugs,
   shownGroup,
   useRideDetailData,
+  useRideStories,
 } from './rideDetailData'
 import {
   canLeaveFromGroupPage,
@@ -92,6 +95,8 @@ import { PlaceNotesInfo } from '@/components/common/PlaceNotesInfo'
 import { PlacesLine } from '@/components/publication/PlacesLine'
 import { SaveAsTemplateModal } from '@/components/ridetemplate/SaveAsTemplateModal'
 import { RideMessageModal } from '@/components/ride/RideMessageModal'
+import { RideStories, type StoryEdit } from '@/components/ride/story/RideStories'
+import { RideStoryModal } from '@/components/ride/story/RideStoryModal'
 import { peopleToWarn } from '@/utils/rideRemoval'
 import { PublicationHeader } from '@/components/publication/PublicationHeader'
 import { rideFacts } from '@/components/publication/publicationFacts'
@@ -101,7 +106,38 @@ import { readState } from '@/lib/listQuery'
 /** The map fills the visible height beside the column on md+ (`.detail-map--fill`, WEB-134); its
  *  skeleton takes the same height so nothing shifts when the map bundle arrives. */
 
+/**
+ * The ride's page, and « Après la sortie »'s dialog held above it (docs/LEDGER_*.md API-347): what
+ * is typed outlives the page's loader and error states — a background read that fails, a ride
+ * deleted or renamed meanwhile. It goes when the reader leaves (Back, a link, confirmed by the
+ * dialog's own guard), not on a replaced address (the ride's new slug).
+ */
 export function RideDetailPage() {
+  const { teamSlug, rideSlug } = useParams<{ teamSlug: string; rideSlug: string }>()
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  const [editing, setEditing] = useState<(StoryEdit & { at: string }) | null>(null)
+  if (editing && editing.at !== location.key) {
+    setEditing(navigationType === 'REPLACE' ? { ...editing, at: location.key } : null)
+  }
+
+  return (
+    <>
+      <RideDetailContent onEditStory={(edit) => setEditing({ ...edit, at: location.key })} />
+      {editing && (
+        <RideStoryModal
+          teamSlug={teamSlug!}
+          rideSlug={rideSlug!}
+          group={editing.group}
+          story={editing.story}
+          onClose={() => setEditing(null)}
+        />
+      )}
+    </>
+  )
+}
+
+function RideDetailContent({ onEditStory }: { onEditStory: (edit: StoryEdit) => void }) {
   const { t } = useTranslation()
   const { teamSlug, rideSlug, groupId } = useParams<{
     teamSlug: string
@@ -130,6 +166,7 @@ export function RideDetailPage() {
   } = useRideDetailData(teamSlug, rideSlug)
   const { data: ride, error, refetch } = rideQuery
   const rideRead = readState(rideQuery)
+  const stories = useRideStories(teamSlug, rideSlug, ride)
 
   const statusActions = usePublicationStatusActions(
     teamSlug!,
@@ -522,6 +559,17 @@ export function RideDetailPage() {
             <ClimbColumnPanel climbs={climbs} tracks={climbRoute?.tracks} />
             {!(climbs.wide && climbs.openRef) && (
               <>
+                {/* After the ride, at the head of the column: the group in view's, or each group's */}
+                <ErrorBoundary variant="inline">
+                  <RideStories
+                    teamSlug={teamSlug!}
+                    ride={ride}
+                    groupId={one?.id}
+                    stories={stories}
+                    enabled={showsStories(ride)}
+                    onEdit={onEditStory}
+                  />
+                </ErrorBoundary>
                 {/* The organiser's instructions, only when there are some — under a chosen group's own block,
               which they would push far down a phone (WEB-310) */}
                 {!shown && <InstructionsBlock media={ride.media} testId="ride-instructions" />}

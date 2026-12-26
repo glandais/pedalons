@@ -26,6 +26,20 @@ public class RideGroupRepository implements BaseRepository<RideGroup> {
     return find("id = ?1 and ride.id = ?2", groupId, rideId).firstResultOptional();
   }
 
+  /**
+   * Locks the group's row against deletion until the transaction ends ({@code for key share}),
+   * without touching it.
+   *
+   * @return false when the group is gone
+   */
+  public boolean lockForKeyShare(Long groupId) {
+    return !getEntityManager()
+        .createNativeQuery("select id from ride_groups where id = :id for key share")
+        .setParameter("id", groupId)
+        .getResultList()
+        .isEmpty();
+  }
+
   /** A group's name and start: what an agenda row says of the group the caller joined. */
   public record NameAndStart(String name, Instant startAt) {}
 

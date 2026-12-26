@@ -82,6 +82,13 @@ class _StubRideRepository implements RideRepository {
   /// Laisse le détail en vol indéfiniment, pour observer l'état de chargement.
   final bool neverCompletes;
 
+  /// Ce qui a été écrit après la sortie.
+  List<RideGroupStoryDto> stories = <RideGroupStoryDto>[];
+
+  @override
+  Future<RideStoriesResponse> getStories(String t, String r) async =>
+      RideStoriesResponse(groups: stories);
+
   int rideCalls = 0;
 
   /// L'erreur que rend la lecture du détail ; un test la pose après la
@@ -228,6 +235,7 @@ class _StubTeamRepository implements TeamRepository {
             enableMemberDirectory: false,
             enableGroupCapacity: true,
             enableGroupLeader: true,
+            enableRideStories: true,
             postsAsTeamByDefault: true,
             enableRoutePlanner: false,
             memberCount: 40,
@@ -403,6 +411,22 @@ void main() {
       fixtureGroup(id: 'g2', name: 'Cool', sortOrder: 1, startAt: dateTime),
     ],
   );
+
+  testWidgets('après la sortie : la section sous les bandeaux, au-dessus du '
+      'départ (API-347)', (WidgetTester tester) async {
+    final _StubRideRepository repository =
+        _StubRideRepository(fixtureRide(dateTime: '2026-09-01T06:00:00Z'))
+          ..stories = const <RideGroupStoryDto>[
+            RideGroupStoryDto(groupId: 'g1', canEdit: true),
+          ];
+    await open(tester, repository.ride, repository: repository, height: 1600);
+
+    expect(find.byKey(keys.rideStory.card('g1')), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byKey(keys.rideStory.section)).dy,
+      lessThan(tester.getTopLeft(find.byKey(keys.ride.departureBlock)).dy),
+    );
+  });
 
   group('rafraîchissement raté (MOB-298)', () {
     DioException failure(int? status) => DioException(

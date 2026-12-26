@@ -54,6 +54,10 @@ It stays visible, but no longer takes registrations.
 
 Join the team first.
 
+## Read how the ride went
+
+After the start, the team's members read under **After the ride** who came and how it went for each group, once someone [has written it](/help/edit-or-cancel-a-ride).
+
 ## Take the route with you
 
 On the website, the **GPS** button is beside the name of the chosen group; under **All**, it is at the top of the page, for your group. In the app, it is an arrow icon at the top of the screen, for the chosen group. It offers your services, under the heading **To a device**, then **GPX file**. If the group shows **Route to come**, no route has been chosen yet.

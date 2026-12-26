@@ -87,6 +87,34 @@ class RideRepository {
     return answer.recipientCount;
   }
 
+  /// Ce qui a été écrit après la sortie, et les groupes où l'appelant peut
+  /// écrire (ledger `API-347`).
+  Future<RideStoriesResponse> getStories(String teamSlug, String rideSlug) {
+    return _ridesClient.getRideStories(teamSlug: teamSlug, rideSlug: rideSlug);
+  }
+
+  /// Écrit le texte d'un groupe, entier : un champ absent est vidé.
+  /// [expectedVersion] est la version lue, `null` si aucun texte n'a été vu.
+  Future<RideGroupStoryDto> saveStory(
+    String teamSlug,
+    String rideSlug,
+    String groupId, {
+    String? turnout,
+    String? text,
+    int? expectedVersion,
+  }) {
+    return _ridesClient.saveRideStory(
+      teamSlug: teamSlug,
+      rideSlug: rideSlug,
+      groupId: groupId,
+      body: RideStoryRequest(
+        turnout: turnout,
+        text: text,
+        expectedVersion: expectedVersion,
+      ),
+    );
+  }
+
   // --- Organisateur (docs/LEDGER_*.md MOB-80) ---------------------------
   //
   // Les droits sont ceux du serveur (`RideAccessChecker`) : organisateur ou

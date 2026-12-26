@@ -19,7 +19,7 @@ abstract class ChangeEventDto with _$ChangeEventDto {
     /// API identifier of the object: the TSID for a route, ride or trip, the public UUID for a GPX preview
     required String id,
 
-    /// What happened: CREATED, EDITED, STATUS, TRACK, ELEVATION_HD, DELETED, RESTORED, WEATHER, THUMBNAIL. Unknown values must be ignored.
+    /// What happened: CREATED, EDITED, STATUS, TRACK, ELEVATION_HD, DELETED, RESTORED, WEATHER, THUMBNAIL, STORY (a text written after a ride, since 23.5.0). Unknown values must be ignored.
     required List<String> natures,
 
     /// Slug of the owning team; null for a GPX preview (no team)

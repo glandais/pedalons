@@ -156,6 +156,7 @@ function team(ref: TeamPublicationDto, overrides: Partial<TeamDetailDto>): TeamD
     enableMemberDirectory: true,
     enableGroupCapacity: true,
     enableGroupLeader: true,
+    enableRideStories: true,
     postsAsTeamByDefault: false,
     permissions: {
       canCreateRide: false,

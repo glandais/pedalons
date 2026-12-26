@@ -18,7 +18,7 @@ mixin _$ChangeEventDto {
 
 /// Kind of object that changed
  ChangeEventDtoTypeType get type;/// API identifier of the object: the TSID for a route, ride or trip, the public UUID for a GPX preview
- String get id;/// What happened: CREATED, EDITED, STATUS, TRACK, ELEVATION_HD, DELETED, RESTORED, WEATHER, THUMBNAIL. Unknown values must be ignored.
+ String get id;/// What happened: CREATED, EDITED, STATUS, TRACK, ELEVATION_HD, DELETED, RESTORED, WEATHER, THUMBNAIL, STORY (a text written after a ride, since 23.5.0). Unknown values must be ignored.
  List<String> get natures;/// Slug of the owning team; null for a GPX preview (no team)
  String? get team;/// Slug of the object; null for a GPX preview (see id)
  String? get slug;/// The object's slug before this change, when the change gave it a new one (always with EDITED): a page open under the old address reads it again there, the server resolving the old slug
@@ -233,9 +233,9 @@ class _ChangeEventDto implements ChangeEventDto {
 @override final  ChangeEventDtoTypeType type;
 /// API identifier of the object: the TSID for a route, ride or trip, the public UUID for a GPX preview
 @override final  String id;
-/// What happened: CREATED, EDITED, STATUS, TRACK, ELEVATION_HD, DELETED, RESTORED, WEATHER, THUMBNAIL. Unknown values must be ignored.
+/// What happened: CREATED, EDITED, STATUS, TRACK, ELEVATION_HD, DELETED, RESTORED, WEATHER, THUMBNAIL, STORY (a text written after a ride, since 23.5.0). Unknown values must be ignored.
  final  List<String> _natures;
-/// What happened: CREATED, EDITED, STATUS, TRACK, ELEVATION_HD, DELETED, RESTORED, WEATHER, THUMBNAIL. Unknown values must be ignored.
+/// What happened: CREATED, EDITED, STATUS, TRACK, ELEVATION_HD, DELETED, RESTORED, WEATHER, THUMBNAIL, STORY (a text written after a ride, since 23.5.0). Unknown values must be ignored.
 @override List<String> get natures {
   if (_natures is EqualUnmodifiableListView) return _natures;
   // ignore: implicit_dynamic_type

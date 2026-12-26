@@ -114,7 +114,57 @@ public record TeamRequest(
                     + " request (without a position when it is absent), and sets it as the default"
                     + " start and end place. Null: no place is created.")
         @Valid
-        TeamMeetingPlaceRequest meetingPlace) {
+        TeamMeetingPlaceRequest meetingPlace,
+    @Nullable
+        @Schema(
+            description =
+                "Whether captains and organizers may tell, after a ride, who came and how it went."
+                    + " Off: the texts already written are hidden but kept. Omitted: true on a"
+                    + " creation, left as it is on an update. Since 23.5.0",
+            examples = "true")
+        Boolean enableRideStories) {
+
+  /** Without {@code enableRideStories}: the shape this record had before it. */
+  public TeamRequest(
+      String name,
+      MediaDto media,
+      Visibility visibility,
+      boolean enableTrips,
+      boolean enableAds,
+      boolean enablePosts,
+      boolean enableRides,
+      boolean enableRoutes,
+      boolean enableMemberDirectory,
+      @Nullable Boolean postsAsTeamByDefault,
+      @Nullable Point<G2D> geometry,
+      @Nullable String timezone,
+      @Nullable Boolean joinable,
+      @Nullable String defaultStartPlaceId,
+      @Nullable String defaultEndPlaceId,
+      @Nullable Boolean enableGroupCapacity,
+      @Nullable Boolean enableGroupLeader,
+      @Nullable TeamMeetingPlaceRequest meetingPlace) {
+    this(
+        name,
+        media,
+        visibility,
+        enableTrips,
+        enableAds,
+        enablePosts,
+        enableRides,
+        enableRoutes,
+        enableMemberDirectory,
+        postsAsTeamByDefault,
+        geometry,
+        timezone,
+        joinable,
+        defaultStartPlaceId,
+        defaultEndPlaceId,
+        enableGroupCapacity,
+        enableGroupLeader,
+        meetingPlace,
+        null);
+  }
 
   /** Without {@code meetingPlace}: the shape this record had before it. */
   public TeamRequest(
@@ -153,7 +203,7 @@ public record TeamRequest(
         defaultEndPlaceId,
         enableGroupCapacity,
         enableGroupLeader,
-        null);
+        (TeamMeetingPlaceRequest) null);
   }
 
   /** Without the group toggles: the shape this record had before them. */

@@ -1,8 +1,9 @@
+import type { RideDto, RideStoriesResponse } from '../../src/api/dto'
 import { ridePath } from '../support/rides'
 import { test } from './capture'
 
 /** The captures of « Modifier ou annuler une sortie » (content/edit-ride.*.md). */
-test('edit-ride', async ({ page, club, label, signInAs, shot, openMenu }) => {
+test('edit-ride', async ({ page, language, club, label, signInAs, shot, openMenu }) => {
   await signInAs('julien')
   const main = page.getByRole('main')
 
@@ -30,4 +31,40 @@ test('edit-ride', async ({ page, club, label, signInAs, shot, openMenu }) => {
       .locator('.mantine-Group-root')
       .filter({ hasText: new RegExp(`^${label('endPlace')}`) }),
   })
+
+  // « Après la sortie » opens once a group has left, and the demo ride is a year ahead: its first
+  // group is answered as gone, with no text yet. Nothing is saved on the stack.
+  const api = `**/api/teams/${club.team}/rides/${club.ride}`
+  const [group] = club.groups
+  await page.route(api, async (route) => {
+    const response = await route.fetch()
+    const ride = (await response.json()) as RideDto
+    for (const g of ride.groups ?? []) {
+      if (g.id === group) g.startAt = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
+    }
+    await route.fulfill({ response, json: ride })
+  })
+  await page.route(`${api}/stories`, (route) =>
+    route.fulfill({
+      json: { groups: [{ groupId: group, canEdit: true }] } satisfies RideStoriesResponse,
+    })
+  )
+  await page.goto(`${ridePath(club.team, club.ride)}?vue=tous`)
+  await main.getByRole('button', { name: label('rides.story.add') }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog
+    .getByRole('textbox', { name: label('rides.story.turnout') })
+    .fill(
+      language === 'fr'
+        ? '8 + 5, le groupe s’est séparé au col'
+        : '8 + 5, the group split at the pass'
+    )
+  await dialog
+    .getByRole('textbox', { name: label('rides.story.text') })
+    .fill(
+      language === 'fr'
+        ? 'Vent de face à l’aller, café au retour. Tout le monde est rentré avant midi.'
+        : 'Headwind on the way out, coffee on the way back. Everyone was home before noon.'
+    )
+  await shot('edit-ride-story', { region: dialog, isolate: true })
 })
