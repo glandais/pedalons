@@ -24,6 +24,7 @@ const full = {
   enableGroupCapacity: false,
   enableGroupLeader: false,
   enableRideStories: false,
+  enableRollCall: true,
 } as unknown as TeamDetailDto
 
 describe('teamToRequest (WEB-414)', () => {
@@ -47,6 +48,7 @@ describe('teamToRequest (WEB-414)', () => {
       enableGroupCapacity: false,
       enableGroupLeader: false,
       enableRideStories: false,
+      enableRollCall: true,
     })
   })
 })

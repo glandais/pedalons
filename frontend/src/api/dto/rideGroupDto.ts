@@ -2,6 +2,7 @@ import type { Instant } from './instant.ts'
 import type { LocalTime } from './localTime.ts'
 import type { Practice } from './practice.ts'
 import type { PublicUserDto } from './publicUserDto.ts'
+import type { RollCallWindowDto } from './rollCallWindowDto.ts'
 import type { RouteGpsSyncStatusDto } from './routeGpsSyncStatusDto.ts'
 import type { TrackExtentDto } from './trackExtentDto.ts'
 
@@ -55,4 +56,6 @@ export interface RideGroupDto {
   estimatedDurationMinutes?: number
   /** What the group rides, when the organiser said so; absent otherwise. */
   practice?: Practice
+  /** When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0 */
+  rollCall?: RollCallWindowDto
 }

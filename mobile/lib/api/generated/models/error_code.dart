@@ -64,6 +64,8 @@ enum ErrorCode {
   rideStoryClosed('RIDE_STORY_CLOSED'),
   @JsonValue('RIDE_STORY_CONFLICT')
   rideStoryConflict('RIDE_STORY_CONFLICT'),
+  @JsonValue('ROLL_CALL_CLOSED')
+  rollCallClosed('ROLL_CALL_CLOSED'),
   @JsonValue('RIDE_VERSION_CONFLICT')
   rideVersionConflict('RIDE_VERSION_CONFLICT'),
   @JsonValue('TRIP_VERSION_CONFLICT')

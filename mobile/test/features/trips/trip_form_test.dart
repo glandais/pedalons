@@ -36,6 +36,7 @@ TeamDetailDto _team({
   enableGroupCapacity: true,
   enableGroupLeader: true,
   enableRideStories: true,
+  enableRollCall: false,
   postsAsTeamByDefault: true,
   enableRoutePlanner: false,
   memberCount: 40,

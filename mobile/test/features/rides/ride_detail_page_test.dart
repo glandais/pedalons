@@ -236,6 +236,7 @@ class _StubTeamRepository implements TeamRepository {
             enableGroupCapacity: true,
             enableGroupLeader: true,
             enableRideStories: true,
+            enableRollCall: false,
             postsAsTeamByDefault: true,
             enableRoutePlanner: false,
             memberCount: 40,

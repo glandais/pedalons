@@ -72,6 +72,9 @@ abstract class TeamRequest with _$TeamRequest {
 
     /// Whether captains and organizers may tell, after a ride, who came and how it went. Off: the texts already written are hidden but kept. Omitted: true on a creation, left as it is on an update. Since 23.5.0
     bool? enableRideStories,
+
+    /// Whether captains and organizers may tick, at the start of a ride, who is there. Off: nothing shows; ticks already made are hidden, and still erased 30 days after the start. Omitted: false on a creation, left as it is on an update. Since 23.6.0
+    bool? enableRollCall,
   }) = _TeamRequest;
 
   factory TeamRequest.fromJson(Map<String, Object?> json) =>

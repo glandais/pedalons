@@ -1516,6 +1516,19 @@ export const CreateRidesFromTemplateResponse = zod
                       .describe(
                         'What the group rides, when the organiser said so; absent otherwise.'
                       ),
+                    rollCall: zod
+                      .object({
+                        opensAt: zod.iso
+                          .datetime({ offset: true })
+                          .describe('When the roll call opens'),
+                        closesAt: zod.iso
+                          .datetime({ offset: true })
+                          .describe('When the roll call closes'),
+                      })
+                      .optional()
+                      .describe(
+                        "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+                      ),
                   })
                   .describe('Ride group information')
               )
@@ -1825,6 +1838,19 @@ export const CreateRidesFromTemplateResponse = zod
                   .enum(['ROAD', 'GRAVEL', 'MTB'])
                   .optional()
                   .describe('What the group rides, when the organiser said so; absent otherwise.'),
+                rollCall: zod
+                  .object({
+                    opensAt: zod.iso
+                      .datetime({ offset: true })
+                      .describe('When the roll call opens'),
+                    closesAt: zod.iso
+                      .datetime({ offset: true })
+                      .describe('When the roll call closes'),
+                  })
+                  .optional()
+                  .describe(
+                    "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+                  ),
               })
               .optional()
               .describe(

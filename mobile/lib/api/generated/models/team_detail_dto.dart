@@ -25,8 +25,8 @@ part 'team_detail_dto.g.dart';
 @Freezed()
 abstract class TeamDetailDto with _$TeamDetailDto {
   const factory TeamDetailDto({
-    /// Whether the member directory is readable by every member and not just by administrators. Clients use it to decide whether to offer the directory at all: an entry that always leads to a 403 is worse than no entry. Organisers see the directory whatever its value, but only get each member's role and join date when it is true.
-    required bool enableMemberDirectory,
+    /// Whether ride groups carry a maximum size. Clients hide the size field when false; the ride DTOs then carry null maxParticipants and false full. Only the team's administrators change it (PUT /teams/{slug}).
+    required bool enableGroupCapacity,
 
     /// Team name
     required String name,
@@ -55,17 +55,20 @@ abstract class TeamDetailDto with _$TeamDetailDto {
     /// Routes enabled
     required bool enableRoutes,
 
+    /// Whether the member directory is readable by every member and not just by administrators. Clients use it to decide whether to offer the directory at all: an entry that always leads to a 403 is worse than no entry. Organisers see the directory whatever its value, but only get each member's role and join date when it is true.
+    required bool enableMemberDirectory,
+
     /// Team ID (TSID)
     required String id,
-
-    /// Whether ride groups carry a maximum size. Clients hide the size field when false; the ride DTOs then carry null maxParticipants and false full. Only the team's administrators change it (PUT /teams/{slug}).
-    required bool enableGroupCapacity,
 
     /// Whether a ride group may have a capitaine. Clients hide the capitaine picker when false; RideGroupDto.leader is then null. Only the team's administrators change it (PUT /teams/{slug}).
     required bool enableGroupLeader,
 
     /// Whether captains and organizers may tell, after a ride, who came and how it went. Clients hide the after-ride section when false. Since 23.5.0
     required bool enableRideStories,
+
+    /// Whether captains and organizers may tick, at the start of a ride, who is there. Since 23.6.0
+    required bool enableRollCall,
 
     /// Whether a new post starts signed by the team rather than by its author — the initial value of the editor's « on behalf of the team » box.
     required bool postsAsTeamByDefault,
@@ -91,17 +94,17 @@ abstract class TeamDetailDto with _$TeamDetailDto {
     /// Published posts of this team dated within the last 7 days (and not in the future) that the caller may open, under the same visibility rules as the post listing. Feeds the activity line of a member's team card. 0 when posts are disabled.
     required int recentPostCount,
 
-    /// The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. Every team, private included, may publish as TEAM, PUBLIC_UNLISTED or PUBLIC (in a private team the last two mean readable by link only); ads stay TEAM.
-    required ContentVisibilitiesDto allowedContentVisibilities,
+    /// The team's IANA zone: the one its rides, trips and posts fall back on when no place locates them. Administrators change it through TeamRequest.timezone.
+    required String timezone,
 
     /// Team creation timestamp
     required String createdAt,
 
-    /// The team's IANA zone: the one its rides, trips and posts fall back on when no place locates them. Administrators change it through TeamRequest.timezone.
-    required String timezone,
-
     /// The team's plan, set by a platform admin only. FREE caps the members and the route planner saves, UNLOCKED lifts both caps.
     required String tier,
+
+    /// The visibilities the team accepts for each type of content: what a creation form offers. The same for every caller who may read the team — the server still decides who may write. Every team, private included, may publish as TEAM, PUBLIC_UNLISTED or PUBLIC (in a private team the last two mean readable by link only); ads stay TEAM.
+    required ContentVisibilitiesDto allowedContentVisibilities,
 
     /// What the caller may create in the team, or change of it: role and scopes of the token crossed by the server. An application reads this, not role, to know which of its calls would be accepted.
     required TeamPermissionsDto permissions,
