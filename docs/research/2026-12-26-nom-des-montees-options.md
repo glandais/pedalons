@@ -1,7 +1,7 @@
 # Nom des montées près d'un point d'eau ou d'un danger : les trois options
 
-*Étude du 26 décembre 2026 pour la décision `API-335`. L'option 2 est codée dans une PR en brouillon,
-comme proposition.*
+*Étude du 26 décembre 2026 pour la décision `API-335`. L'option 2 a été
+retenue par l'utilisateur le 26 décembre 2026.*
 
 ## Recommandation
 
