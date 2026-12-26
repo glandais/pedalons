@@ -1,6 +1,6 @@
 # Le trafic à attendre sur l'asphalte
 
-Plan du 23 décembre 2026. Quatre niveaux, `secondary` et `primary` séparées : demande de Gaby du même jour. Les quatre lots sont codés. Ledger `OPS-103` (moteur), `API-337` (backend), `WEB-403` (site), `MOB-305` (app).
+Plan du 23 décembre 2026. Quatre niveaux, `secondary` et `primary` séparées : demande de Gaby du même jour. Les quatre lots sont livrés. Ledger `OPS-103` (moteur), `API-337` (backend), `WEB-403` (site), `MOB-305` (app).
 
 ## Le manque
 
@@ -53,7 +53,7 @@ L'ordre des niveaux tient, et séparer `secondary` de `primary` se justifie : la
 recouvrent : une route « faible » sur dix dépasse 1 800 véhicules par jour. D'où « à attendre », jamais un chiffre.
 
 **Limite** : ce sont des routes britanniques. Les comptages français n'ont pas pu être lus (data.gouv.fr refuse la lecture
-automatique de ces fichiers) ; la correspondance reste à vérifier sur un département français.
+automatique de ces fichiers) ; la correspondance reste à vérifier sur un département français (`API-349`).
 
 ## Lot 1 : moteur (osm-route-details 1.21.0, API 1.20) — livré, en service le 2026-12-24
 
@@ -62,7 +62,7 @@ automatique de ces fichiers) ; la correspondance reste à vérifier sur un dépa
   changent pas. Une portion de moins de 20 m prend la classe de sa voisine.
 - Déploiement sur la pile partagée, donc staging et production ensemble. Fait le 2026-12-24 avec l'accord de Gaby.
 
-## Lot 2 : backend (contrat 22.8.0) — codé
+## Lot 2 : backend (contrat 22.8.0) — livré
 
 - `WayRange` gagne un neuvième élément, `roadClass`. Le document reste en version 2 : une version antérieure du backend ignore
   ce qui suit les éléments qu'elle connaît, donc déploiement progressif et retour arrière restent sûrs.
@@ -77,7 +77,7 @@ automatique de ces fichiers) ; la correspondance reste à vérifier sur un dépa
   revêtement, ni fichier, ni altitude ne changent, et rien ne part aux compteurs GPS. `roadClasses` dans le document dit
   qu'une trace a été demandée.
 
-## Lot 3 : site — codé
+## Lot 3 : site — livré
 
 - Carte, profil, infobulle, panneau « Légende » et répartition : les niveaux présents, à la suite, à la place de « Asphalte ».
 - Couleurs dans `contracts/map-colors.yaml`, sans erreur au vérificateur (`check-map-colors.mjs`). La première version (cyan,
@@ -95,7 +95,7 @@ automatique de ces fichiers) ; la correspondance reste à vérifier sur un dépa
 - Détail d'une montée, sorties et voyages suivent, puisqu'ils partagent `trackSurface.ts`.
 - La suggestion du type de parcours (`suggestSurfaceType`) ne change pas.
 
-## Lot 4 : app — codé, reste à voir sur téléphone
+## Lot 4 : app — livré
 
 - Mêmes niveaux, mêmes couleurs générées, mêmes textes. Une version installée continue d'afficher « Asphalte ».
 
