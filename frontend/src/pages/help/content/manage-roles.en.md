@@ -34,6 +34,18 @@ At the top of **Members**, the Administrator role, and only it, reads how many m
 
 <!-- capture: manage-roles-push-reach — The number of members who get push notifications and the help link to copy -->
 
+## Export the member list
+
+The Administrator role can download the list of members as a CSV file, which a spreadsheet opens. This is on the site only, not in the app.
+
+At the top of **Members**, tap **Export**.
+
+The file has three columns: display name, role and join date. It holds the whole team, even when a search or a role filter is on. It has no email addresses: the list of members shows none, and the file shows nothing more. A name that starts with a sign such as “=”, “+”, “-” or “@” gets an apostrophe in front, so that the spreadsheet does not take it for a formula.
+
+The file follows the language of the site. If a spreadsheet puts everything into one column, import it as a text file and give the separator: semicolon for a French file, comma for an English one.
+
+This file holds personal data: keep it only as long as you need it, then delete it.
+
 ## Change a role
 
 1. Tap **Manage** (the gear on a phone), then **Members**.
