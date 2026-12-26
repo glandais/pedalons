@@ -29,7 +29,9 @@ TeamDetailDto fixtureTeam({
   int upcomingTripCount = 0,
   int recentPostCount = 0,
   String? logoUrl,
+  JoinRequestDto? joinRequest,
 }) => TeamDetailDto(
+  joinRequest: joinRequest,
   permissions: kNoTeamPermissions,
   allowedContentVisibilities: contentVisibilitiesFor(visibility),
   defaultContentVisibility: visibility,

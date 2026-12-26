@@ -39,6 +39,8 @@ final class Teams extends Module {
       keys.team.joinButton,
       keys.team.leaveButton,
       keys.team.inviteOnlyButton,
+      keys.team.requestJoinButton,
+      keys.team.requestPending,
     ]);
   }
 
@@ -57,12 +59,22 @@ final class Teams extends Module {
 
   bool get offersLeave => isShown(keys.team.leaveButton);
 
-  bool get saysInviteOnly => isShown(keys.team.inviteOnlyButton);
+  bool get offersRequest => isShown(keys.team.requestJoinButton);
 
-  /// Taps « Sur invitation », a disabled button: nothing may happen.
-  Future<void> tapInviteOnly() async {
-    await $(keys.team.inviteOnlyButton).tap();
-    await $.pump(const Duration(seconds: 1));
+  /// « Demander à rejoindre » (ledger `API-341`), with [message], until the header says the request
+  /// is pending.
+  Future<void> askToJoin(String message) async {
+    await $(keys.team.requestJoinButton).tap();
+    await $(keys.joinRequestSheet.message).enterText(message);
+    await $(keys.joinRequestSheet.send).tap();
+    await $(keys.team.requestPending).waitUntilVisible();
+  }
+
+  /// « Demande envoyée » → « Retirer ma demande ».
+  Future<void> withdrawRequest() async {
+    await $(keys.team.requestPending).tap();
+    await $(keys.team.requestWithdraw).tap();
+    await $(keys.team.requestJoinButton).waitUntilVisible();
   }
 
   /// Waits for the team's error state, and returns how long it took to come — see
