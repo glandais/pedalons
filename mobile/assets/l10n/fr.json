@@ -449,6 +449,8 @@
       "useLocationMessage": "Le lieu de départ « {place} » n'est pas à la localisation de l'équipe. Voulez-vous la déplacer là ?",
       "useLocationKeep": "Garder la localisation",
       "useLocationConfirm": "Utiliser ce lieu",
+      "enableRollCall": "Pointer les personnes au départ",
+      "enableRollCallHint": "Les capitaines et l'organisation cochent qui est là, depuis la sortie. Le pointage est effacé 30 jours après. Désactivé, il n'apparaît nulle part.",
       "enableRideStories": "Raconter la sortie",
       "enableRideStoriesHint": "Après la sortie, les capitaines et l'organisation indiquent combien de personnes étaient là et comment elle s'est passée. Désactivé, les textes déjà écrits sont conservés."
     },
@@ -1340,6 +1342,34 @@
       },
       "rateLimited": "Trop de messages envoyés pour le moment. Réessayez plus tard.",
       "rateLimitedIn": "Trop de messages envoyés. Réessayez dans {delay}."
+    },
+    "rollCall": {
+      "open": "Pointer les personnes",
+      "title": "Pointage au départ",
+      "count": {
+        "zero": "{present} / {} personne",
+        "one": "{present} / {} personne",
+        "other": "{present} / {} personnes"
+      },
+      "atStart": "au départ",
+      "privacy": "Visible par l'organisation et la personne capitaine de ce groupe. Effacé 30 jours après la sortie.",
+      "others": "Les personnes venues sans rejoindre le groupe ne figurent pas ici.",
+      "empty": "Personne n'a rejoint ce groupe.",
+      "pending": {
+        "zero": "{} pointage pas encore envoyé, gardé sur cet appareil.",
+        "one": "{} pointage pas encore envoyé, gardé sur cet appareil.",
+        "other": "{} pointages pas encore envoyés, gardés sur cet appareil."
+      },
+      "memoryOnly": "Cet appareil ne peut pas les garder : ne fermez pas l'application.",
+      "sendNow": "Envoyer",
+      "lost": {
+        "zero": "{} pointage n'a pas pu être enregistré.",
+        "one": "{} pointage n'a pas pu être enregistré.",
+        "other": "{} pointages n'ont pas pu être enregistrés."
+      },
+      "gone": "{name} ne fait plus partie du groupe.",
+      "write": "Écrire au groupe",
+      "captain": "Capitaine"
     },
     "story": {
       "title": "Après la sortie",
@@ -2999,6 +3029,7 @@
       "RIDE_MESSAGE_CLOSED": "On ne peut pas écrire aux personnes inscrites : la sortie n'est pas publiée, ou le départ est passé.",
       "RIDE_MESSAGE_NO_RECIPIENT": "Aucune autre personne inscrite pour le moment.",
       "RIDE_MESSAGE_RATE_LIMITED": "Trop de messages envoyés pour le moment. Réessayez plus tard.",
+      "ROLL_CALL_CLOSED": "Le pointage est fermé pour ce groupe.",
       "RIDE_STORY_CLOSED": "On ne peut pas raconter cette sortie : elle n'est pas partie, elle est annulée, ou l'équipe a coupé cette fonction.",
       "RIDE_STORY_CONFLICT": "Une autre personne a enregistré un texte entre-temps. Votre saisie est conservée ici."
     },

@@ -604,3 +604,25 @@ class RideStoryKeys {
   /// Le `⋯` d'une carte : signaler le texte.
   Key more(String groupId) => _RideStoryKey('more_$groupId');
 }
+
+class _RollCallKey extends ValueKey<String> {
+  const _RollCallKey(String value) : super('rollCall_$value');
+}
+
+/// Le pointage au départ (ledger `API-348`) : le bouton de la sortie, la page
+/// et les bandeaux.
+class RollCallKeys {
+  final open = const _RollCallKey('open');
+  final page = const _RollCallKey('page');
+  final back = const _RollCallKey('back');
+  final count = const _RollCallKey('count');
+  final empty = const _RollCallKey('empty');
+  final error = const _RollCallKey('error');
+  final retry = const _RollCallKey('retry');
+  final pending = const _RollCallKey('pending');
+  final sendNow = const _RollCallKey('sendNow');
+  final lost = const _RollCallKey('lost');
+  final write = const _RollCallKey('write');
+
+  ValueKey<String> person(String userId) => _RollCallKey('person_$userId');
+}

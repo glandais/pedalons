@@ -428,6 +428,7 @@ class TeamEditorKeys {
   final enableGroupCapacity = const _TeamEditorKey('enableGroupCapacity');
   final enableGroupLeader = const _TeamEditorKey('enableGroupLeader');
   final enableRideStories = const _TeamEditorKey('enableRideStories');
+  final enableRollCall = const _TeamEditorKey('enableRollCall');
   final postsAsTeamByDefault = const _TeamEditorKey('postsAsTeamByDefault');
   final saveButton = const _TeamEditorKey('saveButton');
 

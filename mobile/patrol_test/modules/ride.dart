@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pedalons/core/theme/pdl_icons.dart' show PdlIcons;
 
 import 'module.dart';
 
@@ -108,6 +109,35 @@ final class Ride extends Module {
 
   /// Whether the group's card offers to write its text.
   bool offersStory(String groupId) => _inTree(keys.rideStory.edit(groupId));
+
+  /// « Pointer les personnes » of the group shown, then waits for [userId]'s row.
+  Future<void> openRollCall(String userId) async {
+    await (await scrolledTo(keys.rollCall.open)).tap();
+    await $(keys.rollCall.person(userId)).waitUntilVisible();
+  }
+
+  /// Ticks or unticks a person on the roll call page.
+  Future<void> tickRollCall(String userId) async {
+    await $(keys.rollCall.person(userId)).tap();
+  }
+
+  /// Leaves the roll call page.
+  Future<void> closeRollCall() async {
+    await $(keys.rollCall.back).tap();
+    await waitUntilGone(keys.rollCall.page);
+  }
+
+  /// Whether the roll call shows [userId] as ticked.
+  bool rollCallTicked(String userId) =>
+      $.tester
+          .widget<Icon>(
+            find.descendant(
+              of: find.byKey(keys.rollCall.person(userId)),
+              matching: find.byType(Icon),
+            ),
+          )
+          .icon ==
+      PdlIcons.checkboxOn;
 
   /// Waits for the page's error state, and returns how long it took to come.
   ///

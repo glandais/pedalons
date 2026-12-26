@@ -446,6 +446,31 @@ void main() {
     );
   });
 
+  testWidgets('pointage au départ : éteint au départ, allumé à la demande, '
+      'grisé sans les sorties', (WidgetTester tester) async {
+    await open(tester);
+
+    expect(switchOf(tester, keys.teamEditor.enableRollCall).value, isFalse);
+    await tester.ensureVisible(find.byKey(keys.teamEditor.enableRollCall));
+    await tester.tap(find.byKey(keys.teamEditor.enableRollCall));
+    await tester.pump();
+    await tester.enterText(find.byKey(keys.teamEditor.nameField), 'Club');
+    await save(tester);
+
+    expect(teams.created.single.enableRollCall, isTrue);
+  });
+
+  testWidgets('sans les sorties, le pointage est grisé', (
+    WidgetTester tester,
+  ) async {
+    await open(tester);
+
+    await tester.tap(find.byKey(keys.teamEditor.enableRides));
+    await tester.pump();
+
+    expect(switchOf(tester, keys.teamEditor.enableRollCall).onChanged, isNull);
+  });
+
   testWidgets('sans publications, la signature par défaut est grisée, et '
       'les autres interrupteurs partent', (WidgetTester tester) async {
     await open(tester);

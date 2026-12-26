@@ -15,6 +15,7 @@ import 'package:pedalons/features/profile/presentation/widgets/data_and_account_
 import 'package:pedalons/features/profile/presentation/widgets/passkeys_section.dart';
 import 'package:pedalons/features/profile/presentation/widgets/preferences_section.dart';
 import 'package:pedalons/keys.dart';
+import 'package:pedalons/features/rides/data/roll_call_queue.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/localization.dart';
@@ -422,6 +423,23 @@ void main() {
         expect(profile.accountDeleted, isFalse);
       },
     );
+
+    testWidgets('le compte supprimé, les pointages jamais envoyés partent', (
+      WidgetTester tester,
+    ) async {
+      final String key = RollCallQueue.keyOf(_user.id);
+      await prefs.setString(key, '{}');
+      final _StubProfileRepository profile = _StubProfileRepository();
+      await mount(tester, const DeleteAccountSection(), profile: profile);
+
+      await tester.tap(find.text('Supprimer le compte'));
+      await settle(tester);
+      await tester.tap(find.text('Supprimer le compte').last);
+      await settle(tester);
+
+      expect(profile.accountDeleted, isTrue);
+      expect(prefs.getString(key), isNull);
+    });
 
     testWidgets('la confirmation nomme les équipes supprimées avec le compte', (
       WidgetTester tester,

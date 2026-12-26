@@ -804,6 +804,26 @@ void main() {
     });
   }
 
+  // ─────────────────────────────── le pointage au départ (API-348)
+
+  testWidgets('une sortie solo offre le pointage quand le serveur le dit', (
+    WidgetTester tester,
+  ) async {
+    const RollCallWindowDto window = RollCallWindowDto(
+      opensAt: '2000-01-01T00:00:00Z',
+      closesAt: '2100-01-01T00:00:00Z',
+    );
+    await open(
+      tester,
+      fixtureRide(
+        groups: <RideGroupDto>[fixtureGroup().copyWith(rollCall: window)],
+      ),
+    );
+
+    expect(find.byKey(keys.rollCall.open), findsOneWidget);
+    expect(find.byKey(keys.rollCall.pending), findsNothing);
+  });
+
   // ─────────────────────────────── l'ordre des maquettes (MOB-134, lot 7)
 
   group('l\'ordre des maquettes', () {
