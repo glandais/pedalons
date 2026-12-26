@@ -32,6 +32,7 @@ import { hasRides } from '@/lib/teamModules'
 import { EmptyState } from '../../components/common/EmptyState'
 import { QueryStateBoundary } from '../../components/common/QueryStateBoundary'
 import { DetailPageSkeleton } from '../../components/common/DetailPageSkeleton'
+import { ChooseGroupBar } from '../../components/ride/group/ChooseGroupBar'
 import { GroupJoinActions } from '../../components/ride/group/GroupJoinActions'
 import { ChildClimbsTable } from '@/components/publication/ChildClimbsTable'
 import { GroupWeatherTable } from '@/components/weather/GroupWeatherTable'
@@ -199,6 +200,8 @@ export function RideDetailPage() {
   const climbRoute = one?.routeSlug ? groupRoutesBySlug.get(one.routeSlug) : undefined
   const mapBoxRef = useRef<HTMLDivElement>(null)
   const sideRef = useRef<HTMLDivElement>(null)
+  const groupsTitleRef = useRef<HTMLHeadingElement>(null)
+  const groupCardsRef = useRef<HTMLDivElement>(null)
   const climbs = useClimbView({
     tracks: climbRoute?.tracks,
     distance: climbRoute?.distance,
@@ -365,6 +368,13 @@ export function RideDetailPage() {
   // « Rejoindre » or « Changer pour… » of the group chosen: stuck at the foot of a phone's screen, and
   // only there (WEB-310). « Complet » and the groups with no action stick nothing.
   const stuckAction = !!shown && (groupAction(ride, shown) === 'join' || canSwitchTo(ride, shown))
+  // « Tous », for a reader in no group who may join at least one: the way down to the cards, stuck in
+  // the same place (WEB-407). The cards' own rule, so it never promises what they refuse.
+  const chooseGroup =
+    multiple &&
+    !shown &&
+    !isRegisteredInGroup &&
+    !!ride.groups?.some((g) => groupAction(ride, g) === 'join')
 
   const handleJoinGroup = membership.join
   const handleLeaveGroup = membership.leave
@@ -573,11 +583,19 @@ export function RideDetailPage() {
                     </Stack>
                   ) : (
                     <>
-                      <Title order={2} size="h4" mb="md">
+                      <Title
+                        ref={groupsTitleRef}
+                        // Takes the focus from « Choisir un groupe » (WEB-407), never from the keyboard
+                        tabIndex={-1}
+                        order={2}
+                        size="h4"
+                        mb="md"
+                        style={{ scrollMarginTop: CHILD_VIEW_SCROLL_MARGIN, outline: 'none' }}
+                      >
                         {t('rides.detail.groups.title')}
                       </Title>
                       {ride.groups && ride.groups.length > 0 ? (
-                        <Stack gap="sm">
+                        <Stack gap="sm" ref={groupCardsRef}>
                           {groupsRegisteredFirst(ride.groups, ride.registeredGroupId).map(
                             (group, index) => {
                               return (
@@ -838,6 +856,7 @@ export function RideDetailPage() {
             />
           </div>
         )}
+        {chooseGroup && <ChooseGroupBar headingRef={groupsTitleRef} cardsRef={groupCardsRef} />}
       </Box>
     </Container>
   )
