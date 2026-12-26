@@ -17,7 +17,7 @@ Each ride takes the groups, the text, the places, the tags and the visibility fr
 
 ## Choose the routes
 
-Only the cells still empty need a route. Under **Upcoming rides from this template**, a table gives one row per date and one column per group of the template. Two neighbouring groups on the same route share a cell. A group added to a ride since then is listed under **Other groups**. Each route shows its distance and elevation gain, and each group the pace set in the template. Under the date, the table says **1 route missing**, or **Ready to publish** once a draft has all of its routes.
+Only the cells still empty need a route. Under **Upcoming rides from this template**, a table gives one row per date and one column per group of the template. Two neighbouring groups on the same route share a cell. A group added to a ride since then is listed under **Other groups**. Each route shows its distance and elevation gain, and each group the pace set in the template. Under the date, the table says how many routes are missing, or **Ready to publish** once a draft has all of its routes.
 
 1. In a **Route to come** cell, tap **Choose a route**.
 2. The panel lists the team's routes that start near the ride's start, the least recently ridden first; those never ridden come last. Narrow them down by distance, practice or search.
