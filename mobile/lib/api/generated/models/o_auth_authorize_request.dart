@@ -29,7 +29,7 @@ abstract class OAuthAuthorizeRequest with _$OAuthAuthorizeRequest {
     /// Opaque value given back to the application with the code (state)
     String? state,
 
-    /// Space-separated scopes (scope): openid, profile, email, read, participate, content, team_admin, case sensitive. Required since 21.0.0 on /oauth/authorize; a body without it comes from an app 1.0.0 to 1.3.5 and is granted every scope, without remembering it. Present and unknown or empty: OAUTH_SCOPE_INVALID. With openid, the exchange also returns an id_token.
+    /// Space-separated scopes (scope): openid, profile, email, read, participate, content, team_admin, case sensitive. Must be sent, as on /oauth/authorize: absent, empty or unknown is refused with OAUTH_SCOPE_INVALID. With openid, the exchange also returns an id_token.
     String? scope,
 
     /// Value copied into the id_token (nonce); only with the openid scope

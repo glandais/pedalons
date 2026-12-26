@@ -395,7 +395,7 @@ export const prefetchOpenidConfigurationQuery = async <
 }
 
 /**
- * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope comes from an app 1.0.0 to 1.3.5 and is granted every scope, without remembering it.
+ * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope is refused (OAUTH_SCOPE_INVALID).
  * @summary Approve an OAuth authorization request
  */
 export const oauthAuthorize = (
@@ -459,7 +459,7 @@ export type OauthAuthorizeMutationError = ErrorType<ErrorResponse | void>
 export type OauthAuthorizeMutationVariables = { data: BodyType<OAuthAuthorizeRequest> }
 
 /**
- * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope comes from an app 1.0.0 to 1.3.5 and is granted every scope, without remembering it.
+ * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope is refused (OAUTH_SCOPE_INVALID).
  * @summary Approve an OAuth authorization request
  */
 export const useOauthAuthorize = <TError = ErrorType<ErrorResponse | void>, TContext = unknown>(

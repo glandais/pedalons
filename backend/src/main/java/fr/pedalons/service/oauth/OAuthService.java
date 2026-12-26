@@ -139,21 +139,12 @@ public class OAuthService {
       @Nullable String maxAge,
       List<String> resources) {}
 
-  /** How the scope of a request is read: required, or absent allowed for the apps before 1.4. */
-  private enum ScopeRule {
-    REQUIRED,
-    LEGACY_ALLOWED
-  }
-
-  /**
-   * A request that passed the general checks; {@code granted} is the closed set of scopes, null on
-   * the legacy path only (an app 1.0.0 to 1.3.5 that sends no scope).
-   */
+  /** A request that passed the general checks; {@code granted} is the closed set of scopes. */
   private record Validated(
       OAuthClientResolver.ResolvedClient client,
       String redirectUri,
       OAuthRedirectKind kind,
-      @Nullable EnumSet<OAuthScope> granted,
+      EnumSet<OAuthScope> granted,
       @Nullable String state,
       @Nullable String resource) {}
 
@@ -197,9 +188,9 @@ public class OAuthService {
         && ClientMetadataDocuments.looksLikeDocument(params.clientId().trim())) {
       throw new NotAuthorizedException("Bearer");
     }
-    Validated v = validate(params, false, ScopeRule.REQUIRED);
+    Validated v = validate(params, false);
     Prompt prompt = readPrompt(params.prompt(), params.maxAge());
-    EnumSet<OAuthScope> requested = Objects.requireNonNull(v.granted());
+    EnumSet<OAuthScope> requested = v.granted();
     String issuer = Issuers.of(domainResolver.getDomain());
 
     Set<OAuthScope> accepted = Set.of();
@@ -333,8 +324,7 @@ public class OAuthService {
                 null,
                 null,
                 request.resource() == null ? List.of() : List.of(request.resource())),
-            true,
-            ScopeRule.LEGACY_ALLOWED);
+            true);
     String clientId = v.client().clientId();
     String redirectUri = v.redirectUri();
     EnumSet<OAuthScope> granted = v.granted();
@@ -344,11 +334,10 @@ public class OAuthService {
             .findActiveByIdAndDomain(domainId, userId)
             .orElseThrow(() -> new BadRequestException(ErrorCode.TOKEN_INVALID));
 
-    // Without a screen: everything that made the GET say ISSUE is checked again, before the legacy
-    // path — a body with remembered and no scope never gets every scope.
+    // Without a screen: everything that made the GET say ISSUE is checked again.
     OAuthConsent consent = null;
     if (remembered) {
-      if (granted == null || v.kind() != OAuthRedirectKind.HTTPS || !v.client().isRegistered()) {
+      if (v.kind() != OAuthRedirectKind.HTTPS || !v.client().isRegistered()) {
         throw new BadRequestException(ErrorCode.OAUTH_CONSENT_REQUIRED);
       }
       consent =
@@ -359,9 +348,6 @@ public class OAuthService {
                       .containsAll(granted))
               .orElseThrow(() -> new BadRequestException(ErrorCode.OAUTH_CONSENT_REQUIRED));
     }
-    // The apps before 1.4 send no scope: they get what their screen announced, and nothing is
-    // remembered since the member never saw a list of scopes.
-    Set<OAuthScope> codeScopes = granted == null ? OAuthScope.ALL : granted;
 
     // The remembered consent is locked by this update before any code exists: a withdrawal of the
     // access running at the same time waits for it and then deletes the code, or has deleted the
@@ -380,7 +366,7 @@ public class OAuthService {
             domainId,
             user,
             Instant.now().plus(CODE_EXPIRY));
-    authorizationCode.setScope(OAuthScopes.format(codeScopes));
+    authorizationCode.setScope(OAuthScopes.format(granted));
     authorizationCode.setResource(v.resource());
     // Only a name the document declared (checked, 60 characters at most): without one the name is
     // the host, which can be longer than the column and which OAuthClientNames falls back to
@@ -389,7 +375,7 @@ public class OAuthService {
         && !v.client().name().equals(v.client().documentHost())) {
       authorizationCode.setClientName(v.client().name());
     }
-    if (granted != null && OAuthScopes.hasOpenId(granted)) {
+    if (OAuthScopes.hasOpenId(granted)) {
       authorizationCode.setNonce(request.nonce());
     }
     authorizationCodeRepository.persist(authorizationCode);
@@ -398,17 +384,13 @@ public class OAuthService {
       LOG.infov(
           "OAuth authorization renewed from the remembered consent of user {0} to client={1}",
           userId, clientId);
-    } else if (granted != null) {
+    } else {
       // Nothing is remembered for a client that is in no table (docs/LEDGER_*.md API-307).
       if (v.client().isRegistered()) {
         oauthConsentRepository.recordUnion(
             userId, v.client().registeredId(), granted, v.kind() == OAuthRedirectKind.HTTPS);
       }
       LOG.infov("OAuth authorization granted by user {0} to client={1}", userId, clientId);
-    } else {
-      LOG.infov(
-          "OAuth authorization without scope (app before 1.4) by user {0} to client={1}",
-          userId, clientId);
     }
 
     return new OAuthAuthorizeResponse(
@@ -421,11 +403,8 @@ public class OAuthService {
    * unknown client with a wrong challenge is an unknown client.
    *
    * @param lock read the client with a shared lock ({@code FOR SHARE}), for a write that cites it
-   * @param scopeRule {@code REQUIRED}: a missing or invalid scope is {@code OAUTH_SCOPE_INVALID};
-   *     {@code LEGACY_ALLOWED}: a missing one is the legacy path of the apps before 1.4 (a present
-   *     one that is invalid is still refused)
    */
-  private Validated validate(AuthorizationParams p, boolean lock, ScopeRule scopeRule) {
+  private Validated validate(AuthorizationParams p, boolean lock) {
     String responseType = p.responseType();
     String clientId = p.clientId() == null ? "" : p.clientId().trim();
     String redirectUri = p.redirectUri() == null ? "" : p.redirectUri().trim();
@@ -448,7 +427,7 @@ public class OAuthService {
     EnumSet<OAuthScope> granted = null;
     String resource = null;
     if (document) {
-      granted = readScope(p, true);
+      granted = readScope(p);
       resource = readResource(p);
       checkForm(p);
     }
@@ -462,22 +441,17 @@ public class OAuthService {
                 () -> new BadRequestException(ErrorCode.OAUTH_REDIRECT_URI_NOT_REGISTERED));
     if (!document) {
       // After the client and its address, before the rest (a client that does not exist stays one)
-      // and in place, never as a redirection: docs/LEDGER_*.md API-270. The legacy path, which
-      // gives
-      // every scope, belongs to the declared applications of the apps before 1.4: a client that is
-      // in no table always names its scopes (docs/LEDGER_*.md API-307).
-      granted = readScope(p, scopeRule == ScopeRule.REQUIRED || !client.isRegistered());
+      // and in place, never as a redirection: docs/LEDGER_*.md API-270.
+      granted = readScope(p);
       resource = readResource(p);
       checkForm(p);
     }
     return new Validated(client, redirectUri, kind, granted, p.state(), resource);
   }
 
-  private @Nullable EnumSet<OAuthScope> readScope(AuthorizationParams p, boolean required) {
+  /** Absent, empty, unknown or too long: {@code OAUTH_SCOPE_INVALID} (docs/LEDGER_*.md API-277). */
+  private static EnumSet<OAuthScope> readScope(AuthorizationParams p) {
     String scope = p.scope();
-    if (scope == null && !required) {
-      return null;
-    }
     if (scope != null && scope.length() > MAX_PARAM_LENGTH) {
       throw new BadRequestException(ErrorCode.OAUTH_SCOPE_INVALID);
     }

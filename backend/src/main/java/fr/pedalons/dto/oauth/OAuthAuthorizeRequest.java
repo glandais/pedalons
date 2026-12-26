@@ -57,9 +57,8 @@ public record OAuthAuthorizeRequest(
     @Schema(
             description =
                 "Space-separated scopes (scope): openid, profile, email, read, participate,"
-                    + " content, team_admin, case sensitive. Required since 21.0.0 on"
-                    + " /oauth/authorize; a body without it comes from an app 1.0.0 to 1.3.5 and is"
-                    + " granted every scope, without remembering it. Present and unknown or empty:"
+                    + " content, team_admin, case sensitive. Must be sent, as on"
+                    + " /oauth/authorize: absent, empty or unknown is refused with"
                     + " OAUTH_SCOPE_INVALID. With openid, the exchange also returns an id_token.")
         @Nullable
         @Size(max = 500)

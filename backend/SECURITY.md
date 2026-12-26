@@ -191,7 +191,7 @@ mechanisms, and **every HTTP method of the API carries exactly one classificatio
 listed them). It makes the consent screen not come back, and lets the site issue a code **without a click**. The
 guarantees, all rechecked by the server on `POST /api/oauth/authorize`: the return address is `HTTPS` and **not the
 local machine** (RFC 8252 §8.6; `localhost`, `127.0.0.0/8`, `[::1]`, private schemes always show the screen), the
-consent covers the request, the request carries `scope`, the call is the site's or the app's own bearer (never a
+consent covers the request, the request carries `scope` (as every approval must, else `OAUTH_SCOPE_INVALID`), the call is the site's or the app's own bearer (never a
 cookie alone). The row is deleted on any withdrawal by the member (single application, sign out everywhere, password
 reset, account deletion), and on any renaming or change of return addresses of the application; unused for 365 days
 without a live session it is swept at night. Accepted: a rename between the display of the screen and the click
@@ -752,8 +752,7 @@ addresses; ten per account. Without a declared application, no code is issued.
   `client_id` with `:` other than a built-in one is never resolved, so `alias:<tsid>` (whose codes share
   `oauth_authorization_codes`) cannot be redeemed at the public token endpoint. A client in no table has **no
   remembered consent** (`oauth_consents.oauth_client_id` is a foreign key to the table): `remembered` is refused
-  (`OAUTH_CONSENT_REQUIRED`), « new » scopes are computed from the member's live accesses, and the legacy path that
-  gives every scope when `scope` is absent is closed to it. The platform admin lists them per domain and can only cut
+  (`OAUTH_CONSENT_REQUIRED`), and « new » scopes are computed from the member's live accesses. The platform admin lists them per domain and can only cut
   their accesses (`/api/admin/oauth-clients/unregistered`, client_id in the body).
 - **Client metadata documents (`API-306`).** A `client_id` may be an https URL naming a JSON document (draft-ietf-oauth-client-id-metadata-document),
   off unless `PEDALONS_OAUTH_CLIENT_METADATA_ENABLED`. The document is **read only at `GET` and `POST /api/oauth/authorize`

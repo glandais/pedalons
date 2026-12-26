@@ -14,7 +14,7 @@ n'existe plus. Lot 5 (`API-271`) mis de côté le 2026-12-14. Reste, chacun sous
 entrée : les recettes en production et sur appareils (`API-201`, `API-268`, `API-269`, `API-270`, `MOB-248`,
 `MOB-251`, `API-291`, `SEC-60`, `MOB-250`), le
 cookie de session passé sous `__Host-` (`SEC-61`, en production depuis le 2026-12-19 ; reste `SEC-63`, pas avant le 2027-01-18), l'e2e de déconnexion immédiate à reprendre (`API-268` ; ses tests backend sont écrits depuis le
-2026-12-20), et les suites du lot 4 (`API-275`, `API-276`, `API-277`,
+2026-12-20), et les suites du lot 4 (`API-275`, `API-276`,
 `API-202`). Le ledger fait foi ; les sections ci-dessous gardent la conception.
 
 Ledger : `API-201` (rouverte), `API-268` à `API-271`, `API-273`, `API-274`, `WEB-316`, `WEB-317`, `MOB-248`,
@@ -221,7 +221,7 @@ Les chiffres sont ceux des annotations écrites, sur les 306 méthodes JAX-RS du
   le Karoo et le Garmin gardent leurs droits actuels.
 - **Stockage** : les scopes accordés sont sur le code d'autorisation et sur la session. Le claim `scope` du jeton
   est une information, la session fait foi (elle est déjà relue à chaque requête).
-- **Demande** : `scope` est obligatoire ; un scope inconnu est refusé sur place, `400 OAUTH_SCOPE_INVALID`, sans redirection (une app de 1.0.0 à 1.3.5 (138) qui n'en envoie pas garde le chemin hérité ; la 1.3.5 (139), sur l'App Store au 2026-12-19, l'envoie). `prompt=none` et `prompt=consent` sont acceptés ; `prompt=login` et `max_age` sont refusés sur place (`OAUTH_REQUEST_UNSUPPORTED`).
+- **Demande** : `scope` est obligatoire ; un scope inconnu est refusé sur place, `400 OAUTH_SCOPE_INVALID`, sans redirection (depuis le contrat `23.0.0`, sans exception : le chemin hérité des apps 1.0.0 à 1.3.5 (138), qui n'en envoyaient pas, est retiré, `API-277`). `prompt=none` et `prompt=consent` sont acceptés ; `prompt=login` et `max_age` sont refusés sur place (`OAUTH_REQUEST_UNSUPPORTED`).
 - **Consentement mémorisé** par personne et par client. L'écran revient quand l'application demande un scope de
   plus, ou `prompt=consent`. Il revient **toujours** pour une URL de retour en boucle locale ou en schéma privé : là,
   rien ne garantit quelle application reçoit le code.

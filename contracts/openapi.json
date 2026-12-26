@@ -5245,7 +5245,7 @@
           },
           "scope" : {
             "type" : "string",
-            "description" : "Space-separated scopes (scope): openid, profile, email, read, participate, content, team_admin, case sensitive. Required since 21.0.0 on /oauth/authorize; a body without it comes from an app 1.0.0 to 1.3.5 and is granted every scope, without remembering it. Present and unknown or empty: OAUTH_SCOPE_INVALID. With openid, the exchange also returns an id_token.",
+            "description" : "Space-separated scopes (scope): openid, profile, email, read, participate, content, team_admin, case sensitive. Must be sent, as on /oauth/authorize: absent, empty or unknown is refused with OAUTH_SCOPE_INVALID. With openid, the exchange also returns an id_token.",
             "maxLength" : 500
           },
           "nonce" : {
@@ -19333,7 +19333,7 @@
     "/api/oauth/authorize" : {
       "post" : {
         "summary" : "Approve an OAuth authorization request",
-        "description" : "Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope comes from an app 1.0.0 to 1.3.5 and is granted every scope, without remembering it.",
+        "description" : "Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope is refused (OAUTH_SCOPE_INVALID).",
         "operationId" : "oauthAuthorize",
         "tags" : [ "OAuth" ],
         "requestBody" : {
@@ -19378,7 +19378,7 @@
             }
           },
           "400" : {
-            "description" : "Invalid request: an unknown client_id, a redirect_uri that is not one of the application's registered ones, a challenge that is not S256, no explicit confirmation, OAUTH_SCOPE_INVALID (a scope that is present and empty or unknown), OAUTH_TARGET_INVALID (a resource the server does not know), OAUTH_CLIENT_METADATA_INVALID (the document of a client_id URL), or OAUTH_CONSENT_REQUIRED (remembered without a consent that covers the scopes, or towards an address that is not a plain https one)",
+            "description" : "Invalid request: an unknown client_id, a redirect_uri that is not one of the application's registered ones, a challenge that is not S256, no explicit confirmation, OAUTH_SCOPE_INVALID (a scope that is absent, empty or unknown), OAUTH_TARGET_INVALID (a resource the server does not know), OAUTH_CLIENT_METADATA_INVALID (the document of a client_id URL), or OAUTH_CONSENT_REQUIRED (remembered without a consent that covers the scopes, or towards an address that is not a plain https one)",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -34555,7 +34555,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "22.13.2",
+    "version" : "23.0.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

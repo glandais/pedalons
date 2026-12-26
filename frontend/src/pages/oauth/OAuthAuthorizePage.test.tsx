@@ -291,6 +291,15 @@ describe('OAuthAuthorizePage', () => {
     expect(screen.getByTestId('oauth-metadata-invalid')).toBeInTheDocument()
   })
 
+  // The server refuses an approval without scope, the click as well as the silent one (API-277).
+  it.each(['ASK', 'ISSUE'] as const)('sends the scope of the request on %s', (decision) => {
+    state.read = { data: { ...DESCRIPTION, decision } }
+    renderPage(`${QUERY}&scope=openid%20read`)
+    if (decision === 'ASK') fireEvent.click(screen.getByText('oauth.confirm.authorize'))
+    expect(state.authorizeCalls).toHaveLength(1)
+    expect(state.authorizeCalls[0]).toMatchObject({ data: { scope: 'openid read' } })
+  })
+
   it('sends « Autoriser » without remembered', () => {
     state.read = { data: DESCRIPTION }
     renderPage()
