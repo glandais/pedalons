@@ -11,6 +11,14 @@ import java.util.Optional;
 @ApplicationScoped
 public class TripStageRepository implements BaseRepository<TripStage> {
 
+  /** What {@link #findForWeather(Instant, Instant)} keeps: ?1 published, ?2 from, ?3 to. */
+  private static final String WEATHER_WINDOW =
+      "s.deleted = false and s.team.deleted = false"
+          + " and s.trip.deleted = false and s.trip.status = ?1"
+          + " and s.team.enableTrips = true and s.team.enableRoutes = true"
+          + " and s.team.domain.active = true and s.team.domain.deleted = false"
+          + " and coalesce(s.endDateTime, s.dateTime) >= ?2 and s.dateTime <= ?3";
+
   public Optional<TripStage> findByIdAndTrip(Long stageId, Long tripId) {
     return find("id = ?1 and trip.id = ?2 and deleted = false", stageId, tripId)
         .firstResultOptional();
@@ -38,15 +46,34 @@ public class TripStageRepository implements BaseRepository<TripStage> {
    */
   public List<TripStage> findForWeather(Instant from, Instant to) {
     return list(
-        "from TripStage s where s.deleted = false and s.team.deleted = false"
-            + " and s.trip.deleted = false and s.trip.status = ?1"
-            + " and s.team.enableTrips = true and s.team.enableRoutes = true"
-            + " and s.team.domain.active = true and s.team.domain.deleted = false"
-            + " and coalesce(s.endDateTime, s.dateTime) >= ?2 and s.dateTime <= ?3"
-            + " order by s.trip.id, s.sortOrder, s.id",
+        "from TripStage s where " + WEATHER_WINDOW + " order by s.trip.id, s.sortOrder, s.id",
         Status.PUBLISHED,
         from,
         to);
+  }
+
+  /** The ids of {@link #findForWeather(Instant, Instant)}, ascending: no stage is loaded. */
+  public List<Long> findIdsForWeather(Instant from, Instant to) {
+    return getEntityManager()
+        .createQuery(
+            "select s.id from TripStage s where " + WEATHER_WINDOW + " order by s.id", Long.class)
+        .setParameter(1, Status.PUBLISHED)
+        .setParameter(2, from)
+        .setParameter(3, to)
+        .getResultList();
+  }
+
+  /**
+   * {@link #findForWeather(Instant, Instant)} among some stages, by ascending id: one that left the
+   * window since its id was read is left out (docs/LEDGER_*.md API-315).
+   */
+  public List<TripStage> findForWeather(List<Long> stageIds, Instant from, Instant to) {
+    return list(
+        "from TripStage s where " + WEATHER_WINDOW + " and s.id in ?4 order by s.id",
+        Status.PUBLISHED,
+        from,
+        to,
+        stageIds);
   }
 
   /**
@@ -55,15 +82,12 @@ public class TripStageRepository implements BaseRepository<TripStage> {
    */
   public List<TripStage> findForWeather(long tripId, Instant from, Instant to) {
     return list(
-        "from TripStage s where s.trip.id = ?1 and s.deleted = false and s.team.deleted = false"
-            + " and s.trip.deleted = false and s.trip.status = ?2"
-            + " and s.team.enableTrips = true and s.team.enableRoutes = true"
-            + " and s.team.domain.active = true and s.team.domain.deleted = false"
-            + " and coalesce(s.endDateTime, s.dateTime) >= ?3 and s.dateTime <= ?4"
-            + " order by s.sortOrder, s.id",
-        tripId,
+        "from TripStage s where "
+            + WEATHER_WINDOW
+            + " and s.trip.id = ?4 order by s.sortOrder, s.id",
         Status.PUBLISHED,
         from,
-        to);
+        to,
+        tripId);
   }
 }

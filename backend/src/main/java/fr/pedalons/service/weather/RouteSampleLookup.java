@@ -1,11 +1,11 @@
 package fr.pedalons.service.weather;
 
 import fr.pedalons.domain.gpx.GpxPreview.PreviewTrack;
-import fr.pedalons.domain.route.GpxTrack;
 import fr.pedalons.domain.route.GpxTrack.TrackPoint;
 import fr.pedalons.repository.gpx.GpxPreviewRepository;
 import fr.pedalons.repository.gpx.GpxPreviewRepository.PreviewTracks;
 import fr.pedalons.repository.route.GpxTrackRepository;
+import fr.pedalons.repository.route.GpxTrackRepository.TrackPoints;
 import fr.pedalons.repository.route.GpxTrackRepository.TrackRevision;
 import io.quarkus.cache.CacheResult;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -57,8 +57,8 @@ public class RouteSampleLookup {
     }
     List<List<TrackPoint>> tracks = new ArrayList<>();
     List<Long> ids = sortedTracks.stream().map(TrackRevision::id).toList();
-    for (GpxTrack track : gpxTrackRepository.findTracksByIds(ids)) {
-      tracks.add(track.getTrackPoints());
+    for (TrackPoints track : gpxTrackRepository.findPointsByIds(ids)) {
+      tracks.add(track.points());
     }
     return sample(tracks, sampleStepKm * 1000);
   }

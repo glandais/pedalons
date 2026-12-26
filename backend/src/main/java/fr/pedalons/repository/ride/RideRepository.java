@@ -17,6 +17,16 @@ import org.jspecify.annotations.Nullable;
 
 @ApplicationScoped
 public class RideRepository implements TeamEntityRepository<Ride, TeamEntityQueryBasic> {
+
+  /** What {@link #findForWeather(Instant, Instant)} keeps: ?1 published, ?2 from, ?3 to. */
+  private static final String WEATHER_WINDOW =
+      "r.status = ?1 and r.deleted = false and r.team.deleted = false"
+          + " and r.team.enableRides = true and r.team.enableRoutes = true"
+          + " and r.team.domain.active = true and r.team.domain.deleted = false"
+          + " and coalesce(r.endDateTime, r.dateTime) >= ?2 and "
+          + RideFirstStart.jpql("r")
+          + " <= ?3";
+
   @Override
   public TeamEntityType getEntityType() {
     return TeamEntityType.RIDE;
@@ -134,16 +144,31 @@ public class RideRepository implements TeamEntityRepository<Ride, TeamEntityQuer
    * end is the stored one; a row an older backend left without it counts until its departure only.
    */
   public List<Ride> findForWeather(Instant from, Instant to) {
+    return list("from Ride r where " + WEATHER_WINDOW, Status.PUBLISHED, from, to);
+  }
+
+  /** The ids of {@link #findForWeather(Instant, Instant)}, ascending: no ride is loaded. */
+  public List<Long> findIdsForWeather(Instant from, Instant to) {
+    return getEntityManager()
+        .createQuery(
+            "select r.id from Ride r where " + WEATHER_WINDOW + " order by r.id", Long.class)
+        .setParameter(1, Status.PUBLISHED)
+        .setParameter(2, from)
+        .setParameter(3, to)
+        .getResultList();
+  }
+
+  /**
+   * {@link #findForWeather(Instant, Instant)} among some rides, by ascending id: one cancelled or
+   * moved out of the window since its id was read is left out (docs/LEDGER_*.md API-315).
+   */
+  public List<Ride> findForWeather(List<Long> rideIds, Instant from, Instant to) {
     return list(
-        "from Ride r where r.status = ?1 and r.deleted = false and r.team.deleted = false"
-            + " and r.team.enableRides = true and r.team.enableRoutes = true"
-            + " and r.team.domain.active = true and r.team.domain.deleted = false"
-            + " and coalesce(r.endDateTime, r.dateTime) >= ?2 and "
-            + RideFirstStart.jpql("r")
-            + " <= ?3",
+        "from Ride r where " + WEATHER_WINDOW + " and r.id in ?4 order by r.id",
         Status.PUBLISHED,
         from,
-        to);
+        to,
+        rideIds);
   }
 
   /**
@@ -152,17 +177,11 @@ public class RideRepository implements TeamEntityRepository<Ride, TeamEntityQuer
    */
   public java.util.Optional<Ride> findForWeather(long rideId, Instant from, Instant to) {
     return find(
-            "from Ride r where r.id = ?1 and r.status = ?2 and r.deleted = false"
-                + " and r.team.deleted = false"
-                + " and r.team.enableRides = true and r.team.enableRoutes = true"
-                + " and r.team.domain.active = true and r.team.domain.deleted = false"
-                + " and coalesce(r.endDateTime, r.dateTime) >= ?3 and "
-                + RideFirstStart.jpql("r")
-                + " <= ?4",
-            rideId,
+            "from Ride r where " + WEATHER_WINDOW + " and r.id = ?4",
             Status.PUBLISHED,
             from,
-            to)
+            to,
+            rideId)
         .firstResultOptional();
   }
 }

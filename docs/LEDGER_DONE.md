@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1185 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
+Index des **1186 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -715,6 +715,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-320`](ledger/API/API-320.md) Garmin : rouvrir l'app après dix minutes redemande l'appairage, et une session finie laisse « erreur de connexion » — en partie, le reste est ouvert
 - [x] [`API-318`](ledger/API/API-318.md) Deux admins qui partent en même temps peuvent laisser une équipe sans admin — 2026-12-21
 - [x] [`API-317`](ledger/API/API-317.md) Recaler une trace sur le graphe du moteur : POST /v1/router/match et POST /api/router/match — 2026-12-21
+- [x] [`API-315`](ledger/API/API-315.md) Planificateur météo : la passe échoue quand des milliers de sorties sont à venir — 2026-12-26
 - [x] [`API-314`](ledger/API/API-314.md) Recettes jamais faites : notification « un parcours arrive », carte admin des miniatures — 2026-12-22
 - [x] [`API-313`](ledger/API/API-313.md) Petits défauts du backend laissés par des entrées livrées — 2026-12-21
 - [x] [`API-312`](ledger/API/API-312.md) Catalogue nocturne : servir toutes les équipes, même quand la passe dépasse son budget — 2026-12-21
