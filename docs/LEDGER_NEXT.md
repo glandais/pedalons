@@ -6,7 +6,7 @@ Index des **130 entrées ouvertes** et des 102 entrées écartées. Chaque entr�
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-76 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+77 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (6) et par surface de [recette](#recettes-à-faire) (55) : ce qui reste à faire.
 
@@ -86,7 +86,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 
 ### Évaluation du site par un regard d'administration d'équipe (23 décembre 2026)
 
-- [ ] **P3** [`WEB-414`](ledger/WEB/WEB-414.md) Paramètres d'équipe : page longue, logo sous « Description », lieu en coordonnées, offre grisée sans explication (S)
+- [ ] **P3** [`WEB-414`](ledger/WEB/WEB-414.md) Paramètres d'équipe : découper la page, trop longue (S) · *decision*
 
 ### Évaluation du site par un regard de cycliste (23 décembre 2026)
 
@@ -403,6 +403,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 ### Attend une décision (`decision`)
 
+- **P3** [`WEB-414`](ledger/WEB/WEB-414.md) Paramètres d'équipe : découper la page, trop longue
 - **P3** [`WEB-407`](ledger/WEB/WEB-407.md) Page d'une sortie au téléphone, vue « Tous » : le premier « Rejoindre » est à plus de trois écrans
 - **P3** [`WEB-378`](ledger/WEB/WEB-378.md) Gardes de page au SSR : un vrai 302 au lieu d'un 200 vide (`<Navigate>` ne fait rien côté serveur)
 - **P2** [`API-341`](ledger/API/API-341.md) Demander à rejoindre une équipe, avec validation par son administration

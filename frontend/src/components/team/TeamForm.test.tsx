@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Visibility, TeamTier } from '@/api/dto'
-import type { TeamDetailDto, UserDto } from '@/api/dto'
+import type { AssetDto, MediaDto, TeamDetailDto, UserDto } from '@/api/dto'
 import { useAuthStore } from '@/store/authStore'
 
 vi.mock('react-i18next', async (importOriginal) => ({
@@ -63,20 +63,42 @@ vi.mock('../common/PlaceSelect', () => ({
   ),
 }))
 vi.mock('../common/SlugEditor', () => ({ SlugEditor: () => null }))
-vi.mock('../common/MediaEditor', () => ({ MediaEditor: () => null }))
+// A plain field stands in for the rich text; it says whether it would show the logo itself.
+vi.mock('../common/MediaEditor', () => ({
+  MediaEditor: ({
+    value,
+    onChange,
+    hideLogo,
+  }: {
+    value: MediaDto
+    onChange: (value: MediaDto) => void
+    hideLogo?: boolean
+  }) => (
+    <textarea
+      data-testid={hideLogo ? 'about' : 'about-with-logo'}
+      value={value.markdown}
+      onChange={(e) => onChange({ ...value, markdown: e.currentTarget.value })}
+    />
+  ),
+}))
+const upload = vi.hoisted(() => vi.fn())
+vi.mock('@/api/endpoints/assets/assets', () => ({ uploadAsset: upload }))
 // Two buttons stand in for a picked place whose position starts, then stops, resolving.
 vi.mock('../common/GeocoderAutocomplete', () => ({
   GeocoderAutocomplete: ({
     onResolvingChange,
     onChange,
+    savedLabel,
   }: {
     onResolvingChange?: (resolving: boolean) => void
-    onChange?: (point: unknown) => void
+    onChange?: (point: unknown, label?: string) => void
+    savedLabel?: string
   }) => (
     <>
+      <span data-testid="location-label">{savedLabel}</span>
       <button
         type="button"
-        onClick={() => onChange?.({ type: 'Point', coordinates: [-1.68, 48.11] })}
+        onClick={() => onChange?.({ type: 'Point', coordinates: [-1.68, 48.11] }, 'Rennes, France')}
       >
         pick-location
       </button>
@@ -89,6 +111,7 @@ vi.mock('../common/GeocoderAutocomplete', () => ({
     </>
   ),
 }))
+vi.mock('./TeamLocationMap', () => ({ TeamLocationMap: () => <div data-testid="location-map" /> }))
 // A button per zone stands in for the searchable list.
 vi.mock('../common/TimezoneSelect', () => ({
   TimezoneSelect: ({ onChange }: { onChange: (zone: string) => void }) => (
@@ -99,6 +122,7 @@ vi.mock('../common/TimezoneSelect', () => ({
 }))
 
 import { TeamForm } from './TeamForm'
+import { stubOnScreen } from '@/test/onScreen'
 
 function renderForm(
   tier?: TeamTier,
@@ -125,6 +149,7 @@ function renderForm(
             teamId={create ? undefined : 't1'}
             create={create}
             onSuccess={vi.fn()}
+            plan={create ? undefined : { tier: TeamTier.FREE, memberCount: 24, memberLimit: 25 }}
             initialValues={{
               name: 'Vélo Club',
               media: { markdown: '', assets: { images: [], attachments: [] } },
@@ -283,6 +308,23 @@ describe('TeamForm — plan (docs/LEDGER_*.md BILL-10)', () => {
     expect(data.tierNote).toBe('')
   })
 
+  it('leaves the platform admin the selector, without the summary (WEB-414)', () => {
+    signInPlatformAdmin()
+    renderForm(TeamTier.FREE)
+
+    expect(screen.getByTestId('team-tier')).toBeEnabled()
+    expect(screen.getByText('teams.settings.platformAdmin.title')).toBeInTheDocument()
+    expect(screen.queryByTestId('team-plan')).toBeNull()
+  })
+
+  it('tells a team admin the plan, with no greyed field nor platform section (WEB-414)', () => {
+    renderForm(TeamTier.FREE)
+
+    expect(screen.getByTestId('team-plan')).toBeInTheDocument()
+    expect(screen.queryByTestId('team-tier')).toBeNull()
+    expect(screen.queryByText('teams.settings.platformAdmin.title')).toBeNull()
+  })
+
   it('shows no note to a team admin, and sends no attributes', () => {
     renderForm(TeamTier.FREE)
 
@@ -324,6 +366,83 @@ describe('TeamForm — visibility and joining (docs/LEDGER_*.md API-228)', () =>
 
     await waitFor(() => expect(state.mutate).toHaveBeenCalled())
     expect(state.mutate.mock.calls[0][0].data.joinable).toBe(true)
+  })
+})
+
+describe('TeamForm — logo (docs/LEDGER_*.md WEB-414)', () => {
+  it('shows it once, between the name and the description, when editing', () => {
+    renderForm()
+    const logo = screen.getByText('logo.title')
+    const name = screen.getByDisplayValue('Vélo Club')
+    const about = screen.getByTestId('about')
+    expect(name.compareDocumentPosition(logo)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(logo.compareDocumentPosition(about)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it('has none at creation: the upload needs a team', () => {
+    renderForm(undefined, { create: true })
+    expect(screen.queryByText('logo.title')).toBeNull()
+  })
+
+  it('keeps the text typed while the logo uploads, and sends both', async () => {
+    let answer: (asset: AssetDto) => void = () => {}
+    upload.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const { container } = renderForm()
+
+    fireEvent.change(container.querySelector('input[type="file"]')!, {
+      target: { files: [new File(['x'], 'logo.png', { type: 'image/png' })] },
+    })
+    fireEvent.change(screen.getByTestId('about'), { target: { value: 'tapé pendant' } })
+    answer({ id: 'l1', fileName: 'logo.png', contentType: 'image/png', url: '/l1' })
+    await screen.findByText('logo.change')
+
+    fireEvent.click(screen.getByText('actions.save'))
+    expect(state.mutate.mock.calls[0][0].data.media).toMatchObject({
+      markdown: 'tapé pendant',
+      assets: { logo: { id: 'l1' } },
+    })
+  })
+})
+
+describe('TeamForm — readable location (docs/LEDGER_*.md WEB-414)', () => {
+  const SAVED = { type: 'Point' as const, coordinates: [2.3, 48.8] }
+  const label = () => screen.getByTestId('location-label').textContent
+  beforeEach(stubOnScreen)
+
+  it('says a saved position, with a small map, when nothing names it', async () => {
+    renderForm(undefined, { geometry: SAVED })
+    expect(label()).toBe('geocoder.savedPosition')
+    expect(await screen.findByTestId('location-map')).toBeInTheDocument()
+  })
+
+  it('takes the name of the default start place at the same point, without a map', () => {
+    places.place = { id: 'p1', name: 'Parking du stade', geometry: SAVED }
+    renderForm(undefined, { geometry: SAVED, defaultStartPlaceId: 'p1' })
+    expect(label()).toBe('Parking du stade')
+    expect(screen.queryByTestId('deferred-map')).toBeNull()
+  })
+
+  it('does not take the name of a start place elsewhere', () => {
+    places.place = {
+      id: 'p1',
+      name: 'Parking du stade',
+      geometry: { type: 'Point', coordinates: [2.3001, 48.8] },
+    }
+    renderForm(undefined, { geometry: SAVED, defaultStartPlaceId: 'p1' })
+    expect(label()).toBe('geocoder.savedPosition')
+  })
+
+  it('takes the name of the address just picked, then of the start place accepted instead', () => {
+    places.place = { id: 'p1', name: 'Parking du stade', geometry: SAVED }
+    renderForm()
+    expect(screen.queryByTestId('deferred-map')).toBeNull()
+    fireEvent.click(screen.getByText('pick-location'))
+    expect(label()).toBe('Rennes, France')
+    expect(screen.queryByTestId('deferred-map')).toBeNull()
+
+    fireEvent.click(screen.getByText(/pick-start/))
+    fireEvent.click(screen.getByText('teams.create.form.defaultStartPlace.useAsLocation'))
+    expect(label()).toBe('Parking du stade')
   })
 })
 
