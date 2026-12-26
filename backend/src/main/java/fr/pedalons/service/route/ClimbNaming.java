@@ -6,6 +6,7 @@ import fr.pedalons.domain.route.NamedFeaturesDocument;
 import fr.pedalons.domain.route.NamedFeaturesDocument.Feature;
 import fr.pedalons.enums.ClimbKind;
 import fr.pedalons.enums.ClimbNameSource;
+import fr.pedalons.enums.WaypointType;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -24,7 +25,12 @@ import org.jspecify.annotations.Nullable;
  * <b>it always wins</b>, even when it is added after the import: the choice is made on every read,
  * from the waypoints and from the stored candidates ({@link NamedFeaturesDocument}).
  *
- * <p>Without a waypoint, in this order: a pass ({@code mountain_pass}) on a way of the route or
+ * <p><b>Except a waypoint whose type says it is not a place</b> (docs/LEDGER_*.md API-335): water,
+ * supplies, toilets, a danger, a bike shop, a regroup or a split. « Eau » near the top is not the
+ * name of the climb, and it hides neither a farther waypoint nor the OSM pass. A file often gives
+ * no type at all: such a point reads as {@link WaypointType#INFO} and still names the climb.
+ *
+ * <p>Without such a waypoint, in this order: a pass ({@code mountain_pass}) on a way of the route or
  * within {@link #PASS_MAX_DISTANCE_M} of the summit, a saddle within {@link
  * #SADDLE_MAX_DISTANCE_M}, a peak within {@link #PEAK_MAX_DISTANCE_M}. An object whose elevation is
  * more than {@link #MAX_ELEVATION_GAP_M} off the top of the climb is not the climb's (a pass
@@ -118,11 +124,11 @@ public final class ClimbNaming {
   private static final double EARTH_RADIUS_METERS = 6_371_000;
 
   /** A named point of the route — a waypoint, whatever it was loaded from. */
-  public record NamedPoint(String name, double lat, double lng, boolean summit) {
+  public record NamedPoint(String name, double lat, double lng, WaypointType type) {
 
     /** A point of unknown type: it names a climb only when no SUMMIT waypoint does. */
     public NamedPoint(String name, double lat, double lng) {
-      this(name, lat, lng, false);
+      this(name, lat, lng, WaypointType.INFO);
     }
   }
 
@@ -148,7 +154,8 @@ public final class ClimbNaming {
 
   /**
    * The name of {@code climb} by its waypoints only (no OSM candidate): the closest one to the
-   * summit within {@link #MAX_SUMMIT_DISTANCE_METERS}, a SUMMIT one first, or {@code null}.
+   * summit within {@link #MAX_SUMMIT_DISTANCE_METERS}, a SUMMIT one first, then one of a type that
+   * {@link #canNameAClimb}, or {@code null}.
    *
    * @param trackPoints the points of the track the climb was detected on, in distance order
    */
@@ -159,9 +166,9 @@ public final class ClimbNaming {
   }
 
   /**
-   * The name of {@code climb} and its source: a waypoint of the author first, else the OSM pass,
-   * saddle or peak at the top, a pass just ahead on the road, or the town or village at the top;
-   * null when none qualifies.
+   * The name of {@code climb} and its source: a waypoint of the author first (of a type that
+   * {@link #canNameAClimb}), else the OSM pass, saddle or peak at the top, a pass just ahead on the
+   * road, or the town or village at the top; null when none qualifies.
    *
    * @param trackPoints the points of the track the climb was detected on, in distance order
    * @param features the stored candidates of the track ({@link NamedFeaturesDocument#usable})
@@ -177,7 +184,8 @@ public final class ClimbNaming {
     TrackPoint summit = pointAt(trackPoints, climb.endDist());
     if (!waypoints.isEmpty()) {
       // A SUMMIT waypoint within reach names the climb even when another point lies closer
-      // (docs/LEDGER_*.md WEB-100, C3c); any named point does otherwise
+      // (docs/LEDGER_*.md WEB-100, C3c); any named point whose type can name a climb does otherwise
+      // (API-335)
       String best = closest(summit, waypoints, true);
       if (best == null) {
         best = closest(summit, waypoints, false);
@@ -196,6 +204,18 @@ public final class ClimbNaming {
         : new ClimbName(built.name(), ClimbNameSource.OSM, built.place(), built.kind());
   }
 
+  /**
+   * Whether a waypoint of this type may give its name to a climb (docs/LEDGER_*.md API-335). INFO
+   * may: it is also the type of an imported point whose file gives none. No {@code default}: a new
+   * type must be decided here.
+   */
+  static boolean canNameAClimb(WaypointType type) {
+    return switch (type) {
+      case SUMMIT, INFO, CAFE, VIEWPOINT, REAL_START -> true;
+      case WATER, SUPPLY, TOILETS, DANGER, BIKE_SHOP, REGROUP, SPLIT -> false;
+    };
+  }
+
   private static @Nullable String closest(
       TrackPoint summit, List<NamedPoint> waypoints, boolean summitsOnly) {
     String best = null;
@@ -204,7 +224,7 @@ public final class ClimbNaming {
       if (waypoint.name() == null || waypoint.name().isBlank()) {
         continue;
       }
-      if (summitsOnly && !waypoint.summit()) {
+      if (summitsOnly ? waypoint.type() != WaypointType.SUMMIT : !canNameAClimb(waypoint.type())) {
         continue;
       }
       double d = distanceMeters(summit.lat(), summit.lng(), waypoint.lat(), waypoint.lng());

@@ -17,6 +17,7 @@ import fr.pedalons.dto.routes.response.ClimbDto;
 import fr.pedalons.dto.routes.response.TrackDto;
 import fr.pedalons.enums.ClimbNameSource;
 import fr.pedalons.enums.Visibility;
+import fr.pedalons.enums.WaypointType;
 import fr.pedalons.infrastructure.routedetails.FakeRouteDetailsClient;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse.NamedFeature;
 import fr.pedalons.service.route.ClimbNaming.NamedPoint;
@@ -169,7 +170,7 @@ class RouteClimbNamesTest extends AbstractBaseTest {
     assertEquals("Col du Test", onlyClimb(TrackDto.from(track, List.of())).name());
 
     // The author puts a point at the top afterwards: nothing is recomputed, the read decides
-    NamedPoint summit = new NamedPoint("Mon sommet", topLat(), LON + 0.0005, true);
+    NamedPoint summit = new NamedPoint("Mon sommet", topLat(), LON + 0.0005, WaypointType.SUMMIT);
     ClimbDto climb = onlyClimb(TrackDto.from(track, List.of(summit)));
 
     assertEquals("Mon sommet", climb.name());
