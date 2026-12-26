@@ -5,7 +5,6 @@ import fr.pedalons.domain.team.Team;
 import fr.pedalons.dto.validation.ValidateSchema;
 import fr.pedalons.enums.Visibility;
 import fr.pedalons.service.asset.AssetService;
-import fr.pedalons.service.common.ContentVisibilityRules;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.jspecify.annotations.Nullable;
 
@@ -54,10 +53,8 @@ public record TeamPublicationDto(
         team.getName(),
         team.getSlug(),
         team.getVisibility(),
-        // A caller who cannot open the team can download its logo only when the team publishes by
-        // link (ContentVisibilityRules.privateTeamLogoIsPublic): otherwise no URL, never a broken
-        // image (docs/LEDGER_*.md API-176).
-        accessible || ContentVisibilityRules.privateTeamLogoIsPublic(team) ? logoUrl(team) : null,
+        // Anyone may download it (AssetAccessChecker, docs/LEDGER_*.md API-350).
+        logoUrl(team),
         accessible,
         team.isEnableRoutes());
   }
