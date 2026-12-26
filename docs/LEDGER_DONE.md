@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1191 entrées livrées**, et des 50 entrées encore ouvertes dont une part l'est.
+Index des **1192 entrées livrées**, et des 50 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -705,6 +705,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`API-339`](ledger/API/API-339.md) Modèle de sortie : garder le parcours et la personne capitaine de chaque groupe — 2026-12-24
 - [x] [`API-338`](ledger/API/API-338.md) Catégories de montées : une bosse de 10 m est en 4e catégorie, 263 m à 7,5 % aussi — 2026-12-24
 - [x] [`API-337`](ledger/API/API-337.md) Trafic à attendre sur l'asphalte : stocker la classe de route, la servir, rattraper les parcours — 2026-12-23
+- [x] [`API-335`](ledger/API/API-335.md) Une montée prend le nom d'un point d'eau ou d'un danger posé près de son sommet — 2026-12-26
 - [x] [`API-334`](ledger/API/API-334.md) Un tracé prolongé sans liste de points par une ancienne app déplace ses points de parcours — 2026-12-26
 - [x] [`API-333`](ledger/API/API-333.md) Images d'équipe refusées pendant le renouvellement de la session : vignettes vides après le survol d'un lien — 2026-12-23
 - [x] [`API-332`](ledger/API/API-332.md) Karoo : un 429 ou un 408 pendant le rafraîchissement du jeton déconnecte l'appareil — 2026-12-22

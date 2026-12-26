@@ -17,7 +17,6 @@ import fr.pedalons.dto.validation.ValidateSchema;
 import fr.pedalons.enums.ElevationState;
 import fr.pedalons.enums.SurfaceType;
 import fr.pedalons.enums.Visibility;
-import fr.pedalons.enums.WaypointType;
 import fr.pedalons.service.asset.AssetService;
 import fr.pedalons.service.common.ContentPermissions;
 import fr.pedalons.service.route.ClimbNaming.NamedPoint;
@@ -212,7 +211,7 @@ public record RouteDetailDto(
                 w.getName(),
                 w.getGeometry().getPosition().getLat(),
                 w.getGeometry().getPosition().getLon(),
-                w.typeOrInfo() == WaypointType.SUMMIT))
+                w.typeOrInfo()))
         .toList();
   }
 
