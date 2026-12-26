@@ -1115,6 +1115,10 @@
         "deleteColumn": "Supprimer la colonne",
         "deleteTable": "Supprimer le tableau"
       },
+      "stopped": {
+        "title": "L'éditeur s'est arrêté.",
+        "message": "Votre texte est conservé."
+      },
       "linkOn": "Lien sur « {text} »",
       "linkEditTitle": "Modifier le lien",
       "linkTitle": "Insérer un lien",

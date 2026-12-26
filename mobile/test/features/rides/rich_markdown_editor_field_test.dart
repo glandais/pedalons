@@ -26,7 +26,15 @@ import '../../support/localization.dart';
 class _FakeEditorPage implements RichEditorWebView {
   late void Function(String raw) _onMessage;
   late VoidCallback _onPageFinished;
+  late VoidCallback _onStopped;
   int created = 0;
+  int reloads = 0;
+
+  /// `reload()` fails.
+  bool reloadFailing = false;
+
+  /// Holds the answer of `pedalons.load(…)`, when set.
+  Completer<void>? loadAnswer;
 
   /// Every script the app ran, in order.
   final List<String> scripts = <String>[];
@@ -43,16 +51,21 @@ class _FakeEditorPage implements RichEditorWebView {
   RichEditorWebView create({
     required void Function(String raw) onMessage,
     required VoidCallback onPageFinished,
+    required VoidCallback onStopped,
   }) {
     created++;
     _onMessage = onMessage;
     _onPageFinished = onPageFinished;
+    _onStopped = onStopped;
     return this;
   }
 
   void emit(Map<String, dynamic> message) => _onMessage(jsonEncode(message));
 
   void finishLoading() => _onPageFinished();
+
+  /// iOS terminates the page's process.
+  void stop() => _onStopped();
 
   /// The scripts that call `pedalons.<method>(…)`.
   List<String> callsTo(String method) => <String>[
@@ -64,6 +77,7 @@ class _FakeEditorPage implements RichEditorWebView {
   Future<void> runJavaScript(String source) async {
     scripts.add(source);
     if (failing) throw PlatformException(code: 'FWFEvaluateJavaScriptError');
+    if (source.startsWith('pedalons.load(')) await loadAnswer?.future;
   }
 
   @override
@@ -78,6 +92,12 @@ class _FakeEditorPage implements RichEditorWebView {
 
   @override
   Widget build(BuildContext context) => const SizedBox.expand();
+
+  @override
+  Future<void> reload() async {
+    reloads++;
+    if (reloadFailing) throw PlatformException(code: 'reload');
+  }
 }
 
 const AssetDto _image = AssetDto(
@@ -559,6 +579,260 @@ void main() {
     await tester.tap(find.byTooltip('Gras'));
     await tester.pumpAndSettle();
     expect(page.callsTo('cmd'), isEmpty);
+  });
+
+  // docs/LEDGER_*.md MOB-299
+  group('the system stops the page', () {
+    const String stopped = "L'éditeur s'est arrêté.";
+
+    Future<(_FakeEditorPage, TextEditingController)> open(
+      WidgetTester tester, {
+      String text = 'Avant',
+      Future<String?> Function()? onInsertImage,
+    }) async {
+      final TextEditingController controller = TextEditingController(
+        text: text,
+      );
+      addTearDown(controller.dispose);
+      final _FakeEditorPage page = _FakeEditorPage();
+      await pump(
+        tester,
+        controller: controller,
+        page: page,
+        onInsertImage: onInsertImage,
+      );
+      await openEditor(tester, page);
+      return (page, controller);
+    }
+
+    void type(_FakeEditorPage page, String markdown) =>
+        page.emit(<String, dynamic>{'type': 'change', 'markdown': markdown});
+
+    bool toolbarEnabled(WidgetTester tester) =>
+        tester
+            .widget<IconButton>(
+              find.widgetWithIcon(IconButton, PdlIcons.formatBold),
+            )
+            .onPressed !=
+        null;
+
+    // The message's icon floats endlessly: nothing settles while it shows.
+    Future<void> pumpMessage(WidgetTester tester) async {
+      await tester.pump();
+      await tester.pump();
+    }
+
+    Matcher loads(String text) =>
+        startsWith('pedalons.load(${jsonEncode(text)}, ');
+
+    testWidgets('it reloads and gets the latest text back', (
+      WidgetTester tester,
+    ) async {
+      final (_FakeEditorPage page, TextEditingController controller) =
+          await open(tester);
+      type(page, 'Avant, puis après');
+      await tester.pumpAndSettle();
+      expect(toolbarEnabled(tester), isTrue);
+
+      page.stop();
+      await tester.pumpAndSettle();
+      expect(page.reloads, 1);
+      expect(toolbarEnabled(tester), isFalse);
+      expect(RichMarkdownEditorDebug.loaded, isFalse);
+      expect(page.callsTo('load'), hasLength(1));
+      expect(find.text(stopped), findsNothing);
+
+      page.finishLoading();
+      await tester.pumpAndSettle();
+      expect(page.callsTo('load'), hasLength(2));
+      expect(page.callsTo('load').last, loads('Avant, puis après'));
+      expect(page.callsTo('focusEnd'), hasLength(2));
+      expect(toolbarEnabled(tester), isTrue);
+      expect(RichMarkdownEditorDebug.loaded, isTrue);
+      expect(controller.text, 'Avant, puis après');
+      expect(page.created, 1);
+    });
+
+    testWidgets('again and again, with writing in between: it always comes '
+        'back', (WidgetTester tester) async {
+      final (_FakeEditorPage page, _) = await open(tester);
+      for (int i = 1; i <= 6; i++) {
+        type(page, 'Texte $i');
+        page.stop();
+        await tester.pumpAndSettle();
+        expect(page.reloads, i);
+        page.finishLoading();
+        await tester.pumpAndSettle();
+        expect(page.callsTo('load').last, loads('Texte $i'));
+        expect(toolbarEnabled(tester), isTrue);
+      }
+      expect(find.text(stopped), findsNothing);
+    });
+
+    testWidgets('the fourth time without writing, it says so; « Réessayer » '
+        'reloads', (WidgetTester tester) async {
+      final (_FakeEditorPage page, TextEditingController controller) =
+          await open(tester);
+      for (int i = 1; i <= 3; i++) {
+        page.stop();
+        await tester.pumpAndSettle();
+        page.finishLoading();
+        await tester.pumpAndSettle();
+        expect(find.text(stopped), findsNothing);
+      }
+      expect(page.reloads, 3);
+
+      page.stop();
+      await pumpMessage(tester);
+      expect(page.reloads, 3);
+      expect(find.text(stopped), findsOneWidget);
+      expect(find.text('Votre texte est conservé.'), findsOneWidget);
+      expect(toolbarEnabled(tester), isFalse);
+
+      await tester.tap(find.text('Réessayer'));
+      await tester.pumpAndSettle();
+      expect(page.reloads, 4);
+      expect(find.text(stopped), findsNothing);
+      page.finishLoading();
+      await tester.pumpAndSettle();
+      expect(page.callsTo('load').last, loads('Avant'));
+      expect(toolbarEnabled(tester), isTrue);
+      expect(controller.text, 'Avant');
+
+      // The count starts over.
+      page.stop();
+      await tester.pumpAndSettle();
+      expect(page.reloads, 5);
+      expect(find.text(stopped), findsNothing);
+    });
+
+    for (final bool fails in <bool>[false, true]) {
+      testWidgets('while the text loads, the old load then '
+          '${fails ? 'failing' : 'succeeding'}: the toolbar waits for the new '
+          'page', (WidgetTester tester) async {
+        final TextEditingController controller = TextEditingController(
+          text: 'Avant',
+        );
+        addTearDown(controller.dispose);
+        final Completer<void> answer = Completer<void>();
+        final _FakeEditorPage page = _FakeEditorPage()..loadAnswer = answer;
+        await pump(tester, controller: controller, page: page);
+        await openEditor(tester, page);
+        expect(page.callsTo('load'), hasLength(1));
+
+        page.stop();
+        page.loadAnswer = null;
+        if (fails) {
+          answer.completeError(PlatformException(code: 'terminated'));
+        } else {
+          answer.complete();
+        }
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(toolbarEnabled(tester), isFalse);
+        expect(page.callsTo('focusEnd'), isEmpty);
+
+        page.finishLoading();
+        await tester.pumpAndSettle();
+        expect(page.callsTo('load'), hasLength(2));
+        expect(toolbarEnabled(tester), isTrue);
+      });
+    }
+
+    testWidgets('a `change` from a page without the text is ignored', (
+      WidgetTester tester,
+    ) async {
+      final (_FakeEditorPage page, TextEditingController controller) =
+          await open(tester);
+      page.stop();
+      type(page, 'x');
+      await tester.pumpAndSettle();
+      expect(controller.text, 'Avant');
+    });
+
+    testWidgets('while an image is chosen: its directive goes to the end of '
+        'the text', (WidgetTester tester) async {
+      const String directive = '::asset{id="a1"}';
+      final Completer<String?> choice = Completer<String?>();
+      final (_FakeEditorPage page, TextEditingController controller) =
+          await open(tester, onInsertImage: () => choice.future);
+      await tester.tap(find.byTooltip('Insérer une image'));
+      await tester.pumpAndSettle();
+      page.stop();
+      choice.complete(directive);
+      await tester.pumpAndSettle();
+      expect(controller.text, 'Avant\n$directive\n');
+      expect(page.callsTo('insertDirective'), isEmpty);
+
+      page.finishLoading();
+      await tester.pumpAndSettle();
+      expect(page.callsTo('load').last, loads('Avant\n$directive\n'));
+    });
+
+    testWidgets('with the caret in a table: the text toolbar is back', (
+      WidgetTester tester,
+    ) async {
+      final (_FakeEditorPage page, _) = await open(tester);
+      page.emit(<String, dynamic>{
+        'type': 'state',
+        'active': <String, bool>{'table': true},
+        'focused': true,
+      });
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Ligne après'), findsOneWidget);
+
+      page.stop();
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Ligne après'), findsNothing);
+      expect(find.byTooltip('Titre'), findsOneWidget);
+    });
+
+    testWidgets('under the link sheet: the focus stays in the sheet', (
+      WidgetTester tester,
+    ) async {
+      final (_FakeEditorPage page, _) = await open(tester);
+      await tester.tap(find.byTooltip('Lien'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsNWidgets(2));
+      final int keyboardBefore = keyboardRequests;
+
+      page.stop();
+      page.finishLoading();
+      await tester.pumpAndSettle();
+      expect(page.callsTo('load'), hasLength(2));
+      expect(page.callsTo('focusEnd'), hasLength(1));
+      expect(keyboardRequests, keyboardBefore);
+      expect(RichMarkdownEditorDebug.loaded, isTrue);
+    });
+
+    testWidgets('a reload that fails says so, and « Retour » leaves', (
+      WidgetTester tester,
+    ) async {
+      final (_FakeEditorPage page, TextEditingController controller) =
+          await open(tester);
+      page.reloadFailing = true;
+      page.stop();
+      await pumpMessage(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.text(stopped), findsOneWidget);
+
+      await tester.tap(find.text('Retour'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(keys.richEditor.screen), findsNothing);
+      expect(controller.text, 'Avant');
+    });
+
+    testWidgets('after the screen closed: nothing', (
+      WidgetTester tester,
+    ) async {
+      final (_FakeEditorPage page, _) = await open(tester);
+      await tester.tap(find.byKey(keys.richEditor.back));
+      await tester.pumpAndSettle();
+      page.stop();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(page.reloads, 0);
+    });
   });
 
   testWidgets('without onInsertImage there is no image tool', (
