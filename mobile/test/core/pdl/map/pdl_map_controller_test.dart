@@ -6,6 +6,7 @@ import 'package:maplibre/maplibre.dart';
 import 'package:maplibre_platform_interface/maplibre_platform_interface.dart'
     show StyleBackend;
 import 'package:material_ui/material_ui.dart';
+import 'package:pedalons/core/pdl/map/pdl_contours.dart';
 import 'package:pedalons/core/pdl/map/pdl_map_image.dart';
 import 'package:pedalons/core/pdl/map/pdl_map_controller.dart';
 import 'package:pedalons/core/pdl/map/pdl_mass_layer.dart';
@@ -1164,6 +1165,108 @@ void main() {
       expect(shade(below: 'a'), isNot(shade(below: 'b')));
       expect(shade(below: 'a'), shade(below: 'a'));
       expect(shade(below: 'a').hashCode, shade(below: 'a').hashCode);
+    });
+  });
+
+  group('PdlMapController — courbes de niveau (MOB-252)', () {
+    PdlContours contours({Color line = const Color(0xFF111111)}) => PdlContours(
+      tileUrl: 'https://tiles.test/{z}/{x}/{y}',
+      minZoom: 4,
+      maxZoom: 13,
+      attribution: 'crédit',
+      lineColor: line,
+      textColor: const Color(0xFF222222),
+      haloColor: const Color(0xFF333333),
+      unitSymbol: 'm',
+    );
+    const String lineId = 'pdl-track-contours-line';
+    const String labelId = 'pdl-track-contours-label';
+
+    List<Map<String, Object?>> vector({Object? font}) => <Map<String, Object?>>[
+      <String, Object?>{'id': 'bg', 'type': 'background'},
+      <String, Object?>{'id': 'road', 'type': 'line', 'source': 'b'},
+      // Sans police nommée : ce n'est pas elle qu'on emprunte.
+      <String, Object?>{'id': 'shield', 'type': 'symbol', 'source': 'b'},
+      <String, Object?>{
+        'id': 'label',
+        'type': 'symbol',
+        'source': 'b',
+        'layout': <String, Object?>{'text-font': ?font},
+      },
+    ];
+
+    Future<(PdlMapController, _StrictStyle)> drawn(
+      List<Map<String, Object?>> layers,
+    ) async {
+      final PdlMapController controller = PdlMapController();
+      addTearDown(controller.dispose);
+      final _StrictStyle style = _StrictStyle()..seed(layers);
+      await controller.setContours(contours());
+      await controller.setContent(tracks: <PdlMapTrack>[_track('a')]);
+      await controller.attachStyle(style);
+      return (controller, style);
+    }
+
+    test('sous les noms du fond et sous les tracés, même reposées', () async {
+      final (PdlMapController controller, _StrictStyle style) = await drawn(
+        vector(font: <String>['Noto Sans Regular']),
+      );
+      void check() {
+        final List<String> ids = style.layerIds;
+        final int road = ids.indexOf('road');
+        expect(ids.sublist(road + 1, road + 4), <String>[
+          lineId,
+          labelId,
+          'shield',
+        ]);
+        expect(ids.indexOf('pdl-track-a'), greaterThan(ids.indexOf('label')));
+      }
+
+      check();
+      await controller.setContours(contours(line: const Color(0xFF999999)));
+      check();
+    });
+
+    test("les altitudes empruntent la police d'un nom du fond", () async {
+      final (_, _StrictStyle style) = await drawn(
+        vector(font: <String>['Noto Sans Regular']),
+      );
+      final SymbolStyleLayer label = style.layers[labelId]! as SymbolStyleLayer;
+      expect(
+        (label.toJson()['layout']! as Map<Object?, Object?>)['text-font'],
+        <String>['Noto Sans Regular'],
+      );
+    });
+
+    test('un fond sans police nommée garde le trait seul', () async {
+      final (_, _StrictStyle style) = await drawn(vector());
+      expect(style.layerIds, contains(lineId));
+      expect(style.layerIds, isNot(contains(labelId)));
+    });
+
+    test('fond raster : au-dessus du raster, sous les tracés, reposées '
+        'comprises', () async {
+      final (PdlMapController controller, _StrictStyle style) = await drawn(
+        <Map<String, Object?>>[
+          <String, Object?>{'id': 'raster', 'type': 'raster', 'source': 'b'},
+        ],
+      );
+      await controller.setContours(contours(line: const Color(0xFF999999)));
+      final List<String> ids = style.layerIds;
+      expect(ids.indexOf(lineId), 1);
+      expect(ids.indexOf('pdl-track-a'), greaterThan(1));
+      expect(ids, isNot(contains(labelId)));
+    });
+
+    test('éteintes, elles emportent leur source', () async {
+      final (PdlMapController controller, _StrictStyle style) = await drawn(
+        vector(font: <String>['Noto Sans Regular']),
+      );
+      expect(style.sourceIds, contains('pdl-track-contours'));
+      await controller.setContours(null);
+      expect(style.layerIds, isNot(contains(lineId)));
+      expect(style.layerIds, isNot(contains(labelId)));
+      expect(style.sourceIds, isNot(contains('pdl-track-contours')));
     });
   });
 }

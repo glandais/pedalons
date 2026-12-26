@@ -91,7 +91,7 @@ class _PdlMapDemoPageState extends ConsumerState<PdlMapDemoPage> {
                 hillshade: 'Ombrage du relief',
               ),
               styles: servedMapStyleOptions(ref),
-              switches: servedLightMapSwitch(ref, brightness),
+              switches: servedMapSwitches(ref, brightness),
               hillshadeEnabled: servedHillshadeEnabled(ref),
               hillshadeHint: servedHillshadeHint(context, ref),
               onHillshadeChanged: (bool on) =>
@@ -131,6 +131,7 @@ class _PdlMapDemoPageState extends ConsumerState<PdlMapDemoPage> {
               mapBuilder: (BuildContext context) => PdlMap(
                 tone: _tone,
                 hillshade: servedHillshade(context, ref),
+                contours: servedContours(context, ref),
                 styleUrl: style.url,
                 credit: servedMapCredit(style),
                 scale: servedMapScale(ref),

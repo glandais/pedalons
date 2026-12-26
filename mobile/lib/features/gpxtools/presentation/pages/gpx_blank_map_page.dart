@@ -108,7 +108,7 @@ class _GpxBlankMapPageState extends ConsumerState<GpxBlankMapPage> {
         ),
         // Déjà plein écran : « Fermer » quitte la page.
         isFullscreen: true,
-        switches: servedLightMapSwitch(ref, brightness),
+        switches: servedMapSwitches(ref, brightness),
         styles: servedMapStyleOptions(ref),
         hillshadeEnabled: servedHillshadeEnabled(ref),
         hillshadeHint: servedHillshadeHint(context, ref),
@@ -131,6 +131,7 @@ class _GpxBlankMapPageState extends ConsumerState<GpxBlankMapPage> {
           credit: servedMapCredit(resolved),
           scale: servedMapScale(ref),
           hillshade: servedHillshade(context, ref),
+          contours: servedContours(context, ref),
           initialCenter: PdlMapPoint(
             lon: widget.initialView?.lon ?? center.lon,
             lat: widget.initialView?.lat ?? center.lat,

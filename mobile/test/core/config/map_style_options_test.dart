@@ -2,11 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/api/generated/models/hillshade_mode.dart';
+import 'package:pedalons/api/generated/models/map_contours_dto.dart';
 import 'package:pedalons/api/generated/models/map_style_dto.dart';
 import 'package:pedalons/api/generated/models/map_terrain_dto.dart';
 import 'package:pedalons/api/generated/models/unit_system.dart';
 import 'package:pedalons/core/config/config_provider.dart';
 import 'package:pedalons/core/config/map_style_options.dart';
+import 'package:pedalons/core/theme/map_colors.generated.dart';
+import 'package:pedalons/core/theme/map_contour_colors.dart';
 import 'package:pedalons/core/theme/pdl_colors.dart';
 import 'package:pedalons/core/pdl/pdl.dart';
 
@@ -108,6 +111,42 @@ void main() {
     test('sans résolution exploitable, pas de barre', () {
       expect(mapScaleFor(UnitSystem.metric).pick(0, 100), isNull);
       expect(mapScaleFor(UnitSystem.metric).pick(double.nan, 100), isNull);
+    });
+  });
+
+  group('contoursFor (MOB-252)', () {
+    const MapContoursDto served = MapContoursDto(
+      tileUrl: 'https://tiles.example/{z}/{x}/{y}',
+      minZoom: 4,
+      maxZoom: 13,
+      attribution: 'crédit',
+    );
+    PdlContours build(MapTone tone, UnitSystem units) =>
+        contoursFor(contours: served, tone: tone, units: units);
+
+    test('la source servie passe telle quelle', () {
+      final PdlContours c = build(MapTone.light, UnitSystem.metric);
+      expect(c.tileUrl, served.tileUrl);
+      expect((c.minZoom, c.maxZoom), (4, 13));
+      expect(c.attribution, 'crédit');
+    });
+
+    test('la teinte suit le ton du fond', () {
+      expect(
+        build(MapTone.light, UnitSystem.metric).lineColor,
+        MapContourColors.light.line,
+      );
+      expect(
+        build(MapTone.dark, UnitSystem.metric).lineColor,
+        MapContourColors.dark.line,
+      );
+    });
+
+    test("l'altitude suit l'unité du lecteur", () {
+      final PdlContours metric = build(MapTone.light, UnitSystem.metric);
+      final PdlContours imperial = build(MapTone.light, UnitSystem.imperial);
+      expect((metric.unitSymbol, metric.metersPerUnit), ('m', 1));
+      expect((imperial.unitSymbol, imperial.metersPerUnit), ('ft', 0.3048));
     });
   });
 

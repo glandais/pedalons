@@ -312,7 +312,7 @@ Route calculation in the planner also goes through our server, which queries Sta
   - *Role*: "Satellite (ESRI)" map background
   - *Data Involved*: IP address, map area viewed
 
-The "Michelin" map background is served by us (tiles.pedalons.fr): choosing it involves no third party. Image processing and map rendering are also self-hosted, and the site's and the app's typefaces are bundled with them (except the map-label fonts, provided by VersaTiles).
+The "Michelin" map background is served by us (tiles.pedalons.fr): choosing it involves no third party. The same goes for the contour lines on the mobile app's maps (except in the planner, whose lines come from Mapterhorn), which are off by default. Image processing and map rendering are also self-hosted, and the site's and the app's typefaces are bundled with them (except the map-label fonts, provided by VersaTiles).
 
 ### Authorities
 
