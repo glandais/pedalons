@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * backend that has not planned yet, or that fetches a cell planned by the other, may miss an
  * object; that is enough for a signal, since a client resynchronises when its stream reconnects.
  * An object that left a cell stays on it until the next full pass: an extra signal, never a wrong
- * one.
+ * one. A pass that lost a batch only completes the index ({@link #completeWith}).
  */
 @ApplicationScoped
 public class WeatherObjectIndex {
@@ -47,6 +47,20 @@ public class WeatherObjectIndex {
   /** Replaces the whole index, atomically. */
   public void replaceWith(Map<CellKey, Set<ObjectRef>> fresh) {
     cells.set(fresh);
+  }
+
+  /**
+   * Completes the current index with what a pass that lost a batch has read: the objects of that
+   * batch keep the cells they had (docs/LEDGER_*.md API-315).
+   */
+  public void completeWith(Map<CellKey, Set<ObjectRef>> partial) {
+    merge(cells.get(), partial);
+  }
+
+  /** Adds every object of {@code source} to {@code target}. */
+  static void merge(Map<CellKey, Set<ObjectRef>> target, Map<CellKey, Set<ObjectRef>> source) {
+    source.forEach((key, refs) ->
+        target.computeIfAbsent(key, k -> ConcurrentHashMap.newKeySet()).addAll(refs));
   }
 
   /** Completes the current index with one object's cells. */

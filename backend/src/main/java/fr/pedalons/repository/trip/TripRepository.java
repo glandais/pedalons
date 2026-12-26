@@ -17,6 +17,17 @@ import org.jspecify.annotations.Nullable;
 
 @ApplicationScoped
 public class TripRepository implements TeamEntityRepository<Trip, TeamEntityQueryBasic> {
+
+  /**
+   * What {@link #findStagelessForWeather(Instant, Instant)} keeps: ?1 published, ?2 from, ?3 to.
+   */
+  private static final String WEATHER_WINDOW =
+      "t.status = ?1 and t.deleted = false and t.team.deleted = false"
+          + " and t.team.enableTrips = true and t.team.enableRoutes = true"
+          + " and t.team.domain.active = true and t.team.domain.deleted = false"
+          + " and coalesce(t.endDateTime, t.dateTime) >= ?2 and t.dateTime <= ?3"
+          + " and not exists (select 1 from TripStage s where s.trip = t and s.deleted = false)";
+
   @Override
   public TeamEntityType getEntityType() {
     return TeamEntityType.TRIP;
@@ -101,15 +112,31 @@ public class TripRepository implements TeamEntityRepository<Trip, TeamEntityQuer
    * trips and routes are on (docs/LEDGER_*.md API-313).
    */
   public List<Trip> findStagelessForWeather(Instant from, Instant to) {
+    return list("from Trip t where " + WEATHER_WINDOW, Status.PUBLISHED, from, to);
+  }
+
+  /** The ids of {@link #findStagelessForWeather(Instant, Instant)}, ascending: no trip is loaded. */
+  public List<Long> findStagelessIdsForWeather(Instant from, Instant to) {
+    return getEntityManager()
+        .createQuery(
+            "select t.id from Trip t where " + WEATHER_WINDOW + " order by t.id", Long.class)
+        .setParameter(1, Status.PUBLISHED)
+        .setParameter(2, from)
+        .setParameter(3, to)
+        .getResultList();
+  }
+
+  /**
+   * {@link #findStagelessForWeather(Instant, Instant)} among some trips, by ascending id: one that
+   * got a stage or left the window since its id was read is left out (docs/LEDGER_*.md API-315).
+   */
+  public List<Trip> findStagelessForWeather(List<Long> tripIds, Instant from, Instant to) {
     return list(
-        "from Trip t where t.status = ?1 and t.deleted = false and t.team.deleted = false"
-            + " and t.team.enableTrips = true and t.team.enableRoutes = true"
-            + " and t.team.domain.active = true and t.team.domain.deleted = false"
-            + " and coalesce(t.endDateTime, t.dateTime) >= ?2 and t.dateTime <= ?3"
-            + " and not exists (select 1 from TripStage s where s.trip = t and s.deleted = false)",
+        "from Trip t where " + WEATHER_WINDOW + " and t.id in ?4 order by t.id",
         Status.PUBLISHED,
         from,
-        to);
+        to,
+        tripIds);
   }
 
   /**
@@ -118,15 +145,10 @@ public class TripRepository implements TeamEntityRepository<Trip, TeamEntityQuer
    */
   public List<Trip> findStagelessForWeather(long tripId, Instant from, Instant to) {
     return list(
-        "from Trip t where t.id = ?1 and t.status = ?2 and t.deleted = false"
-            + " and t.team.deleted = false"
-            + " and t.team.enableTrips = true and t.team.enableRoutes = true"
-            + " and t.team.domain.active = true and t.team.domain.deleted = false"
-            + " and coalesce(t.endDateTime, t.dateTime) >= ?3 and t.dateTime <= ?4"
-            + " and not exists (select 1 from TripStage s where s.trip = t and s.deleted = false)",
-        tripId,
+        "from Trip t where " + WEATHER_WINDOW + " and t.id = ?4",
         Status.PUBLISHED,
         from,
-        to);
+        to,
+        tripId);
   }
 }
