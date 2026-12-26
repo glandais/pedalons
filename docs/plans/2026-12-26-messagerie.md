@@ -1,6 +1,6 @@
 # Messagerie interne (`MSG`)
 
-> **État au 2026-12-26** : conception validée par le propriétaire, neuf décisions sur neuf (§1). Rien n'est codé. Un lot, une entrée du
+> **État au 2026-12-26** : conception validée par le propriétaire, neuf décisions sur neuf (§1). Lot 0 codé (`MSG-1`), rien de visible. Un lot, une entrée du
 > ledger : `MSG-1` à `MSG-8`, et `LEGAL-36` pour les textes légaux.
 
 Écrit le 26 décembre 2026 depuis le [document de conception](https://claude.ai/artifact/LKiN2sxjm4D97ppA8rxdKq), qui garde les deux
@@ -69,7 +69,7 @@ Trois mécanismes existants laisseraient fuiter des messages s'ils étaient repr
 | Par où ça pourrait fuiter | Aujourd'hui | Pour les messages |
 | --- | --- | --- |
 | Une requête qui oublie le contrôle d'accès | `@CheckAccess` par méthode | Le dépôt des messages n'accepte qu'un objet `ReadableConversation`, que seul le contrôleur d'accès sait fabriquer. Oublier le contrôle ne compile pas |
-| Deviner un identifiant | Identifiants ordonnés dans le temps | Toujours un 404, jamais un 403 ; le contrôle porte sur la conversation, pas sur le message |
+| Deviner un identifiant | Identifiants ordonnés dans le temps | Un 404 à qui ne peut pas lire, jamais un 403 ; le 403 reste à qui lit sans pouvoir écrire. Le contrôle porte sur la conversation, pas sur le message |
 | Administration de la plateforme | Passe outre partout | Aucun passe-droit ; seul un message signalé est lisible, et l'accès est journalisé |
 | Flux SSE | L'administration reçoit les signaux de toutes les équipes | Signal sans texte ni nom, envoyé aux seules personnes qui peuvent lire |
 | Notification push | Titre et extrait du commentaire | Nom et conversation, jamais le texte |
@@ -100,21 +100,19 @@ create table conversations (
   kind           varchar(16) not null,         -- CONTEXT, TEAM, PLATFORM, PRIVATE
   team_id        bigint,                       -- null : PLATFORM, PRIVATE
   team_entity_id bigint,                       -- sortie, voyage, étape
-  ride_group_id  bigint,                       -- un groupe n'est pas une TeamEntity
+  ride_group_id  bigint,                       -- un groupe n'est pas une TeamEntity ; pas de clé étrangère
   title          varchar(80),
   read_policy    varchar(16) not null,         -- DOMAIN, TEAM, ORGANIZERS, ADMINS, REGISTERED, MEMBERS
   write_policy   varchar(16) not null,         -- READERS, ORGANIZERS, ADMINS, MANAGERS
   listed         boolean not null default true,
   state          varchar(12) not null,         -- OPEN, LOCKED, ARCHIVED
-  direct_key     varchar(40) unique,           -- « petitId:grandId » : un seul échange à deux
+  natural_key    varchar(80),                  -- « entity:…:group:…:REGISTERED », « direct:petitId:grandId » ; null sinon
   first_seq      bigint not null default 1,    -- avance à la purge
   last_seq       bigint not null default 0,    -- numéro du dernier message
   last_rev       bigint not null default 0,    -- numéro du dernier changement
-  last_message_at timestamptz
+  last_message_at timestamptz, created_at timestamptz not null,
+  unique (domain_id, natural_key)
 );
-create unique index uk_conversation_context
-  on conversations (team_entity_id, ride_group_id, read_policy) nulls not distinct
-  where kind = 'CONTEXT';
 
 create table messages (
   id              bigint primary key,
@@ -134,13 +132,14 @@ create table messages (
 create index idx_messages_rev on messages (conversation_id, rev);
 
 create table conversation_members (            -- état personnel, pas un droit
-  conversation_id bigint, user_id bigint,
+  id bigint primary key,
+  conversation_id bigint not null, user_id bigint not null,
   membership       varchar(12),                -- MEMBER, MANAGER, INVITED, REQUESTED ; null si l'audience est calculée
   last_read_seq    bigint not null default 0,
   visible_from_seq bigint not null default 1,
   notify_level     varchar(10),                -- ALL, MENTIONS, NONE ; null = défaut
   muted_until      timestamptz,
-  primary key (conversation_id, user_id)
+  unique (conversation_id, user_id)
 );
 
 -- message_attachments (image, fichier, GPX, carte de contenu)
@@ -150,7 +149,7 @@ create table conversation_members (            -- état personnel, pas un droit
 
 - **`seq` numérote, `rev` synchronise.** Les deux avancent dans le même `UPDATE … RETURNING` sur la conversation. Ce verrou de ligne garantit que l'ordre des numéros est celui des validations, même avec plusieurs backends. Un TSID ne le garantit pas : un message validé en retard serait manqué.
 - **Non lus = `last_seq − last_read_seq`.** Aucun comptage de lignes.
-- **`conversation_members` ne donne un droit que si `read_policy = MEMBERS`.** Partout ailleurs c'est un marque-page.
+- **`conversation_members` ne donne un droit que si `read_policy` vaut `MEMBERS` ou `DOMAIN`.** Partout ailleurs c'est un marque-page.
 - **La recherche reste possible malgré le chiffrement** : déchiffrer puis filtrer les messages d'une conversation. Elle vient dans un lot ultérieur, conversation par conversation.
 - **Pas de partitionnement ni de moteur dédié** : le volume attendu reste modeste pour PostgreSQL. Le nombre de commentaires en production est à relever avant le lot 1 pour calibrer la reprise.
 

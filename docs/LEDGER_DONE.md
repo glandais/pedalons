@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1200 entrées livrées**, et des 50 entrées encore ouvertes dont une part l'est.
+Index des **1201 entrées livrées**, et des 51 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -1103,6 +1103,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## MOD — Modération et signalement de contenu
 
+- [x] [`MOD-7`](ledger/MOD/MOD-7.md) Un second signalement du même membre par la même personne est perdu sans le dire — en partie, le reste est ouvert
 - [x] [`MOD-6`](ledger/MOD/MOD-6.md) Modération — 2026-09-24
 - [x] [`MOD-4`](ledger/MOD/MOD-4.md) Aucun signalant d'une rafale n'est notifié de son signalement — 2026-09-30
 - [x] [`MOD-3`](ledger/MOD/MOD-3.md) Seuil de masquage tenu sous concurrence — 2026-09-30
@@ -1300,4 +1301,4 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## MSG — Messagerie interne
 
-Rien de livré sous ce préfixe.
+- [x] [`MSG-1`](ledger/MSG/MSG-1.md) Messagerie, lot 0 : tables, contrôle d'accès, chiffrement, curseurs — 2026-12-26

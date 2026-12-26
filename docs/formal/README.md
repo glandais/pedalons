@@ -50,12 +50,16 @@ copie aux constantes figées, TLC exigeant que le module porte le nom du fichier
 | `notif` | `RetentionBound.lean` | la rétention ne touche jamais un travail vivant ; backoff borné | prouvé | — |
 | `weather` | `WeatherCells.tla` (+ `planner.sql`, `store.sql`) | pas de deadlock planificateur/stockage ; pas de fetch concurrent ; le ménage ne supprime rien d'utile | deadlock (reproduit sur PostgreSQL 17 avec les deux scripts) ; le reste tient | `API-100` |
 | `biketeam` | `BiketeamJob.tla` | un écrivain par job ; pas de doublon ; pas de purge active ; tout job se termine ; un reset survit à un crash | le dernier violé (`Main`, `MainFail`), `Fixed` tient ; `Stall` montre la limite connue d'un worker plus lent que `stuck-after` | `MIG-15` |
+| `messaging` | `MessageSync.tla` | un client n'est jamais au-delà d'un changement qu'il n'a pas ; un message par `clientId` ; numéros sans trou | tient (`MS`) ; violé si les numéros viennent d'une séquence ou d'un TSID (`MS_NoLock`, `MS_NoLockGap`) ou si les lignes sont lues avant la tête (`MS_RowsFirst`) | `MSG-1` |
 | `pure` | `AdGrid.lean` | le flou d'une annonce et la sonde de proximité ne fuient rien de plus que la cellule ; Java et SQL tombent dans la même cellule | prouvé, et 0 écart sur 773 575 points | — |
 | `pure` | `GroupTime.lean` | un groupe garde son départ quand on réenregistre une sortie passée après un changement de fuseau | violé (±24 h), variante corrigée tient | `API-101` |
 
 Depuis `API-344`, le stockage écrit aussi `weather_hourly_meteofrance`, sous le même bail de cellule
 que les heures ECMWF, et le planificateur écrit `weather_needs` une ligne par transaction, hors de
 celles des cellules : le modèle `weather` reste valable et ne les représente pas.
+
+`MessageSync` a été écrit avec le code qu'il décrit, le 26 décembre 2026, et non pour chercher un défaut : ses
+trois variantes violées disent ce qu'il ne faut pas changer dans `ConversationRepository` et `MessageService`.
 
 **Note sur `BiketeamJob`** : le modèle porte encore le drapeau `Reset` et sa propriété « un reset
 survit à un crash » ; le reset de la migration a été supprimé le 11 novembre 2026 (`MIG-16`), si bien

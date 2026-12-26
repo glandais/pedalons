@@ -1,5 +1,8 @@
 package fr.pedalons;
 
+import static com.tngtech.archunit.core.domain.JavaCall.Predicates.target;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableTo;
+import static com.tngtech.archunit.core.domain.properties.HasOwner.Predicates.With.owner;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -20,15 +23,20 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import fr.pedalons.domain.common.NotNullableDbValue;
+import fr.pedalons.domain.messaging.Message;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.validation.ValidateSchema;
 import fr.pedalons.infrastructure.gpx.GpxXml;
 import fr.pedalons.infrastructure.storage.S3StorageService;
 import fr.pedalons.infrastructure.storage.StorageService;
+import fr.pedalons.repository.messaging.MessageRepository;
 import fr.pedalons.service.asset.AssetService;
 import fr.pedalons.service.bootstrap.BootstrapService;
 import fr.pedalons.service.gpx.GpxPreviewService;
 import fr.pedalons.service.limits.TeamMemberLimit;
+import fr.pedalons.service.messaging.ConversationAccess;
+import fr.pedalons.service.messaging.ReadableConversation;
+import fr.pedalons.service.messaging.WritableConversation;
 import fr.pedalons.service.migration.live.BiketeamLiveMigrationWorker;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.Admin;
@@ -251,6 +259,54 @@ class ArchitectureTest {
                           && call.getTarget().getName().equals("uploadRenderedMapTempFileToS3")))
           .because(
               "it stores a file as drawn, without removing metadata (docs/LEDGER_*.md API-265)");
+
+  /**
+   * A message is read through {@code MessageService}, never around it (docs/LEDGER_*.md MSG-1): the
+   * entity and its queries stay where the access check is.
+   */
+  @ArchTest
+  static final ArchRule messages_are_only_touched_by_the_messaging_packages =
+      noClasses()
+          .that()
+          .resideOutsideOfPackages(
+              "fr.pedalons.domain.messaging",
+              "fr.pedalons.repository.messaging",
+              "fr.pedalons.service.messaging")
+          .should()
+          .dependOnClassesThat()
+          .areAssignableTo(Message.class)
+          .orShould()
+          .dependOnClassesThat()
+          .areAssignableTo(MessageRepository.class)
+          .because(
+              "a message goes out through MessageService, after ConversationAccess"
+                  + " (docs/LEDGER_*.md MSG-1)");
+
+  @ArchTest
+  static final ArchRule the_right_to_read_a_conversation_has_one_maker =
+      noClasses()
+          .that()
+          .doNotHaveFullyQualifiedName(ConversationAccess.class.getName())
+          .should()
+          .callConstructorWhere(
+              target(owner(assignableTo(ReadableConversation.class)))
+                  .or(target(owner(assignableTo(WritableConversation.class)))))
+          .because(
+              "making a ReadableConversation is deciding that someone may read it"
+                  + " (docs/LEDGER_*.md MSG-1)");
+
+  /** No application, no device: not even with a scope (docs/LEDGER_*.md MSG-1). */
+  @ArchTest
+  static final ArchRule messaging_endpoints_are_for_member_sessions_only =
+      methods()
+          .that()
+          .areDeclaredInClassesThat()
+          .resideInAPackage("fr.pedalons.api.messaging..")
+          .and(areHttpMethods())
+          .should()
+          .beAnnotatedWith(MemberSessionOnly.class)
+          .allowEmptyShould(true)
+          .because("conversations are closed to external applications (docs/LEDGER_*.md MSG-1)");
 
   /**
    * Fails closed: a resource method without a classification would be refused to every external

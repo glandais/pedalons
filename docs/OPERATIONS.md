@@ -445,11 +445,12 @@ When: someone who held them leaves, a host or a `.env` may have leaked, or a pro
 Nothing expires on its own. Per **environment**: staging and production share no secret, and staging
 is where to rehearse. Run the nightly backup first (its `secrets.tar.gz.age` holds the old values),
 and again at the end: the dumps of the past 30 nights only open their GPS tokens with the
-`ENCRYPTION_KEY` of their own night.
+`ENCRYPTION_KEY` of their own night, and their messages with its `MESSAGES_ENCRYPTION_KEY`.
 
 | Secret | Where | Effect of the change | How |
 |---|---|---|---|
 | `ENCRYPTION_KEY` | `.env` | **Encrypts the members' GPS tokens and each domain's GPS client secrets.** Replaced bluntly, every connection is lost | [Three deploys](#changing-encryption_key) |
+| `MESSAGES_ENCRYPTION_KEY` | `.env` | **Encrypts the text of the members' messages** (ledger `MSG-1`). Replaced bluntly, every message is lost. Empty until messaging is turned on | The same three deploys, with `MESSAGES_ENCRYPTION_KEY_PREVIOUS`; the line to wait for starts with `Message key rotation` and ends with `0 message(s) rewritten … 0 unreadable` |
 | JWT key pair | `data/keys/{private,public}Key.pem` | A replaced pair refuses every access token in flight at once, and **unpairs the Karoo and Garmin units** (their refresh is not a renewal they can redo). Rotate through `accepted/`, never by replacement | [Below](#changing-the-jwt-keys) |
 | `POSTGRES_PASSWORD` | `.env`, and the role inside the database | The variable only counts when the volume is created: the role has to be changed too | [Below](#changing-the-postgres-password) |
 | `MINIO_ROOT_PASSWORD` and `MINIO_SECRET_KEY` (same value) | `.env` | MinIO reads it at start; nothing stored depends on it. Uploads and images fail until the new backend is up | Change both, `scripts/deploy.sh`, at a quiet moment |
@@ -2245,7 +2246,7 @@ incidental:
 |------|----------|----------------|
 | `postgres.dump.age` | `pg_dump -Fc` of `$POSTGRES_DB`, encrypted with age | Accounts, teams, rides, routes, posts |
 | `minio/` | The object store, verbatim (not encrypted: see [Encryption](#encryption)) | Photos, GPX files, avatars, previews |
-| `secrets.tar.gz.age` | `.env`, `data/keys` (JWT keys, FCM service account), `data/storage`, encrypted with age | The JWT keys sign every session and passkey; the service account sends every push; `ENCRYPTION_KEY` decrypts the stored Karoo/Garmin/Wahoo tokens and the per-domain GPS client secrets |
+| `secrets.tar.gz.age` | `.env`, `data/keys` (JWT keys, FCM service account), `data/storage`, encrypted with age | The JWT keys sign every session and passkey; the service account sends every push; `ENCRYPTION_KEY` decrypts the stored Karoo/Garmin/Wahoo tokens and the per-domain GPS client secrets, `MESSAGES_ENCRYPTION_KEY` the members' messages |
 | `MANIFEST` | Timestamp, env, git commit, image tags, file names | Says which commit to rebuild before restoring |
 | `SHA256SUMS` | Checksums of the two encrypted archives | Verified by `restore.sh` before it decrypts or destroys anything |
 | `COMPLETE` | The snapshot's name, written last into `incoming/` | Promotion waits for it; a dated directory is renamed into place whole, so every snapshot has one |

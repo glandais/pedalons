@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **137 entrées ouvertes** et des 101 entrées écartées. Chaque entrée a son fichier
+Index des **136 entrées ouvertes** et des 101 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -340,7 +340,6 @@ Contexte du domaine : [`ledger/BILL/README.md`](ledger/BILL/README.md).
 - [ ] **P2** [`MSG-4`](ledger/MSG/MSG-4.md) Messagerie, lot 3 : images, fichiers, GPX avec carte, partage d'un contenu (L)
 - [ ] **P2** [`MSG-3`](ledger/MSG/MSG-3.md) Messagerie, lot 2 : voyages et étapes, annonces, lignes système, réponses rapides (M)
 - [ ] **P2** [`MSG-2`](ledger/MSG/MSG-2.md) Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une équipe pilote (L)
-- [ ] **P2** [`MSG-1`](ledger/MSG/MSG-1.md) Messagerie, lot 0 : tables, contrôle d'accès, chiffrement, curseurs (L)
 - [ ] **P3** [`MSG-8`](ledger/MSG/MSG-8.md) Messagerie, lot 7 : recherche, sondages, aperçu du texte dans le push (M)
 - [ ] **P3** [`MSG-7`](ledger/MSG/MSG-7.md) Messagerie, lot 6 : canaux généraux et demandes entre équipes (M)
 
