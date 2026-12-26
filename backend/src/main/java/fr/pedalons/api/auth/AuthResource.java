@@ -240,6 +240,7 @@ public class AuthResource {
 
     AuthResult result =
         authService.verifyOtp(request.email(), request.code(), userAgent, ipAddress);
+    authService.endReplacedSession(refreshTokenCookies.readToken(headers));
     return refreshTokenCookies.signedIn(result, headers);
   }
 
@@ -280,6 +281,7 @@ public class AuthResource {
 
     AuthResult result =
         authService.loginWithPassword(request.email(), request.password(), userAgent, ipAddress);
+    authService.endReplacedSession(refreshTokenCookies.readToken(headers));
     return refreshTokenCookies.signedIn(result, headers);
   }
 

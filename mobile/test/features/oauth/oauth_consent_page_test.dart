@@ -151,6 +151,9 @@ class _FakeSecureStorage implements SecureTokenStorage {
   Future<void> saveRefreshToken(String token) async => saved = token;
 
   @override
+  Future<String?> getRefreshToken() async => saved;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
