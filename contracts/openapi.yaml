@@ -1993,7 +1993,8 @@ components:
           items:
             type: string
           description: "What happened: CREATED, EDITED, STATUS, TRACK, ELEVATION_HD,\
-            \ DELETED, RESTORED, WEATHER, THUMBNAIL. Unknown values must be ignored."
+            \ DELETED, RESTORED, WEATHER, THUMBNAIL, STORY (a text written after a\
+            \ ride, since 23.5.0). Unknown values must be ignored."
         previousSlug:
           type: string
           description: "The object's slug before this change, when the change gave\
@@ -3324,6 +3325,8 @@ components:
       - RIDE_MESSAGE_CLOSED
       - RIDE_MESSAGE_NO_RECIPIENT
       - RIDE_MESSAGE_RATE_LIMITED
+      - RIDE_STORY_CLOSED
+      - RIDE_STORY_CONFLICT
       - RIDE_VERSION_CONFLICT
       - TRIP_VERSION_CONFLICT
       - TRIP_FINISHED
@@ -7018,6 +7021,11 @@ components:
             \ the team, made by that user (not a member). Team administrators only;\
             \ the report, which quotes the request's message, is seen by them alone.\
             \ Not with notificationId. Since 23.4.0"
+        rideGroupId:
+          type: string
+          description: "For a MEMBER report only: ID of a ride group whose after-ride\
+            \ text that user wrote last, of the same team. The moderators then read\
+            \ the text. Not with notificationId nor joinRequestId. Since 23.5.0"
     ReportStatus:
       type: string
       enum:
@@ -7577,6 +7585,23 @@ components:
           description: "What the group rides, when the organiser said so; absent otherwise."
           type: string
           $ref: "#/components/schemas/Practice"
+    RideGroupStoryDto:
+      description: One group's place in what was written after a ride
+      type: object
+      required:
+      - groupId
+      - canEdit
+      properties:
+        groupId:
+          type: string
+          description: Group ID (TSID)
+        canEdit:
+          type: boolean
+          description: Whether the caller may write this group's text
+        story:
+          description: The text; null when nothing is written
+          type: object
+          $ref: "#/components/schemas/RideStoryDto"
     RideGroupSummaryDto:
       type: object
       description: "One group of a ride, as a list row shows it: name, pace and fill.\
@@ -7824,6 +7849,70 @@ components:
           items:
             $ref: "#/components/schemas/RideDto"
           description: "The rides created, in chronological order"
+    RideStoriesResponse:
+      description: "What was written after a ride, per group"
+      type: object
+      required:
+      - groups
+      properties:
+        groups:
+          type: array
+          items:
+            $ref: "#/components/schemas/RideGroupStoryDto"
+          description: "The groups that have left and have a text the caller may read,\
+            \ or that the caller may write; in the ride's order. Empty when the team\
+            \ turned the feature off or the ride is not published."
+    RideStoryDto:
+      type: object
+      description: "After the ride: who came and how it went"
+      properties:
+        turnout:
+          type: string
+          description: "Free text, never a number to add up"
+        text:
+          type: string
+          description: "Plain text about the ride, no markdown"
+        author:
+          description: The last person who wrote
+          type: object
+          $ref: "#/components/schemas/PublicUserDto"
+        authorIsLeader:
+          type: boolean
+          description: Whether they were the group's capitaine when they wrote
+        canReport:
+          type: boolean
+          description: Whether the caller may report this text
+        updatedAt:
+          type: string
+          $ref: "#/components/schemas/Instant"
+        version:
+          type: integer
+          format: int64
+          description: To send back as expectedVersion
+      required:
+      - author
+      - authorIsLeader
+      - canReport
+      - updatedAt
+      - version
+    RideStoryRequest:
+      description: "The whole text of one group: a field left out is emptied, both\
+        \ empty removes the text"
+      type: object
+      properties:
+        turnout:
+          type: string
+          description: "Who came, in words, up to 120 characters"
+          maxLength: 120
+        text:
+          type: string
+          description: "How the ride went, plain text, up to 2000 characters"
+          maxLength: 2000
+        expectedVersion:
+          type: integer
+          format: int64
+          description: The version of the text being replaced; omitted when none was
+            seen. A mismatch is a 409 RIDE_STORY_CONFLICT.
     RideTemplateDto:
       type: object
       description: Ride template response
@@ -10186,6 +10275,7 @@ components:
       - enableMemberDirectory
       - enableGroupCapacity
       - enableGroupLeader
+      - enableRideStories
       - postsAsTeamByDefault
       - joinable
       - memberCount
@@ -10268,6 +10358,11 @@ components:
           description: "Whether a ride group may have a capitaine. Clients hide the\
             \ capitaine picker when false; RideGroupDto.leader is then null. Only\
             \ the team's administrators change it (PUT /teams/{slug})."
+        enableRideStories:
+          type: boolean
+          description: "Whether captains and organizers may tell, after a ride, who\
+            \ came and how it went. Clients hide the after-ride section when false.\
+            \ Since 23.5.0"
         postsAsTeamByDefault:
           type: boolean
           description: Whether a new post starts signed by the team rather than by
@@ -10968,6 +11063,14 @@ components:
             \ is created."
           type: object
           $ref: "#/components/schemas/TeamMeetingPlaceRequest"
+        enableRideStories:
+          type: boolean
+          description: "Whether captains and organizers may tell, after a ride, who\
+            \ came and how it went. Off: the texts already written are hidden but\
+            \ kept. Omitted: true on a creation, left as it is on an update. Since\
+            \ 23.5.0"
+          examples:
+          - true
     TeamRole:
       type: string
       enum:
@@ -24406,6 +24509,81 @@ paths:
       - SecurityScheme:
         - user
       x-oauth-scope: participate
+  /api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/story:
+    put:
+      summary: Tell how a group's ride went
+      description: "Writes the whole after-ride text of one group, once it has left;\
+        \ both fields empty removes it. Organizers, or the group's capitaine while\
+        \ a member of the team."
+      operationId: saveRideStory
+      tags:
+      - Rides
+      parameters:
+      - description: Group ID (TSID)
+        name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+      - description: Ride URL slug
+        name: rideSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      - description: Team URL slug
+        name: teamSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RideStoryRequest"
+        required: true
+      responses:
+        "200":
+          description: Text saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RideGroupStoryDto"
+        "400":
+          description: "Too long, or CONTENT_REJECTED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Neither an organizer nor the group's capitaine
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: "Team or ride not found, or the group is not one of this ride"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: RIDE_STORY_CLOSED or RIDE_STORY_CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/switch:
     post:
       summary: Switch ride group
@@ -24862,6 +25040,56 @@ paths:
       - SecurityScheme:
         - user
       x-oauth-scope: content
+  /api/teams/{teamSlug}/rides/{rideSlug}/stories:
+    get:
+      summary: What was written after a ride
+      description: "Who came and how it went, per group that has left. Team members\
+        \ and platform administrators only; never open to an application or a device."
+      operationId: getRideStories
+      tags:
+      - Rides
+      parameters:
+      - description: Ride URL slug
+        name: rideSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      - description: Team URL slug
+        name: teamSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: The groups' texts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RideStoriesResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not a member of the team
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Team or ride not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/rides/{rideSlug}/undelete:
     post:
       summary: Restore ride
@@ -29869,7 +30097,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 23.4.0
+  version: 23.5.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

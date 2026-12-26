@@ -25,6 +25,7 @@ import fr.pedalons.repository.gps.GpsServiceConnectionRepository;
 import fr.pedalons.repository.limits.PlannerSaveRepository;
 import fr.pedalons.repository.moderation.ContentReportRepository;
 import fr.pedalons.repository.moderation.UserBlockRepository;
+import fr.pedalons.repository.ride.RideGroupStoryRepository;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.gps.sync.GpsRouteSyncService;
 import fr.pedalons.service.gpx.GpxPreviewService;
@@ -56,6 +57,7 @@ import org.jboss.logging.Logger;
  *       reaches a third party;
  *   <li>team memberships, and registrations to rides and trips still to come (past ones stay: they
  *       are the history of the ride, and the participant lists already hide deleted accounts);
+ *   <li>the after-ride texts they wrote first or last, whoever else rewrote them;
  *   <li>ads, which are personal listings: soft-deleted, their text and location blanked, their
  *       photos deleted — and the record of the ads this member wrote to;
  *   <li>comments, except a top-level comment others answered, which stays as a blank tombstone so
@@ -113,6 +115,7 @@ public class AccountErasureService {
   @Inject EntityManager em;
   @Inject UserRepository userRepository;
   @Inject CommentRepository commentRepository;
+  @Inject RideGroupStoryRepository rideGroupStoryRepository;
   @Inject UserBlockRepository userBlockRepository;
   @Inject PlannerSaveRepository plannerSaveRepository;
   @Inject ContentReportRepository contentReportRepository;
@@ -205,6 +208,9 @@ public class AccountErasureService {
     em.createStatement("update RideTemplateGroup g set g.leader = null where g.leader.id = :userId")
         .setParameter("userId", userId)
         .execute();
+
+    // What they wrote first or last after a ride (docs/LEDGER_*.md API-347).
+    rideGroupStoryRepository.deleteByAuthor(userId);
 
     forgetAds(userId);
     forgetComments(userId);

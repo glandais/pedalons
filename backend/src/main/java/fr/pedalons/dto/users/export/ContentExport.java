@@ -11,6 +11,7 @@ import fr.pedalons.domain.notification.NotificationEventEntry;
 import fr.pedalons.domain.place.Place;
 import fr.pedalons.domain.ride.Ride;
 import fr.pedalons.domain.ride.RideGroup;
+import fr.pedalons.domain.ride.RideGroupStory;
 import fr.pedalons.domain.ridetemplate.RideTemplate;
 import fr.pedalons.domain.ridetemplate.RideTemplateGroup;
 import fr.pedalons.domain.route.GpxTrack;
@@ -478,6 +479,35 @@ public final class ContentExport {
           Objects.requireNonNull(e.getTeamName()),
           Objects.requireNonNull(e.getExcerpt()),
           e.getCreatedAt());
+    }
+  }
+
+  /**
+   * A text written after a ride that the user wrote first or last. The words are given to the last
+   * writer only: once someone else rewrote it, the dates alone remain (docs/LEDGER_*.md API-347).
+   */
+  public record RideStoryEntry(
+      String teamName,
+      String rideName,
+      String groupName,
+      @Nullable String turnout,
+      @Nullable String text,
+      Instant createdAt,
+      Instant updatedAt,
+      boolean rewrittenByOther) {
+
+    public static RideStoryEntry from(RideGroupStory story, Long userId) {
+      boolean mine = story.getLastEditor().getId().equals(userId);
+      RideGroup group = story.getRideGroup();
+      return new RideStoryEntry(
+          group.getRide().getTeam().getName(),
+          group.getRide().getName(),
+          group.getName(),
+          mine ? story.getTurnout() : null,
+          mine ? story.getText() : null,
+          story.getCreatedAt(),
+          story.getUpdatedAt(),
+          !mine);
     }
   }
 }

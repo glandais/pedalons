@@ -542,6 +542,9 @@ public class TeamService {
     if (request.enableGroupLeader() != null) {
       team.setEnableGroupLeader(request.enableGroupLeader());
     }
+    if (request.enableRideStories() != null) {
+      team.setEnableRideStories(request.enableRideStories());
+    }
     if (request.postsAsTeamByDefault() != null) {
       team.setPostsAsTeamByDefault(request.postsAsTeamByDefault());
     }

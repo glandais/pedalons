@@ -96,6 +96,7 @@ class UserExportBuilderTest extends AbstractBaseTest {
           "content/places.json",
           "content/comments.json",
           "content/ride-messages.json",
+          "content/ride-stories.json",
           "content/ride-groups.json",
           "content/ride-templates.json",
           "content/gpx-previews.json",
@@ -447,6 +448,36 @@ class UserExportBuilderTest extends AbstractBaseTest {
       assertTrue(reports.contains("OPEN"), reports);
       // Someone else's content: the reported text is not part of the reporter's export.
       assertFalse(reports.contains("excerpt"), reports);
+    } finally {
+      Files.deleteIfExists(zip);
+    }
+  }
+
+  /** The words go to the last writer only (docs/LEDGER_*.md API-347). */
+  @Test
+  void build_rideStories_giveTheWordsToTheirLastWriterOnly() throws IOException {
+    Team team = dataService.createTeam(user, "Story Team", "story-team", Visibility.PUBLIC);
+    User other = dataService.createUser(domain, "other@example.com", "Other");
+    Ride ride =
+        dataService.createRide(team, user, "Sortie", "sortie", Instant.now().minusSeconds(3600));
+    RideGroup started = dataService.createRideGroup(user, ride, "Started by me", 0);
+    RideGroup taken = dataService.createRideGroup(user, ride, "Taken over by me", 1);
+    RideGroup theirs = dataService.createRideGroup(user, ride, "Theirs", 2);
+    dataService.createRideStory(started, user, other, "THEIR-TURNOUT", "WORDS-OF-SOMEONE-ELSE");
+    dataService.createRideStory(taken, other, user, "my turnout", "MY-REWRITE");
+    dataService.createRideStory(theirs, other, other, null, "NOT-MINE-AT-ALL");
+
+    Path zip = builder.build(ctx);
+    try {
+      String stories = ZipReader.text(ZipReader.readAll(zip), "content/ride-stories.json");
+      assertTrue(stories.contains("Started by me"), stories);
+      assertTrue(stories.contains("Taken over by me"), stories);
+      assertTrue(stories.contains("MY-REWRITE"), stories);
+      assertTrue(stories.contains("my turnout"), stories);
+      assertTrue(stories.contains("\"rewrittenByOther\" : true"), stories);
+      assertFalse(stories.contains("WORDS-OF-SOMEONE-ELSE"), stories);
+      assertFalse(stories.contains("THEIR-TURNOUT"), stories);
+      assertFalse(stories.contains("Theirs"), stories);
     } finally {
       Files.deleteIfExists(zip);
     }

@@ -22,5 +22,10 @@ public enum ChangeNature {
   /** Weather cells for the content arrived (client signal only, docs/LEDGER_*.md API-243). */
   WEATHER,
   /** The thumbnail was drawn (client signal only, docs/LEDGER_*.md API-243). */
-  THUMBNAIL
+  THUMBNAIL,
+  /**
+   * A text written after a ride changed, nothing else of the ride (client signal only,
+   * docs/LEDGER_*.md API-347). Never {@code EDITED}: that one drops the ride's weather needs.
+   */
+  STORY
 }

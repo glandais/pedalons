@@ -169,6 +169,13 @@ public class Team extends BaseEntity {
   private boolean enableGroupLeader = true;
 
   /**
+   * Whether captains and organizers say, after a ride, who came and how it went. Off: the texts
+   * already written are hidden but kept. On for every existing team. docs/LEDGER_*.md API-347.
+   */
+  @Column(name = "enable_ride_stories", nullable = false)
+  private boolean enableRideStories = true;
+
+  /**
    * Whether a new post is signed by the team rather than by its author — the value the editor's
    * « Au nom de l'équipe » box starts from; each post then keeps its own {@link
    * fr.pedalons.domain.post.Post#isSignedAsTeam()}. On by default: posts were never signed before,

@@ -8,6 +8,8 @@ import fr.pedalons.domain.common.TeamEntity;
 import fr.pedalons.domain.notification.NotificationEventEntry;
 import fr.pedalons.domain.post.Post;
 import fr.pedalons.domain.ride.Ride;
+import fr.pedalons.domain.ride.RideGroup;
+import fr.pedalons.domain.ride.RideGroupStory;
 import fr.pedalons.domain.route.Route;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.team.TeamJoinRequest;
@@ -18,6 +20,7 @@ import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.moderation.request.ReportRequest;
 import fr.pedalons.enums.EntityType;
 import fr.pedalons.enums.ReportTargetType;
+import fr.pedalons.enums.Status;
 import fr.pedalons.enums.TeamRole;
 import fr.pedalons.infrastructure.exception.NotFoundException;
 import fr.pedalons.repository.ad.AdRepository;
@@ -26,6 +29,7 @@ import fr.pedalons.repository.common.TeamEntityRepository;
 import fr.pedalons.repository.moderation.ContentReportRepository;
 import fr.pedalons.repository.notification.NotificationRepository;
 import fr.pedalons.repository.post.PostRepository;
+import fr.pedalons.repository.ride.RideGroupStoryRepository;
 import fr.pedalons.repository.ride.RideRepository;
 import fr.pedalons.repository.route.RouteRepository;
 import fr.pedalons.repository.team.TeamJoinRequestRepository;
@@ -43,6 +47,8 @@ import jakarta.transaction.Transactional;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -76,6 +82,7 @@ public class ReportService {
   @Inject NotificationPublisher notificationPublisher;
   @Inject NotificationRepository notificationRepository;
   @Inject TeamJoinRequestRepository joinRequestRepository;
+  @Inject RideGroupStoryRepository storyRepository;
 
   /** What a report is about, once proven readable by the reporter. */
   private record Target(
@@ -104,11 +111,18 @@ public class ReportService {
     if (joinRequestId != null && (notificationId != null || type != ReportTargetType.MEMBER)) {
       throw new BadRequestException();
     }
+    String rideGroupId = request.rideGroupId();
+    if (rideGroupId != null
+        && (notificationId != null || joinRequestId != null || type != ReportTargetType.MEMBER)) {
+      throw new BadRequestException();
+    }
     // Who asks to join is not a member: not the member's branch of resolveTarget.
     Target target =
         joinRequestId != null
             ? joinRequestTarget(team, targetId, joinRequestId)
-            : resolveTarget(team, reporter, type, targetId);
+            : rideGroupId != null
+                ? storyTarget(team, reporter, targetId, rideGroupId)
+                : resolveTarget(team, reporter, type, targetId);
     if (notificationId != null) {
       target = quotingMessage(target, team, reporter, type, notificationId);
     }
@@ -223,6 +237,51 @@ public class ReportService {
     String message = request.getMessage();
     String name = user.getDisplayName();
     return new Target(user, message == null ? name : name + " — " + message, null, null);
+  }
+
+  /**
+   * A report of a text written after a ride (docs/LEDGER_*.md API-347): only what the reporter can
+   * read, and written last by the reported member — who may have left the team since, so not the
+   * member's branch of {@link #resolveTarget}.
+   */
+  private Target storyTarget(Team team, User reporter, Long targetId, String rideGroupId) {
+    ReportTargetType type = ReportTargetType.MEMBER;
+    if (pedalonsContext.isDelegated()) {
+      throw notFound(type, targetId);
+    }
+    requireMember(team, reporter, type, targetId);
+    RideGroupStory story =
+        storyRepository
+            .findByGroup(TsidUtils.toLong(rideGroupId))
+            .orElseThrow(() -> notFound(type, targetId));
+    RideGroup group = story.getRideGroup();
+    User author = story.getLastEditor();
+    Ride ride =
+        rideRepository
+            .findByTeamAndId(
+                pedalonsContext.getDomainId(),
+                team.getId(),
+                reporter.getId(),
+                group.getRide().getId(),
+                false,
+                pedalonsContext.isPlatformAdmin())
+            .filter(r -> r.getStatus() == Status.PUBLISHED)
+            .orElseThrow(() -> notFound(type, targetId));
+    if (!team.isEnableRideStories()
+        || !author.getId().equals(targetId)
+        || author.isDeleted()
+        || story.getCreatedBy().isDeleted()) {
+      throw notFound(type, targetId);
+    }
+    String excerpt =
+        Stream.of(
+                author.getDisplayName(),
+                ride.getName() + ", " + group.getName(),
+                story.getTurnout(),
+                story.getText())
+            .filter(Objects::nonNull)
+            .collect(Collectors.joining(" — "));
+    return new Target(author, excerpt, null, null);
   }
 
   /**
