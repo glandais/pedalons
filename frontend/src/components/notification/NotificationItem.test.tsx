@@ -31,6 +31,7 @@ import {
   notificationPath,
 } from './notificationDisplay'
 import { paths } from '@/config/paths'
+import { IconUsers, IconUsersPlus } from '@tabler/icons-react'
 
 function notification(overrides: Partial<NotificationDto>): NotificationDto {
   return {
@@ -357,5 +358,58 @@ describe('a message to the people registered', () => {
   it('has its own icon', () => {
     const updated = notification({ type: NotificationType.RIDE_UPDATED })
     expect(notificationIcon(message)).not.toBe(notificationIcon(updated))
+  })
+})
+
+/** A request to join a team and its answer, carried by TEAM_INVITATION (docs/LEDGER_*.md API-341). */
+describe('join requests', () => {
+  const join = (changes: NotificationChange[]) =>
+    notification({
+      type: NotificationType.TEAM_INVITATION,
+      subjectType: NotificationSubjectType.TEAM,
+      subjectSlug: 'np',
+      subjectName: 'Nantes Pédale',
+      actorName: 'Camille',
+      changes,
+    })
+
+  it.each([
+    [
+      NotificationChange.JOIN_REQUESTED,
+      'Camille demande à rejoindre Nantes Pédale',
+      IconUsersPlus,
+      'primary',
+      () => paths.teamAdminMembers('np'),
+    ],
+    [
+      NotificationChange.JOIN_ACCEPTED,
+      'Votre demande est acceptée : bienvenue dans Nantes Pédale',
+      IconUsersPlus,
+      'success',
+      () => paths.team('np'),
+    ],
+    [
+      NotificationChange.JOIN_DECLINED,
+      "Votre demande pour rejoindre Nantes Pédale n'a pas été acceptée",
+      IconUsers,
+      'gray',
+      () => paths.team('np'),
+    ],
+  ])('words and routes %s', (change, title, icon, color, path) => {
+    const dto = join([change])
+    expect(notificationIcon(dto)).toBe(icon)
+    expect(notificationColor(dto)).toBe(color)
+    expect(notificationPath(dto)).toBe(path())
+    details(dto)
+    expect(screen.getByText(title)).toBeInTheDocument()
+  })
+
+  it('leaves an ordinary invitation alone', () => {
+    const dto = join([])
+    expect(notificationIcon(dto)).toBe(IconUsersPlus)
+    expect(notificationColor(dto)).toBe('primary')
+    expect(notificationPath(dto)).toBe(paths.teams())
+    details(dto)
+    expect(screen.getByText('Camille vous invite à rejoindre Nantes Pédale')).toBeInTheDocument()
   })
 })

@@ -3,12 +3,13 @@ import type {
   GeoPoint,
   GpxPreviewDto,
   GpxPreviewFromPointsRequest,
+  JoinRequestListResponse,
   RouteDto,
   RouteRequest,
   TeamDetailDto,
   UserDto,
 } from '../src/api/dto'
-import { expectOk, withApi, type AuthResponse } from './support/api'
+import { apiGet, apiPost, expectOk, withApi, type AuthResponse } from './support/api'
 import {
   addMember,
   freshAddress,
@@ -421,5 +422,45 @@ test.describe('a refused save opens the dialog', () => {
       used: 10,
       limit: 10,
     })
+  })
+})
+
+test.describe('a request to join a full team', () => {
+  test.describe.configure({ timeout: 180_000 })
+
+  test('is taken, but « Accepter » is closed with the reason (docs/LEDGER_*.md API-341)', async ({
+    context,
+    page,
+  }) => {
+    const owner = await newUser('Limite demandes')
+    const team = await teamWithMembers(
+      owner,
+      unique('Équipe pleine sur demande'),
+      FREE_MEMBER_LIMIT,
+      {
+        visibility: 'PUBLIC',
+        joinable: false,
+      }
+    )
+    const candidate = await newUser('Candidature en trop')
+    const path = `/api/teams/${team.slug}/join-requests`
+    await apiPost(candidate, path, {})
+
+    await signIn(context, owner)
+    await page.goto(membersPath(team.slug))
+    const section = page.getByRole('main').getByRole('region', { name: '1 demande' })
+    await expect(
+      section.getByText("Il ne reste aucune place dans l'offre Essentielle.")
+    ).toBeVisible()
+    await expect(section.getByRole('button', { name: 'Accepter' })).toBeDisabled()
+    await expect(section.getByRole('button', { name: 'Refuser' })).toBeEnabled()
+
+    // The server is the authority: it refuses too, and the request stays.
+    const { requests } = await apiGet<JoinRequestListResponse>(owner, path)
+    expect(await refusal(owner, `${path}/${requests[0].id}/accept`)).toMatchObject({
+      status: 409,
+      code: 'TEAM_MEMBER_LIMIT_REACHED',
+    })
+    expect((await apiGet<JoinRequestListResponse>(owner, path)).total).toBe(1)
   })
 })

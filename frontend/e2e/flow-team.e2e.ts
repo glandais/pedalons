@@ -369,7 +369,7 @@ test.describe('members', () => {
     await expect(main(page).getByText(candidate.user.displayName, { exact: true })).toHaveCount(0)
   })
 
-  test('an admin opens a public team to free joining from its settings form; a private team has no such switch', async ({
+  test('an admin opens a public team to free joining from its settings form; a private team has no such choice', async ({
     context,
     page,
   }) => {
@@ -385,23 +385,25 @@ test.describe('members', () => {
     const form = main(page)
       .locator('form')
       .filter({ has: page.getByRole('textbox', { name: "Nom de l'équipe" }) })
-    const joinable = form.getByRole('switch', {
-      name: 'Permettre à tout le monde de rejoindre librement',
-    })
-    await hydrated(joinable)
-    await expect(joinable).not.toBeChecked()
-    await joinable.check()
+    // « Libre » / « Sur demande » (docs/LEDGER_*.md API-341).
+    const free = form.getByRole('radio', { name: 'Libre', exact: true })
+    const onRequest = form.getByRole('radio', { name: 'Sur demande', exact: true })
+    await hydrated(free)
+    await expect(onRequest).toBeChecked()
+    await expect(free).not.toBeChecked()
+    await free.check()
     await form.getByRole('button', { name: 'Enregistrer' }).click()
     await expect(page.getByText('Équipe mise à jour avec succès', { exact: true })).toBeVisible()
     await expect.poll(async () => (await teamAs(owner, team.slug)).joinable).toBe(true)
 
-    // Going private hides the switch and shows the line about publishing by link.
+    // Going private hides the choice and shows the line about publishing by link.
     await page.goto(`/equipes/${team.slug}/admin/parametres`)
     const visibility = form.getByRole('combobox', { name: "Visibilité de l'équipe" })
     await hydrated(visibility)
     await visibility.click()
     await page.getByRole('option', { name: 'Équipe uniquement', exact: true }).click()
-    await expect(joinable).toHaveCount(0)
+    await expect(free).toHaveCount(0)
+    await expect(onRequest).toHaveCount(0)
     await expect(form.getByTestId('team-private-hint')).toBeVisible()
   })
 })
@@ -674,7 +676,7 @@ test.describe('joining a team', () => {
       .toBe(true)
   })
 
-  test('a public team that takes no join request offers no join button, and the API refuses the join', async ({
+  test('a public team closed to free joining offers to ask, not to join, and the API refuses the join', async ({
     context,
     page,
   }) => {
@@ -697,12 +699,15 @@ test.describe('joining a team', () => {
     await pageHydrated(page)
     await expect(page.getByRole('button', { name: "Quitter l'équipe" })).toHaveCount(0)
     await expect(joinButton(page)).toHaveCount(0)
+    const askButton = page.getByRole('button', { name: 'Demander à rejoindre', exact: true })
+    await expect(askButton).toBeVisible()
 
     // Counter-check, same visitor and session: once its admin opens the team, it does.
     await updateTeam(owner, team, { joinable: true })
     await page.reload()
     await expect(teamHeading(page, team.name)).toBeVisible()
     await expect(joinButton(page)).toBeVisible()
+    await expect(askButton).toHaveCount(0)
   })
 })
 

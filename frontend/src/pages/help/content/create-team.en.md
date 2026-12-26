@@ -17,7 +17,7 @@ By default, only its members can see it (**Team only**) and its features are on,
 Tap **Manage** (the gear on a phone), then **Settings**.
 
 - **Team visibility**: **Team only**, **Unlisted** or **Public**. Making the team private asks for confirmation: all its content becomes **Team only**, and opening it again is done one item at a time.
-- **Allow everyone to join freely** (**Let anyone join freely** in the app): offered when the team is not private. Without it, people join by invitation only.
+- **How to join the team** (the **Let anyone join freely** switch in the app): offered when the team is not private. Choose **Freely** or **On request**; on request, each person asks and the team's administrators accept or decline.
 - The features: **Enable routes**, **Enable rides**, **Enable trips**, **Enable posts** and ads. Without routes, there are no rides or trips.
 - **Time zone**: rides, trips and posts without a start place follow it. A change first shows the events affected, then asks you to confirm.
 - **Default start place** and **Default end place** (**Default places** in the app): offered for every new ride, from the places already created for the team.

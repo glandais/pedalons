@@ -17,7 +17,7 @@ Par défaut, elle est visible de ses seuls membres (**Équipe uniquement**) et s
 Touchez **Gérer** (la roue dentée sur téléphone), puis **Paramètres**.
 
 - **Visibilité de l'équipe** : **Équipe uniquement**, **Non répertorié** ou **Public**. Rendre l'équipe privée demande une confirmation : tout son contenu passe en **Équipe uniquement**, et le rouvrir ensuite se fait un contenu après l'autre.
-- **Permettre à tout le monde de rejoindre librement** : proposé quand l'équipe n'est pas privée. Sans cette option, on n'y entre que sur invitation.
+- **Comment rejoindre l'équipe** (l'interrupteur **Permettre à tout le monde de rejoindre librement** dans l'application) : proposé quand l'équipe n'est pas privée. Choisissez **Libre** ou **Sur demande** ; sur demande, chaque personne demande et l'administration de l'équipe accepte ou refuse.
 - Les fonctionnalités : **Activer les parcours**, **Activer les sorties**, **Activer les voyages**, **Activer les publications** et **Activer les annonces**. Sans parcours, il n'y a ni sorties ni voyages.
 - **Fuseau horaire** : les sorties, voyages et publications sans lieu de départ le suivent. Un changement affiche d'abord les rendez-vous touchés, puis **Changer le fuseau** le confirme.
 - **Lieu de départ par défaut** et **Lieu d'arrivée par défaut** (**Lieux par défaut** dans l'application) : proposés pour toute nouvelle sortie, parmi les lieux déjà créés pour l'équipe.
