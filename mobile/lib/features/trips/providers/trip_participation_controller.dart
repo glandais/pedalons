@@ -112,15 +112,6 @@ class TripParticipationController
     state = state.copyWith(trip: detail);
   }
 
-  /// Montre l'échec de lecture que [adopt] a gardé de côté : le
-  /// tirer-pour-rafraîchir d'un voyage mène toujours à l'écran d'erreur. Sans
-  /// effet pendant un appel en vol, ni si le détail n'est pas en échec.
-  void showReadFailure() {
-    final AsyncValue<TripDto> detail = _ref.read(tripDetailProvider(_key));
-    if (state.pending || detail.isLoading || !detail.hasError) return;
-    state = state.copyWith(trip: detail);
-  }
-
   void dismissFailure() => state = state.copyWith(clearFailure: true);
 
   Future<void> join() => _toggle(join: true);

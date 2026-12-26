@@ -678,13 +678,36 @@ void main() {
         expect(find.byKey(keys.trip.joinButton), findsOneWidget);
         expect(find.byType(PdlEmptyState), findsNothing);
       });
+    });
 
-      // Le geste d'avant MOB-293, gardé tel quel : la question de garder la
-      // fiche avec un bandeau est à trancher.
-      testWidgets('tirer pour rafraîchir en échec : l\'écran d\'erreur '
-          's\'affiche', (WidgetTester tester) async {
-        final _StubTripRepository repository = await mount(tester);
-        repository.readError = offline;
+    group('rafraîchissement raté (MOB-298)', () {
+      DioException failure(int? status) => DioException(
+        requestOptions: RequestOptions(path: '/'),
+        type: status == null
+            ? DioExceptionType.connectionError
+            : DioExceptionType.badResponse,
+        response: status == null
+            ? null
+            : Response<Object?>(
+                requestOptions: RequestOptions(path: '/'),
+                statusCode: status,
+              ),
+      );
+
+      Future<_StubTripRepository> mount(WidgetTester tester) async {
+        final TripDto trip = fixtureTrip();
+        final _StubTripRepository repository = _StubTripRepository(trip);
+        await tester.pumpWidget(
+          app(
+            trip,
+            repository: repository,
+            retry: (int _, Object _) => null,
+            home: TripDetailPage(teamSlug: trip.team.slug, tripSlug: trip.slug),
+          ),
+        );
+        for (int i = 0; i < 4; i++) {
+          await tester.pump(const Duration(milliseconds: 10));
+        }
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           SystemChannels.platform,
           (MethodCall call) async => null,
@@ -695,19 +718,97 @@ void main() {
             null,
           ),
         );
+        return repository;
+      }
 
+      Future<void> settle(WidgetTester tester) async {
+        for (int i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      Future<void> pull(
+        WidgetTester tester,
+        _StubTripRepository repository,
+      ) async {
         await tester.fling(
           find.text(repository.trip.name),
           const Offset(0, 400),
           1000,
         );
-        for (int i = 0; i < 20; i++) {
-          await tester.pump(const Duration(milliseconds: 100));
-        }
+        await settle(tester);
+      }
+
+      testWidgets('geste en échec : la fiche reste, le bandeau au-dessus', (
+        WidgetTester tester,
+      ) async {
+        final _StubTripRepository repository = await mount(tester);
+        repository.readError = failure(null);
+
+        await pull(tester, repository);
 
         expect(repository.reads, 2);
-        expect(find.byType(PdlEmptyState), findsOneWidget);
-        expect(find.byKey(keys.trip.departureBlock), findsNothing);
+        expect(find.byKey(keys.trip.departureBlock), findsOneWidget);
+        expect(find.byType(PdlEmptyState), findsNothing);
+        expect(find.byKey(keys.refreshFailure.banner), findsOneWidget);
+        expect(
+          tester.getBottomLeft(find.byKey(keys.refreshFailure.banner)).dy,
+          lessThanOrEqualTo(
+            tester.getTopLeft(find.text(repository.trip.name)).dy,
+          ),
+        );
+      });
+
+      for (final int status in <int>[403, 404]) {
+        testWidgets('geste refusé ($status) : l\'écran d\'erreur, sans '
+            'bandeau', (WidgetTester tester) async {
+          final _StubTripRepository repository = await mount(tester);
+          repository.readError = failure(status);
+
+          await pull(tester, repository);
+
+          expect(find.byType(PdlEmptyState), findsOneWidget);
+          expect(find.byKey(keys.trip.departureBlock), findsNothing);
+          expect(find.byKey(keys.refreshFailure.banner), findsNothing);
+        });
+      }
+
+      testWidgets('relecture de fond en échec : la fiche, sans bandeau', (
+        WidgetTester tester,
+      ) async {
+        final _StubTripRepository repository = await mount(tester);
+        repository.readError = failure(null);
+
+        ProviderScope.containerOf(tester.element(find.byType(TripDetailPage)))
+            .invalidate(
+              tripDetailProvider(
+                TripKey(
+                  teamSlug: repository.trip.team.slug,
+                  tripSlug: repository.trip.slug,
+                ),
+              ),
+            );
+        await settle(tester);
+
+        expect(repository.reads, 2);
+        expect(find.byKey(keys.trip.departureBlock), findsOneWidget);
+        expect(find.byKey(keys.refreshFailure.banner), findsNothing);
+      });
+
+      testWidgets('« Réessayer » qui aboutit : le bandeau part', (
+        WidgetTester tester,
+      ) async {
+        final _StubTripRepository repository = await mount(tester);
+        repository.readError = failure(500);
+        await pull(tester, repository);
+
+        repository.readError = null;
+        await tester.tap(find.byKey(keys.refreshFailure.retryButton));
+        await settle(tester);
+
+        expect(repository.reads, 3);
+        expect(find.byKey(keys.refreshFailure.banner), findsNothing);
+        expect(find.byKey(keys.trip.departureBlock), findsOneWidget);
       });
     });
 
