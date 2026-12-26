@@ -133,7 +133,8 @@ public record RouteDto(
     @Nullable
         @Schema(
             description =
-                "When the latest ride using this route in one of its groups leaves — drafts and"
+                "When the latest ride using this route in one of its groups leaves (the first"
+                    + " departure of that ride's groups) — drafts and"
                     + " cancelled ones included, deleted ones and trip stages"
                     + " not; may be ahead of now. Only sent to the organisers and administrators"
                     + " of the route's team and to platform admins: absent for anyone else, and"

@@ -23,7 +23,13 @@ public record RouteUsageDto(
     @Schema(description = "Publication type (RIDE or TRIP)", required = true) PublicationType type,
     @Schema(description = "Publication URL slug", required = true) String slug,
     @Schema(description = "Publication name", required = true) String name,
-    @Schema(description = "Publication date/time", required = true) Instant dateTime,
+    @Schema(
+            description =
+                "When the publication leaves: for a ride, the first departure of its groups,"
+                    + " whatever route they ride (its own time without a group), as its card shows"
+                    + " it; for a trip, TripDto.dateTime.",
+            required = true)
+        Instant dateTime,
     @Schema(
             description =
                 "IANA zone of the publication, as RideDto.timezone / TripDto.timezone: dateTime"
@@ -61,7 +67,8 @@ public record RouteUsageDto(
         PublicationType.RIDE,
         ride.getSlug(),
         ride.getName(),
-        ride.getDateTime(),
+        // As on the ride's card (docs/LEDGER_*.md API-345).
+        ride.firstStart(),
         ride.zone().getId(),
         null,
         ride.getTeam().getSlug(),

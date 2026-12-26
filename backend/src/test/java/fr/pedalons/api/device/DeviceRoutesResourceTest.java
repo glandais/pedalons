@@ -184,16 +184,17 @@ class DeviceRoutesResourceTest extends AbstractResourceTest {
   }
 
   /**
-   * The ride's start goes out as the absolute instant it is stored as: the devices parse it as UTC
+   * The ride's start, its first departure (docs/LEDGER_*.md API-345), goes out as the absolute instant it is stored as: the devices parse it as UTC
    * and render it in their own zone. The route starts in Nantes (Europe/Paris, never UTC), so any
    * re-reading of that instant at the departure's local time would shift it by one or two hours.
-   * The group leaves later, at its own local time, and must not replace the ride's start.
+   * The only group leaves later than the ride's own time: the ride leaves with it.
    */
   @Test
-  void getRoutes_rideStart_isTheRideInstantUnshifted() {
+  void getRoutes_rideStart_isTheFirstDepartureUnshifted() {
     ZoneId paris = ZoneId.of("Europe/Paris");
-    Instant rideStart =
-        LocalDate.now(paris).plusDays(2).atTime(LocalTime.of(7, 30)).atZone(paris).toInstant();
+    LocalDate day = LocalDate.now(paris).plusDays(2);
+    Instant rideStart = day.atTime(LocalTime.of(7, 30)).atZone(paris).toInstant();
+    Instant groupStart = day.atTime(LocalTime.of(9, 0)).atZone(paris).toInstant();
     RideRequest request =
         new RideRequest(
             "Sortie appareils",
@@ -235,7 +236,7 @@ class DeviceRoutesResourceTest extends AbstractResourceTest {
             .extract()
             .path("rides.find { it.rideSlug == '" + rideSlug + "' }.startDateTime");
 
-    assertEquals(rideStart, Instant.parse(startDateTime));
+    assertEquals(groupStart, Instant.parse(startDateTime));
   }
 
   /**
@@ -244,7 +245,7 @@ class DeviceRoutesResourceTest extends AbstractResourceTest {
    * at 7:30 Paris, a group without a time leaves with it, a group at 9:00 leaves at 9:00 Paris on the
    * ride's local date — expressed in UTC, so one or two hours earlier depending on the date's offset
    * (the DST edges themselves are covered by {@code EventTimezoneResolverTest}). The ride's own
-   * startDateTime stays the ride's instant, and its zone goes along with it; a ride has no entry of
+   * startDateTime is the first of them, here its own time, and its zone goes along with it; a ride has no entry of
    * its own, only its groups do.
    */
   @Test

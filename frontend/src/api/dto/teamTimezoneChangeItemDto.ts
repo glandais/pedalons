@@ -15,6 +15,6 @@ export interface TeamTimezoneChangeItemDto {
   title: string
   /** For a stage, the title of its trip */
   tripTitle?: string
-  /** Start, as stored today: read it in the team's current zone for the wall time it keeps */
+  /** Start, as stored today: read it in the team's current zone for the wall time it keeps. For a ride, the first departure of its groups */
   dateTime: Instant
 }

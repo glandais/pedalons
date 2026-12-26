@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1183 entrées livrées**, et des 45 entrées encore ouvertes dont une part l'est.
+Index des **1183 entrées livrées**, et des 46 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -692,6 +692,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-345`](ledger/API/API-345.md) Listes des appareils et usages d'un parcours : l'heure de la sortie, pas le premier départ — en partie, le reste est ouvert
 - [x] [`API-344`](ledger/API/API-344.md) Météo d'une sortie : deux modèles de prévision mélangés, 9 °C au départ dans le résumé et 6 °C dans le tableau — 2026-12-24
 - [x] [`API-343`](ledger/API/API-343.md) Sortie dont un groupe part avant son heure : le serveur ne lit que l'heure de la sortie — 2026-12-24
 - [x] [`API-340`](ledger/API/API-340.md) Faire entrer un club entier : plusieurs adresses d'un coup, ou un lien d'invitation révocable — 2026-12-24
