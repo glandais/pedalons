@@ -1,17 +1,20 @@
 import { useId, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Anchor, Box, Container, Text, UnstyledButton } from '@mantine/core'
 import { useGetVersion } from '@/api/endpoints/server-version/server-version'
 import { PrefetchLink } from '@/components/common/PrefetchLink'
+import { getMainSite } from '@/config/appConfig'
 import { paths } from '@/config/paths'
 import { useAppName } from '@/hooks/useAppName'
 import { openFeedback } from '@/lib/feedback/feedbackStore'
 import classes from './SiteFooter.module.css'
 
-/** The page's footer: the product, then its links under three headings (docs/LEDGER_*.md WEB-418). */
+/** The page's footer: the product, then its links under three headings (docs/LEDGER_*.md WEB-418, WEB-426). */
 export function SiteFooter() {
   const { t } = useTranslation()
   const appName = useAppName()
+  // On a team's own domain, the tagline gives way to the way back to the main site.
+  const mainSite = getMainSite()
   // Fixed for the lifetime of the running server, so fetch it once and never revalidate.
   const { data: version } = useGetVersion({ query: { staleTime: Infinity } })
 
@@ -28,7 +31,20 @@ export function SiteFooter() {
               </Text>
             </div>
             <Text size="sm" c="dimmed" maw={230}>
-              {t('footer.tagline')}
+              {mainSite ? (
+                <Trans
+                  i18nKey="footer.teamSite"
+                  components={{
+                    mainLink: (
+                      <Anchor href={mainSite.url} underline="always" inherit>
+                        {mainSite.name}
+                      </Anchor>
+                    ),
+                  }}
+                />
+              ) : (
+                t('footer.tagline')
+              )}
             </Text>
           </div>
           <div className={classes.sections}>
