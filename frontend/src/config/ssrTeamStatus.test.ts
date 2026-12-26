@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { QueryClient } from '@tanstack/react-query'
 import type { RideDto, TeamDetailDto, TeamPublicationDto } from '@/api/dto'
+import { getGetAdQueryKey } from '@/api/endpoints/ads/ads'
+import { getGetTemplateQueryKey } from '@/api/endpoints/ride-templates/ride-templates'
 import { getGetRideQueryKey } from '@/api/endpoints/rides/rides'
 import { ApiClientError } from '@/lib/apiError'
 import { readEntity, teamPageStatus } from './ssrTeamStatus'
@@ -114,6 +116,18 @@ describe('readEntity', () => {
       team: undefined,
       error: undefined,
     })
+  })
+
+  it('reads an ad and a ride template too: a missing one is a 404 (WEB-378)', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const missing = new ApiClientError(404, { code: 'NOT_FOUND' } as never)
+    for (const [queryKey, params] of [
+      [getGetAdQueryKey('np', 'velo'), { teamSlug: 'np', adSlug: 'velo' }],
+      [getGetTemplateQueryKey('np', 'modele'), { teamSlug: 'np', templateSlug: 'modele' }],
+    ] as const) {
+      await queryClient.prefetchQuery({ queryKey, queryFn: () => Promise.reject(missing) })
+      expect(readEntity(queryClient, params)).toEqual({ team: undefined, error: missing })
+    }
   })
 
   it('is undefined on a page of the team itself', () => {
