@@ -69,6 +69,7 @@ function renderForm(visibility: Visibility = Visibility.TEAM) {
               enableGroupCapacity: true,
               enableGroupLeader: true,
               enableRideStories: true,
+              enableRollCall: false,
               timezone: 'Europe/Paris',
             }}
           />
@@ -121,6 +122,16 @@ describe('TeamForm — creation', () => {
     submit()
     await waitFor(() => expect(state.mutate).toHaveBeenCalled())
     expect(sent().enableRideStories).toBe(false)
+  })
+
+  it('offers the roll call, off, and sends it once ticked (API-348)', async () => {
+    renderForm()
+    const box = screen.getByTestId('team-enable-roll-call')
+    expect(box).not.toBeChecked()
+    fireEvent.click(box)
+    submit()
+    await waitFor(() => expect(state.mutate).toHaveBeenCalled())
+    expect(sent().enableRollCall).toBe(true)
   })
 
   it('says a private team can still publish by link, and offers no way to join', () => {

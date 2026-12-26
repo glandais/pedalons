@@ -1,6 +1,17 @@
 import { QueryClient, type Query } from '@tanstack/react-query'
 import Axios from 'axios'
-import { ApiClientError } from './apiError'
+import { ApiClientError, apiErrorStatus } from './apiError'
+
+/**
+ * A query with `meta.keepDataWithoutVerdict` keeps what it has read through a failure that says
+ * nothing of it (no network, a 5xx): the roll call's list, opened again where there is no network
+ * (docs/LEDGER_*.md API-348). A refusal drops it like any other.
+ */
+function keepsData(query: Query): boolean {
+  if (!query.meta?.keepDataWithoutVerdict || query.state.data === undefined) return false
+  const status = apiErrorStatus(query.state.error)
+  return status === undefined || status >= 500 || status === 401 || status === 429
+}
 
 export function makeQueryClient(opts?: { isServer?: boolean }): QueryClient {
   const queryClient = new QueryClient({
@@ -69,6 +80,7 @@ export function makeQueryClient(opts?: { isServer?: boolean }): QueryClient {
       if (
         query.state.status === 'error' &&
         query.getObserversCount() === 0 &&
+        !keepsData(query) &&
         cache.get(query.queryHash) === query
       ) {
         cache.remove(query)

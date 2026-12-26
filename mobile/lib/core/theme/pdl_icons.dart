@@ -42,6 +42,8 @@ abstract final class PdlIcons {
   static const IconData sort = Icons.swap_vert;
   static const IconData refresh = Icons.refresh;
   static const IconData check = Icons.check;
+  static const IconData checkboxOn = Icons.check_box;
+  static const IconData checkboxOff = Icons.check_box_outline_blank;
   static const IconData checkCircle = Icons.check_circle;
   static const IconData add = Icons.add;
   static const IconData remove = Icons.close;

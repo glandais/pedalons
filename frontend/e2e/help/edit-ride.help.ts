@@ -1,4 +1,4 @@
-import type { RideDto, RideStoriesResponse } from '../../src/api/dto'
+import type { RideDto, RideStoriesResponse, RollCallDto } from '../../src/api/dto'
 import { ridePath } from '../support/rides'
 import { test } from './capture'
 
@@ -67,4 +67,41 @@ test('edit-ride', async ({ page, language, club, label, signInAs, shot, openMenu
         : 'Headwind on the way out, coffee on the way back. Everyone was home before noon.'
     )
   await shot('edit-ride-story', { region: dialog, isolate: true })
+
+  // « Pointer les personnes » opens three hours before a group leaves, for a team that turned it on:
+  // the first group is answered as leaving in an hour, with a window and a faked list. Nothing is
+  // ticked, and anything but the reading of that list is refused.
+  await page.unroute(api)
+  await page.unroute(`${api}/stories`)
+  const startAt = Date.now() + 3600 * 1000
+  const closesAt = new Date(startAt + 30 * 24 * 3600 * 1000).toISOString()
+  const names =
+    language === 'fr'
+      ? ['Camille Martin', 'Dominique Roux', 'Sacha Petit', 'Alix Morel', 'Charlie Fabre']
+      : ['Alex Morgan', 'Jamie Reed', 'Sam Carter', 'Robin Hayes', 'Charlie Lane']
+  const people = names.map((displayName, i) => ({
+    user: { id: `000000000000${i}`, displayName },
+    present: i < 3,
+  }))
+  await page.route(api, async (route) => {
+    const response = await route.fetch()
+    const ride = (await response.json()) as RideDto
+    for (const g of ride.groups ?? []) {
+      if (g.id !== group) continue
+      g.startAt = new Date(startAt).toISOString()
+      g.countParticipants = people.length
+      g.leader = people[0].user
+      g.rollCall = { opensAt: new Date(startAt - 3 * 3600 * 1000).toISOString(), closesAt }
+    }
+    await route.fulfill({ response, json: ride })
+  })
+  await page.route(`${api}/groups/${group}/roll-call`, (route) =>
+    route.request().method() === 'GET'
+      ? route.fulfill({ json: { people, presentCount: 3, closesAt } satisfies RollCallDto })
+      : route.abort()
+  )
+  await page.goto(`${ridePath(club.team, club.ride)}/groupes/${group}`)
+  await main.getByRole('button', { name: label('rides.rollCall.open') }).click()
+  await dialog.getByRole('checkbox').first().waitFor()
+  await shot('edit-ride-roll-call', { region: dialog, isolate: true })
 })

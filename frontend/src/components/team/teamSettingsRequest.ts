@@ -29,6 +29,7 @@ export function teamToRequest(team: TeamDetailDto): FullRequest {
     enableGroupCapacity: team.enableGroupCapacity,
     enableGroupLeader: team.enableGroupLeader,
     enableRideStories: team.enableRideStories,
+    enableRollCall: team.enableRollCall,
   }
 }
 

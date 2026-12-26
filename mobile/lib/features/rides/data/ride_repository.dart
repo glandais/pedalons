@@ -115,6 +115,40 @@ class RideRepository {
     );
   }
 
+  /// Le pointage au départ d'un groupe (ledger `API-348`) : qui peut pointer
+  /// seulement.
+  Future<RollCallDto> getRollCall(
+    String teamSlug,
+    String rideSlug,
+    String groupId,
+  ) {
+    return _ridesClient.getRollCall(
+      teamSlug: teamSlug,
+      rideSlug: rideSlug,
+      groupId: groupId,
+    );
+  }
+
+  /// Envoie les seules coches qui ont changé ; répond la liste relue.
+  Future<RollCallDto> markRollCall(
+    String teamSlug,
+    String rideSlug,
+    String groupId,
+    Map<String, bool> marks,
+  ) {
+    return _ridesClient.markRollCall(
+      teamSlug: teamSlug,
+      rideSlug: rideSlug,
+      groupId: groupId,
+      body: RollCallRequest(
+        marks: <RollCallMark>[
+          for (final MapEntry<String, bool> m in marks.entries)
+            RollCallMark(userId: m.key, present: m.value),
+        ],
+      ),
+    );
+  }
+
   // --- Organisateur (docs/LEDGER_*.md MOB-80) ---------------------------
   //
   // Les droits sont ceux du serveur (`RideAccessChecker`) : organisateur ou

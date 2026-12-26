@@ -650,7 +650,8 @@ public class UserExportBuilder {
                         membres que vous avez bloqués et signalements que vous avez
                         faits.
       memberships/      Les équipes dont vous êtes membre, et vos demandes pour en rejoindre une.
-      participations/   Les sorties et voyages auxquels vous participez.
+      participations/   Les sorties et voyages auxquels vous participez et, pendant 30 jours,
+                        votre pointage au départ.
       notifications/    Les notifications reçues ces derniers mois, et pour chacune les
                         envois par e-mail ou push qu'elle a donnés.
       content/          Ce que vous avez publié : sorties, articles, voyages, parcours,

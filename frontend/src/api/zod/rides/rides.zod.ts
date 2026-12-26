@@ -1027,6 +1027,15 @@ export const CreateRideResponse = zod
               .enum(['ROAD', 'GRAVEL', 'MTB'])
               .optional()
               .describe('What the group rides, when the organiser said so; absent otherwise.'),
+            rollCall: zod
+              .object({
+                opensAt: zod.iso.datetime({ offset: true }).describe('When the roll call opens'),
+                closesAt: zod.iso.datetime({ offset: true }).describe('When the roll call closes'),
+              })
+              .optional()
+              .describe(
+                "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+              ),
           })
           .describe('Ride group information')
       )
@@ -1323,6 +1332,15 @@ export const CreateRideResponse = zod
           .enum(['ROAD', 'GRAVEL', 'MTB'])
           .optional()
           .describe('What the group rides, when the organiser said so; absent otherwise.'),
+        rollCall: zod
+          .object({
+            opensAt: zod.iso.datetime({ offset: true }).describe('When the roll call opens'),
+            closesAt: zod.iso.datetime({ offset: true }).describe('When the roll call closes'),
+          })
+          .optional()
+          .describe(
+            "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+          ),
       })
       .optional()
       .describe(
@@ -2558,6 +2576,15 @@ export const UpdateRideResponse = zod
               .enum(['ROAD', 'GRAVEL', 'MTB'])
               .optional()
               .describe('What the group rides, when the organiser said so; absent otherwise.'),
+            rollCall: zod
+              .object({
+                opensAt: zod.iso.datetime({ offset: true }).describe('When the roll call opens'),
+                closesAt: zod.iso.datetime({ offset: true }).describe('When the roll call closes'),
+              })
+              .optional()
+              .describe(
+                "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+              ),
           })
           .describe('Ride group information')
       )
@@ -2854,6 +2881,15 @@ export const UpdateRideResponse = zod
           .enum(['ROAD', 'GRAVEL', 'MTB'])
           .optional()
           .describe('What the group rides, when the organiser said so; absent otherwise.'),
+        rollCall: zod
+          .object({
+            opensAt: zod.iso.datetime({ offset: true }).describe('When the roll call opens'),
+            closesAt: zod.iso.datetime({ offset: true }).describe('When the roll call closes'),
+          })
+          .optional()
+          .describe(
+            "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+          ),
       })
       .optional()
       .describe(
@@ -3623,6 +3659,15 @@ export const GetRideResponse = zod
               .enum(['ROAD', 'GRAVEL', 'MTB'])
               .optional()
               .describe('What the group rides, when the organiser said so; absent otherwise.'),
+            rollCall: zod
+              .object({
+                opensAt: zod.iso.datetime({ offset: true }).describe('When the roll call opens'),
+                closesAt: zod.iso.datetime({ offset: true }).describe('When the roll call closes'),
+              })
+              .optional()
+              .describe(
+                "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+              ),
           })
           .describe('Ride group information')
       )
@@ -3919,6 +3964,15 @@ export const GetRideResponse = zod
           .enum(['ROAD', 'GRAVEL', 'MTB'])
           .optional()
           .describe('What the group rides, when the organiser said so; absent otherwise.'),
+        rollCall: zod
+          .object({
+            opensAt: zod.iso.datetime({ offset: true }).describe('When the roll call opens'),
+            closesAt: zod.iso.datetime({ offset: true }).describe('When the roll call closes'),
+          })
+          .optional()
+          .describe(
+            "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+          ),
       })
       .optional()
       .describe(
@@ -4166,6 +4220,98 @@ export const LeaveGroupParams = zod.object({
 })
 
 export const LeaveGroupResponse = zod.void()
+
+/**
+ * Ticks or unticks the named people and answers the whole list read again; whoever is no longer registered in the group is ignored. Same rights and window as the read. Since 23.6.0
+ * @summary Tick who is there
+ */
+export const MarkRollCallParams = zod.object({
+  groupId: zod.string().describe('Group ID (TSID)'),
+  rideSlug: zod.string().describe('Ride URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const markRollCallBodyMarksItemUserIdRegExp = new RegExp('\\S')
+export const markRollCallBodyMarksMin = 1
+export const markRollCallBodyMarksMax = 200
+
+export const MarkRollCallBody = zod
+  .object({
+    marks: zod
+      .array(
+        zod
+          .object({
+            userId: zod
+              .string()
+              .regex(markRollCallBodyMarksItemUserIdRegExp)
+              .describe('User ID (TSID)'),
+            present: zod.boolean().describe('Whether the person is there'),
+          })
+          .describe("One person's tick")
+      )
+      .min(markRollCallBodyMarksMin)
+      .max(markRollCallBodyMarksMax)
+      .describe('At most 200, each person once'),
+  })
+  .describe(
+    'The ticks that changed, never the whole list: whoever is not named stays as they are, and the last write wins'
+  )
+
+export const MarkRollCallResponse = zod
+  .object({
+    people: zod
+      .array(
+        zod
+          .object({
+            user: zod
+              .object({
+                id: zod.string().describe('User ID (TSID)'),
+                displayName: zod.string().describe('User display name'),
+                avatarUrl: zod.string().optional().describe('User avatar URL'),
+              })
+              .describe('The person'),
+            present: zod.boolean().describe('Whether they are ticked as there'),
+          })
+          .describe('One person registered in the group')
+      )
+      .describe('Everyone registered in the group, by name'),
+    presentCount: zod.int().describe('How many of them are ticked'),
+    closesAt: zod.iso.datetime({ offset: true }).describe('When the roll call closes'),
+  })
+  .describe('The roll call of one group')
+
+/**
+ * Everyone registered in the group, ticked or not. Organizers, platform administrators, or the group's capitaine while a member of the team; never open to an application or a device. Open from 3 hours before the group's start to 30 days after it. Since 23.6.0
+ * @summary Read a group's roll call
+ */
+export const GetRollCallParams = zod.object({
+  groupId: zod.string().describe('Group ID (TSID)'),
+  rideSlug: zod.string().describe('Ride URL slug'),
+  teamSlug: zod.string().describe('Team URL slug'),
+})
+
+export const GetRollCallResponse = zod
+  .object({
+    people: zod
+      .array(
+        zod
+          .object({
+            user: zod
+              .object({
+                id: zod.string().describe('User ID (TSID)'),
+                displayName: zod.string().describe('User display name'),
+                avatarUrl: zod.string().optional().describe('User avatar URL'),
+              })
+              .describe('The person'),
+            present: zod.boolean().describe('Whether they are ticked as there'),
+          })
+          .describe('One person registered in the group')
+      )
+      .describe('Everyone registered in the group, by name'),
+    presentCount: zod.int().describe('How many of them are ticked'),
+    closesAt: zod.iso.datetime({ offset: true }).describe('When the roll call closes'),
+  })
+  .describe('The roll call of one group')
 
 /**
  * Writes the whole after-ride text of one group, once it has left; both fields empty removes it. Organizers, or the group's capitaine while a member of the team.
@@ -4923,6 +5069,15 @@ export const ChangeRideSlugResponse = zod
               .enum(['ROAD', 'GRAVEL', 'MTB'])
               .optional()
               .describe('What the group rides, when the organiser said so; absent otherwise.'),
+            rollCall: zod
+              .object({
+                opensAt: zod.iso.datetime({ offset: true }).describe('When the roll call opens'),
+                closesAt: zod.iso.datetime({ offset: true }).describe('When the roll call closes'),
+              })
+              .optional()
+              .describe(
+                "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+              ),
           })
           .describe('Ride group information')
       )
@@ -5219,6 +5374,15 @@ export const ChangeRideSlugResponse = zod
           .enum(['ROAD', 'GRAVEL', 'MTB'])
           .optional()
           .describe('What the group rides, when the organiser said so; absent otherwise.'),
+        rollCall: zod
+          .object({
+            opensAt: zod.iso.datetime({ offset: true }).describe('When the roll call opens'),
+            closesAt: zod.iso.datetime({ offset: true }).describe('When the roll call closes'),
+          })
+          .optional()
+          .describe(
+            "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+          ),
       })
       .optional()
       .describe(
@@ -5994,6 +6158,15 @@ export const ChangeRideStatusResponse = zod
               .enum(['ROAD', 'GRAVEL', 'MTB'])
               .optional()
               .describe('What the group rides, when the organiser said so; absent otherwise.'),
+            rollCall: zod
+              .object({
+                opensAt: zod.iso.datetime({ offset: true }).describe('When the roll call opens'),
+                closesAt: zod.iso.datetime({ offset: true }).describe('When the roll call closes'),
+              })
+              .optional()
+              .describe(
+                "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+              ),
           })
           .describe('Ride group information')
       )
@@ -6290,6 +6463,15 @@ export const ChangeRideStatusResponse = zod
           .enum(['ROAD', 'GRAVEL', 'MTB'])
           .optional()
           .describe('What the group rides, when the organiser said so; absent otherwise.'),
+        rollCall: zod
+          .object({
+            opensAt: zod.iso.datetime({ offset: true }).describe('When the roll call opens'),
+            closesAt: zod.iso.datetime({ offset: true }).describe('When the roll call closes'),
+          })
+          .optional()
+          .describe(
+            "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+          ),
       })
       .optional()
       .describe(
@@ -7105,6 +7287,15 @@ export const UndeleteRideResponse = zod
               .enum(['ROAD', 'GRAVEL', 'MTB'])
               .optional()
               .describe('What the group rides, when the organiser said so; absent otherwise.'),
+            rollCall: zod
+              .object({
+                opensAt: zod.iso.datetime({ offset: true }).describe('When the roll call opens'),
+                closesAt: zod.iso.datetime({ offset: true }).describe('When the roll call closes'),
+              })
+              .optional()
+              .describe(
+                "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+              ),
           })
           .describe('Ride group information')
       )
@@ -7401,6 +7592,15 @@ export const UndeleteRideResponse = zod
           .enum(['ROAD', 'GRAVEL', 'MTB'])
           .optional()
           .describe('What the group rides, when the organiser said so; absent otherwise.'),
+        rollCall: zod
+          .object({
+            opensAt: zod.iso.datetime({ offset: true }).describe('When the roll call opens'),
+            closesAt: zod.iso.datetime({ offset: true }).describe('When the roll call closes'),
+          })
+          .optional()
+          .describe(
+            "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+          ),
       })
       .optional()
       .describe(

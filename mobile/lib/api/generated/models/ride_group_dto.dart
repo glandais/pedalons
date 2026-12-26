@@ -8,6 +8,7 @@ import 'instant.dart';
 import 'local_time.dart';
 import 'practice.dart';
 import 'public_user_dto.dart';
+import 'roll_call_window_dto.dart';
 import 'route_gps_sync_status_dto.dart';
 import 'track_extent_dto.dart';
 
@@ -86,6 +87,9 @@ abstract class RideGroupDto with _$RideGroupDto {
 
     /// What the group rides, when the organiser said so; absent otherwise.
     String? practice,
+
+    /// When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0
+    RollCallWindowDto? rollCall,
   }) = _RideGroupDto;
 
   factory RideGroupDto.fromJson(Map<String, Object?> json) =>

@@ -483,6 +483,32 @@ class UserExportBuilderTest extends AbstractBaseTest {
     }
   }
 
+  /** The person's own tick, the team's setting off included; nobody else's (API-348). */
+  @Test
+  void build_rideParticipations_giveTheirOwnRollCallTickOnly() throws IOException {
+    Team team = dataService.createTeam(user, "Roll Team", "roll-team", Visibility.PUBLIC);
+    User other = dataService.createUser(domain, "other@example.com", "Other");
+    Ride ride =
+        dataService.createRide(team, user, "Sortie", "sortie", Instant.now().minusSeconds(3600));
+    RideGroup group = dataService.createRideGroup(user, ride, "G", 0);
+    var mine = dataService.createParticipation(group, user);
+    var theirs = dataService.createParticipation(group, other);
+    dataService.setPresentAt(mine, Instant.parse("2026-05-03T07:55:00Z"));
+    dataService.setPresentAt(theirs, Instant.parse("2026-05-03T07:56:00Z"));
+
+    Path zip = builder.build(ctx);
+    try {
+      Map<String, byte[]> entries = ZipReader.readAll(zip);
+      String rides = ZipReader.text(entries, "participations/rides.json");
+      assertTrue(rides.contains("\"presentAt\" : \"2026-05-03T07:55:00Z\""), rides);
+      for (var entry : entries.keySet()) {
+        assertFalse(ZipReader.text(entries, entry).contains("2026-05-03T07:56"), entry);
+      }
+    } finally {
+      Files.deleteIfExists(zip);
+    }
+  }
+
   @Test
   void build_shouldNotLeaveTheTempFileBehindOnFailure() throws IOException {
     // A context pointing at a user that does not exist fails inside the first section.

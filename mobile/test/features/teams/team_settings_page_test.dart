@@ -497,6 +497,7 @@ void main() {
         'enableGroupCapacity': true,
         'enableGroupLeader': true,
         'enableRideStories': true,
+        'enableRollCall': false,
         'enableRoutes': true,
         'enableMemberDirectory': true,
         'postsAsTeamByDefault': false,

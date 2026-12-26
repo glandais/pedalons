@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
 import i18next from 'i18next'
 import { useMantineColorScheme } from '@mantine/core'
+import { clearRollCallQueue } from '@/lib/rollCallQueue'
 import { useAuthStore } from '../store/authStore'
 import { usePreferencesStore, hydrateAnonymousPreferences } from '../store/preferencesStore'
 import { adoptPreferredLanguage } from '@/i18n/languageChoice'
@@ -97,6 +98,9 @@ export function useAuth() {
   const deleteAccountMutation = useDeleteCurrentUser({
     mutation: {
       onSuccess: () => {
+        // Its roll-call ticks not sent yet go with the account (API-348).
+        const userId = useAuthStore.getState().user?.id
+        if (userId) clearRollCallQueue(userId)
         notifications.show({
           message: i18next.t('profile.notifications.accountDeleted'),
           color: 'green',

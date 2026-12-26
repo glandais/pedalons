@@ -27,6 +27,8 @@ import type {
   RideStoriesResponse,
   RideStoryRequest,
   RideWeatherDto,
+  RollCallDto,
+  RollCallRequest,
   SlugChangeRequest,
   StatusChangeRequest,
 } from '../../dto'
@@ -665,6 +667,294 @@ export const useLeaveGroup = <TError = ErrorType<ErrorResponse | void>, TContext
 > => {
   return useMutation(getLeaveGroupMutationOptions(options), queryClient)
 }
+/**
+ * Ticks or unticks the named people and answers the whole list read again; whoever is no longer registered in the group is ignored. Same rights and window as the read. Since 23.6.0
+ * @summary Tick who is there
+ */
+export const markRollCall = (
+  teamSlug: string,
+  rideSlug: string,
+  groupId: string,
+  rollCallRequest: BodyType<RollCallRequest>,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<RollCallDto>(
+    {
+      url: `/api/teams/${teamSlug}/rides/${rideSlug}/groups/${groupId}/roll-call`,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      data: rollCallRequest,
+      signal,
+    },
+    options
+  )
+}
+
+export const getMarkRollCallMutationKey = () => ['markRollCall'] as const
+
+export const getMarkRollCallMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markRollCall>>,
+    TError,
+    MarkRollCallMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof axiosMutator>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof markRollCall>>,
+  TError,
+  MarkRollCallMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMarkRollCallMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof markRollCall>>,
+    MarkRollCallMutationVariables
+  > = (props) => {
+    const { teamSlug, rideSlug, groupId, data } = props ?? {}
+
+    return markRollCall(teamSlug, rideSlug, groupId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MarkRollCallMutationResult = NonNullable<Awaited<ReturnType<typeof markRollCall>>>
+export type MarkRollCallMutationBody = BodyType<RollCallRequest>
+export type MarkRollCallMutationError = ErrorType<ErrorResponse>
+export type MarkRollCallMutationVariables = {
+  teamSlug: string
+  rideSlug: string
+  groupId: string
+  data: BodyType<RollCallRequest>
+}
+
+/**
+ * Ticks or unticks the named people and answers the whole list read again; whoever is no longer registered in the group is ignored. Same rights and window as the read. Since 23.6.0
+ * @summary Tick who is there
+ */
+export const useMarkRollCall = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof markRollCall>>,
+      TError,
+      MarkRollCallMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof markRollCall>>,
+  TError,
+  MarkRollCallMutationVariables,
+  TContext
+> => {
+  return useMutation(getMarkRollCallMutationOptions(options), queryClient)
+}
+/**
+ * Everyone registered in the group, ticked or not. Organizers, platform administrators, or the group's capitaine while a member of the team; never open to an application or a device. Open from 3 hours before the group's start to 30 days after it. Since 23.6.0
+ * @summary Read a group's roll call
+ */
+export const getRollCall = (
+  teamSlug: string,
+  rideSlug: string,
+  groupId: string,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<RollCallDto>(
+    {
+      url: `/api/teams/${teamSlug}/rides/${rideSlug}/groups/${groupId}/roll-call`,
+      method: 'GET',
+      signal,
+    },
+    options
+  )
+}
+
+export const getGetRollCallQueryKey = (teamSlug: string, rideSlug: string, groupId: string) => {
+  const queryKey = [`/api/teams/${teamSlug}/rides/${rideSlug}/groups/${groupId}/roll-call`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getRollCall>>,
+    ErrorType<ErrorResponse>
+  >
+}
+
+export const getGetRollCallQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRollCall>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  rideSlug: string,
+  groupId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRollCall>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getGetRollCallQueryKey(teamSlug, rideSlug, groupId)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRollCall>>> = ({ signal }) =>
+    getRollCall(teamSlug, rideSlug, groupId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      teamSlug !== null &&
+      teamSlug !== undefined &&
+      rideSlug !== null &&
+      rideSlug !== undefined &&
+      groupId !== null &&
+      groupId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getRollCall>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRollCall>>, TError>
+  }
+}
+
+export type GetRollCallQueryResult = NonNullable<Awaited<ReturnType<typeof getRollCall>>>
+export type GetRollCallQueryError = ErrorType<ErrorResponse>
+
+/**
+ * Everyone registered in the group, ticked or not. Organizers, platform administrators, or the group's capitaine while a member of the team; never open to an application or a device. Open from 3 hours before the group's start to 30 days after it. Since 23.6.0
+ * @summary Read a group's roll call
+ */
+export function useGetRollCall<
+  TData = Awaited<ReturnType<typeof getRollCall>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  rideSlug: string,
+  groupId: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRollCall>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRollCall>>,
+          TError,
+          Awaited<ReturnType<typeof getRollCall>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRollCall>>, TError>
+}
+/**
+ * Everyone registered in the group, ticked or not. Organizers, platform administrators, or the group's capitaine while a member of the team; never open to an application or a device. Open from 3 hours before the group's start to 30 days after it. Since 23.6.0
+ * @summary Read a group's roll call
+ */
+export function useGetRollCall<
+  TData = Awaited<ReturnType<typeof getRollCall>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  rideSlug: string,
+  groupId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRollCall>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRollCall>>,
+          TError,
+          Awaited<ReturnType<typeof getRollCall>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRollCall>>, TError>
+}
+/**
+ * Everyone registered in the group, ticked or not. Organizers, platform administrators, or the group's capitaine while a member of the team; never open to an application or a device. Open from 3 hours before the group's start to 30 days after it. Since 23.6.0
+ * @summary Read a group's roll call
+ */
+export function useGetRollCall<
+  TData = Awaited<ReturnType<typeof getRollCall>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  rideSlug: string,
+  groupId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRollCall>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRollCall>>, TError>
+}
+/**
+ * Everyone registered in the group, ticked or not. Organizers, platform administrators, or the group's capitaine while a member of the team; never open to an application or a device. Open from 3 hours before the group's start to 30 days after it. Since 23.6.0
+ * @summary Read a group's roll call
+ */
+export function useGetRollCall<
+  TData = Awaited<ReturnType<typeof getRollCall>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  rideSlug: string,
+  groupId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRollCall>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRollCall>>, TError>
+} {
+  const queryOptions = getGetRollCallQueryOptions(teamSlug, rideSlug, groupId, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRollCall>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * Everyone registered in the group, ticked or not. Organizers, platform administrators, or the group's capitaine while a member of the team; never open to an application or a device. Open from 3 hours before the group's start to 30 days after it. Since 23.6.0
+ * @summary Read a group's roll call
+ */
+export const prefetchGetRollCallQuery = async <
+  TData = Awaited<ReturnType<typeof getRollCall>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  queryClient: QueryClient,
+  teamSlug: string,
+  rideSlug: string,
+  groupId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRollCall>>, TError, TData>>
+    request?: SecondParameter<typeof axiosMutator>
+  }
+): Promise<QueryClient> => {
+  const queryOptions = getGetRollCallQueryOptions(teamSlug, rideSlug, groupId, options)
+
+  await queryClient.query(queryOptions).catch(() => {})
+
+  return queryClient
+}
+
 /**
  * Writes the whole after-ride text of one group, once it has left; both fields empty removes it. Organizers, or the group's capitaine while a member of the team.
  * @summary Tell how a group's ride went

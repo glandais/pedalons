@@ -10,6 +10,8 @@ defaults:
     - '**.thumbnailDarkUrl'
     - '**.thumbnailExtent'
     - '**.gpsSyncStatuses'
+    # The roll call of a group is never open to an application: always null here (ledger API-348).
+    - '**.rollCall'
     - '**.bounds'
     - '**.line'
     - '**.polyline'

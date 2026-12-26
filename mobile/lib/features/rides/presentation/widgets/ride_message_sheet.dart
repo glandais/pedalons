@@ -23,13 +23,16 @@ const int kRideMessageMaxLength = 280;
 
 /// Ouvre « Écrire aux personnes inscrites » (ledger `NOTIF-33`). Rend le
 /// nombre de personnes à qui le message est parti, `null` si rien n'est parti.
+/// [groupId] : le groupe choisi à l'ouverture, tout le monde sinon.
 Future<int?> showRideMessageSheet(
   BuildContext context, {
   required RideDto ride,
+  String? groupId,
 }) {
   return PdlSheet.show<int>(
     context: context,
-    builder: (BuildContext _) => _RideMessageSheet(ride: ride),
+    builder: (BuildContext _) =>
+        _RideMessageSheet(ride: ride, groupId: groupId),
   );
 }
 
@@ -38,9 +41,10 @@ Future<int?> showRideMessageSheet(
 /// Comme la feuille de contact d'une annonce : aucun succès optimiste, et le
 /// brouillon survit à l'échec.
 class _RideMessageSheet extends ConsumerStatefulWidget {
-  const _RideMessageSheet({required this.ride});
+  const _RideMessageSheet({required this.ride, this.groupId});
 
   final RideDto ride;
+  final String? groupId;
 
   @override
   ConsumerState<_RideMessageSheet> createState() => _RideMessageSheetState();
@@ -60,7 +64,7 @@ class _RideMessageSheetState extends ConsumerState<_RideMessageSheet> {
       .toList();
 
   /// Le groupe choisi ; `null` : tout le monde.
-  String? _groupId;
+  late String? _groupId = widget.groupId;
 
   bool _sending = false;
   String? _error;

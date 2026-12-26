@@ -181,6 +181,8 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
 
   @Inject AdvisoryLock advisoryLock;
 
+  @Inject RollCallService rollCallService;
+
   @Override
   protected RideRepository getRepository() {
     return rideRepository;
@@ -221,7 +223,9 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
         ContentPermissions.forDetail(caller),
         // Who is sent a draft or hidden group route, so a group reports the route its members'
         // services really hold (docs/LEDGER_*.md API-164).
-        caller.moderates(entity.getTeam().getId()));
+        caller.moderates(entity.getTeam().getId()),
+        // From the roles above, no query: who may call a group's roll (docs/LEDGER_*.md API-348).
+        rollCallService.windows(entity, caller));
   }
 
   /**

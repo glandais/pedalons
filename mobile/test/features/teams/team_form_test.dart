@@ -148,6 +148,20 @@ void main() {
       expect(request.enableRideStories, isFalse);
     });
 
+    test('le pointage est coupé par défaut, se rallume et part', () {
+      expect(
+        initial().copyWith(name: 'Club').toRequest().enableRollCall,
+        false,
+      );
+      final TeamForm on = initial().copyWith(
+        name: 'Club',
+        enableRollCall: true,
+      );
+
+      expect(on.toRequest().enableRollCall, isTrue);
+      expect(on.withRoutes(false).enableRollCall, isTrue);
+    });
+
     test('la position part en point GeoJSON [longitude, latitude]', () {
       final TeamRequest request = initial()
           .copyWith(name: 'Club', location: () => <double>[4.8262, 45.7485])

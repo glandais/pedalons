@@ -7,12 +7,14 @@ Each person has one role per team: Member, Organizer or Administrator (shown as 
 - Comment, sign up for rides and trips, publish an ad.
 - See the list of members, if the team has opened its directory.
 - As the captain of a ride group, [tell how the ride went](/help/edit-or-cancel-a-ride) for that group, after it has left.
+- As the captain of a ride group, [call the roll](/help/edit-or-cancel-a-ride) of that group at the start, if the team turned it on.
 
 ### Organizer
 
 Everything the Member role allows, plus:
 
 - Create and edit rides, trips, routes, posts, places and [ride templates](/help/use-ride-templates).
+- [Call the roll](/help/edit-or-cancel-a-ride) of every group at the start, if the team turned it on.
 - Moderate comments and [handle reports](/help/handle-a-report).
 - See the list of members even if the directory is closed, but then without their roles.
 

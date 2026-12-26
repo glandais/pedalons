@@ -25,6 +25,7 @@ const api = vi.hoisted(() => ({
   updateTeam: vi.fn(),
   changeSlug: vi.fn(),
   invalidateStories: vi.fn(),
+  invalidateRollCall: vi.fn(),
 }))
 
 vi.mock('@/api/endpoints/teams/teams', () => ({
@@ -35,6 +36,7 @@ vi.mock('@/api/endpoints/teams/teams', () => ({
   getGetTeamQueryKey: (slug: string) => ['team', slug],
   usePreviewTeamTimezoneChange: () => ({ ...api.preview, refetch: api.refetch }),
 }))
+vi.mock('@/lib/rollCallCache', () => ({ invalidateTeamRollCall: api.invalidateRollCall }))
 vi.mock('@/lib/rideStoryCache', () => ({ invalidateTeamRideStories: api.invalidateStories }))
 vi.mock('@/lib/teamDashboardCache', () => ({
   invalidateTeamDashboard: vi.fn(),
@@ -153,6 +155,7 @@ function teamOf(overrides: Record<string, unknown> = {}): TeamDetailDto {
     enableGroupCapacity: true,
     enableGroupLeader: true,
     enableRideStories: true,
+    enableRollCall: false,
     timezone: 'Europe/Paris',
     tier: TeamTier.FREE,
     memberCount: 3,
@@ -558,6 +561,20 @@ describe('features, visibility and places being resolved', () => {
     expect(sent()).toMatchObject({ enableRideStories: false, enableGroupLeader: true })
     await waitFor(() =>
       expect(api.invalidateStories).toHaveBeenCalledWith(expect.anything(), 'velo-club')
+    )
+  })
+
+  it('sends the roll call once switched on, and reads the rides again (API-348)', async () => {
+    api.invalidateRollCall.mockClear()
+    renderPage('features')
+    const box = screen.getByTestId('team-enable-roll-call')
+    expect(box).not.toBeChecked()
+    fireEvent.click(box)
+    save()
+    await waitFor(() => expect(api.updateTeam).toHaveBeenCalled())
+    expect(sent()).toMatchObject({ enableRollCall: true, enableRideStories: true })
+    await waitFor(() =>
+      expect(api.invalidateRollCall).toHaveBeenCalledWith(expect.anything(), 'velo-club')
     )
   })
 

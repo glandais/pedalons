@@ -174,6 +174,12 @@ vi.mock('@/components/route/climbs/ClimbDetail', () => ({
     </div>
   ),
 }))
+// The roll call's dialog is RollCall.test's own: a stand-in saying its ride and group
+vi.mock('@/components/ride/rollcall/RollCallModal', () => ({
+  RollCallModal: ({ rideSlug, group }: { rideSlug: string; group: { id: string } }) => (
+    <div data-testid="roll-call-modal">{`${rideSlug}:${group.id}`}</div>
+  ),
+}))
 vi.mock('@/components/comment', () => ({
   CommentSection: () => <div data-testid="comment-section" />,
 }))
@@ -2338,5 +2344,63 @@ describe('RideDetailPage — the text being written outlives the page’s states
     fireEvent.click(await screen.findByRole('button', { name: 'Quitter' }))
     await screen.findByText('ailleurs-page')
     expect(screen.queryByRole('textbox', { name: 'Personnes présentes' })).toBeNull()
+  })
+})
+
+describe('RideDetailPage — the roll call (API-348)', () => {
+  const RIDE_URL = paths.ride('np', 'sortie')
+  const called = () =>
+    group({ rollCall: { opensAt: '2020-01-01T00:00:00Z', closesAt: '2999-01-01T00:00:00Z' } })
+
+  beforeEach(() => {
+    state.team = member
+    state.weather = undefined
+    state.ride = ride({ groups: [called()] })
+  })
+  afterEach(cleanup)
+
+  const open = () => screen.queryByRole('button', { name: 'Pointer les personnes' })
+
+  it('offers it from `rollCall` alone, never from a role', () => {
+    state.ride = ride({ permissions: { ...MEMBER_RIGHTS, canEdit: true }, groups: [group()] })
+    renderPage()
+    expect(open()).toBeNull()
+    cleanup()
+    state.ride = ride({ groups: [called()] })
+    renderPage()
+    expect(open()).not.toBeNull()
+  })
+
+  it('keeps the dialog over a ride in error or renamed, and closes it on leaving', async () => {
+    const element = <RideDetailPage />
+    const data = createMemoryRouter(
+      [
+        ...Object.values(pathVariants.ride(':teamSlug', ':rideSlug')).map((path) => ({
+          path,
+          element,
+        })),
+        { path: '/ailleurs', element: <p>ailleurs-page</p> },
+      ],
+      { initialEntries: ['/ailleurs', RIDE_URL], initialIndex: 1 }
+    )
+    render(
+      <MantineProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <RouterProvider router={data} />
+        </QueryClientProvider>
+      </MantineProvider>
+    )
+    fireEvent.click(open()!)
+    expect(screen.getByTestId('roll-call-modal').textContent).toBe('sortie:g1')
+
+    state.ride = undefined
+    state.rideError = new Error('Network Error')
+    await act(() => data.navigate(paths.ride('np', 'nouveau-nom'), { replace: true }))
+    expect(screen.queryByTestId('ride-groups')).toBeNull()
+    expect(screen.getByTestId('roll-call-modal').textContent).toBe('nouveau-nom:g1')
+
+    await act(() => data.navigate(-1))
+    await screen.findByText('ailleurs-page')
+    expect(screen.queryByTestId('roll-call-modal')).toBeNull()
   })
 })

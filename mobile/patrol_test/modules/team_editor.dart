@@ -55,6 +55,11 @@ final class TeamEditor extends Module {
     await (await scrolledTo(keys.teamEditor.enableGroupLeader)).tap();
   }
 
+  /// Flips « Pointer les personnes au départ » (ledger `API-348`).
+  Future<void> toggleRollCall() async {
+    await (await scrolledTo(keys.teamEditor.enableRollCall)).tap();
+  }
+
   /// « Créer l'équipe », in the action bar: always on screen.
   Future<void> save() async {
     await $(keys.teamEditor.saveButton).tap();

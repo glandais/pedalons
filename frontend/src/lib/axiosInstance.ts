@@ -18,6 +18,11 @@ declare module 'axios' {
      * Pass it through an orval hook's `request` option.
      */
     skipErrorToast?: boolean
+    /**
+     * The account this request writes for: it is not sent — nor replayed after a refresh — once
+     * another account is signed in here (a sign-in in another tab, docs/LEDGER_*.md API-348).
+     */
+    asUser?: string
   }
 }
 
@@ -77,6 +82,11 @@ AXIOS_INSTANCE.interceptors.request.use(
         config.headers.Authorization = `Bearer ${ssrAuth.accessToken}`
       }
       return config
+    }
+
+    // Every replay passes here again, and the refresh has stored its user by then.
+    if (config.asUser && useAuthStore.getState().user?.id !== config.asUser) {
+      return Promise.reject(new Error('Another account is signed in'))
     }
 
     const token = useAuthStore.getState().getToken()

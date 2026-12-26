@@ -449,6 +449,8 @@
       "useLocationMessage": "The start place \"{place}\" is not at the team's location. Do you want to move it there?",
       "useLocationKeep": "Keep the location",
       "useLocationConfirm": "Use this place",
+      "enableRollCall": "Call the roll at the start",
+      "enableRollCallHint": "Captains and organizers tick who is there, from the ride. The roll is erased after 30 days. Off, it appears nowhere.",
       "enableRideStories": "Tell how the ride went",
       "enableRideStoriesHint": "After the ride, captains and organizers say how many people came and how it went. Off, the texts already written are kept."
     },
@@ -1340,6 +1342,34 @@
       },
       "rateLimited": "Too many messages sent for now. Try again later.",
       "rateLimitedIn": "Too many messages sent. Try again in {delay}."
+    },
+    "rollCall": {
+      "open": "Call the roll",
+      "title": "Roll call",
+      "count": {
+        "zero": "{present} / {} people",
+        "one": "{present} / {} person",
+        "other": "{present} / {} people"
+      },
+      "atStart": "at the start",
+      "privacy": "Visible to the organizers and this group's captain. Erased 30 days after the ride.",
+      "others": "People who came without joining the group are not listed here.",
+      "empty": "Nobody has joined this group.",
+      "pending": {
+        "zero": "{} ticks not sent yet, kept on this device.",
+        "one": "{} tick not sent yet, kept on this device.",
+        "other": "{} ticks not sent yet, kept on this device."
+      },
+      "memoryOnly": "This device can't keep them: don't close the app.",
+      "sendNow": "Send",
+      "lost": {
+        "zero": "{} ticks could not be saved.",
+        "one": "{} tick could not be saved.",
+        "other": "{} ticks could not be saved."
+      },
+      "gone": "{name} is no longer in the group.",
+      "write": "Write to the group",
+      "captain": "Captain"
     },
     "story": {
       "title": "After the ride",
@@ -2999,6 +3029,7 @@
       "RIDE_MESSAGE_CLOSED": "You cannot message the people registered: the ride is not published, or it has already started.",
       "RIDE_MESSAGE_NO_RECIPIENT": "Nobody but you is registered at the moment.",
       "RIDE_MESSAGE_RATE_LIMITED": "Too many messages sent for now. Try again later.",
+      "ROLL_CALL_CLOSED": "The roll call is closed for this group.",
       "RIDE_STORY_CLOSED": "This ride can't be told: it has not left, it is cancelled, or the team turned this off.",
       "RIDE_STORY_CONFLICT": "Someone else saved a text in the meantime. What you typed is kept here."
     },

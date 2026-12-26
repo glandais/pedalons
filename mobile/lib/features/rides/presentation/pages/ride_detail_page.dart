@@ -56,6 +56,7 @@ import '../../providers/ride_group_selection_provider.dart';
 import '../../providers/ride_registration_controller.dart';
 import '../../providers/ride_stories_provider.dart';
 import '../../providers/ride_weather_provider.dart';
+import '../../providers/roll_call_controller.dart';
 import '../widgets/registration_failure_banner.dart';
 import '../widgets/ride_climbs_overview.dart';
 import '../widgets/ride_climbs_section.dart';
@@ -69,6 +70,8 @@ import '../widgets/ride_manage_menu.dart';
 import '../widgets/ride_registration_control.dart';
 import '../widgets/ride_route_section.dart';
 import '../widgets/ride_stories_section.dart';
+import '../widgets/roll_call_banners.dart';
+import '../widgets/roll_call_button.dart';
 import '../widgets/draft_ride_weather.dart';
 import '../widgets/ride_weather_widgets.dart';
 import '../widgets/weather_section.dart';
@@ -664,6 +667,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     // La feuille des personnes inscrites relit sa liste à sa prochaine
     // ouverture.
     ref.invalidate(participantListProvider);
+    ref.read(rollCallProvider.notifier).flushAll();
     return ref
         .read(refreshFailureProvider(rideDetailProvider(rideKey)).notifier)
         .reread();
@@ -691,6 +695,19 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     ride: ride,
     selectedGroupId: _viewGroup?.id,
     onSelected: _selectView,
+  );
+
+  /// Les coches du pointage en attente ou perdues (ledger `API-348`).
+  Widget _rollCallNotices() => SliverToBoxAdapter(
+    key: const ValueKey<String>('rideRollCallNoticesSliver'),
+    child: RideRollCallBanner(ride: ride),
+  );
+
+  /// « Pointer les personnes » du groupe montré, vide hors de sa fenêtre ou
+  /// sans le droit.
+  Widget _rollCallButton(RideGroupDto group) => SliverToBoxAdapter(
+    key: const ValueKey<String>('rideRollCallButtonSliver'),
+    child: RideRollCallButton(ride: ride, group: group, now: widget.now),
   );
 
   /// « Après la sortie » (ledger `API-347`) : sous les bandeaux et la barre,
@@ -748,6 +765,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     return <Widget>[
       SliverToBoxAdapter(child: _identity(context, single: true)),
       ..._banners(),
+      _rollCallNotices(),
       _stories(),
       // Les échecs d'inscription, juste au-dessus du bouton qui les cause :
       // persistants, ils nomment le groupe et portent l'action qui résout
@@ -796,6 +814,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
           ),
         ),
       ),
+      if (solo != null) _rollCallButton(solo),
       // La pratique du groupe d'une sortie solo, à la place qu'elle a sur la
       // vue d'un groupe : une sortie solo n'en a pas, ce détail en tient lieu
       // (ledger `MOB-199`, vu en recette iOS).
@@ -1055,6 +1074,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
             ),
           ),
         ),
+      _rollCallNotices(),
       _bar(),
       _stories(),
       SliverPadding(
@@ -1212,6 +1232,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
     return <Widget>[
       SliverToBoxAdapter(child: _identity(context, single: false)),
       ..._banners(),
+      _rollCallNotices(),
       _bar(),
       _stories(group: group),
       // Les échecs d'inscription, juste au-dessus du bouton qui les cause.
@@ -1258,6 +1279,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
           ),
         ),
       ),
+      _rollCallButton(group),
       // La pratique du groupe, quand il en porte une (ledger `MOB-199`).
       if (practiceOf(group.practice) case final Practice practice)
         SliverPadding(

@@ -244,3 +244,47 @@ describe('a 401 whose refresh fails', () => {
     await expect(refreshAccessToken()).resolves.toEqual({ status: 'failed' })
   })
 })
+
+/** A sign-in in another tab changes who the refresh answers (docs/LEDGER_*.md API-348). */
+describe('a request made for one account (`asUser`)', () => {
+  beforeEach(() => {
+    stubPage()
+    vi.stubGlobal('fetch', vi.fn())
+    signInWithStaleToken()
+  })
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  const refreshedAs = (id: string) =>
+    vi
+      .mocked(fetch)
+      .mockResolvedValue(
+        new Response(JSON.stringify({ accessToken: 'fresh', user: { id } }), { status: 200 })
+      )
+
+  const sent: unknown[] = []
+  const adapter: AxiosAdapter = async (config) => {
+    sent.push(config.headers.Authorization)
+    if (config.headers.Authorization !== 'Bearer fresh') {
+      return refusing(401, 'UNAUTHORIZED')(config)
+    }
+    return { status: 200, statusText: '', headers: {}, config, data: 'done' }
+  }
+  const send = () =>
+    AXIOS_INSTANCE({ url: '/api/teams/t/rides/r', method: 'patch', asUser: 'me', adapter })
+
+  beforeEach(() => void (sent.length = 0))
+
+  it('is replayed after a refresh of the same account', async () => {
+    refreshedAs('me')
+    await expect(send()).resolves.toMatchObject({ data: 'done' })
+    expect(sent).toEqual(['Bearer stale', 'Bearer fresh'])
+  })
+
+  it('is not replayed once the refresh answers another account, queued ones neither', async () => {
+    refreshedAs('someone-else')
+    const both = await Promise.allSettled([send(), send()])
+    expect(both.map(({ status }) => status)).toEqual(['rejected', 'rejected'])
+    expect(sent).not.toContain('Bearer fresh')
+  })
+})

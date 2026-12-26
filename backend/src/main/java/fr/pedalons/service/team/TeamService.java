@@ -545,6 +545,9 @@ public class TeamService {
     if (request.enableRideStories() != null) {
       team.setEnableRideStories(request.enableRideStories());
     }
+    if (request.enableRollCall() != null) {
+      team.setEnableRollCall(request.enableRollCall());
+    }
     if (request.postsAsTeamByDefault() != null) {
       team.setPostsAsTeamByDefault(request.postsAsTeamByDefault());
     }

@@ -176,6 +176,14 @@ public class Team extends BaseEntity {
   private boolean enableRideStories = true;
 
   /**
+   * Whether capitaines and organizers tick who is there when a group leaves. Off: nothing shows, the
+   * ticks already made are hidden but still erased in time. Off for every team until its
+   * administrators turn it on. docs/LEDGER_*.md API-348.
+   */
+  @Column(name = "enable_roll_call", nullable = false)
+  private boolean enableRollCall = false;
+
+  /**
    * Whether a new post is signed by the team rather than by its author — the value the editor's
    * « Au nom de l'équipe » box starts from; each post then keeps its own {@link
    * fr.pedalons.domain.post.Post#isSignedAsTeam()}. On by default: posts were never signed before,

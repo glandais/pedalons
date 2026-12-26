@@ -16,6 +16,8 @@ import '../models/ride_request.dart';
 import '../models/ride_stories_response.dart';
 import '../models/ride_story_request.dart';
 import '../models/ride_weather_dto.dart';
+import '../models/roll_call_dto.dart';
+import '../models/roll_call_request.dart';
 import '../models/slug_change_request.dart';
 import '../models/status_change_request.dart';
 
@@ -107,6 +109,41 @@ abstract class RidesClient {
   /// [teamSlug] - Team URL slug.
   @POST('/api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/leave')
   Future<void> leaveGroup({
+    @Path('groupId') required String groupId,
+    @Path('rideSlug') required String rideSlug,
+    @Path('teamSlug') required String teamSlug,
+  });
+
+  /// Tick who is there.
+  ///
+  /// Ticks or unticks the named people and answers the whole list read again; whoever is no longer registered in the group is ignored. Same rights and window as the read. Since 23.6.0.
+  ///
+  /// [groupId] - Group ID (TSID).
+  ///
+  /// [rideSlug] - Ride URL slug.
+  ///
+  /// [teamSlug] - Team URL slug.
+  ///
+  /// [body] - Name not received - field will be skipped.
+  @PATCH('/api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/roll-call')
+  Future<RollCallDto> markRollCall({
+    @Path('groupId') required String groupId,
+    @Path('rideSlug') required String rideSlug,
+    @Path('teamSlug') required String teamSlug,
+    @Body() required RollCallRequest body,
+  });
+
+  /// Read a group's roll call.
+  ///
+  /// Everyone registered in the group, ticked or not. Organizers, platform administrators, or the group's capitaine while a member of the team; never open to an application or a device. Open from 3 hours before the group's start to 30 days after it. Since 23.6.0.
+  ///
+  /// [groupId] - Group ID (TSID).
+  ///
+  /// [rideSlug] - Ride URL slug.
+  ///
+  /// [teamSlug] - Team URL slug.
+  @GET('/api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/roll-call')
+  Future<RollCallDto> getRollCall({
     @Path('groupId') required String groupId,
     @Path('rideSlug') required String rideSlug,
     @Path('teamSlug') required String teamSlug,

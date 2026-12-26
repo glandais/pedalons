@@ -42,6 +42,9 @@ _RideGroupDto _$RideGroupDtoFromJson(
   estimatedArrival: json['estimatedArrival'] as String?,
   estimatedDurationMinutes: (json['estimatedDurationMinutes'] as num?)?.toInt(),
   practice: json['practice'] as String?,
+  rollCall: json['rollCall'] == null
+      ? null
+      : RollCallWindowDto.fromJson(json['rollCall'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$RideGroupDtoToJson(
@@ -70,4 +73,5 @@ Map<String, dynamic> _$RideGroupDtoToJson(
   'estimatedArrival': instance.estimatedArrival,
   'estimatedDurationMinutes': instance.estimatedDurationMinutes,
   'practice': instance.practice,
+  'rollCall': instance.rollCall?.toJson(),
 };

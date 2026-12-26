@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../rides/data/roll_call_queue.dart';
 import '../../../../api/generated/export.dart';
 import '../../../../config/paths.dart';
 import '../../../../core/pdl/pdl.dart';
@@ -330,7 +331,12 @@ class _DeleteAccountSectionState extends ConsumerState<DeleteAccountSection> {
       _error = null;
     });
     try {
+      final String? userId = ref.read(authProvider).user?.id;
       await ref.read(profileRepositoryProvider).deleteAccount();
+      // Les coches jamais envoyées partent avec le compte (ledger `API-348`).
+      if (userId != null) {
+        await ref.read(rollCallQueueProvider).clear(userId);
+      }
       await ref.read(authProvider.notifier).logout();
       if (mounted) context.go(Paths.login());
     } catch (error, stackTrace) {

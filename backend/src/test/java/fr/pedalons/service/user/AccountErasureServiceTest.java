@@ -403,6 +403,36 @@ class AccountErasureServiceTest extends AbstractBaseTest {
               "select count(p) from TripParticipation p where p.trip.id = :p", futureTrip.getId()));
     }
 
+    /** The past registration stays, anonymous; its roll-call tick does not (API-348). */
+    @Test
+    void erasesTheRollCallTickOfPastRegistrations_andKeepsTheOthers() {
+      Ride past =
+          dataService.createRide(
+              team, stayer, "Past", "past", Instant.now().minus(7, ChronoUnit.DAYS));
+      RideGroup group = dataService.createRideGroup(stayer, past, "A");
+      dataService.setPresentAt(dataService.createParticipation(group, leaver), Instant.now());
+      dataService.setPresentAt(dataService.createParticipation(group, stayer), Instant.now());
+
+      erase(leaver);
+
+      assertEquals(
+          2,
+          count(
+              "select count(p) from RideParticipation p where p.rideGroup.id = :p", group.getId()));
+      assertEquals(
+          0,
+          count(
+              "select count(p) from RideParticipation p where p.presentAt is not null"
+                  + " and p.user.id = :p",
+              leaver.getId()));
+      assertEquals(
+          1,
+          count(
+              "select count(p) from RideParticipation p where p.presentAt is not null"
+                  + " and p.user.id = :p",
+              stayer.getId()));
+    }
+
     /** Null is a leader's normal state: clients render nothing, never a fallback. */
     @Test
     void unsetsTheLeaderOfGroups() {

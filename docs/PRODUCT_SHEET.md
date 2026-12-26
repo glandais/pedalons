@@ -38,6 +38,7 @@
 | Ride scheduling | Date, time, location, description |
 | Multiple pace groups | Named groups (A/B/C or any name), each with its own speed, start time, route, capacity, optional leader; one bar on the ride's page to compare the groups (map, profile, weather and people follow the group chosen) and one tap to change group |
 | After the ride | Per group, once it has left: who came (free text) and how it went, written by the organizers or the group's captain, read by team members only; a team can turn it off (new) |
+| Roll call at the start | Off by default, turned on per team: the group's captain or the organizers tick who is there, from 3 hours before the start to 30 days after, without a network too; only who ticks reads it, erased after 30 days (new) |
 | Route linking | Attach GPX routes to rides |
 | Participant management | Registration in one group per ride, capacity limits per group, attendee lists for members (others see the count only) |
 | Start/end places | Predefined meeting points |

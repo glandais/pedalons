@@ -450,6 +450,11 @@ export const ListTeamsResponse = zod
               .describe(
                 'Whether captains and organizers may tell, after a ride, who came and how it went. Clients hide the after-ride section when false. Since 23.5.0'
               ),
+            enableRollCall: zod
+              .boolean()
+              .describe(
+                'Whether captains and organizers may tick, at the start of a ride, who is there. Since 23.6.0'
+              ),
             postsAsTeamByDefault: zod
               .boolean()
               .describe(
@@ -1141,6 +1146,12 @@ export const CreateTeamBody = zod
       .describe(
         'Whether captains and organizers may tell, after a ride, who came and how it went. Off: the texts already written are hidden but kept. Omitted: true on a creation, left as it is on an update. Since 23.5.0'
       ),
+    enableRollCall: zod
+      .boolean()
+      .optional()
+      .describe(
+        'Whether captains and organizers may tick, at the start of a ride, who is there. Off: nothing shows; ticks already made are hidden, and still erased 30 days after the start. Omitted: false on a creation, left as it is on an update. Since 23.6.0'
+      ),
   })
   .describe('Team creation request')
 
@@ -1556,6 +1567,11 @@ export const CreateTeamResponse = zod
       .boolean()
       .describe(
         'Whether captains and organizers may tell, after a ride, who came and how it went. Clients hide the after-ride section when false. Since 23.5.0'
+      ),
+    enableRollCall: zod
+      .boolean()
+      .describe(
+        'Whether captains and organizers may tick, at the start of a ride, who is there. Since 23.6.0'
       ),
     postsAsTeamByDefault: zod
       .boolean()
@@ -2235,6 +2251,12 @@ export const UpdateTeamBody = zod
       .describe(
         'Whether captains and organizers may tell, after a ride, who came and how it went. Off: the texts already written are hidden but kept. Omitted: true on a creation, left as it is on an update. Since 23.5.0'
       ),
+    enableRollCall: zod
+      .boolean()
+      .optional()
+      .describe(
+        'Whether captains and organizers may tick, at the start of a ride, who is there. Off: nothing shows; ticks already made are hidden, and still erased 30 days after the start. Omitted: false on a creation, left as it is on an update. Since 23.6.0'
+      ),
   })
   .describe('Team creation request')
 
@@ -2650,6 +2672,11 @@ export const UpdateTeamResponse = zod
       .boolean()
       .describe(
         'Whether captains and organizers may tell, after a ride, who came and how it went. Clients hide the after-ride section when false. Since 23.5.0'
+      ),
+    enableRollCall: zod
+      .boolean()
+      .describe(
+        'Whether captains and organizers may tick, at the start of a ride, who is there. Since 23.6.0'
       ),
     postsAsTeamByDefault: zod
       .boolean()
@@ -3293,6 +3320,11 @@ export const GetTeamResponse = zod
       .boolean()
       .describe(
         'Whether captains and organizers may tell, after a ride, who came and how it went. Clients hide the after-ride section when false. Since 23.5.0'
+      ),
+    enableRollCall: zod
+      .boolean()
+      .describe(
+        'Whether captains and organizers may tick, at the start of a ride, who is there. Since 23.6.0'
       ),
     postsAsTeamByDefault: zod
       .boolean()
@@ -4015,6 +4047,11 @@ export const GetTeamDashboardResponse = zod
           .boolean()
           .describe(
             'Whether captains and organizers may tell, after a ride, who came and how it went. Clients hide the after-ride section when false. Since 23.5.0'
+          ),
+        enableRollCall: zod
+          .boolean()
+          .describe(
+            'Whether captains and organizers may tick, at the start of a ride, who is there. Since 23.6.0'
           ),
         postsAsTeamByDefault: zod
           .boolean()
@@ -4847,6 +4884,19 @@ export const GetTeamDashboardResponse = zod
                               .describe(
                                 'What the group rides, when the organiser said so; absent otherwise.'
                               ),
+                            rollCall: zod
+                              .object({
+                                opensAt: zod.iso
+                                  .datetime({ offset: true })
+                                  .describe('When the roll call opens'),
+                                closesAt: zod.iso
+                                  .datetime({ offset: true })
+                                  .describe('When the roll call closes'),
+                              })
+                              .optional()
+                              .describe(
+                                "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+                              ),
                           })
                           .describe('Ride group information')
                       )
@@ -5169,6 +5219,19 @@ export const GetTeamDashboardResponse = zod
                           .optional()
                           .describe(
                             'What the group rides, when the organiser said so; absent otherwise.'
+                          ),
+                        rollCall: zod
+                          .object({
+                            opensAt: zod.iso
+                              .datetime({ offset: true })
+                              .describe('When the roll call opens'),
+                            closesAt: zod.iso
+                              .datetime({ offset: true })
+                              .describe('When the roll call closes'),
+                          })
+                          .optional()
+                          .describe(
+                            "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
                           ),
                       })
                       .optional()
@@ -8452,6 +8515,19 @@ export const GetTeamDashboardResponse = zod
                               .describe(
                                 'What the group rides, when the organiser said so; absent otherwise.'
                               ),
+                            rollCall: zod
+                              .object({
+                                opensAt: zod.iso
+                                  .datetime({ offset: true })
+                                  .describe('When the roll call opens'),
+                                closesAt: zod.iso
+                                  .datetime({ offset: true })
+                                  .describe('When the roll call closes'),
+                              })
+                              .optional()
+                              .describe(
+                                "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+                              ),
                           })
                           .describe('Ride group information')
                       )
@@ -8774,6 +8850,19 @@ export const GetTeamDashboardResponse = zod
                           .optional()
                           .describe(
                             'What the group rides, when the organiser said so; absent otherwise.'
+                          ),
+                        rollCall: zod
+                          .object({
+                            opensAt: zod.iso
+                              .datetime({ offset: true })
+                              .describe('When the roll call opens'),
+                            closesAt: zod.iso
+                              .datetime({ offset: true })
+                              .describe('When the roll call closes'),
+                          })
+                          .optional()
+                          .describe(
+                            "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
                           ),
                       })
                       .optional()
@@ -12057,6 +12146,19 @@ export const GetTeamDashboardResponse = zod
                               .describe(
                                 'What the group rides, when the organiser said so; absent otherwise.'
                               ),
+                            rollCall: zod
+                              .object({
+                                opensAt: zod.iso
+                                  .datetime({ offset: true })
+                                  .describe('When the roll call opens'),
+                                closesAt: zod.iso
+                                  .datetime({ offset: true })
+                                  .describe('When the roll call closes'),
+                              })
+                              .optional()
+                              .describe(
+                                "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+                              ),
                           })
                           .describe('Ride group information')
                       )
@@ -12379,6 +12481,19 @@ export const GetTeamDashboardResponse = zod
                           .optional()
                           .describe(
                             'What the group rides, when the organiser said so; absent otherwise.'
+                          ),
+                        rollCall: zod
+                          .object({
+                            opensAt: zod.iso
+                              .datetime({ offset: true })
+                              .describe('When the roll call opens'),
+                            closesAt: zod.iso
+                              .datetime({ offset: true })
+                              .describe('When the roll call closes'),
+                          })
+                          .optional()
+                          .describe(
+                            "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
                           ),
                       })
                       .optional()
@@ -16809,6 +16924,19 @@ export const GetTeamDashboardResponse = zod
                                   .describe(
                                     'What the group rides, when the organiser said so; absent otherwise.'
                                   ),
+                                rollCall: zod
+                                  .object({
+                                    opensAt: zod.iso
+                                      .datetime({ offset: true })
+                                      .describe('When the roll call opens'),
+                                    closesAt: zod.iso
+                                      .datetime({ offset: true })
+                                      .describe('When the roll call closes'),
+                                  })
+                                  .optional()
+                                  .describe(
+                                    "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+                                  ),
                               })
                               .describe('Ride group information')
                           )
@@ -17138,6 +17266,19 @@ export const GetTeamDashboardResponse = zod
                               .optional()
                               .describe(
                                 'What the group rides, when the organiser said so; absent otherwise.'
+                              ),
+                            rollCall: zod
+                              .object({
+                                opensAt: zod.iso
+                                  .datetime({ offset: true })
+                                  .describe('When the roll call opens'),
+                                closesAt: zod.iso
+                                  .datetime({ offset: true })
+                                  .describe('When the roll call closes'),
+                              })
+                              .optional()
+                              .describe(
+                                "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
                               ),
                           })
                           .optional()
@@ -20487,6 +20628,19 @@ export const GetTeamDashboardResponse = zod
                                   .describe(
                                     'What the group rides, when the organiser said so; absent otherwise.'
                                   ),
+                                rollCall: zod
+                                  .object({
+                                    opensAt: zod.iso
+                                      .datetime({ offset: true })
+                                      .describe('When the roll call opens'),
+                                    closesAt: zod.iso
+                                      .datetime({ offset: true })
+                                      .describe('When the roll call closes'),
+                                  })
+                                  .optional()
+                                  .describe(
+                                    "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+                                  ),
                               })
                               .describe('Ride group information')
                           )
@@ -20816,6 +20970,19 @@ export const GetTeamDashboardResponse = zod
                               .optional()
                               .describe(
                                 'What the group rides, when the organiser said so; absent otherwise.'
+                              ),
+                            rollCall: zod
+                              .object({
+                                opensAt: zod.iso
+                                  .datetime({ offset: true })
+                                  .describe('When the roll call opens'),
+                                closesAt: zod.iso
+                                  .datetime({ offset: true })
+                                  .describe('When the roll call closes'),
+                              })
+                              .optional()
+                              .describe(
+                                "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
                               ),
                           })
                           .optional()
@@ -24166,6 +24333,19 @@ export const GetTeamDashboardResponse = zod
                                   .describe(
                                     'What the group rides, when the organiser said so; absent otherwise.'
                                   ),
+                                rollCall: zod
+                                  .object({
+                                    opensAt: zod.iso
+                                      .datetime({ offset: true })
+                                      .describe('When the roll call opens'),
+                                    closesAt: zod.iso
+                                      .datetime({ offset: true })
+                                      .describe('When the roll call closes'),
+                                  })
+                                  .optional()
+                                  .describe(
+                                    "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
+                                  ),
                               })
                               .describe('Ride group information')
                           )
@@ -24495,6 +24675,19 @@ export const GetTeamDashboardResponse = zod
                               .optional()
                               .describe(
                                 'What the group rides, when the organiser said so; absent otherwise.'
+                              ),
+                            rollCall: zod
+                              .object({
+                                opensAt: zod.iso
+                                  .datetime({ offset: true })
+                                  .describe('When the roll call opens'),
+                                closesAt: zod.iso
+                                  .datetime({ offset: true })
+                                  .describe('When the roll call closes'),
+                              })
+                              .optional()
+                              .describe(
+                                "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0"
                               ),
                           })
                           .optional()
@@ -28007,6 +28200,11 @@ export const ChangeTeamSlugResponse = zod
       .boolean()
       .describe(
         'Whether captains and organizers may tell, after a ride, who came and how it went. Clients hide the after-ride section when false. Since 23.5.0'
+      ),
+    enableRollCall: zod
+      .boolean()
+      .describe(
+        'Whether captains and organizers may tick, at the start of a ride, who is there. Since 23.6.0'
       ),
     postsAsTeamByDefault: zod
       .boolean()

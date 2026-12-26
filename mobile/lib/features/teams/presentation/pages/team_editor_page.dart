@@ -601,6 +601,7 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
                 (team.enableGroupCapacity != saved.enableGroupCapacity ||
                     team.enableGroupLeader != saved.enableGroupLeader ||
                     team.enableRideStories != saved.enableRideStories ||
+                    team.enableRollCall != saved.enableRollCall ||
                     _modulesChanged(team, saved))),
       );
       if (!mounted) return;
@@ -1142,6 +1143,15 @@ class _TeamEditorFormState extends ConsumerState<_TeamEditorForm>
                         available: _form.enableRides,
                         onChanged: (bool v) =>
                             _update(_form.copyWith(enableGroupLeader: v)),
+                      ),
+                      _switchRow(
+                        key: keys.teamEditor.enableRollCall,
+                        label: 'teams.editor.enableRollCall'.tr(),
+                        hint: 'teams.editor.enableRollCallHint'.tr(),
+                        value: _form.enableRollCall,
+                        available: _form.enableRides,
+                        onChanged: (bool v) =>
+                            _update(_form.copyWith(enableRollCall: v)),
                       ),
                       _switchRow(
                         key: keys.teamEditor.enableRideStories,

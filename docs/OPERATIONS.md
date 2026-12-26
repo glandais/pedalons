@@ -180,6 +180,20 @@ for the overlap of the rolling deploy, or after a forced rollback once the new r
 by the old release deletes its text through the foreign key. The new app (`enableRideStories` is required in a team's
 details) needs a backend at contract `23.5.0` or later: deploy the backend before publishing the app.
 
+**Roll call at the start (`API-348`, migration `V157`).** A release from before `V157` neither reads nor writes
+`ride_participations.present_at`, and does not erase it at 30 days, a delay the privacy policy states. The overlap of
+the rolling deploy needs nothing: the new release's `RideDaySweep` (03:50) erases what is due, accounts erased by the
+old one included. Should a forced rollback below `V157` last, run by hand, daily:
+
+```bash
+echo "update ride_participations p set present_at = null from ride_groups g
+  where p.ride_group_id = g.id and p.present_at is not null
+    and (g.start_at < now() - interval '30 days'
+      or p.present_at < g.start_at - interval '3 hours'
+      or exists (select 1 from users u where u.id = p.user_id and u.deleted));" |
+  docker exec -i "$(docker ps -qf name=${ENV_NAME}_postgres)" sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
 A `.env` value changed on the host takes effect on the next `scripts/deploy.sh`: `env_file` is read
 at deploy time and a new value rolls the backend.
 

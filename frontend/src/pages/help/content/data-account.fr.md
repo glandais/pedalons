@@ -10,6 +10,8 @@ Les deux actions se font depuis votre profil, sur le site comme dans l'applicati
 
 Vous pouvez faire une demande par heure.
 
+L'archive contient aussi votre pointage au départ d'une sortie, tant qu'il est conservé (30 jours).
+
 ## Supprimer votre compte
 
 1. Dans votre profil, ouvrez **Mon compte** ; dans l'application, touchez la carte à votre nom, en tête du profil (**Photo, nom et compte**).
@@ -20,6 +22,7 @@ Vous pouvez faire une demande par heure.
 ## Ce qui est effacé, ce qui reste
 
 - Vos données personnelles sont effacées tout de suite : profil, équipes, inscriptions à venir, annonces, commentaires et notifications.
+- Votre pointage au départ est effacé.
 - Les messages que vous avez envoyés aux personnes inscrites à une sortie sont retirés de leur boîte de réception. La copie de vos données les contient.
 - Les sorties, parcours et publications créés pour une équipe restent en ligne, attribués à « Ancien membre ».
 - Un commentaire qui a reçu des réponses reste affiché, vide.

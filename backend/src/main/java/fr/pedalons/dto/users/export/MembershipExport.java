@@ -63,7 +63,9 @@ public final class MembershipExport {
       String rideName,
       String groupName,
       Instant rideDateTime,
-      Instant registeredAt) {
+      Instant registeredAt,
+      /* The roll-call tick, while it is kept, the team's setting on or off (API-348). */
+      @Nullable Instant presentAt) {
 
     public static RideParticipationEntry from(RideParticipation p) {
       var group = p.getRideGroup();
@@ -75,7 +77,8 @@ public final class MembershipExport {
           ride.getName(),
           group.getName(),
           ride.getDateTime(),
-          p.getRegisteredAt());
+          p.getRegisteredAt(),
+          p.getPresentAt());
     }
   }
 

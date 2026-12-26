@@ -28,7 +28,7 @@ Tap **Manage** (the gear on a phone), then **Settings**. On the site, **Settings
 - **Team visibility**: **Team only**, **Unlisted** or **Public**. Making the team private asks for confirmation: all its content becomes **Team only**, and opening it again is done one item at a time.
 - **How to join the team** (the **Let anyone join freely** switch in the app): offered when the team is not private. Choose **Freely** or **On request**; on request, each person asks and the team's administrators accept or decline.
 
-**Features**: **Enable routes**, **Enable rides**, **Enable trips**, **Enable posts** and ads, among others. Without routes, there are no rides or trips. **Tell how the ride went**, on by default, lets captains and organizers write an [account after the ride](/help/edit-or-cancel-a-ride); it needs rides, and turning it off hides the texts already written without erasing them.
+**Features**: **Enable routes**, **Enable rides**, **Enable trips**, **Enable posts** and ads, among others. Without routes, there are no rides or trips. **Tell how the ride went**, on by default, lets captains and organizers write an [account after the ride](/help/edit-or-cancel-a-ride); it needs rides, and turning it off hides the texts already written without erasing them. **Call the roll at the start**, off by default, lets captains and organizers [tick who is there](/help/edit-or-cancel-a-ride); it needs rides, and the roll is erased 30 days after the ride.
 
 ![The team's settings](create-team-settings)
 

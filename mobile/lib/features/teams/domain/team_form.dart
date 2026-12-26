@@ -42,6 +42,7 @@ class TeamForm {
     this.enableGroupCapacity = true,
     this.enableGroupLeader = true,
     this.enableRideStories = true,
+    this.enableRollCall = false,
     required this.postsAsTeamByDefault,
     this.joinable = true,
     this.location,
@@ -71,6 +72,7 @@ class TeamForm {
     enableGroupCapacity: true,
     enableGroupLeader: true,
     enableRideStories: true,
+    enableRollCall: false,
     postsAsTeamByDefault: true,
   );
 
@@ -89,6 +91,7 @@ class TeamForm {
     enableGroupCapacity: team.enableGroupCapacity,
     enableGroupLeader: team.enableGroupLeader,
     enableRideStories: team.enableRideStories,
+    enableRollCall: team.enableRollCall,
     postsAsTeamByDefault: team.postsAsTeamByDefault,
     joinable: team.joinable,
     location: team.geometry?.coordinates,
@@ -123,6 +126,9 @@ class TeamForm {
   /// « Raconter la sortie » : le texte d'après la sortie, par groupe (ledger
   /// `API-347`). Éteint, les textes écrits sont gardés.
   final bool enableRideStories;
+
+  /// Faux par défaut : une équipe l'active (ledger `API-348`).
+  final bool enableRollCall;
 
   /// Où démarre la case « au nom de l'équipe » d'une nouvelle publication
   /// (ledger `API-6`). Sans effet tant que les publications sont coupées ;
@@ -165,6 +171,7 @@ class TeamForm {
     bool? enableGroupCapacity,
     bool? enableGroupLeader,
     bool? enableRideStories,
+    bool? enableRollCall,
     bool? postsAsTeamByDefault,
     bool? joinable,
     List<double>? Function()? location,
@@ -188,6 +195,7 @@ class TeamForm {
     enableGroupCapacity: enableGroupCapacity ?? this.enableGroupCapacity,
     enableGroupLeader: enableGroupLeader ?? this.enableGroupLeader,
     enableRideStories: enableRideStories ?? this.enableRideStories,
+    enableRollCall: enableRollCall ?? this.enableRollCall,
     postsAsTeamByDefault: postsAsTeamByDefault ?? this.postsAsTeamByDefault,
     joinable: joinable ?? this.joinable,
     location: location == null ? this.location : location(),
@@ -219,6 +227,7 @@ class TeamForm {
     enableGroupCapacity: enableGroupCapacity,
     enableGroupLeader: enableGroupLeader,
     enableRideStories: enableRideStories,
+    enableRollCall: enableRollCall,
     postsAsTeamByDefault: postsAsTeamByDefault,
     joinable: joinable,
     location: location,
@@ -249,6 +258,7 @@ class TeamForm {
       enableGroupCapacity: enableGroupCapacity,
       enableGroupLeader: enableGroupLeader,
       enableRideStories: enableRideStories,
+      enableRollCall: enableRollCall,
       postsAsTeamByDefault: postsAsTeamByDefault,
       joinable: joinable,
       geometry: point == null

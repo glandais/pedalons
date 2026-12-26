@@ -526,6 +526,24 @@ A short text per ride group: who came, and how it went. It may name people, so:
 - **Account erasure** deletes the texts the person wrote first or last; `RideDaySweep` does it again at night for an
   account erased by a release that did not know the table.
 
+### Roll call at the start (API-348)
+
+`ride_participations.present_at`: who was there when a group left. Off for every team until its administrators turn
+`enable_roll_call` on. It is the one list of registered people that members do not read.
+
+- **Read and written by who may call the roll only**: organizers, administrators and platform admins for every group,
+  the group's `effectiveLeader()` while still a member for that group (`RideAccessChecker.canLeadGroup`, checked at
+  every call). Anonymous 401, other members (the ticked person included) 403, before the 409 `ROLL_CALL_CLOSED`.
+  Captaincy is read at the time of the call: a captain named after the ride reads the ticks still kept.
+- **Appears nowhere else**: not in `RideDto`, participant lists, calendar feeds, notifications, SSE events or logs.
+  `RideGroupDto.rollCall` carries only the window, to who may call, in the ride detail. Who ticked is not stored.
+- **Both endpoints are `@MemberSessionOnly`**: no OAuth application, device or MCP tool reaches them.
+- **Open** from 3 hours before the group's start to 30 days after, on a published ride. A tick older than the opening
+  (ride postponed) is ignored.
+- **Erasure**: `RideDaySweep` erases at night what is past 30 days, older than the opening, or of a deleted account,
+  whether or not the team still has the setting on; `AccountErasureService` erases it at once. The ticked person's
+  own export holds the time.
+
 
 #### Anonymous Users (not authenticated)
 

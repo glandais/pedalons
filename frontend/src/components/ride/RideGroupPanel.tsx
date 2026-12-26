@@ -37,6 +37,8 @@ interface RideGroupPanelProps {
   joinOnWideOnly?: boolean
   /** The « GPS » of a group chosen in the bar; a solo ride's is in the page's header. */
   gps?: ReactNode
+  /** « Pointer les personnes » (`RollCallButton`), which shows itself or not. */
+  rollCall?: ReactNode
   /** Why the last join/leave failed. */
   error?: string
 }
@@ -62,6 +64,7 @@ export function RideGroupPanel({
   elsewhere,
   joinOnWideOnly,
   gps,
+  rollCall,
   error,
 }: RideGroupPanelProps) {
   const { t } = useTranslation()
@@ -97,6 +100,8 @@ export function RideGroupPanel({
       <GroupPlaces group={group} />
 
       <GroupLeader group={group} framed={false} />
+
+      {rollCall}
 
       {elsewhere && (
         <Text size="sm" data-testid="registered-elsewhere">

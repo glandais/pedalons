@@ -12,6 +12,7 @@ import fr.pedalons.repository.common.MemberRouteVisibility;
 import fr.pedalons.repository.common.ParticipantPages;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.TypedQuery;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.HashMap;
@@ -19,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.hibernate.query.NativeQuery;
 import org.jspecify.annotations.Nullable;
 
 @ApplicationScoped
@@ -286,5 +288,84 @@ public class RideParticipationRepository implements BaseRepository<RideParticipa
     }
     return ParticipantPages.find(
         getEntityManager(), "RideParticipation", where, params, search, page, size);
+  }
+
+  /** A group's registrations with their people, by name: the roll call, in one query. */
+  public List<RideParticipation> findRollCall(Long groupId) {
+    return getEntityManager()
+        .createQuery(
+            "select p from RideParticipation p join fetch p.user u"
+                + " where p.rideGroup.id = :groupId and u.deleted = false"
+                + " order by lower(u.displayName), u.id",
+            RideParticipation.class)
+        .setParameter("groupId", groupId)
+        .getResultList();
+  }
+
+  /**
+   * Locks these people's registrations to the end of the transaction, in id order: two writers of
+   * the same names then wait for one another instead of deadlocking.
+   */
+  public void lockRegistrations(Long groupId, Collection<Long> userIds) {
+    getEntityManager()
+        .createNativeQuery(
+            "select id from ride_participations"
+                + " where ride_group_id = :groupId and user_id in (:userIds)"
+                + " order by id for no key update")
+        .setParameter("groupId", groupId)
+        .setParameter("userIds", userIds)
+        .getResultList();
+  }
+
+  /** Ticks these people of a group; who is ticked since {@code opensAt} keeps their first time. */
+  public void markPresent(Long groupId, Collection<Long> userIds, Instant now, Instant opensAt) {
+    if (userIds.isEmpty()) {
+      return;
+    }
+    getEntityManager()
+        .createQuery(
+            "update RideParticipation p set p.presentAt = :now"
+                + " where p.rideGroup.id = :groupId and p.user.id in"
+                + " (select u.id from User u where u.id in (:userIds) and u.deleted = false)"
+                + " and (p.presentAt is null or p.presentAt < :opensAt)")
+        .setParameter("now", now)
+        .setParameter("groupId", groupId)
+        .setParameter("userIds", userIds)
+        .setParameter("opensAt", opensAt)
+        .executeUpdate();
+  }
+
+  public void markAbsent(Long groupId, Collection<Long> userIds) {
+    if (userIds.isEmpty()) {
+      return;
+    }
+    getEntityManager()
+        .createQuery(
+            "update RideParticipation p set p.presentAt = null"
+                + " where p.rideGroup.id = :groupId and p.user.id in (:userIds)")
+        .setParameter("groupId", groupId)
+        .setParameter("userIds", userIds)
+        .executeUpdate();
+  }
+
+  /**
+   * Erases the ticks that must not be kept: of a group that left before {@code cutoff}, made before
+   * the opening of a group moved since, or of a deleted account.
+   *
+   * @return how many were erased
+   */
+  public int erasePresence(Instant cutoff, Duration opensBefore) {
+    return getEntityManager()
+        .createNativeQuery(
+            "update ride_participations p set present_at = null from ride_groups g"
+                + " where p.ride_group_id = g.id and p.present_at is not null"
+                + " and (g.start_at < :cutoff"
+                + " or p.present_at < g.start_at - make_interval(secs => :opensBefore)"
+                + " or exists (select 1 from users u where u.id = p.user_id and u.deleted))")
+        .unwrap(NativeQuery.class)
+        .addSynchronizedEntityClass(RideParticipation.class)
+        .setParameter("cutoff", cutoff)
+        .setParameter("opensBefore", (double) opensBefore.toSeconds())
+        .executeUpdate();
   }
 }
