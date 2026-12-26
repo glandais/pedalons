@@ -25,6 +25,7 @@ interface TeamIdentityFieldsProps {
   defaultStartPlace?: PlaceDetailDto
   onSlugChange?: (newSlug: string) => Promise<void>
   onSlugDirtyChange?: (dirty: boolean) => void
+  slugBlocked?: number
   onResolvingChange: (resolving: boolean) => void
 }
 
@@ -36,6 +37,7 @@ export function TeamIdentityFields({
   defaultStartPlace,
   onSlugChange,
   onSlugDirtyChange,
+  slugBlocked,
   onResolvingChange,
 }: TeamIdentityFieldsProps) {
   const { t } = useTranslation()
@@ -68,6 +70,7 @@ export function TeamIdentityFields({
         }
         placeholder={create ? t('teams.create.form.name.placeholder') : undefined}
         {...form.getInputProps('name')}
+        disabled={disabled}
       />
 
       {/* With the name, not under « Description » (docs/LEDGER_*.md WEB-414). Merged into the
@@ -90,6 +93,7 @@ export function TeamIdentityFields({
           baseUrl={paths.team('')}
           onSlugChange={onSlugChange}
           onDirtyChange={onSlugDirtyChange}
+          blocked={slugBlocked}
         />
       )}
 

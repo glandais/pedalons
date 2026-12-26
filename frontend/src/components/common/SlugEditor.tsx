@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Group, Text, TextInput, ActionIcon, Stack } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
@@ -12,6 +12,8 @@ interface SlugEditorProps {
   disabled?: boolean
   /** True while the field is open on a value other than the current slug. */
   onDirtyChange?: (dirty: boolean) => void
+  /** Raised each time the page's save is refused for this unconfirmed value: points to the field. */
+  blocked?: number
 }
 
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
@@ -22,6 +24,7 @@ export function SlugEditor({
   onSlugChange,
   disabled = false,
   onDirtyChange,
+  blocked = 0,
 }: SlugEditorProps) {
   const { t } = useTranslation()
   // 44 px under a finger, as the planner's buttons; the icons keep their size. docs/LEDGER_*.md WEB-368.
@@ -36,6 +39,14 @@ export function SlugEditor({
     onDirtyChange?.(dirty)
     return () => onDirtyChange?.(false)
   }, [dirty, onDirtyChange])
+
+  const inputRef = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (!blocked) return
+    setError(t('slug.error.unconfirmed'))
+    inputRef.current?.scrollIntoView?.({ block: 'center' })
+    inputRef.current?.focus({ preventScroll: true })
+  }, [blocked, t])
 
   const validateSlug = useCallback(
     (slug: string): string | null => {
@@ -146,6 +157,8 @@ export function SlugEditor({
           {baseUrl}
         </Text>
         <TextInput
+          ref={inputRef}
+          aria-label={t('slug.label')}
           value={newSlug}
           onChange={(e) => handleInputChange(e.currentTarget.value)}
           onKeyDown={handleKeyDown}

@@ -3437,6 +3437,7 @@
   "slug.error.invalid": "Only lowercase letters, numbers, and hyphens are allowed",
   "slug.error.taken": "This URL is already in use",
   "slug.error.tooLong": "URL is too long (max 200 characters)",
+  "slug.error.unconfirmed": "The new URL is not confirmed yet: confirm or cancel it, then save.",
   "slug.hint": "The old URL will redirect to the new one.",
   "slug.label": "URL",
   "slug.success": "URL changed successfully",

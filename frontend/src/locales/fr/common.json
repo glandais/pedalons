@@ -3540,6 +3540,7 @@
   "slug.error.invalid": "Seules les lettres minuscules, chiffres et tirets sont autorisés",
   "slug.error.taken": "Cette URL est déjà utilisée",
   "slug.error.tooLong": "L'URL est trop longue (max 200 caractères)",
+  "slug.error.unconfirmed": "La nouvelle URL n'est pas validée : validez-la ou annulez-la, puis enregistrez.",
   "slug.hint": "L'ancienne URL redirigera vers la nouvelle.",
   "slug.label": "URL",
   "slug.success": "URL modifiée avec succès",

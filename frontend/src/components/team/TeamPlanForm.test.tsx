@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { act, render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -95,6 +95,18 @@ function pickTier(tier: TeamTier) {
 }
 
 describe('the plan page (docs/LEDGER_*.md BILL-10)', () => {
+  it('leaves for the index only through the per-call callback (WEB-414)', async () => {
+    signInPlatformAdmin()
+    renderPage()
+    pickTier(TeamTier.UNLOCKED)
+    save()
+
+    // Given to `mutate`, so react-query drops it once the page is gone.
+    expect(screen.queryByText('sommaire')).toBeNull()
+    await act(async () => state.adminMutate.mock.calls[0]![1].onSuccess())
+    expect(screen.getByText('sommaire')).toBeInTheDocument()
+  })
+
   it('sends no attributes when neither the tier nor the note was touched (WEB-225)', () => {
     signInPlatformAdmin()
     // Read FREE at mount: another session may have unlocked the team since. Re-sending FREE

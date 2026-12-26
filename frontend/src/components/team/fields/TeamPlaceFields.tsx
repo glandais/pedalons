@@ -11,10 +11,16 @@ interface TeamPlaceFieldsProps {
   form: UseFormReturnType<TeamRequest>
   teamSlug: string
   initialStartPlaceId?: string
+  disabled?: boolean
 }
 
 /** The places a new ride of the team starts and ends at. */
-export function TeamPlaceFields({ form, teamSlug, initialStartPlaceId }: TeamPlaceFieldsProps) {
+export function TeamPlaceFields({
+  form,
+  teamSlug,
+  initialStartPlaceId,
+  disabled,
+}: TeamPlaceFieldsProps) {
   const { t } = useTranslation()
   const startPlaceId = form.values.defaultStartPlaceId
   const currentGeometry = form.values.geometry as GeoJsonPoint | null | undefined
@@ -58,6 +64,7 @@ export function TeamPlaceFields({ form, teamSlug, initialStartPlaceId }: TeamPla
           value={startPlaceId}
           onChange={changeStartPlace}
           filterStart
+          disabled={disabled}
         />
         <Text size="xs" c="dimmed">
           {t('teams.create.form.defaultStartPlace.hint')}
@@ -70,6 +77,7 @@ export function TeamPlaceFields({ form, teamSlug, initialStartPlaceId }: TeamPla
             <Group gap="xs">
               <Button
                 size="compact-sm"
+                disabled={disabled}
                 onClick={() => {
                   setAccepted({ placeId: startPlaceId, previous: currentGeometry })
                   form.setFieldValue('geometry', startPlaceGeometry)
@@ -80,6 +88,7 @@ export function TeamPlaceFields({ form, teamSlug, initialStartPlaceId }: TeamPla
               <Button
                 size="compact-sm"
                 variant="default"
+                disabled={disabled}
                 onClick={() => setDismissedStartPlaceId(startPlaceId)}
               >
                 {t('teams.create.form.defaultStartPlace.dismiss')}
@@ -102,6 +111,7 @@ export function TeamPlaceFields({ form, teamSlug, initialStartPlaceId }: TeamPla
           value={form.values.defaultEndPlaceId}
           onChange={(id) => form.setFieldValue('defaultEndPlaceId', id)}
           filterEnd
+          disabled={disabled}
         />
         <Text size="xs" c="dimmed">
           {t('teams.create.form.defaultEndPlace.hint')}

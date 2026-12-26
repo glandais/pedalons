@@ -48,13 +48,15 @@ vi.mock('../common/PlaceSelect', () => ({
     filterStart,
     value,
     onChange,
+    disabled,
   }: {
     filterStart?: boolean
     value?: string
     onChange: (id?: string) => void
+    disabled?: boolean
   }) => (
     <>
-      <button type="button" onClick={() => onChange('p1')}>
+      <button type="button" disabled={disabled} onClick={() => onChange('p1')}>
         {filterStart ? 'pick-start' : 'pick-end'}:{value ?? 'none'}
       </button>
       {filterStart && (
@@ -320,6 +322,74 @@ describe('leaving a settings page (WEB-414)', () => {
   })
 })
 
+describe('a slug typed and not confirmed (WEB-414)', () => {
+  it('blocks the save and points to the field', async () => {
+    renderPage('identity')
+    typeName('Nouveau nom')
+    fireEvent.click(screen.getByRole('button', { name: 'slug.edit' }))
+    const slug = screen.getByDisplayValue('velo-club')
+    fireEvent.change(slug, { target: { value: 'autre' } })
+    nameField().focus()
+    // The slug field has its own « actions.save », an icon: this is the page's, by its text.
+    fireEvent.click(screen.getByText('actions.save'))
+
+    expect(await screen.findByText('slug.error.unconfirmed')).toBeInTheDocument()
+    expect(slug).toHaveFocus()
+    expect(api.getTeam).not.toHaveBeenCalled()
+    expect(api.updateTeam).not.toHaveBeenCalled()
+    expect(api.changeSlug).not.toHaveBeenCalled()
+  })
+})
+
+describe('while saving, and once the person has left (WEB-414)', () => {
+  const pendingUpdate = () => {
+    let answer: (team: TeamDetailDto) => void = () => {}
+    api.updateTeam.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    return (team: TeamDetailDto) => act(async () => answer(team))
+  }
+  const leave = async () => {
+    fireEvent.click(screen.getByText('ailleurs'))
+    fireEvent.click(await screen.findByText('leaveGuard.leave'))
+    await screen.findByText('ailleurs-page')
+  }
+
+  it('locks the name', async () => {
+    pendingUpdate()
+    renderPage('identity')
+    typeName('Nouveau nom')
+    save()
+    await waitFor(() => expect(nameField()).toBeDisabled())
+  })
+
+  it('does not bring the person back, and still says it is saved', async () => {
+    const answer = pendingUpdate()
+    const router = renderPage('identity')
+    typeName('Nouveau nom')
+    save()
+    await waitFor(() => expect(api.updateTeam).toHaveBeenCalled())
+    await leave()
+
+    await answer(teamOf({ name: 'Nouveau nom' }))
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith({ message: 'teams.notifications.updated', color: 'green' })
+    )
+    expect(router.state.location.pathname).toBe('/ailleurs')
+  })
+
+  it('does not bring the person back after a slug change', async () => {
+    let answer: (team: TeamDetailDto) => void = () => {}
+    api.changeSlug.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const router = renderPage('identity')
+    fireEvent.click(screen.getByRole('button', { name: 'slug.edit' }))
+    fireEvent.change(screen.getByDisplayValue('velo-club'), { target: { value: 'autre' } })
+    fireEvent.click(screen.getByTitle('actions.save'))
+    await leave()
+
+    await act(async () => answer(teamOf({ slug: 'autre' })))
+    expect(router.state.location.pathname).toBe('/ailleurs')
+  })
+})
+
 describe('change of zone (API-60)', () => {
   it('asks the preview again when it failed, instead of reopening on the cached error', async () => {
     renderPage('departures')
@@ -395,6 +465,15 @@ describe('default places', () => {
     renderPage('departures')
     expect(screen.getByText('teams.create.form.defaultStartPlace.label')).toBeInTheDocument()
     expect(screen.getByText('teams.create.form.defaultEndPlace.label')).toBeInTheDocument()
+  })
+
+  it('locks the pickers while saving', async () => {
+    api.updateTeam.mockReturnValue(new Promise(() => {}))
+    renderPage('departures')
+    fireEvent.click(screen.getByText(/pick-start/))
+    save()
+    await waitFor(() => expect(screen.getByText(/pick-start/)).toBeDisabled())
+    expect(screen.getByText(/pick-end/)).toBeDisabled()
   })
 
   it('sends the picked ids in the request', async () => {

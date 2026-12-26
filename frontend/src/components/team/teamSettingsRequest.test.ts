@@ -60,17 +60,21 @@ describe('mergeTeamChanges (WEB-414)', () => {
       enableAds: true,
     } as unknown as TeamDetailDto
 
-    expect(mergeTeamChanges(fresh, { name: 'Nouveau' })).toStrictEqual({
+    expect(mergeTeamChanges(fresh, { name: 'Nouveau' }, full.about)).toStrictEqual({
       ...teamToRequest(fresh),
       name: 'Nouveau',
     })
   })
 
   it('keeps a cleared place or location cleared', () => {
-    const merged = mergeTeamChanges(full, {
-      defaultStartPlaceId: undefined,
-      geometry: undefined,
-    })
+    const merged = mergeTeamChanges(
+      full,
+      {
+        defaultStartPlaceId: undefined,
+        geometry: undefined,
+      },
+      full.about
+    )
     expect(merged.defaultStartPlaceId).toBeUndefined()
     expect(merged.geometry).toBeUndefined()
     expect(merged.defaultEndPlaceId).toBe('p2')
@@ -78,15 +82,48 @@ describe('mergeTeamChanges (WEB-414)', () => {
 
   it('switches rides and trips off when routes went off elsewhere', () => {
     const fresh = { ...full, enableRoutes: false, enableRides: false, enableTrips: false }
-    const merged = mergeTeamChanges(fresh, { enableRides: true })
+    const merged = mergeTeamChanges(fresh, { enableRides: true }, full.about)
     expect(merged.enableRides).toBe(false)
     expect(merged.enableTrips).toBe(false)
   })
 
   it('leaves the rides of a team with routes off alone when saving another field', () => {
     const fresh = { ...full, enableRoutes: false, enableRides: true, enableTrips: true }
-    const merged = mergeTeamChanges(fresh, { name: 'Nouveau' })
+    const merged = mergeTeamChanges(fresh, { name: 'Nouveau' }, full.about)
     expect(merged.enableRides).toBe(true)
     expect(merged.enableTrips).toBe(true)
+  })
+})
+
+describe('mergeTeamChanges, the media edited by two controls (WEB-414)', () => {
+  const asset = (id: string) => ({ id, fileName: id, contentType: 'image/png', url: `/${id}` })
+  const media = (markdown: string, logo?: string, images: string[] = []) => ({
+    markdown,
+    assets: { logo: logo ? asset(logo) : undefined, images: images.map(asset), attachments: [] },
+  })
+  const opened = media('avant', 'l1', ['i1'])
+  const freshOf = (about: ReturnType<typeof media>) => ({ ...full, about }) as TeamDetailDto
+
+  it('keeps a logo saved meanwhile when the description changes here', () => {
+    const merged = mergeTeamChanges(
+      freshOf(media('avant', 'l2', ['i1'])),
+      { media: media('après', 'l1', ['i1', 'i2']) },
+      opened
+    )
+    expect(merged.media).toEqual(media('après', 'l2', ['i1', 'i2']))
+  })
+
+  it('keeps a description saved meanwhile when the logo changes here', () => {
+    const merged = mergeTeamChanges(
+      freshOf(media('ailleurs', 'l1', ['i9'])),
+      { media: media('avant', 'l3', ['i1']) },
+      opened
+    )
+    expect(merged.media).toEqual(media('ailleurs', 'l3', ['i9']))
+  })
+
+  it('keeps a logo removed here removed', () => {
+    const changes = { media: media('avant', undefined, ['i1']) }
+    expect(mergeTeamChanges(freshOf(opened), changes, opened).media.assets.logo).toBeUndefined()
   })
 })

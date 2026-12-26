@@ -19,19 +19,23 @@ function DeleteTeam({ team }: { team: TeamDetailDto }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const deleteMutation = useDeleteTeam()
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  // The cache and the toast at hook level: they hold even once the page is gone.
+  const deleteMutation = useDeleteTeam({
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getListTeamsQueryKey() })
+        queryClient.removeQueries({ queryKey: getGetTeamQueryKey(team.slug) })
+        notifications.show({ message: i18next.t('teams.notifications.deleted'), color: 'green' })
+      },
+    },
+  })
 
   const handleDelete = () => {
     deleteMutation.mutate(
       { teamSlug: team.slug },
       {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getListTeamsQueryKey() })
-          queryClient.removeQueries({ queryKey: getGetTeamQueryKey(team.slug) })
-          notifications.show({ message: i18next.t('teams.notifications.deleted'), color: 'green' })
-          navigate(paths.teams())
-        },
+        onSuccess: () => navigate(paths.teams()),
         // Refused (a migrated team): the toast says why.
         onError: () => setShowDeleteConfirm(false),
       }

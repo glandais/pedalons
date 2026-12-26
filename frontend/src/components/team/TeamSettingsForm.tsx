@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -94,16 +94,28 @@ export function TeamSettingsForm({ team, subject }: TeamSettingsFormProps) {
   // A picked place whose position is still being looked up (docs/LEDGER_*.md API-129).
   const [geocoding, setGeocoding] = useState(false)
 
+  // What the page started from: what a change is measured against.
+  const [opened] = useState(() => teamToRequest(team))
   const form = useForm<TeamRequest>({
     validate: zodFormValidator<TeamRequest>(SUBJECT_SCHEMAS[subject]),
     // Read once: a refetch never takes away what is being typed.
-    initialValues: teamToRequest(team),
+    initialValues: opened,
     validateInputOnChange: true,
   })
 
   const savedRef = useRef(false)
   // The slug is edited apart from the form, with its own button.
   const slugDirtyRef = useRef(false)
+  // Counts the saves refused because a new slug was typed and not confirmed.
+  const [slugBlocked, setSlugBlocked] = useState(0)
+  // A save that ends once the person has left must not bring them back.
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const guard = useLeaveGuard(() => !savedRef.current && (form.isDirty() || slugDirtyRef.current))
 
   const changedFields = (): Partial<TeamRequest> => {
@@ -126,7 +138,7 @@ export function TeamSettingsForm({ team, subject }: TeamSettingsFormProps) {
         notifications.show({ message: i18next.t('teams.settings.saveFailed'), color: 'red' })
         return null
       }
-      return updateTeam(team.slug, mergeTeamChanges(fresh, changes))
+      return updateTeam(team.slug, mergeTeamChanges(fresh, changes, opened.media))
     },
     onSuccess: (saved, changes) => {
       if (!saved) return
@@ -139,11 +151,19 @@ export function TeamSettingsForm({ team, subject }: TeamSettingsFormProps) {
       // team's rides, routes, posts or trips still holds.
       if (changes.visibility === Visibility.TEAM) void queryClient.invalidateQueries()
       notifications.show({ message: i18next.t('teams.notifications.updated'), color: 'green' })
-      savedRef.current = true
-      guard.release()
-      navigate(paths.teamSettings(saved.slug))
     },
   })
+
+  // Per call, unlike the cache and the toast above: skipped once the page is gone.
+  const send = (changes: Partial<TeamRequest>) =>
+    save.mutate(changes, {
+      onSuccess: (saved) => {
+        if (!saved) return
+        savedRef.current = true
+        guard.release()
+        navigate(paths.teamSettings(saved.slug))
+      },
+    })
 
   const changeSlug = useChangeTeamSlug()
   const handleSlugChange = async (newSlug: string) => {
@@ -155,6 +175,7 @@ export function TeamSettingsForm({ team, subject }: TeamSettingsFormProps) {
       queryKey: getGetTeamQueryKey(team.slug),
       refetchType: 'none',
     })
+    if (!mountedRef.current) return
     guard.release()
     navigate(paths.teamSettingsIdentity(updated.slug), { replace: true })
   }
@@ -176,6 +197,11 @@ export function TeamSettingsForm({ team, subject }: TeamSettingsFormProps) {
 
   const handleSubmit = () => {
     if (geocoding) return
+    // « Enregistrer » does not send the slug, and leaving the page after it would lose it.
+    if (slugDirtyRef.current) {
+      setSlugBlocked((count) => count + 1)
+      return
+    }
     const changes = changedFields()
     if (changes.visibility === Visibility.TEAM) {
       setPendingPrivate(changes)
@@ -188,7 +214,7 @@ export function TeamSettingsForm({ team, subject }: TeamSettingsFormProps) {
       setPendingZone(changes)
       return
     }
-    save.mutate(changes)
+    send(changes)
   }
 
   const disabled = save.isPending
@@ -207,6 +233,7 @@ export function TeamSettingsForm({ team, subject }: TeamSettingsFormProps) {
             onSlugDirtyChange={(dirty) => {
               slugDirtyRef.current = dirty
             }}
+            slugBlocked={slugBlocked}
             onResolvingChange={setGeocoding}
           />
         )}
@@ -216,6 +243,7 @@ export function TeamSettingsForm({ team, subject }: TeamSettingsFormProps) {
               form={form}
               teamSlug={team.slug}
               initialStartPlaceId={team.defaultStartPlace?.id}
+              disabled={disabled}
             />
             <TeamTimezoneField form={form} disabled={disabled} />
           </>
@@ -238,7 +266,7 @@ export function TeamSettingsForm({ team, subject }: TeamSettingsFormProps) {
         onConfirm={() => {
           const changes = pendingPrivate
           setPendingPrivate(null)
-          if (changes) save.mutate(changes)
+          if (changes) send(changes)
         }}
         title={t('teams.settings.goPrivate.title')}
         message={t('teams.settings.goPrivate.message')}
@@ -251,7 +279,7 @@ export function TeamSettingsForm({ team, subject }: TeamSettingsFormProps) {
         isOpen={!!pendingZone}
         onClose={() => setPendingZone(null)}
         onConfirm={() => {
-          if (pendingZone) save.mutate(pendingZone)
+          if (pendingZone) send(pendingZone)
           setPendingZone(null)
         }}
         title={t('teams.settings.timezoneChange.title')}

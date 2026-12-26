@@ -37,15 +37,34 @@ export function TeamPlanForm({ team }: { team: TeamDetailDto }) {
   const [editedTierNote, setEditedTierNote] = useState<string | null>(null)
   const tierNote = editedTierNote ?? adminTeam.data?.tierNote ?? ''
 
-  const mutation = useAdminUpdateTeamAttributes()
+  // The cache and the toasts at hook level: they hold even once the page is gone.
+  const toastUpdated = () =>
+    notifications.show({ message: i18next.t('teams.notifications.updated'), color: 'green' })
+  const mutation = useAdminUpdateTeamAttributes({
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey(team.slug) })
+        // The tier and its note show in the admin list and the admin record.
+        queryClient.invalidateQueries({ queryKey: getAdminGetTeamQueryKey(team.id) })
+        queryClient.invalidateQueries({ queryKey: getAdminListTeamsQueryKey() })
+        invalidateTeamDashboard(queryClient, team.slug)
+        toastUpdated()
+      },
+      onError: () => {
+        notifications.show({
+          message: i18next.t('teams.notifications.governanceUpdateFailed'),
+          color: 'red',
+        })
+      },
+    },
+  })
   const guard = useLeaveGuard(
     () =>
       tier !== initialTier ||
       (editedTierNote !== null && editedTierNote !== (adminTeam.data?.tierNote ?? ''))
   )
 
-  const done = () => {
-    notifications.show({ message: i18next.t('teams.notifications.updated'), color: 'green' })
+  const backToIndex = () => {
     guard.release()
     navigate(paths.teamSettings(team.slug))
   }
@@ -57,28 +76,12 @@ export function TeamPlanForm({ team }: { team: TeamDetailDto }) {
       ...(editedTierNote !== null && { tierNote: editedTierNote }),
     }
     if (Object.keys(attributes).length === 0) {
-      done()
+      toastUpdated()
+      backToIndex()
       return
     }
-    mutation.mutate(
-      { teamId: team.id, data: attributes },
-      {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey(team.slug) })
-          // The tier and its note show in the admin list and the admin record.
-          queryClient.invalidateQueries({ queryKey: getAdminGetTeamQueryKey(team.id) })
-          queryClient.invalidateQueries({ queryKey: getAdminListTeamsQueryKey() })
-          invalidateTeamDashboard(queryClient, team.slug)
-          done()
-        },
-        onError: () => {
-          notifications.show({
-            message: i18next.t('teams.notifications.governanceUpdateFailed'),
-            color: 'red',
-          })
-        },
-      }
-    )
+    // Per call: skipped once the page is gone, so a late answer does not bring the person back.
+    mutation.mutate({ teamId: team.id, data: attributes }, { onSuccess: backToIndex })
   }
 
   return (
