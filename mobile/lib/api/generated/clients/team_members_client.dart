@@ -10,6 +10,7 @@ import '../models/add_member_request.dart';
 import '../models/member_dto.dart';
 import '../models/member_list_response.dart';
 import '../models/member_sort_by.dart';
+import '../models/push_reach_dto.dart';
 import '../models/sort_direction.dart';
 import '../models/team_role.dart';
 import '../models/update_member_role_request.dart';
@@ -78,6 +79,16 @@ abstract class TeamMembersClient {
   /// [teamSlug] - Team URL slug.
   @POST('/api/teams/{teamSlug}/members/leave')
   Future<void> leaveTeam({
+    @Path('teamSlug') required String teamSlug,
+  });
+
+  /// Members who get push notifications, counted.
+  ///
+  /// How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, rounded down to ten, and none when it could point at someone. Administrators only. Since 23.7.0.
+  ///
+  /// [teamSlug] - Team URL slug.
+  @GET('/api/teams/{teamSlug}/members/push-reach')
+  Future<PushReachDto> getMembersPushReach({
     @Path('teamSlug') required String teamSlug,
   });
 

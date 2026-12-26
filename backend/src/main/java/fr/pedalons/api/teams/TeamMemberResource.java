@@ -2,6 +2,7 @@ package fr.pedalons.api.teams;
 
 import fr.pedalons.common.TsidUtils;
 import fr.pedalons.dto.error.ErrorResponse;
+import fr.pedalons.dto.notifications.response.PushReachDto;
 import fr.pedalons.dto.teams.request.AddMemberRequest;
 import fr.pedalons.dto.teams.request.UpdateMemberRoleRequest;
 import fr.pedalons.dto.teams.response.MemberDto;
@@ -102,6 +103,40 @@ public class TeamMemberResource {
     MemberListResponse members =
         membershipService.getTeamMembers(teamSlug, page, size, search, role, sortBy, sortDir);
     return Response.ok(members).build();
+  }
+
+  @GET
+  @MemberSessionOnly
+  @Path("/push-reach")
+  @Operation(
+      operationId = "getMembersPushReach",
+      summary = "Members who get push notifications, counted",
+      description =
+          "How many members get push notifications: a registered device, cancellations not turned"
+              + " off and the team not muted. A number only, rounded down to ten, and none when it"
+              + " could point at someone. Administrators only. Since 23.7.0.")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "The count",
+        content = @Content(schema = @Schema(implementation = PushReachDto.class))),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description = "Not an administrator of the team",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "Team not found",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  @RolesAllowed("user")
+  public Response getPushReach(
+      @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug) {
+    return Response.ok(membershipService.pushReach(teamSlug)).build();
   }
 
   @POST

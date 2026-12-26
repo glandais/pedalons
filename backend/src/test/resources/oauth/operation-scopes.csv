@@ -122,6 +122,7 @@ GET;/api/teams/{teamSlug}/dashboard;READ
 GET;/api/teams/{teamSlug}/invitations;MSO
 GET;/api/teams/{teamSlug}/invite-link;MSO
 GET;/api/teams/{teamSlug}/join-requests;MSO
+GET;/api/teams/{teamSlug}/members/push-reach;MSO
 GET;/api/teams/{teamSlug}/members;READ
 GET;/api/teams/{teamSlug}/pages/{pageSlug};READ
 GET;/api/teams/{teamSlug}/pages;READ
@@ -135,6 +136,7 @@ GET;/api/teams/{teamSlug}/reports;CONTENT
 GET;/api/teams/{teamSlug}/ride-templates/{templateSlug};CONTENT
 GET;/api/teams/{teamSlug}/ride-templates;CONTENT
 GET;/api/teams/{teamSlug}/rides/{entitySlug}/comments;READ
+GET;/api/teams/{teamSlug}/rides/{rideSlug}/cancellation-reach;MSO
 GET;/api/teams/{teamSlug}/rides/{rideSlug}/conversations;MSO
 GET;/api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/roll-call;MSO
 GET;/api/teams/{teamSlug}/rides/{rideSlug}/ics;READ

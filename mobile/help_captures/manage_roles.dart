@@ -10,6 +10,12 @@ Future<void> manageRoles(HelpCapture capture) async {
   final members = capture.modules.teamMembersAdmin;
   await members.waitUntilShown();
   await members.waitUntilMemberIsShown(viewer.id);
+  // The push figures, above the list (answered by answers.ts).
+  await capture.$(keys.teamAdminMembers.pushReach).waitUntilVisible();
+  await capture.shot(
+    'manage-roles-push-reach',
+    highlight: [find.byKey(keys.teamAdminMembers.copyHelp)],
+  );
   await capture.bringToStart(keys.teamAdminMembers.row(viewer.id));
   // The person's name, the row to touch, not the row across the screen.
   await capture.shot(

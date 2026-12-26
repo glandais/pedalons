@@ -17,6 +17,12 @@ Retirer un groupe où des personnes sont inscrites supprime leurs inscriptions :
 
 ![Le menu de gestion d'une sortie publiée](edit-ride-menu)
 
+Quand des personnes sont inscrites à un groupe pas encore parti, la confirmation dit combien devraient recevoir une notification push : « au moins » un nombre arrondi à la dizaine inférieure, sur le total des personnes qui seront prévenues, sans vous compter. Les autres ne le verront qu'en ouvrant le site ou l'application. Le nombre est absent, et une phrase le remplace, quand il pourrait désigner quelqu'un (moins de 10 personnes, moins de 3 qui reçoivent ou ne reçoivent pas le push), quand moins de 10 le reçoivent, ou dès qu'un groupe avec des personnes inscrites est parti. Il ne retarde jamais l'annulation.
+
+Sous **Prévenir aussi ailleurs**, **Copier ce message** copie une phrase avec le nom et la date de la sortie, à coller dans la messagerie du club. Ce message n'est donné que par cette confirmation, pas quand vous passez le **Statut** à **Annulé** dans l'éditeur de l'application.
+
+<!-- capture: edit-ride-cancel — La confirmation d'annulation : les personnes qui recevront un push et le message à copier -->
+
 Pour la rouvrir, touchez **Rétablir** : elle repasse en brouillon, à publier de nouveau. L'équipe n'est pas prévenue une seconde fois. S'il s'agit d'une sortie à venir, les personnes encore inscrites qui ont été prévenues de l'annulation apprennent à la publication qu'elle a de nouveau lieu.
 
 ## Dépublier ou supprimer

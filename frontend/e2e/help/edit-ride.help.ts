@@ -32,6 +32,21 @@ test('edit-ride', async ({ page, language, club, label, signInAs, shot, openMenu
       .filter({ hasText: new RegExp(`^${label('endPlace')}`) }),
   })
 
+  // The confirmation of the cancellation, its figures answered as production would (answers.ts).
+  // Never confirmed: the next step loads the page again.
+  await page.goto(ridePath(club.team, club.ride))
+  await (
+    await openMenu()
+  )
+    .getByRole('menuitem', { name: label('rides.detail.actions.cancel') })
+    .click()
+  const cancel = page.getByRole('dialog')
+  const copy = cancel.getByRole('button', { name: label('rides.reach.copy') })
+  await cancel
+    .getByText(label('rides.reach.push', { reachable: '10', total: '14' }), { exact: true })
+    .waitFor()
+  await shot('edit-ride-cancel', { region: cancel, highlight: copy, isolate: true })
+
   // « Après la sortie » opens once a group has left, and the demo ride is a year ahead: its first
   // group is answered as gone, with no text yet. Nothing is saved on the stack.
   const api = `**/api/teams/${club.team}/rides/${club.ride}`

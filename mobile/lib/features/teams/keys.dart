@@ -513,6 +513,11 @@ class _TeamAdminMembersKey extends ValueKey<String> {
 /// « Membres » : la liste, les invitations en attente et la
 /// feuille d'invitation (ledger `MOB-167`).
 class TeamAdminMembersKeys {
+  /// Le bloc « n membres sur N reçoivent les notifications push » et son
+  /// « Copier le lien d'aide » (ledger `NOTIF-34`).
+  final pushReach = const _TeamAdminMembersKey('pushReach');
+  final copyHelp = const _TeamAdminMembersKey('copyHelp');
+
   final loadError = const _TeamAdminMembersKey('loadError');
 
   /// Le refus rendu à qui n'administre pas l'équipe, et son « Retour ».

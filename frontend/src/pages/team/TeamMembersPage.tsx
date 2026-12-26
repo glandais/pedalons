@@ -26,6 +26,7 @@ import {
   useUpdateMemberRole,
   useRemoveMember,
   getGetMembersQueryKey,
+  getGetMembersPushReachQueryKey,
 } from '@/api/endpoints/team-members/team-members'
 import {
   useInvite,
@@ -47,6 +48,7 @@ import { ResultCount } from '../../components/common/ResultCount'
 import { TeamInvitationList } from '../../components/team/TeamInvitationList'
 import { TeamInviteLinkModal } from '../../components/team/TeamInviteLinkModal'
 import { TeamJoinRequestList } from '../../components/team/TeamJoinRequestList'
+import { MembersPushReach } from '../../components/team/MembersPushReach'
 import { SearchInput } from '../../components/common/SearchInput'
 import { InvitationStatus, TeamRole } from '@/api/dto'
 import { Pagination } from '../../components/common/Pagination'
@@ -182,6 +184,7 @@ export function TeamMembersPage() {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getGetTeamQueryKey(teamSlug) })
           queryClient.invalidateQueries({ queryKey: getGetMembersQueryKey(teamSlug) })
+          queryClient.invalidateQueries({ queryKey: getGetMembersPushReachQueryKey(teamSlug) })
           // A template no longer keeps them as a captain (docs/LEDGER_*.md API-339)
           refreshRideTemplates(queryClient, teamSlug)
           invalidateTeamDashboard(queryClient, teamSlug)
@@ -242,6 +245,7 @@ export function TeamMembersPage() {
 
         {/* Below the redirect above: only the team's administrators ever read the requests. */}
         <TeamJoinRequestList team={team} />
+        <MembersPushReach teamSlug={team.slug} />
 
         <Group align="flex-end" mb="lg">
           <SearchInput

@@ -87,6 +87,16 @@ class RideRepository {
     return answer.recipientCount;
   }
 
+  /// Combien de personnes une annulation préviendrait en push (ledger
+  /// `NOTIF-34`) : un nombre, jamais qui. Demande le droit de modifier la
+  /// sortie.
+  Future<PushReachDto> cancellationReach(String teamSlug, String rideSlug) {
+    return _ridesClient.getRideCancellationReach(
+      teamSlug: teamSlug,
+      rideSlug: rideSlug,
+    );
+  }
+
   /// Ce qui a été écrit après la sortie, et les groupes où l'appelant peut
   /// écrire (ledger `API-347`).
   Future<RideStoriesResponse> getStories(String teamSlug, String rideSlug) {

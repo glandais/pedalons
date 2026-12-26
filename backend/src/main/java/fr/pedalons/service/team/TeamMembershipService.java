@@ -7,6 +7,7 @@ import fr.pedalons.domain.team.*;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.dto.common.PedalonsPage;
 import fr.pedalons.dto.error.ErrorCode;
+import fr.pedalons.dto.notifications.response.PushReachDto;
 import fr.pedalons.dto.teams.response.MemberDto;
 import fr.pedalons.dto.teams.response.MemberListResponse;
 import fr.pedalons.enums.ActionType;
@@ -19,6 +20,7 @@ import fr.pedalons.repository.team.TeamRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.limits.TeamMemberLimit;
+import fr.pedalons.service.notification.PushReachService;
 import fr.pedalons.service.security.Context;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.CheckAccess;
@@ -46,6 +48,8 @@ public class TeamMembershipService {
   @Inject TeamMemberLimit memberLimit;
 
   @Inject JoinRequestSettler joinRequestSettler;
+
+  @Inject PushReachService pushReachService;
 
   /**
    * The team's roster, graded by what the caller is entitled to see.
@@ -110,6 +114,16 @@ public class TeamMembershipService {
             team.getId(), page, size, search, role, admin, sortBy, sortDir);
     List<MemberDto> dtos = members.items().stream().map(m -> MemberDto.from(m, full)).toList();
     return new MemberListResponse(dtos, members.total(), page, size);
+  }
+
+  /**
+   * How many members get push notifications (docs/LEDGER_*.md NOTIF-34), those who muted the team
+   * left out. For whoever manages the members: the right of {@link #addMember}.
+   */
+  @CheckAccess(entityType = EntityType.USER_TEAM, action = ActionType.CREATE)
+  public PushReachDto pushReach(String teamSlug) {
+    Team team = teamService.getTeam(teamSlug);
+    return pushReachService.of(userTeamRepository.findMemberUserIds(team.getId()), team.getId());
   }
 
   @Transactional

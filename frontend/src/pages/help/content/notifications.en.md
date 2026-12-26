@@ -25,6 +25,8 @@ Switching a team off does not remove what concerns you personally: a ride you jo
 
 Someone organising a ride can also write to the people registered in it. The message arrives in the inbox, even for a muted team; its push follows the **Ride changed or message** line.
 
+People who organise see how many people will get a cancellation as a push notification, and the Administrator role how many members get push notifications: a rounded number, never who.
+
 ## Turn on push on this device
 
 - In the app, tap **Turn on** in the box **Notifications on this device**, at the top of the inbox, then accept the phone's request.

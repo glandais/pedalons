@@ -543,6 +543,11 @@ class RideManageKeys {
   final purge = const _RideManageKey('purge');
   final report = const _RideManageKey('report');
   final deletedBanner = const _RideManageKey('deletedBanner');
+
+  /// Dans la confirmation d'annulation : qui reçoit le push, et le message à
+  /// copier (ledger `NOTIF-34`).
+  final cancelReach = const _RideManageKey('cancelReach');
+  final copyMessage = const _RideManageKey('copyMessage');
 }
 
 class _RichEditorKey extends ValueKey<String> {

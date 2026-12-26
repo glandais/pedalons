@@ -7109,6 +7109,27 @@
         "type" : "string",
         "enum" : [ "ANDROID", "IOS", "WEB" ]
       },
+      "PushReachDto" : {
+        "description" : "How many people a push notification can reach. Since 23.7.0",
+        "type" : "object",
+        "required" : [ "available", "total" ],
+        "properties" : {
+          "available" : {
+            "type" : "boolean",
+            "description" : "False when the server cannot send push notifications"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many people the count is about"
+          },
+          "reachable" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Rounded down to ten; at least this many. Null when the number could point at someone, or when push is not available. Never who."
+          }
+        }
+      },
       "Reason" : {
         "type" : "string",
         "enum" : [ "ABSENT", "STALE", "CHANGED", "EXPIRING", "FORCED", "CURRENT", "TEAM_GONE", "PLANNER_OFF" ]
@@ -25603,6 +25624,69 @@
         "x-oauth-scope" : "participate"
       }
     },
+    "/api/teams/{teamSlug}/members/push-reach" : {
+      "get" : {
+        "summary" : "Members who get push notifications, counted",
+        "description" : "How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, rounded down to ten, and none when it could point at someone. Administrators only. Since 23.7.0.",
+        "operationId" : "getMembersPushReach",
+        "tags" : [ "Team Members" ],
+        "parameters" : [ {
+          "description" : "Team URL slug",
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The count",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PushReachDto"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not an administrator of the team",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ],
+        "x-oauth-scope" : "never"
+      }
+    },
     "/api/teams/{teamSlug}/members/{memberId}" : {
       "put" : {
         "summary" : "Update member role",
@@ -29028,6 +29112,77 @@
           "SecurityScheme" : [ "user" ]
         } ],
         "x-oauth-scope" : "content"
+      }
+    },
+    "/api/teams/{teamSlug}/rides/{rideSlug}/cancellation-reach" : {
+      "get" : {
+        "summary" : "Who a cancellation can reach by push, counted",
+        "description" : "How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, rounded down to ten; none when it could point at someone, or once the group of someone registered has left. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.",
+        "operationId" : "getRideCancellationReach",
+        "tags" : [ "Rides" ],
+        "parameters" : [ {
+          "description" : "Ride URL slug",
+          "name" : "rideSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Team URL slug",
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The count",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PushReachDto"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Not allowed to edit the ride",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team or ride not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ],
+        "x-oauth-scope" : "never"
       }
     },
     "/api/teams/{teamSlug}/rides/{rideSlug}/conversations" : {

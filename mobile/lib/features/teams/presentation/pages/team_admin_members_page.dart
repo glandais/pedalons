@@ -31,12 +31,14 @@ import '../../providers/team_change.dart';
 import '../../providers/team_invitations_provider.dart';
 import '../../providers/team_join_requests_provider.dart';
 import '../../providers/team_members_provider.dart';
+import '../../providers/team_members_push_reach_provider.dart';
 import '../../providers/team_permission_providers.dart';
 import '../../providers/team_providers.dart';
 import '../widgets/team_full_banner.dart';
 import '../widgets/team_invite_link_sheet.dart';
 import '../widgets/team_invite_sheet.dart';
 import '../widgets/team_join_requests_section.dart';
+import '../widgets/team_push_reach_card.dart';
 import '../widgets/team_role_sheet.dart';
 
 /// L'écran « Membres », feuille d'invitation ouverte : là où mène
@@ -241,6 +243,7 @@ class _AdminMembersState extends ConsumerState<_AdminMembers> {
   /// membres.
   void _membersChanged(ProviderContainer container, TeamMembersChange change) {
     notifyTeamMembersChanged(container, change);
+    container.invalidate(membersPushReachProvider(_slug));
     notifyTeamChanged(container, _slug);
   }
 
@@ -548,11 +551,13 @@ class _AdminMembersState extends ConsumerState<_AdminMembers> {
         ref.invalidate(teamJoinRequestsProvider(_slug));
         ref.invalidate(teamInvitationsProvider(_slug));
         ref.invalidate(teamDetailProvider(_slug));
+        ref.invalidate(membersPushReachProvider(_slug));
         await notifier.refresh();
       },
       slivers: <Widget>[
         SliverToBoxAdapter(child: _header(context)),
         ..._requestSlivers(requests),
+        SliverToBoxAdapter(child: TeamPushReachCard(teamSlug: _slug)),
         if (invitations.isNotEmpty)
           SliverToBoxAdapter(child: _pending(context, invitations)),
         PdlPinnedToolbar(child: _toolbar(filters)),

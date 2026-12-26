@@ -210,6 +210,12 @@ class TeamRepository {
     return _teamMembersClient.removeMember(teamSlug: slug, memberId: userId);
   }
 
+  /// Combien de membres reçoivent les notifications push (ledger
+  /// `NOTIF-34`) : un nombre, jamais qui. Réservé au rôle Administrateur.
+  Future<PushReachDto> membersPushReach(String slug) {
+    return _teamMembersClient.getMembersPushReach(teamSlug: slug);
+  }
+
   /// One page of the team directory.
   ///
   /// Triée selon la portée ([TeamDiscoveryFilters.sortBy]) — l'ordre que

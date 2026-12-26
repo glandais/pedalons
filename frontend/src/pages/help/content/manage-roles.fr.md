@@ -26,6 +26,14 @@ Tout ce que permet le rôle Organisateur, et en plus :
 - Modifier les paramètres, les [pages et les tags](/aide/gerer-les-lieux-les-tags-et-les-pages) de l'équipe.
 - Modifier les annonces des autres membres.
 
+## Combien de membres reçoivent les push
+
+En haut de **Membres**, le rôle Administrateur, et lui seul, lit combien de membres au moins reçoivent les notifications push. Compte une personne qui a un appareil enregistré pour le push, n'a pas coupé les annulations et n'a pas coupé les annonces de l'équipe. Le nombre est arrondi à la dizaine inférieure et ne dit jamais qui. Rien ne s'affiche quand il pourrait désigner quelqu'un (moins de 10 membres, moins de 3 qui reçoivent ou ne reçoivent pas les push), ni quand moins de 10 les reçoivent.
+
+**Copier le lien d'aide** copie l'adresse de l'article [Régler ses notifications](/aide/regler-ses-notifications), à transmettre aux autres.
+
+<!-- capture: manage-roles-push-reach — Le nombre de membres qui reçoivent les notifications push et le lien d'aide à copier -->
+
 ## Changer un rôle
 
 1. Touchez **Gérer** (la roue dentée sur téléphone), puis **Membres**.

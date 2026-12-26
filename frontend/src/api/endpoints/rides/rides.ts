@@ -18,6 +18,7 @@ import type {
   ErrorResponse,
   GetRideParticipantsParams,
   ParticipantListResponse,
+  PushReachDto,
   RideDto,
   RideGroupStoryDto,
   RideMessageAnswer,
@@ -493,6 +494,198 @@ export const useDeleteRide = <TError = ErrorType<ErrorResponse>, TContext = unkn
 > => {
   return useMutation(getDeleteRideMutationOptions(options), queryClient)
 }
+/**
+ * How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, rounded down to ten; none when it could point at someone, or once the group of someone registered has left. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.
+ * @summary Who a cancellation can reach by push, counted
+ */
+export const getRideCancellationReach = (
+  teamSlug: string,
+  rideSlug: string,
+  options?: SecondParameter<typeof axiosMutator>,
+  signal?: AbortSignal
+) => {
+  return axiosMutator<PushReachDto>(
+    { url: `/api/teams/${teamSlug}/rides/${rideSlug}/cancellation-reach`, method: 'GET', signal },
+    options
+  )
+}
+
+export const getGetRideCancellationReachQueryKey = (teamSlug: string, rideSlug: string) => {
+  const queryKey = [`/api/teams/${teamSlug}/rides/${rideSlug}/cancellation-reach`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getRideCancellationReach>>,
+    ErrorType<ErrorResponse>
+  >
+}
+
+export const getGetRideCancellationReachQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRideCancellationReach>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  rideSlug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getRideCancellationReach>>, TError, TData>
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getGetRideCancellationReachQueryKey(teamSlug, rideSlug)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRideCancellationReach>>> = ({
+    signal,
+  }) => getRideCancellationReach(teamSlug, rideSlug, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      teamSlug !== null && teamSlug !== undefined && rideSlug !== null && rideSlug !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getRideCancellationReach>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRideCancellationReach>>, TError>
+  }
+}
+
+export type GetRideCancellationReachQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getRideCancellationReach>>
+>
+export type GetRideCancellationReachQueryError = ErrorType<ErrorResponse>
+
+/**
+ * How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, rounded down to ten; none when it could point at someone, or once the group of someone registered has left. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.
+ * @summary Who a cancellation can reach by push, counted
+ */
+export function useGetRideCancellationReach<
+  TData = Awaited<ReturnType<typeof getRideCancellationReach>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  rideSlug: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getRideCancellationReach>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRideCancellationReach>>,
+          TError,
+          Awaited<ReturnType<typeof getRideCancellationReach>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRideCancellationReach>>, TError>
+}
+/**
+ * How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, rounded down to ten; none when it could point at someone, or once the group of someone registered has left. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.
+ * @summary Who a cancellation can reach by push, counted
+ */
+export function useGetRideCancellationReach<
+  TData = Awaited<ReturnType<typeof getRideCancellationReach>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  rideSlug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getRideCancellationReach>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRideCancellationReach>>,
+          TError,
+          Awaited<ReturnType<typeof getRideCancellationReach>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRideCancellationReach>>, TError>
+}
+/**
+ * How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, rounded down to ten; none when it could point at someone, or once the group of someone registered has left. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.
+ * @summary Who a cancellation can reach by push, counted
+ */
+export function useGetRideCancellationReach<
+  TData = Awaited<ReturnType<typeof getRideCancellationReach>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  rideSlug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getRideCancellationReach>>, TError, TData>
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRideCancellationReach>>, TError>
+}
+/**
+ * How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, rounded down to ten; none when it could point at someone, or once the group of someone registered has left. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.
+ * @summary Who a cancellation can reach by push, counted
+ */
+export function useGetRideCancellationReach<
+  TData = Awaited<ReturnType<typeof getRideCancellationReach>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  teamSlug: string,
+  rideSlug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getRideCancellationReach>>, TError, TData>
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRideCancellationReach>>, TError>
+} {
+  const queryOptions = getGetRideCancellationReachQueryOptions(teamSlug, rideSlug, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRideCancellationReach>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, rounded down to ten; none when it could point at someone, or once the group of someone registered has left. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.
+ * @summary Who a cancellation can reach by push, counted
+ */
+export const prefetchGetRideCancellationReachQuery = async <
+  TData = Awaited<ReturnType<typeof getRideCancellationReach>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  queryClient: QueryClient,
+  teamSlug: string,
+  rideSlug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getRideCancellationReach>>, TError, TData>
+    >
+    request?: SecondParameter<typeof axiosMutator>
+  }
+): Promise<QueryClient> => {
+  const queryOptions = getGetRideCancellationReachQueryOptions(teamSlug, rideSlug, options)
+
+  await queryClient.query(queryOptions).catch(() => {})
+
+  return queryClient
+}
+
 /**
  * Join a ride group
  * @summary Join ride group

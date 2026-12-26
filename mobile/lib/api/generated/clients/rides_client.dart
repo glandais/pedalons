@@ -7,6 +7,7 @@ import 'package:retrofit/retrofit.dart';
 import 'package:retrofit/error_logger.dart';
 
 import '../models/participant_list_response.dart';
+import '../models/push_reach_dto.dart';
 import '../models/ride_dto.dart';
 import '../models/ride_group_story_dto.dart';
 import '../models/ride_message_answer.dart';
@@ -78,6 +79,19 @@ abstract class RidesClient {
   /// [teamSlug] - Team URL slug.
   @DELETE('/api/teams/{teamSlug}/rides/{rideSlug}')
   Future<void> deleteRide({
+    @Path('rideSlug') required String rideSlug,
+    @Path('teamSlug') required String teamSlug,
+  });
+
+  /// Who a cancellation can reach by push, counted.
+  ///
+  /// How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, rounded down to ten; none when it could point at someone, or once the group of someone registered has left. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.
+  ///
+  /// [rideSlug] - Ride URL slug.
+  ///
+  /// [teamSlug] - Team URL slug.
+  @GET('/api/teams/{teamSlug}/rides/{rideSlug}/cancellation-reach')
+  Future<PushReachDto> getRideCancellationReach({
     @Path('rideSlug') required String rideSlug,
     @Path('teamSlug') required String teamSlug,
   });

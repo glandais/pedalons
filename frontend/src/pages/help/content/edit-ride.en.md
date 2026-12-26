@@ -17,6 +17,12 @@ Removing a group that has people signed up deletes their registrations: a confir
 
 ![The management menu of a published ride](edit-ride-menu)
 
+When people are registered in a group that has not left yet, the confirmation says how many should get a push notification: “at least” a number rounded down to ten, out of the people who will be told, not counting you. The others will only see it when they open the website or the app. The number is left out, and a sentence takes its place, when it could point at someone (fewer than 10 people, fewer than 3 who get, or do not get, the push), when fewer than 10 get it, or once a group with people registered in it has left. It never delays the cancellation.
+
+Under **Tell them elsewhere too**, **Copy this message** copies a sentence with the ride's name and date, to paste into the club's chat. This message is only given by that confirmation, not when you set the **Status** to **Cancelled** in the app's editor.
+
+<!-- capture: edit-ride-cancel — The cancellation confirmation: the people who will get a push and the message to copy -->
+
 To reopen it, tap **Reinstate**: it goes back to draft, to be published again. The team is not told a second time. For an upcoming ride, the people still signed up who were told it was cancelled learn, when you publish it, that it is back on.
 
 ## Unpublish or delete
