@@ -10,6 +10,8 @@ import {
   prefetchGetRideWeatherQuery,
   getGetRideWeatherQueryKey,
   prefetchGetRideParticipantsQuery,
+  useGetRideStories,
+  prefetchGetRideStoriesQuery,
 } from '@/api/endpoints/rides/rides'
 import {
   listRideComments,
@@ -27,7 +29,7 @@ import { ownLeg, soloGroup } from '@/utils/soloGroup'
 import { useRoutesBulk } from '@/hooks/useRoutesBulk'
 import { prefetchMemberComments, prefetchRoutesBulkChunked } from '@/config/prefetchHelpers'
 import { useAuthStore } from '@/store/authStore'
-import type { RideDto, RideGroupDto, RouteDetailDto } from '@/api/dto'
+import { Status, type RideDto, type RideGroupDto, type RouteDetailDto } from '@/api/dto'
 import type { RouteParams } from '@/config/routes.types'
 import { underFormerTeamSlug } from '@/config/guardTeam'
 import { paths } from '@/config/paths'
@@ -95,6 +97,22 @@ export const allGroupsPath = (teamSlug: string, rideSlug: string) =>
  */
 export const WEATHER_REQUEST = { skipErrorToast: true } as const
 
+/** No toast: the section says it failed in place, and offers to read again. */
+export const STORIES_REQUEST = { skipErrorToast: true } as const
+
+/**
+ * Whether what was written after the ride is read (docs/LEDGER_*.md API-347): by who may see the
+ * names, on a published ride, once a group has left. One rule for the hook, the section and the
+ * prefetch — the backend refuses everyone else.
+ */
+export function readsStories(ride: RideDto | undefined, now: number): boolean {
+  return (
+    !!ride?.permissions.canSeeParticipants &&
+    ride.status === Status.PUBLISHED &&
+    (ride.groups ?? []).some((group) => Date.parse(group.startAt) < now)
+  )
+}
+
 /**
  * After the ride changes (time, groups, route, status), its forecast reads different passages:
  * the weather is its own query key (`…/weather` is not a prefix match of the ride's), so it is
@@ -132,6 +150,11 @@ export function useRideDetailData(teamSlug?: string, rideSlug?: string) {
     request: WEATHER_REQUEST,
   })
 
+  const stories = useGetRideStories(teamSlug!, rideSlug!, {
+    query: { enabled: !!teamSlug && !!rideSlug && readsStories(ride.data, Date.now()) },
+    request: STORIES_REQUEST,
+  })
+
   // Memoized on the slugs' own values, so the request stays stable across unrelated renders.
   const slugsKey = rideRouteSlugs(ride.data).join(',')
   const slugs = useMemo(() => (slugsKey ? slugsKey.split(',') : []), [slugsKey])
@@ -153,7 +176,7 @@ export function useRideDetailData(teamSlug?: string, rideSlug?: string) {
   const solo = soloGroup(ride.data)
   const soloLeg = solo && ride.data ? ownLeg(ride.data, weather.data) : undefined
 
-  return { team, ride, weather, routes, routesBySlug, soloGroup: solo, soloLeg }
+  return { team, ride, weather, stories, routes, routesBySlug, soloGroup: solo, soloLeg }
 }
 
 /**
@@ -205,6 +228,9 @@ export async function prefetchRideDetail(
       ride?.permissions.canComment
     ),
     prefetchRoutesBulkChunked(queryClient, teamSlug, rideRouteSlugs(ride)),
+    readsStories(ride, Date.now())
+      ? prefetchGetRideStoriesQuery(queryClient, teamSlug, rideSlug, { request: STORIES_REQUEST })
+      : Promise.resolve(queryClient),
     useAuthStore.getState().isAuthenticated
       ? prefetchGetAvailableServicesQuery(queryClient)
       : Promise.resolve(queryClient),

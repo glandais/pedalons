@@ -150,6 +150,7 @@ function teamOf(overrides: Record<string, unknown> = {}): TeamDetailDto {
     postsAsTeamByDefault: true,
     enableGroupCapacity: true,
     enableGroupLeader: true,
+    enableRideStories: true,
     timezone: 'Europe/Paris',
     tier: TeamTier.FREE,
     memberCount: 3,
@@ -545,6 +546,19 @@ describe('features, visibility and places being resolved', () => {
     save()
     await waitFor(() => expect(api.updateTeam).toHaveBeenCalled())
     expect(sent()).toMatchObject({ enableGroupCapacity: false, enableGroupLeader: false })
+  })
+
+  it('sends « Raconter la sortie » once switched off, and keeps what the team has (API-347)', async () => {
+    renderPage('features')
+    fireEvent.click(screen.getByTestId('team-enable-ride-stories'))
+    save()
+    await waitFor(() => expect(api.updateTeam).toHaveBeenCalled())
+    expect(sent()).toMatchObject({ enableRideStories: false, enableGroupLeader: true })
+  })
+
+  it('greys « Raconter la sortie » without rides (API-347)', () => {
+    renderPage('features', teamOf({ enableRides: false }))
+    expect(screen.getByTestId('team-enable-ride-stories')).toBeDisabled()
   })
 
   it('keeps Save disabled while a picked place has no position yet (API-129)', () => {

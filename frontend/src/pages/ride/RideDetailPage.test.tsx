@@ -30,6 +30,7 @@ const state = vi.hoisted(() => ({
   weather: undefined as unknown,
   join: (() => {}) as (groupId: string) => void,
   switchTo: (() => {}) as (groupId: string) => void,
+  stories: undefined as unknown,
   map: {} as Record<string, unknown>,
   mapProps: {} as Record<string, unknown>,
   routes: new Map<string, unknown>(),
@@ -49,6 +50,7 @@ vi.mock('./rideDetailData', async (importOriginal) => {
         team: { data: state.team, isLoading: false },
         ride: { data: ride, isLoading: false, error: null, refetch: () => {} },
         weather: { data: weather, isLoading: false, isFetching: false, refetch: () => {} },
+        stories: { data: state.stories, isError: false, refetch: () => {} },
         routes: { data: undefined },
         routesBySlug: state.routes,
         soloGroup: solo,
@@ -295,6 +297,7 @@ const BOUCLE = { slug: 'boucle', tracks: [], waypoints: [] }
 beforeEach(() => {
   state.routes = new Map([['boucle', BOUCLE]])
   state.isAuthenticated = true
+  state.stories = undefined
   state.leave = vi.fn()
   state.switchTo = vi.fn()
 })
@@ -2201,5 +2204,49 @@ describe('RideDetailPage, the weather of a draft (WEB-371)', () => {
     state.ride = ride({ status: Status.DRAFT })
     renderPage()
     expect(screen.queryByTestId('draft-weather')).toBeNull()
+  })
+})
+
+describe('RideDetailPage — « Après la sortie » (API-347)', () => {
+  const story = (groupId: string, text: string) => ({
+    groupId,
+    canEdit: false,
+    story: {
+      text,
+      author: { id: 'u2', displayName: 'Camille Martin' },
+      authorIsLeader: true,
+      canReport: false,
+      updatedAt: '2026-10-09T08:00:00Z',
+      version: 0,
+    },
+  })
+  const two = [group(), group({ id: 'g2', name: 'Tranquille' })]
+
+  beforeEach(() => {
+    state.team = member
+    state.weather = undefined
+    state.ride = ride({ groups: two, dateTime: '2020-10-08T06:40:00Z' })
+    ;(state.ride as RideDto).groups.forEach((g) => (g.startAt = '2020-10-08T06:40:00Z'))
+    state.stories = { groups: [story('g1', 'Vent de face'), story('g2', 'Tranquille au retour')] }
+  })
+  afterEach(cleanup)
+
+  const cards = () => screen.queryAllByTestId('ride-story')
+
+  it('shows one card per group on « Tous »', () => {
+    renderPage(ALL)
+    expect(cards().map((c) => c.dataset.group)).toEqual(['g1', 'g2'])
+  })
+
+  it('shows the chosen group’s card alone', () => {
+    renderPage(groupUrl('g2'))
+    expect(cards().map((c) => c.dataset.group)).toEqual(['g2'])
+  })
+
+  it('shows nothing of what was cached once the ride is cancelled', () => {
+    state.ride = ride({ groups: two, status: Status.CANCELLED })
+    renderPage(ALL)
+    expect(cards()).toHaveLength(0)
+    expect(screen.queryByRole('heading', { name: 'Après la sortie' })).toBeNull()
   })
 })

@@ -13,6 +13,7 @@ import { Alert, Container, Stack, Title, Box, Divider, Menu } from '@mantine/cor
 import {
   allGroupsPath,
   leavesGroupPage,
+  readsStories,
   rideRouteSlugs,
   shownGroup,
   useRideDetailData,
@@ -92,6 +93,7 @@ import { PlaceNotesInfo } from '@/components/common/PlaceNotesInfo'
 import { PlacesLine } from '@/components/publication/PlacesLine'
 import { SaveAsTemplateModal } from '@/components/ridetemplate/SaveAsTemplateModal'
 import { RideMessageModal } from '@/components/ride/RideMessageModal'
+import { RideStories } from '@/components/ride/story/RideStories'
 import { peopleToWarn } from '@/utils/rideRemoval'
 import { PublicationHeader } from '@/components/publication/PublicationHeader'
 import { rideFacts } from '@/components/publication/publicationFacts'
@@ -124,6 +126,7 @@ export function RideDetailPage() {
     team: teamQuery,
     ride: rideQuery,
     weather,
+    stories,
     routesBySlug: groupRoutesBySlug,
     soloGroup: solo,
     soloLeg,
@@ -522,6 +525,16 @@ export function RideDetailPage() {
             <ClimbColumnPanel climbs={climbs} tracks={climbRoute?.tracks} />
             {!(climbs.wide && climbs.openRef) && (
               <>
+                {/* After the ride, at the head of the column: the group in view's, or each group's */}
+                <ErrorBoundary variant="inline">
+                  <RideStories
+                    teamSlug={teamSlug!}
+                    ride={ride}
+                    groupId={one?.id}
+                    stories={stories}
+                    enabled={readsStories(ride, Date.now())}
+                  />
+                </ErrorBoundary>
                 {/* The organiser's instructions, only when there are some — under a chosen group's own block,
               which they would push far down a phone (WEB-310) */}
                 {!shown && <InstructionsBlock media={ride.media} testId="ride-instructions" />}

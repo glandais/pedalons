@@ -51,6 +51,7 @@ const SUBJECT_FIELDS = {
     'enableMemberDirectory',
     'enableGroupCapacity',
     'enableGroupLeader',
+    'enableRideStories',
     'postsAsTeamByDefault',
   ],
 } as const satisfies Record<FormSubject, readonly (keyof TeamRequest)[]>
@@ -74,6 +75,7 @@ const SUBJECT_SCHEMAS = {
     enableMemberDirectory: true,
     enableGroupCapacity: true,
     enableGroupLeader: true,
+    enableRideStories: true,
     postsAsTeamByDefault: true,
   }),
 } as const satisfies Record<FormSubject, unknown>
