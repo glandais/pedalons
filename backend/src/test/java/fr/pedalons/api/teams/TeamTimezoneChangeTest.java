@@ -411,6 +411,45 @@ class TeamTimezoneChangeTest extends AbstractResourceTest {
     assertEquals("Europe/Paris", getRide(located.getString("slug")).getString("timezone"));
   }
 
+  /** A ride is shown and sorted at its first departure, as on its card (API-345). */
+  @Test
+  void preview_showsAndSortsRidesAtTheirFirstDeparture() {
+    JsonPath early =
+        createRide(
+            "2030-06-02T09:30:00",
+            null,
+            List.of(new GroupRequest(null, "Tôt", LocalTime.of(8, 0), null, null, null)));
+    JsonPath plain = createRide("2030-06-02T09:00:00", null, List.of());
+
+    JsonPath preview = preview(USER1, "America/Montreal", 200);
+
+    assertEquals(
+        List.of(early.getString("id"), plain.getString("id")), preview.getList("upcoming.id"));
+    assertEquals("2030-06-02T06:00:00Z", preview.getString("upcoming[0].dateTime"));
+    assertEquals("2030-06-02T07:00:00Z", preview.getString("upcoming[1].dateTime"));
+  }
+
+  /** One group has left, the ride's own time is ahead: upcoming, since the change moves it. */
+  @Test
+  void preview_countsARideWithOneGroupGoneAsTheChangeTreatsIt() {
+    Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+    Instant start = now.plus(Duration.ofHours(1));
+    Ride ride = dataService.createRide(team1, user1, "Partie", "partie", start);
+    dataService.setRideGroupStart(
+        dataService.createRideGroup(user1, ride, "Tôt"), now.minus(Duration.ofHours(1)));
+
+    JsonPath preview = preview(USER1, "America/Montreal", 200);
+
+    assertEquals(1, preview.getInt("upcomingCount"));
+    assertEquals(0, preview.getInt("pastCount"));
+    assertEquals(
+        now.minus(Duration.ofHours(1)), Instant.parse(preview.getString("upcoming[0].dateTime")));
+
+    changeTeamZone("America/Montreal");
+
+    assertEquals(sameWallTime(start), dataService.getDateTime(ride.getId()));
+  }
+
   @Test
   void preview_ofTheSameZone_isEmpty() {
     createRide("2030-06-02T09:30:00", null, List.of());

@@ -29,7 +29,7 @@ abstract class DeviceRideDto with _$DeviceRideDto {
     /// Route entries for this ride
     required List<DeviceRideEntryDto> entries,
 
-    /// Start date/time
+    /// When the ride leaves: the first departure of its groups. Each entry carries its own group's start.
     String? startDateTime,
   }) = _DeviceRideDto;
 

@@ -6928,7 +6928,7 @@ export const GetTeamDashboardResponse = zod
                                   .datetime({ offset: true })
                                   .optional()
                                   .describe(
-                                    "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+                                    "When the latest ride using this route in one of its groups leaves (the first departure of that ride's groups) — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
                                   ),
                                 derivedFrom: zod
                                   .object({
@@ -10533,7 +10533,7 @@ export const GetTeamDashboardResponse = zod
                                   .datetime({ offset: true })
                                   .optional()
                                   .describe(
-                                    "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+                                    "When the latest ride using this route in one of its groups leaves (the first departure of that ride's groups) — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
                                   ),
                                 derivedFrom: zod
                                   .object({
@@ -14138,7 +14138,7 @@ export const GetTeamDashboardResponse = zod
                                   .datetime({ offset: true })
                                   .optional()
                                   .describe(
-                                    "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+                                    "When the latest ride using this route in one of its groups leaves (the first departure of that ride's groups) — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
                                   ),
                                 derivedFrom: zod
                                   .object({
@@ -15519,7 +15519,7 @@ export const GetTeamDashboardResponse = zod
                   .datetime({ offset: true })
                   .optional()
                   .describe(
-                    "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+                    "When the latest ride using this route in one of its groups leaves (the first departure of that ride's groups) — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
                   ),
                 derivedFrom: zod
                   .object({
@@ -18942,7 +18942,7 @@ export const GetTeamDashboardResponse = zod
                                       .datetime({ offset: true })
                                       .optional()
                                       .describe(
-                                        "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+                                        "When the latest ride using this route in one of its groups leaves (the first departure of that ride's groups) — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
                                       ),
                                     derivedFrom: zod
                                       .object({
@@ -22620,7 +22620,7 @@ export const GetTeamDashboardResponse = zod
                                       .datetime({ offset: true })
                                       .optional()
                                       .describe(
-                                        "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+                                        "When the latest ride using this route in one of its groups leaves (the first departure of that ride's groups) — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
                                       ),
                                     derivedFrom: zod
                                       .object({
@@ -26299,7 +26299,7 @@ export const GetTeamDashboardResponse = zod
                                       .datetime({ offset: true })
                                       .optional()
                                       .describe(
-                                        "When the latest ride using this route in one of its groups leaves — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
+                                        "When the latest ride using this route in one of its groups leaves (the first departure of that ride's groups) — drafts and cancelled ones included, deleted ones and trip stages not; may be ahead of now. Only sent to the organisers and administrators of the route's team and to platform admins: absent for anyone else, and absent for a route no ride uses."
                                       ),
                                     derivedFrom: zod
                                       .object({
@@ -28185,7 +28185,7 @@ export const PreviewTeamTimezoneChangeResponse = zod
             dateTime: zod.iso
               .datetime({ offset: true })
               .describe(
-                "Start, as stored today: read it in the team's current zone for the wall time it keeps"
+                "Start, as stored today: read it in the team's current zone for the wall time it keeps. For a ride, the first departure of its groups"
               ),
           })
           .describe('An upcoming place-less event that keeps its wall time in the new zone')

@@ -2937,7 +2937,8 @@ components:
           type: string
           description: Ride name
         startDateTime:
-          description: Start date/time
+          description: "When the ride leaves: the first departure of its groups. Each\
+            \ entry carries its own group's start."
           type: string
           $ref: "#/components/schemas/Instant"
         timezone:
@@ -8382,10 +8383,11 @@ components:
           $ref: "#/components/schemas/WindDirection"
         lastUsedAt:
           description: "When the latest ride using this route in one of its groups\
-            \ leaves — drafts and cancelled ones included, deleted ones and trip stages\
-            \ not; may be ahead of now. Only sent to the organisers and administrators\
-            \ of the route's team and to platform admins: absent for anyone else,\
-            \ and absent for a route no ride uses."
+            \ leaves (the first departure of that ride's groups) — drafts and cancelled\
+            \ ones included, deleted ones and trip stages not; may be ahead of now.\
+            \ Only sent to the organisers and administrators of the route's team and\
+            \ to platform admins: absent for anyone else, and absent for a route no\
+            \ ride uses."
           type: string
           $ref: "#/components/schemas/Instant"
         derivedFrom:
@@ -9280,7 +9282,9 @@ components:
           type: string
           description: Publication name
         dateTime:
-          description: Publication date/time
+          description: "When the publication leaves: for a ride, the first departure\
+            \ of its groups, whatever route they ride (its own time without a group),\
+            \ as its card shows it; for a trip, TripDto.dateTime."
           type: string
           $ref: "#/components/schemas/Instant"
         timezone:
@@ -10806,7 +10810,7 @@ components:
           description: "For a stage, the title of its trip"
         dateTime:
           description: "Start, as stored today: read it in the team's current zone\
-            \ for the wall time it keeps"
+            \ for the wall time it keeps. For a ride, the first departure of its groups"
           type: string
           $ref: "#/components/schemas/Instant"
     TeamTimezoneChangePreviewDto:
@@ -29314,7 +29318,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 22.13.1
+  version: 22.13.2
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

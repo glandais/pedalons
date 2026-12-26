@@ -179,6 +179,67 @@ class DeviceRoutesQueryCountTest extends AbstractQueryCountTest {
         () -> "syncStatuses hydrates an entity per group: " + few + " vs " + many);
   }
 
+  /** The first departure of the rides costs no statement of its own (docs/LEDGER_*.md API-345). */
+  @Test
+  void ridesFirstDeparture_costsNoStatement() {
+    Route route =
+        dataService.createRouteWithProperties(
+            team1,
+            user1,
+            "Boucle départs",
+            Visibility.TEAM,
+            50000,
+            500,
+            SurfaceType.ROAD,
+            WindDirection.NORTH,
+            47.2,
+            -1.55,
+            47.3,
+            -1.5);
+    Instant start = Instant.now().plus(2, ChronoUnit.DAYS);
+    List<RideGroup> firstGroups = new ArrayList<>();
+    for (int i = 0; i < SMALL_PAGE; i++) {
+      Ride ride =
+          dataService.createRide(
+              team1, user1, "Sortie " + i, "sortie-depart-" + i, start.plusSeconds(60L * i));
+      for (int g = 0; g < 2; g++) {
+        RideGroup group = dataService.createRideGroup(user1, ride, "Groupe " + g, g);
+        dataService.setRideGroupRoute(group, route);
+        if (g == 0) {
+          firstGroups.add(group);
+        }
+      }
+    }
+
+    measure(USER3, "warm-up");
+    QueryStats.Counters together = measure(USER3, "groups leaving with their ride");
+    assertEquals(SMALL_PAGE, rideCount(USER3));
+    for (RideGroup group : firstGroups) {
+      dataService.setRideGroupStart(group, start.minus(3, ChronoUnit.HOURS));
+    }
+    QueryStats.Counters earlier = measure(USER3, "groups leaving earlier");
+
+    assertEquals(SMALL_PAGE, rideCount(USER3));
+    assertEquals(
+        together.statements(),
+        earlier.statements(),
+        () -> "the first departure costs statements: " + together + " vs " + earlier);
+  }
+
+  private int rideCount(String user) {
+    return given()
+        .auth()
+        .oauth2(getAccessToken(user))
+        .when()
+        .get("/api/device/routes")
+        .then()
+        .statusCode(200)
+        .extract()
+        .jsonPath()
+        .getList("rides")
+        .size();
+  }
+
   private int registeredGroupCount(String user) {
     return given()
         .auth()

@@ -1,8 +1,11 @@
 package fr.pedalons.repository.route;
 
+import fr.pedalons.repository.ride.RideFirstStart;
+
 /**
- * The date of the latest live ride using a route through one of its groups, as HQL
- * (docs/LEDGER_*.md API-232).
+ * When the latest live ride using a route through one of its groups leaves, as HQL
+ * (docs/LEDGER_*.md API-232): the ride's first departure, whatever route that group rides — the
+ * time its card shows (docs/LEDGER_*.md API-345).
  */
 public final class RouteLastUse {
   private RouteLastUse() {}
@@ -24,13 +27,15 @@ public final class RouteLastUse {
    * WEB-260). Every other ride counts, drafts included — the rule of API-232 stays.
    */
   public static String of(String alias, boolean exceptRide) {
-    return "(select max(lu_g.ride.dateTime) from RideGroup lu_g where lu_g.route.id = "
+    return "(select max("
+        + RideFirstStart.jpql("lu_r")
+        + ") from RideGroup lu_g join lu_g.ride lu_r where lu_g.route.id = "
         + alias
-        + ".id and lu_g.ride.deleted = false"
+        + ".id and lu_r.deleted = false"
         + (exceptRide
-            ? " and not (lu_g.ride.slug = :"
+            ? " and not (lu_r.slug = :"
                 + EXCEPT_RIDE_PARAM
-                + " and lu_g.ride.team.id = "
+                + " and lu_r.team.id = "
                 + alias
                 + ".team.id)"
             : "")

@@ -11,7 +11,7 @@ export interface DeviceRideDto {
   rideSlug: string
   /** Ride name */
   rideName: string
-  /** Start date/time */
+  /** When the ride leaves: the first departure of its groups. Each entry carries its own group's start. */
   startDateTime?: Instant
   /** IANA zone of the ride, as RideDto.timezone: the Karoo renders the starts in it, the Garmin app ignores it and renders in its own zone */
   timezone: string

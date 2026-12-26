@@ -191,6 +191,21 @@ class RouteRideCountEquivalenceTest extends AbstractBaseTest {
     assertCounts(Map.of(first.getId(), 1L, second.getId(), 1L, shared.getId(), 1L));
   }
 
+  /**
+   * The start of the group on the route decides, neither the ride's own time nor its first
+   * departure: a group still to leave has not ridden its route yet (docs/LEDGER_*.md API-345).
+   */
+  @Test
+  void rideGroups_eachCountAtTheirOwnStart() {
+    Route ridden = route(team);
+    Route upcoming = route(team);
+    Ride ride = ride(team, FUTURE);
+    dataService.setRideGroupStart(group(ride, ridden), PAST);
+    group(ride, upcoming);
+
+    assertCounts(Map.of(ridden.getId(), 1L));
+  }
+
   /** Same team required: neither a trip, a stage nor a ride of another team weighs on a route. */
   @Test
   void publicationsOfAnotherTeamOnATeamRoute_doNotCount() {
