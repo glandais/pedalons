@@ -1165,6 +1165,7 @@
   "footer.section.support": "Assistance",
   "footer.support": "Contact",
   "footer.tagline": "Sorties, parcours et voyages des équipes cyclistes.",
+  "footer.teamSite": "Un site d'équipe sur <mainLink/>",
   "footer.terms": "Conditions d'utilisation",
   "footer.version": "v{{version}} ({{commit}})",
   "footer.versionShort": "v{{version}}",
