@@ -134,6 +134,12 @@ public class AuthResource {
     @APIResponse(
         responseCode = "400",
         description = "Invalid, spent or expired link, or not a sign-up link",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "409",
+        description =
+            "EMAIL_ALREADY_EXISTS — an account took the address since the sign-up: sign in"
+                + " instead",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   public Response activateAccount(
@@ -358,8 +364,16 @@ public class AuthResource {
         description = "Token refreshed successfully",
         content = @Content(schema = @Schema(implementation = AuthResponse.class))),
     @APIResponse(
+        responseCode = "400",
+        description =
+            "SESSION_EXPIRED — the session is over: sign in again. Answered until the nightly"
+                + " purge removes the session; its token is then unknown (403)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
         responseCode = "403",
-        description = "Invalid or expired refresh token",
+        description =
+            "No refresh token (without a body then), an unknown or revoked one, or a session that"
+                + " does not refresh here: an application's, a paired device's, or another site's",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   public Response refresh(

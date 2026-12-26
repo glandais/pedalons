@@ -5,6 +5,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 
 import fr.pedalons.api.AbstractResourceTest;
+import fr.pedalons.common.TokenUtils;
 import fr.pedalons.domain.auth.AuthToken;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.user.User;
@@ -383,7 +384,44 @@ class AuthResourceTest extends AbstractResourceTest {
 
   @Test
   void refresh_withoutCookie_shouldReturn403() {
-    given().contentType(ContentType.JSON).when().post("/api/auth/refresh").then().statusCode(403);
+    given()
+        .contentType(ContentType.JSON)
+        .when()
+        .post("/api/auth/refresh")
+        .then()
+        .statusCode(403)
+        .body(is(emptyString()));
+  }
+
+  /** A client tells an ended session from a refused token by this 400 (docs/LEDGER_*.md API-331). */
+  @Test
+  void refresh_withExpiredSessionCookie_shouldReturn400SessionExpired() {
+    User user = dataService.createVerifiedUser("expired-cookie@example.com", "Expired Cookie");
+    dataService.createExpiredAuthSession(user, TokenUtils.hashToken("expired-cookie-token"));
+
+    given()
+        .contentType(ContentType.JSON)
+        .cookie("refresh_token", "expired-cookie-token")
+        .when()
+        .post("/api/auth/refresh")
+        .then()
+        .statusCode(400)
+        .body("code", equalTo("SESSION_EXPIRED"));
+  }
+
+  @Test
+  void refresh_withExpiredSessionHeader_shouldReturn400SessionExpired() {
+    User user = dataService.createVerifiedUser("expired-header@example.com", "Expired Header");
+    dataService.createExpiredAuthSession(user, TokenUtils.hashToken("expired-header-token"));
+
+    given()
+        .contentType(ContentType.JSON)
+        .header("X-Refresh-Token", "expired-header-token")
+        .when()
+        .post("/api/auth/refresh")
+        .then()
+        .statusCode(400)
+        .body("code", equalTo("SESSION_EXPIRED"));
   }
 
   @Test
