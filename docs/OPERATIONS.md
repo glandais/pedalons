@@ -161,6 +161,18 @@ frontend builds: static-map stays at the version of the checked-out file.
   idempotent, since `concurrentExecution = SKIP` only guards within one JVM.
 - **`data/cache` is shared** by the two for that while — the cache race described below.
 
+**Requests to join a team (`API-341`, migration `V152`).** A report quoting a request to join is for the team's
+administrators only (`content_reports.admin_only`). A release from before `V152` ignores the column and would show
+those reports, with the name and message of the person asking, to the team's organizers. Flyway already refuses to
+restart such a release on the migrated database (above), so this is possible only while the previous backend is still
+serving: the overlap of the rolling deploy, or a new release that never turns healthy after applying `V152`. Should a
+rollback below `V152` be forced all the same, delete those rows first:
+
+```bash
+echo "delete from content_reports where admin_only;" |
+  docker exec -i "$(docker ps -qf name=${ENV_NAME}_postgres)" sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
 A `.env` value changed on the host takes effect on the next `scripts/deploy.sh`: `env_file` is read
 at deploy time and a new value rolls the backend.
 

@@ -34,6 +34,19 @@ A team has one link at a time. It gives the Member role to anyone who opens it a
 
 ![A pending invitation, with the buttons to resend and to cancel it](invite-members-pending)
 
+## Answer requests to join
+
+A visible team set to **On request** takes requests (see [create and set up a team](/help/create-a-team)). The Administrator role is told by a notification, and finds them at the top of **Members**, with each person's message.
+
+- **Accept** lets the person in with the Member role.
+- **Decline** asks for confirmation. The person is told, with no reason and no name, and can ask again 30 days later.
+
+<!-- capture: invite-members-requests — A pending request, with the buttons to accept and to decline it -->
+
+On the Essential plan, the places left are shown above the requests. When the team is full, **Accept** is disabled and the request stays pending.
+
+Report an unacceptable message from the request's menu, with **Report this request**. Only the Administrator role and the Pédalons team see that report.
+
 ## If the invitation does not work
 
 ### The person received nothing
