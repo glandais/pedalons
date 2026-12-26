@@ -1,6 +1,7 @@
 # Bouton « Rejoindre » au téléphone, vue « Tous » : trois options comparées
 
-Note du 2026-12-26, ledger `WEB-407`. **Rien n'est décidé ni fusionné** : la fiche attend votre choix.
+Note du 2026-12-26, ledger `WEB-407`. **L'utilisateur a retenu l'option 2 le 26 décembre 2026**, sur le site et
+dans l'app (`MOB-309`). La suite est la note telle qu'elle a été soumise.
 
 ## 1. Recommandation et décision demandée
 
@@ -83,13 +84,12 @@ y serait plus risquée : elle déplacerait la vue native de la carte entre deux 
 
 - Données inventées et API simulée ; Chromium qui imite un téléphone, pas un vrai appareil. Ni Safari, ni thème sombre.
 - L'e2e ajouté à `ride-groups.e2e.ts` est vert sur la pile e2e le 2026-12-26, au format téléphone de Playwright.
-- Si l'option 2 est retenue : la voir sur un vrai téléphone, mettre à jour la page d'aide « Rejoindre une
-  sortie » et ses captures.
+- Reste à la voir sur un vrai téléphone.
 
 ## 8. Reprendre une option
 
-Cette PR ne contient que l'option 2. Les commits d'origine n'existent que dans le dépôt local, sur la branche
-`sleepytoken/2026-12-25-web-comparer-les-options-du-bouton-rejoi` : ne pas la supprimer avant d'avoir choisi.
+Seule l'option 2 est dans le dépôt. Les commits d'origine n'existent que dans le dépôt local, sur la branche
+`sleepytoken/2026-12-25-web-comparer-les-options-du-bouton-rejoi` ; sans elle, le script de mesure ne tourne plus.
 
 | Commit local | Contenu |
 |---|---|
