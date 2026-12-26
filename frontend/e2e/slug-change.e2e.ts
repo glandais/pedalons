@@ -201,7 +201,7 @@ for (const target of [teamTarget, ...entityTargets]) {
         await expect(publish).toBeEnabled()
         await publish.click()
       } else {
-        // The form's own submit — the team settings hold a second « Enregistrer », the webhook's.
+        // The form's own submit — the team settings hold other sections below it.
         const save = page
           .getByRole('main')
           .locator('form')

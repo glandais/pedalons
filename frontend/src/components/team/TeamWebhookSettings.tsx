@@ -1,22 +1,10 @@
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import type { UseMutationResult, QueryKey } from '@tanstack/react-query'
 import { invalidateTeamDashboard } from '@/lib/teamDashboardCache'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
-import {
-  Alert,
-  Badge,
-  Box,
-  Button,
-  Group,
-  Select,
-  Stack,
-  Switch,
-  Text,
-  TextInput,
-  Title,
-} from '@mantine/core'
+import { Alert, Badge, Button, Group, Select, Stack, Switch, Text, TextInput } from '@mantine/core'
 import { IconCheck, IconSend, IconTrash, IconX } from '@tabler/icons-react'
 import {
   useGetTeamWebhook,
@@ -34,6 +22,7 @@ import { NotificationDeliveryStatus, TeamWebhookKind } from '@/api/dto'
 import type { TeamWebhookDto, TeamWebhookRequest, TeamWebhookTestDto } from '@/api/dto'
 import { languageNames, supportedLanguages, type SupportedLanguage } from '@/i18n'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { SettingsSection } from './SettingsSection'
 import { FormattedDateTime } from '@/components/common/FormattedDate'
 
 /** Mantine palette name per delivery outcome — `success`/`danger` as docs/BRANDING.md uses them. */
@@ -116,21 +105,17 @@ interface WebhookSectionProps {
 function WebhookSection({ purpose, teamSlug, webhook, api }: WebhookSectionProps) {
   const { t } = useTranslation()
   const comments = purpose === 'comments'
-  const titleId = useId()
 
   return (
     // A named region: both blocks share their field labels, the title tells them apart.
-    <Box
-      component="section"
-      aria-labelledby={titleId}
-      mt="xl"
-      pt="xl"
-      style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}
+    <SettingsSection
+      title={
+        comments ? t('teams.settings.commentWebhook.title') : t('teams.settings.webhook.title')
+      }
+      state={webhook && <WebhookState webhook={webhook} />}
+      attention={webhook?.configured && webhook.lastStatus === NotificationDeliveryStatus.FAILED}
     >
-      <Title order={2} size="lg" id={titleId}>
-        {comments ? t('teams.settings.commentWebhook.title') : t('teams.settings.webhook.title')}
-      </Title>
-      <Text size="sm" c="dimmed" mt="xs">
+      <Text size="sm" c="dimmed">
         {comments
           ? t('teams.settings.commentWebhook.description')
           : t('teams.settings.webhook.description')}
@@ -146,7 +131,46 @@ function WebhookSection({ purpose, teamSlug, webhook, api }: WebhookSectionProps
           api={api}
         />
       )}
-    </Box>
+    </SettingsSection>
+  )
+}
+
+/**
+ * What the folded row says of a webhook: where it posts, whether it is on, how it last went. The
+ * spaces are for screen readers, which read the row as one description.
+ */
+function WebhookState({ webhook }: { webhook: TeamWebhookDto }) {
+  const { t } = useTranslation()
+  if (!webhook.configured) return t('teams.settings.webhook.state.none')
+  return (
+    <>
+      {webhook.kind && (
+        <Badge component="span" variant="light" color="gray">
+          {t(`teams.settings.webhook.kind.${webhook.kind satisfies TeamWebhookKind}`)}
+        </Badge>
+      )}{' '}
+      {!webhook.enabled ? (
+        <span>{t('teams.settings.webhook.state.disabled')}</span>
+      ) : webhook.lastStatus ? (
+        <>
+          <span>{t('teams.settings.webhook.lastAttempt')}</span>{' '}
+          <DeliveryBadge status={webhook.lastStatus} />
+        </>
+      ) : (
+        <span>{t('teams.settings.webhook.state.enabled')}</span>
+      )}
+    </>
+  )
+}
+
+function DeliveryBadge({ status }: { status: NotificationDeliveryStatus }) {
+  const { t } = useTranslation()
+  return (
+    <Badge component="span" variant="light" color={STATUS_COLORS[status]}>
+      {t(
+        `teams.settings.webhook.status.${shownStatus(status) satisfies 'PENDING' | 'SENT' | 'SKIPPED' | 'FAILED'}`
+      )}
+    </Badge>
   )
 }
 
@@ -294,11 +318,7 @@ function WebhookForm({
         <Stack gap={4}>
           <Group gap="xs">
             <Text size="sm">{t('teams.settings.webhook.lastAttempt')}</Text>
-            <Badge variant="light" color={STATUS_COLORS[webhook.lastStatus]}>
-              {t(
-                `teams.settings.webhook.status.${shownStatus(webhook.lastStatus) satisfies 'PENDING' | 'SENT' | 'SKIPPED' | 'FAILED'}`
-              )}
-            </Badge>
+            <DeliveryBadge status={webhook.lastStatus} />
             {webhook.lastAttemptAt && (
               <Text size="sm" c="dimmed">
                 <FormattedDateTime date={webhook.lastAttemptAt} />
@@ -334,7 +354,7 @@ function WebhookForm({
 
       <Group>
         <Button onClick={handleSave} loading={saveMutation.isPending} disabled={!canSave}>
-          {t('actions.save')}
+          {t('teams.settings.webhook.save')}
         </Button>
         {webhook.configured && (
           <>

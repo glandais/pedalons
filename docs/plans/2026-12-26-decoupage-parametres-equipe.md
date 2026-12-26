@@ -1,8 +1,8 @@
 # Découper la page Paramètres d'une équipe
 
-Proposition du 26 décembre 2026, rien n'est décidé ni codé. Ledger `WEB-414`.
+Proposition du 26 décembre 2026. Ledger `WEB-414`.
 
-**À trancher : A, B ou C.** Recommandation : A.
+**Décidé le 26 décembre 2026 : A**, codée le même jour.
 
 ## La page aujourd'hui
 

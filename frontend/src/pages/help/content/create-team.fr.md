@@ -28,7 +28,7 @@ Touchez **Enregistrer**.
 
 ## Supprimer l'équipe
 
-Au bas de **Paramètres**, dans la **Zone de danger**, touchez **Supprimer l'équipe**, puis **Oui, supprimer l'équipe**. L'équipe et son contenu disparaissent alors pour tout le monde. Les données sont conservées : [contactez-nous](/support) pour rétablir l'équipe ou l'effacer définitivement.
+Au bas de **Paramètres**, ouvrez la **Zone de danger**, touchez **Supprimer l'équipe**, puis **Oui, supprimer l'équipe**. L'équipe et son contenu disparaissent alors pour tout le monde. Les données sont conservées : [contactez-nous](/support) pour rétablir l'équipe ou l'effacer définitivement.
 
 ## Si vous ne pouvez pas créer ou régler l'équipe
 
