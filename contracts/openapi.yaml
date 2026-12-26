@@ -3327,6 +3327,7 @@ components:
       - RIDE_MESSAGE_RATE_LIMITED
       - RIDE_STORY_CLOSED
       - RIDE_STORY_CONFLICT
+      - ROLL_CALL_CLOSED
       - RIDE_VERSION_CONFLICT
       - TRIP_VERSION_CONFLICT
       - TRIP_FINISHED
@@ -7585,6 +7586,14 @@ components:
           description: "What the group rides, when the organiser said so; absent otherwise."
           type: string
           $ref: "#/components/schemas/Practice"
+        rollCall:
+          description: "When this group's roll call is open. Only on the ride detail,\
+            \ and only for who may call it (GET …/groups/{groupId}/roll-call): an\
+            \ organizer, a platform administrator or the group's capitaine, the team\
+            \ having it on and the ride published. Null for everyone else, in lists,\
+            \ and for an application or a device. Since 23.6.0"
+          type: object
+          $ref: "#/components/schemas/RollCallWindowDto"
     RideGroupStoryDto:
       description: One group's place in what was written after a ride
       type: object
@@ -8306,6 +8315,85 @@ components:
             \ in, as rendezvous with no zone mention. Set on a trip's card, where\
             \ it is its next stage's zone — not TripDto.timezone, the first stage's.\
             \ Absent elsewhere: the owner's timezone (RideDto, TripStageDto) applies."
+    RollCallDto:
+      description: The roll call of one group
+      type: object
+      required:
+      - people
+      - presentCount
+      - closesAt
+      properties:
+        people:
+          type: array
+          items:
+            $ref: "#/components/schemas/RollCallPersonDto"
+          description: "Everyone registered in the group, by name"
+        presentCount:
+          type: integer
+          format: int32
+          description: How many of them are ticked
+        closesAt:
+          description: When the roll call closes
+          type: string
+          $ref: "#/components/schemas/Instant"
+    RollCallMark:
+      description: One person's tick
+      type: object
+      required:
+      - userId
+      - present
+      properties:
+        userId:
+          type: string
+          description: User ID (TSID)
+          pattern: \S
+        present:
+          type: boolean
+          description: Whether the person is there
+    RollCallPersonDto:
+      type: object
+      description: One person registered in the group
+      required:
+      - user
+      - present
+      properties:
+        user:
+          description: The person
+          type: object
+          $ref: "#/components/schemas/PublicUserDto"
+        present:
+          type: boolean
+          description: Whether they are ticked as there
+    RollCallRequest:
+      description: "The ticks that changed, never the whole list: whoever is not named\
+        \ stays as they are, and the last write wins"
+      type: object
+      required:
+      - marks
+      properties:
+        marks:
+          type: array
+          items:
+            $ref: "#/components/schemas/RollCallMark"
+          description: "At most 200, each person once"
+          maxItems: 200
+          minItems: 1
+    RollCallWindowDto:
+      type: object
+      description: "When a group's roll call is open: from opensAt, up to closesAt\
+        \ excluded"
+      required:
+      - opensAt
+      - closesAt
+      properties:
+        opensAt:
+          description: When the roll call opens
+          type: string
+          $ref: "#/components/schemas/Instant"
+        closesAt:
+          description: When the roll call closes
+          type: string
+          $ref: "#/components/schemas/Instant"
     RouteBoundsResponse:
       description: Bounding box of the routes matching a filter set
       type: object
@@ -10276,6 +10364,7 @@ components:
       - enableGroupCapacity
       - enableGroupLeader
       - enableRideStories
+      - enableRollCall
       - postsAsTeamByDefault
       - joinable
       - memberCount
@@ -10363,6 +10452,10 @@ components:
           description: "Whether captains and organizers may tell, after a ride, who\
             \ came and how it went. Clients hide the after-ride section when false.\
             \ Since 23.5.0"
+        enableRollCall:
+          type: boolean
+          description: "Whether captains and organizers may tick, at the start of\
+            \ a ride, who is there. Since 23.6.0"
         postsAsTeamByDefault:
           type: boolean
           description: Whether a new post starts signed by the team rather than by
@@ -11069,6 +11162,14 @@ components:
             \ came and how it went. Off: the texts already written are hidden but\
             \ kept. Omitted: true on a creation, left as it is on an update. Since\
             \ 23.5.0"
+          examples:
+          - true
+        enableRollCall:
+          type: boolean
+          description: "Whether captains and organizers may tick, at the start of\
+            \ a ride, who is there. Off: nothing shows; ticks already made are hidden,\
+            \ and still erased 30 days after the start. Omitted: false on a creation,\
+            \ left as it is on an update. Since 23.6.0"
           examples:
           - true
     TeamRole:
@@ -24509,6 +24610,145 @@ paths:
       - SecurityScheme:
         - user
       x-oauth-scope: participate
+  /api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/roll-call:
+    patch:
+      summary: Tick who is there
+      description: Ticks or unticks the named people and answers the whole list read
+        again; whoever is no longer registered in the group is ignored. Same rights
+        and window as the read. Since 23.6.0
+      operationId: markRollCall
+      tags:
+      - Rides
+      parameters:
+      - description: Group ID (TSID)
+        name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+      - description: Ride URL slug
+        name: rideSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      - description: Team URL slug
+        name: teamSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RollCallRequest"
+        required: true
+      responses:
+        "200":
+          description: The group's roll call
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RollCallDto"
+        "400":
+          description: "No mark, more than 200, or a person named twice"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Neither an organizer nor the group's capitaine
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: "Team or ride not found, or the group is not one of this ride"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: ROLL_CALL_CLOSED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
+    get:
+      summary: Read a group's roll call
+      description: "Everyone registered in the group, ticked or not. Organizers, platform\
+        \ administrators, or the group's capitaine while a member of the team; never\
+        \ open to an application or a device. Open from 3 hours before the group's\
+        \ start to 30 days after it. Since 23.6.0"
+      operationId: getRollCall
+      tags:
+      - Rides
+      parameters:
+      - description: Group ID (TSID)
+        name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+      - description: Ride URL slug
+        name: rideSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      - description: Team URL slug
+        name: teamSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: The group's roll call
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RollCallDto"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Neither an organizer nor the group's capitaine
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: "Team or ride not found, or the group is not one of this ride"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: "ROLL_CALL_CLOSED: the team has it off, the ride is not published,\
+            \ or now is outside the window"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/story:
     put:
       summary: Tell how a group's ride went
@@ -30097,7 +30337,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 23.5.0
+  version: 23.6.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

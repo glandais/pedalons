@@ -122,7 +122,60 @@ public record TeamRequest(
                     + " Off: the texts already written are hidden but kept. Omitted: true on a"
                     + " creation, left as it is on an update. Since 23.5.0",
             examples = "true")
-        Boolean enableRideStories) {
+        Boolean enableRideStories,
+    @Nullable
+        @Schema(
+            description =
+                "Whether captains and organizers may tick, at the start of a ride, who is there."
+                    + " Off: nothing shows; ticks already made are hidden, and still erased 30 days"
+                    + " after the start. Omitted: false on a creation, left as it is on an update."
+                    + " Since 23.6.0",
+            examples = "true")
+        Boolean enableRollCall) {
+
+  /** Without {@code enableRollCall}: the shape this record had before it. */
+  public TeamRequest(
+      String name,
+      MediaDto media,
+      Visibility visibility,
+      boolean enableTrips,
+      boolean enableAds,
+      boolean enablePosts,
+      boolean enableRides,
+      boolean enableRoutes,
+      boolean enableMemberDirectory,
+      @Nullable Boolean postsAsTeamByDefault,
+      @Nullable Point<G2D> geometry,
+      @Nullable String timezone,
+      @Nullable Boolean joinable,
+      @Nullable String defaultStartPlaceId,
+      @Nullable String defaultEndPlaceId,
+      @Nullable Boolean enableGroupCapacity,
+      @Nullable Boolean enableGroupLeader,
+      @Nullable TeamMeetingPlaceRequest meetingPlace,
+      @Nullable Boolean enableRideStories) {
+    this(
+        name,
+        media,
+        visibility,
+        enableTrips,
+        enableAds,
+        enablePosts,
+        enableRides,
+        enableRoutes,
+        enableMemberDirectory,
+        postsAsTeamByDefault,
+        geometry,
+        timezone,
+        joinable,
+        defaultStartPlaceId,
+        defaultEndPlaceId,
+        enableGroupCapacity,
+        enableGroupLeader,
+        meetingPlace,
+        enableRideStories,
+        null);
+  }
 
   /** Without {@code enableRideStories}: the shape this record had before it. */
   public TeamRequest(

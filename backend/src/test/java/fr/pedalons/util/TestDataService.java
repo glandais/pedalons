@@ -674,6 +674,18 @@ public class TestDataService {
    * #setRideGroupLeader}): a group that leaves at another time than its ride.
    */
   @Transactional
+  public void setTeamRollCall(Team team, boolean enabled) {
+    teamRepository.findById(team.getId()).setEnableRollCall(enabled);
+    team.setEnableRollCall(enabled);
+  }
+
+  /** The roll-call tick of a registration, at the instant wanted (docs/LEDGER_*.md API-348). */
+  @Transactional
+  public void setPresentAt(RideParticipation participation, @Nullable Instant at) {
+    participationRepository.findById(participation.getId()).setPresentAt(at);
+  }
+
+  @Transactional
   public void setRideGroupStart(RideGroup group, Instant startAt) {
     rideGroupRepository.findById(group.getId()).setStartAt(startAt);
     group.setStartAt(startAt);

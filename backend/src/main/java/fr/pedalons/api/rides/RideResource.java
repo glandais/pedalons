@@ -13,6 +13,7 @@ import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.service.calendar.PublicationIcsService;
 import fr.pedalons.service.ride.RideService;
 import fr.pedalons.service.ride.RideStoryService;
+import fr.pedalons.service.ride.RollCallService;
 import fr.pedalons.service.security.annotation.MemberSessionOnly;
 import fr.pedalons.service.security.annotation.RequiresScope;
 import jakarta.annotation.security.PermitAll;
@@ -46,6 +47,7 @@ public class RideResource {
   @Inject RideService rideService;
   @Inject PublicationIcsService publicationIcsService;
   @Inject RideStoryService rideStoryService;
+  @Inject RollCallService rollCallService;
 
   @POST
   @RequiresScope(OAuthScope.CONTENT)
@@ -489,6 +491,100 @@ public class RideResource {
       @NotNull @Valid RideStoryRequest request) {
     return Response.ok(
             rideStoryService.save(teamSlug, rideSlug, TsidUtils.toLong(groupId), request))
+        .build();
+  }
+
+  // ── Roll call at the start (docs/LEDGER_*.md API-348) ─────────────────────────────────────
+
+  @GET
+  @MemberSessionOnly
+  @Path("/{rideSlug}/groups/{groupId}/roll-call")
+  @Operation(
+      operationId = "getRollCall",
+      summary = "Read a group's roll call",
+      description =
+          "Everyone registered in the group, ticked or not. Organizers, platform administrators,"
+              + " or the group's capitaine while a member of the team; never open to an"
+              + " application or a device. Open from 3 hours before the group's start to 30 days"
+              + " after it. Since 23.6.0")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "The group's roll call",
+        content = @Content(schema = @Schema(implementation = RollCallDto.class))),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description = "Neither an organizer nor the group's capitaine",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "Team or ride not found, or the group is not one of this ride",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "409",
+        description =
+            "ROLL_CALL_CLOSED: the team has it off, the ride is not published, or now is outside"
+                + " the window",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  @RolesAllowed("user")
+  public Response getRollCall(
+      @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
+      @Parameter(description = "Ride URL slug") @PathParam("rideSlug") String rideSlug,
+      @Parameter(description = "Group ID (TSID)") @PathParam("groupId") String groupId) {
+    return Response.ok(rollCallService.get(teamSlug, rideSlug, TsidUtils.toLong(groupId)))
+        .header(HttpHeaders.CACHE_CONTROL, "private, no-store")
+        .build();
+  }
+
+  @PATCH
+  @MemberSessionOnly
+  @Path("/{rideSlug}/groups/{groupId}/roll-call")
+  @Operation(
+      operationId = "markRollCall",
+      summary = "Tick who is there",
+      description =
+          "Ticks or unticks the named people and answers the whole list read again; whoever is no"
+              + " longer registered in the group is ignored. Same rights and window as the read."
+              + " Since 23.6.0")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "The group's roll call",
+        content = @Content(schema = @Schema(implementation = RollCallDto.class))),
+    @APIResponse(
+        responseCode = "400",
+        description = "No mark, more than 200, or a person named twice",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "401",
+        description = "Unauthorized",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description = "Neither an organizer nor the group's capitaine",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "Team or ride not found, or the group is not one of this ride",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "409",
+        description = "ROLL_CALL_CLOSED",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  @RolesAllowed("user")
+  public Response markRollCall(
+      @Parameter(description = "Team URL slug") @PathParam("teamSlug") String teamSlug,
+      @Parameter(description = "Ride URL slug") @PathParam("rideSlug") String rideSlug,
+      @Parameter(description = "Group ID (TSID)") @PathParam("groupId") String groupId,
+      @NotNull @Valid RollCallRequest request) {
+    return Response.ok(rollCallService.mark(teamSlug, rideSlug, TsidUtils.toLong(groupId), request))
+        .header(HttpHeaders.CACHE_CONTROL, "private, no-store")
         .build();
   }
 

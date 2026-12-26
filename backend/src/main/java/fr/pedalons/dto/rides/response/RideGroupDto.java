@@ -140,7 +140,16 @@ public record RideGroupDto(
         Integer estimatedDurationMinutes,
     @Nullable
         @Schema(description = "What the group rides, when the organiser said so; absent otherwise.")
-        Practice practice) {
+        Practice practice,
+    @Nullable
+        @Schema(
+            description =
+                "When this group's roll call is open. Only on the ride detail, and only for who may"
+                    + " call it (GET …/groups/{groupId}/roll-call): an organizer, a platform"
+                    + " administrator or the group's capitaine, the team having it on and the ride"
+                    + " published. Null for everyone else, in lists, and for an application or a"
+                    + " device. Since 23.6.0")
+        RollCallWindowDto rollCall) {
 
   /**
    * @param registeredGroupId the group of this ride the current user joined, or {@code null} — the
@@ -156,6 +165,8 @@ public record RideGroupDto(
    *     at once by {@code GpsSyncLookup} — never one lookup per group
    * @param moderator whether the caller organises or administers the ride's team: they are sent a
    *     draft or hidden route a plain member is not (docs/LEDGER_*.md API-164)
+   * @param rollCall the group's roll-call window when the caller may call it, resolved by {@code
+   *     RollCallService} (docs/LEDGER_*.md API-348)
    */
   public static RideGroupDto from(
       RideGroup group,
@@ -165,7 +176,8 @@ public record RideGroupDto(
       ParticipantPreview participants,
       boolean withNames,
       RouteGpsSyncStatuses gpsSync,
-      boolean moderator) {
+      boolean moderator,
+      @Nullable RollCallWindowDto rollCall) {
     // RideGroup.route is a to-one, already resolved (and batched across the ride's groups) by the
     // routeSlug read just below: the metrics cost no extra query.
     Route route = group.getRoute();
@@ -197,7 +209,8 @@ public record RideGroupDto(
         gpsSync.fieldFor(MemberRouteVisibility.syncedRouteId(route, moderator)),
         estimate != null ? estimate.arrival() : null,
         estimate != null ? estimate.durationMinutes() : null,
-        group.getPractice());
+        group.getPractice(),
+        rollCall);
   }
 
   /**
@@ -253,6 +266,7 @@ public record RideGroupDto(
         gpsSync.fieldFor(row.syncedRouteId(moderator)),
         estimate != null ? estimate.arrival() : null,
         estimate != null ? estimate.durationMinutes() : null,
-        row.practice());
+        row.practice(),
+        null);
   }
 }

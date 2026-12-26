@@ -3301,7 +3301,7 @@
       },
       "ErrorCode" : {
         "type" : "string",
-        "enum" : [ "BAD_REQUEST", "PUBLISH_AT_IN_PAST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "ALREADY_MEMBER", "PASSKEY_ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_MESSAGE_CLOSED", "RIDE_MESSAGE_NO_RECIPIENT", "RIDE_MESSAGE_RATE_LIMITED", "RIDE_STORY_CLOSED", "RIDE_STORY_CONFLICT", "RIDE_VERSION_CONFLICT", "TRIP_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "PREVIEW_FORECAST_DAILY_LIMIT_REACHED", "PREVIEW_UPCOMING_DATED_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_LINEAGE_INVALID", "ROUTE_PROPOSAL_CHANGED", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "GEOCODING_DAILY_LIMIT_REACHED", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "PASSKEY_USER_VERIFICATION_REQUIRED", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "SLOW_DOWN", "DEVICE_CODE_RATE_LIMITED", "OAUTH_CLIENT_UNKNOWN", "OAUTH_REDIRECT_URI_NOT_REGISTERED", "OAUTH_REDIRECT_URI_INVALID", "OAUTH_CLIENT_NAME_INVALID", "OAUTH_CLIENT_LIMIT_REACHED", "OAUTH_SCOPE_INVALID", "OAUTH_REQUEST_UNSUPPORTED", "OAUTH_TARGET_INVALID", "OAUTH_CLIENT_METADATA_INVALID", "OAUTH_CLIENT_METADATA_RATE_LIMITED", "OAUTH_CONSENT_REQUIRED", "OAUTH_REAUTHENTICATION_REQUIRED", "INSUFFICIENT_SCOPE", "SIGN_IN_ON_MAIN_SITE", "CENTRAL_SIGN_IN_INVALID", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "DOMAIN_ALIAS_BASE_URL_INVALID", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "RIDE_SERIES_DUPLICATE_DATE", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "TEAM_INVITE_LINK_RATE_LIMITED", "TEAM_JOIN_REQUEST_NOT_NEEDED", "TEAM_JOIN_REQUEST_TOO_SOON", "TEAM_JOIN_REQUEST_RATE_LIMITED", "TEAM_JOIN_REQUEST_CLOSED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
+        "enum" : [ "BAD_REQUEST", "PUBLISH_AT_IN_PAST", "NOT_FOUND", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR", "UNKNOWN", "VALIDATION", "BUSINESS_RULE", "LAST_ADMIN", "SOLE_TEAM_ADMIN", "SOLE_MIGRATED_TEAM_ADMIN", "MIGRATED_TEAM", "ALREADY_REGISTERED", "ALREADY_MEMBER", "PASSKEY_ALREADY_REGISTERED", "NOT_REGISTERED", "INVALID_SLUG", "SLUG_TAKEN", "ENTITY_NOT_DELETED", "ROUTE_IN_USE", "USER_NOT_SYNCED", "GROUP_FULL", "RIDE_PAST", "RIDE_MESSAGE_CLOSED", "RIDE_MESSAGE_NO_RECIPIENT", "RIDE_MESSAGE_RATE_LIMITED", "RIDE_STORY_CLOSED", "RIDE_STORY_CONFLICT", "ROLL_CALL_CLOSED", "RIDE_VERSION_CONFLICT", "TRIP_VERSION_CONFLICT", "TRIP_FINISHED", "INVALID_VISIBILITY", "INCOMPATIBLE_VISIBILITY", "PUBLIC_TRIP_PRIVATE_ROUTE", "GPX_FAILURE", "FILE_REQUIRED", "FILE_TYPE_REJECTED", "FILE_DETECTION_FAILED", "FILE_TOO_LARGE", "TOO_MANY_TEAM_PAGES", "GPX_EMPTY", "GPX_TOO_LONG", "GPX_MERGE_FILE_COUNT", "GPX_MERGE_TOO_MANY_TRACKS", "ROUTE_PLANNER_DISABLED", "PLANNER_STATE_INVALID", "PLANNER_IMPORT_TOO_LARGE", "ROUTING_QUOTA_EXCEEDED", "ROUTING_SEGMENT_TOO_LONG", "ROUTING_NO_ROUTE", "ROUTING_UNAVAILABLE", "PLANNER_QUOTA_REACHED", "ROUTING_DAILY_LIMIT_REACHED", "PREVIEW_FORECAST_DAILY_LIMIT_REACHED", "PREVIEW_UPCOMING_DATED_LIMIT_REACHED", "GENERATOR_START_TOO_FAR", "GENERATOR_END_TOO_FAR", "GENERATOR_DISTANCE_TOO_SHORT", "GENERATOR_NETWORK_TOO_SMALL", "GENERATOR_OUT_OF_COVERAGE", "GENERATOR_NETWORK_NOT_READY", "GENERATOR_UNAVAILABLE", "GENERATOR_NO_ROUTE", "ROUTE_GENERATOR_RATE_LIMITED", "ROUTE_GENERATOR_BUSY", "DEPARTURE_WEATHER_RATE_LIMITED", "ROUTE_RETOUCH_NOT_READY", "ROUTE_RETOUCH_UNSUPPORTED", "ROUTE_RETOUCH_ORDER_ANOMALY", "ROUTE_RETOUCH_CHANGE_TOO_SMALL", "ROUTE_RETOUCH_CHANGE_TOO_LARGE", "ROUTE_RETOUCH_NO_SHORTER", "ROUTE_LINEAGE_INVALID", "ROUTE_PROPOSAL_CHANGED", "ROUTE_RETOUCH_NO_PROPOSAL", "ROUTE_RETOUCH_END_UNREACHABLE", "GEOCODING_UNAVAILABLE", "GEOCODING_DAILY_LIMIT_REACHED", "INVALID_FORMAT", "INVALID_TIMEZONE", "RENTAL_PERIOD_MISSING", "STATUS_INVALID", "PUBLIC_RIDE_PRIVATE_ROUTE", "INVALID_CREDENTIALS", "LOGIN_RATE_LIMITED", "EMAIL_NOT_VERIFIED", "EMAIL_ALREADY_EXISTS", "TOKEN_INVALID", "TOKEN_EXPIRED", "SESSION_EXPIRED", "PASSWORD_NOT_SET", "PASSKEY_NOT_FOUND", "PASSKEY_USER_VERIFICATION_REQUIRED", "USER_NOT_FOUND", "DOMAIN_NOT_FOUND", "TEAM_NOT_FOUND", "TEAM_CREATION_DISABLED", "TEAM_JOIN_NOT_ALLOWED", "TEAM_MEMBER_LIMIT_REACHED", "GPS_SERVICE_ALREADY_CONNECTED", "GPS_SERVICE_NOT_CONNECTED", "GPS_SERVICE_NOT_CONFIGURED", "GPS_INVALID_STATE", "GPS_STATE_EXPIRED", "GPS_RECONNECT_REQUIRED", "GPS_RATE_LIMITED", "GPS_UPLOAD_FAILED", "GPX_NOT_FOUND", "AUTHORIZATION_PENDING", "SLOW_DOWN", "DEVICE_CODE_RATE_LIMITED", "OAUTH_CLIENT_UNKNOWN", "OAUTH_REDIRECT_URI_NOT_REGISTERED", "OAUTH_REDIRECT_URI_INVALID", "OAUTH_CLIENT_NAME_INVALID", "OAUTH_CLIENT_LIMIT_REACHED", "OAUTH_SCOPE_INVALID", "OAUTH_REQUEST_UNSUPPORTED", "OAUTH_TARGET_INVALID", "OAUTH_CLIENT_METADATA_INVALID", "OAUTH_CLIENT_METADATA_RATE_LIMITED", "OAUTH_CONSENT_REQUIRED", "OAUTH_REAUTHENTICATION_REQUIRED", "INSUFFICIENT_SCOPE", "SIGN_IN_ON_MAIN_SITE", "CENTRAL_SIGN_IN_INVALID", "GPS_CREDENTIAL_ALREADY_EXISTS", "GPS_TOKEN_EXCHANGE_FAILED", "ENCRYPTION_FAILED", "DECRYPTION_FAILED", "DOMAIN_ALIAS_NOT_FOUND", "DOMAIN_ALIAS_HOSTNAME_EXISTS", "DOMAIN_ALIAS_TEAM_MISMATCH", "DOMAIN_ALIAS_BASE_URL_INVALID", "EXPORT_IN_PROGRESS", "EXPORT_RATE_LIMITED", "RIDE_GROUP_LEADER_NOT_MEMBER", "RIDE_SERIES_DUPLICATE_DATE", "AD_CONTACT_SELF", "AD_CONTACT_OPTED_OUT", "AD_CONTACT_RATE_LIMITED", "AD_CONTACT_DELIVERY_FAILED", "EMAIL_NOT_SENT", "FEEDBACK_RATE_LIMITED", "TEAM_INVITE_INVALID", "TEAM_INVITE_EXPIRED", "TEAM_INVITE_REVOKED", "TEAM_INVITE_ALREADY_USED", "TEAM_INVITE_ALREADY_MEMBER", "TEAM_INVITE_EMAIL_MISMATCH", "TEAM_INVITE_SELF", "TEAM_INVITE_NOT_PENDING", "TEAM_INVITE_RATE_LIMITED", "TEAM_INVITE_DELIVERY_FAILED", "TEAM_INVITE_LINK_RATE_LIMITED", "TEAM_JOIN_REQUEST_NOT_NEEDED", "TEAM_JOIN_REQUEST_TOO_SOON", "TEAM_JOIN_REQUEST_RATE_LIMITED", "TEAM_JOIN_REQUEST_CLOSED", "WEBHOOK_URL_INVALID", "REPORT_SELF", "BLOCK_SELF", "CONTENT_REJECTED", "TAG_LABEL_INVALID", "TAG_LABEL_TAKEN", "TAG_LIMIT_REACHED", "TAG_INVALID", "TOO_MANY_TAGS", "ASSET_NOT_AVAILABLE", "BIKETEAM_REQUEST_INVALID", "BIKETEAM_REQUEST_EXPIRED", "BIKETEAM_REQUEST_ALREADY_USED", "BIKETEAM_SLUG_CONFLICT", "BIKETEAM_MIGRATED_IN_OTHER_DOMAIN", "BIKETEAM_NOT_TEAM_ADMIN", "BIKETEAM_MIGRATION_RUNNING", "BIKETEAM_GRANT_INVALID", "BIKETEAM_GRANT_EXPIRED", "BIKETEAM_JOB_NOT_FOUND" ]
       },
       "ErrorDetails" : {
         "oneOf" : [ {
@@ -7281,6 +7281,11 @@
             "description" : "What the group rides, when the organiser said so; absent otherwise.",
             "type" : "string",
             "$ref" : "#/components/schemas/Practice"
+          },
+          "rollCall" : {
+            "description" : "When this group's roll call is open. Only on the ride detail, and only for who may call it (GET …/groups/{groupId}/roll-call): an organizer, a platform administrator or the group's capitaine, the team having it on and the ride published. Null for everyone else, in lists, and for an application or a device. Since 23.6.0",
+            "type" : "object",
+            "$ref" : "#/components/schemas/RollCallWindowDto"
           }
         }
       },
@@ -8010,6 +8015,95 @@
           "timezone" : {
             "type" : "string",
             "description" : "IANA zone the times of this summary (rain alert) are read in, as rendezvous with no zone mention. Set on a trip's card, where it is its next stage's zone — not TripDto.timezone, the first stage's. Absent elsewhere: the owner's timezone (RideDto, TripStageDto) applies."
+          }
+        }
+      },
+      "RollCallDto" : {
+        "description" : "The roll call of one group",
+        "type" : "object",
+        "required" : [ "people", "presentCount", "closesAt" ],
+        "properties" : {
+          "people" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RollCallPersonDto"
+            },
+            "description" : "Everyone registered in the group, by name"
+          },
+          "presentCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many of them are ticked"
+          },
+          "closesAt" : {
+            "description" : "When the roll call closes",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }
+      },
+      "RollCallMark" : {
+        "description" : "One person's tick",
+        "type" : "object",
+        "required" : [ "userId", "present" ],
+        "properties" : {
+          "userId" : {
+            "type" : "string",
+            "description" : "User ID (TSID)",
+            "pattern" : "\\S"
+          },
+          "present" : {
+            "type" : "boolean",
+            "description" : "Whether the person is there"
+          }
+        }
+      },
+      "RollCallPersonDto" : {
+        "type" : "object",
+        "description" : "One person registered in the group",
+        "required" : [ "user", "present" ],
+        "properties" : {
+          "user" : {
+            "description" : "The person",
+            "type" : "object",
+            "$ref" : "#/components/schemas/PublicUserDto"
+          },
+          "present" : {
+            "type" : "boolean",
+            "description" : "Whether they are ticked as there"
+          }
+        }
+      },
+      "RollCallRequest" : {
+        "description" : "The ticks that changed, never the whole list: whoever is not named stays as they are, and the last write wins",
+        "type" : "object",
+        "required" : [ "marks" ],
+        "properties" : {
+          "marks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RollCallMark"
+            },
+            "description" : "At most 200, each person once",
+            "maxItems" : 200,
+            "minItems" : 1
+          }
+        }
+      },
+      "RollCallWindowDto" : {
+        "type" : "object",
+        "description" : "When a group's roll call is open: from opensAt, up to closesAt excluded",
+        "required" : [ "opensAt", "closesAt" ],
+        "properties" : {
+          "opensAt" : {
+            "description" : "When the roll call opens",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "closesAt" : {
+            "description" : "When the roll call closes",
+            "type" : "string",
+            "$ref" : "#/components/schemas/Instant"
           }
         }
       },
@@ -9883,7 +9977,7 @@
       "TeamDetailDto" : {
         "type" : "object",
         "description" : "Detailed team information",
-        "required" : [ "id", "name", "slug", "about", "visibility", "enableTrips", "enableAds", "enablePosts", "enableRides", "enableRoutes", "enableMemberDirectory", "enableGroupCapacity", "enableGroupLeader", "enableRideStories", "postsAsTeamByDefault", "joinable", "memberCount", "upcomingRideCount", "routeCount", "upcomingTripCount", "recentPostCount", "permissions", "createdAt", "timezone", "allowedContentVisibilities", "defaultContentVisibility", "tier" ],
+        "required" : [ "id", "name", "slug", "about", "visibility", "enableTrips", "enableAds", "enablePosts", "enableRides", "enableRoutes", "enableMemberDirectory", "enableGroupCapacity", "enableGroupLeader", "enableRideStories", "enableRollCall", "postsAsTeamByDefault", "joinable", "memberCount", "upcomingRideCount", "routeCount", "upcomingTripCount", "recentPostCount", "permissions", "createdAt", "timezone", "allowedContentVisibilities", "defaultContentVisibility", "tier" ],
         "properties" : {
           "id" : {
             "type" : "string",
@@ -9958,6 +10052,10 @@
           "enableRideStories" : {
             "type" : "boolean",
             "description" : "Whether captains and organizers may tell, after a ride, who came and how it went. Clients hide the after-ride section when false. Since 23.5.0"
+          },
+          "enableRollCall" : {
+            "type" : "boolean",
+            "description" : "Whether captains and organizers may tick, at the start of a ride, who is there. Since 23.6.0"
           },
           "postsAsTeamByDefault" : {
             "type" : "boolean",
@@ -10622,6 +10720,11 @@
           "enableRideStories" : {
             "type" : "boolean",
             "description" : "Whether captains and organizers may tell, after a ride, who came and how it went. Off: the texts already written are hidden but kept. Omitted: true on a creation, left as it is on an update. Since 23.5.0",
+            "examples" : [ true ]
+          },
+          "enableRollCall" : {
+            "type" : "boolean",
+            "description" : "Whether captains and organizers may tick, at the start of a ride, who is there. Off: nothing shows; ticks already made are hidden, and still erased 30 days after the start. Omitted: false on a creation, left as it is on an update. Since 23.6.0",
             "examples" : [ true ]
           }
         }
@@ -27987,6 +28090,202 @@
         "x-oauth-scope" : "participate"
       }
     },
+    "/api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/roll-call" : {
+      "patch" : {
+        "summary" : "Tick who is there",
+        "description" : "Ticks or unticks the named people and answers the whole list read again; whoever is no longer registered in the group is ignored. Same rights and window as the read. Since 23.6.0",
+        "operationId" : "markRollCall",
+        "tags" : [ "Rides" ],
+        "parameters" : [ {
+          "description" : "Group ID (TSID)",
+          "name" : "groupId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Ride URL slug",
+          "name" : "rideSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Team URL slug",
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RollCallRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The group's roll call",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RollCallDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "No mark, more than 200, or a person named twice",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Neither an organizer nor the group's capitaine",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team or ride not found, or the group is not one of this ride",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "ROLL_CALL_CLOSED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ],
+        "x-oauth-scope" : "never"
+      },
+      "get" : {
+        "summary" : "Read a group's roll call",
+        "description" : "Everyone registered in the group, ticked or not. Organizers, platform administrators, or the group's capitaine while a member of the team; never open to an application or a device. Open from 3 hours before the group's start to 30 days after it. Since 23.6.0",
+        "operationId" : "getRollCall",
+        "tags" : [ "Rides" ],
+        "parameters" : [ {
+          "description" : "Group ID (TSID)",
+          "name" : "groupId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Ride URL slug",
+          "name" : "rideSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Team URL slug",
+          "name" : "teamSlug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The group's roll call",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RollCallDto"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Neither an organizer nor the group's capitaine",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Team or ride not found, or the group is not one of this ride",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "ROLL_CALL_CLOSED: the team has it off, the ride is not published, or now is outside the window",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "user" ]
+        } ],
+        "x-oauth-scope" : "never"
+      }
+    },
     "/api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/story" : {
       "put" : {
         "summary" : "Tell how a group's ride went",
@@ -35512,7 +35811,7 @@
   },
   "info" : {
     "title" : "Pedalons API",
-    "version" : "23.5.0",
+    "version" : "23.6.0",
     "description" : "API for Pedalons Cycling Team Management Platform"
   },
   "servers" : [ {

@@ -244,6 +244,11 @@ public class AccountErasureService {
 
   private void forgetFutureRegistrations(Long userId) {
     Instant now = Instant.now();
+    // The past registrations stay, anonymous, without their roll-call tick (API-348).
+    em.createStatement(
+            "update RideParticipation p set p.presentAt = null where p.user.id = :userId")
+        .setParameter("userId", userId)
+        .execute();
     em.createStatement(
             "delete from RideParticipation p where p.user.id = :userId and p.rideGroup.id in"
                 + " (select g.id from RideGroup g where g.startAt > :now)")

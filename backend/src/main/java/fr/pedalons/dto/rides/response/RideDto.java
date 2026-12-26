@@ -494,6 +494,8 @@ public class RideDto implements PublicationDto {
    *     GpsSyncLookup}
    * @param permissions the caller's rights, resolved with the member names (docs/LEDGER_*.md
    *     API-176)
+   * @param rollCalls group id → roll-call window, for the groups the caller may call only
+   *     (docs/LEDGER_*.md API-348)
    */
   public static RideDto from(
       Ride ride,
@@ -507,7 +509,8 @@ public class RideDto implements PublicationDto {
       boolean withNames,
       RouteGpsSyncStatuses gpsSync,
       ContentPermissions permissions,
-      boolean moderator) {
+      boolean moderator,
+      Map<Long, RollCallWindowDto> rollCalls) {
     Long registeredGroupId = participations.registeredGroupId(ride.getId());
     List<RideGroup> groups =
         ride.getGroups().stream().sorted(Comparator.comparing(RideGroup::getSortOrder)).toList();
@@ -527,7 +530,8 @@ public class RideDto implements PublicationDto {
                     preview.apply(group),
                     withNames,
                     gpsSync,
-                    moderator))
+                    moderator,
+                    rollCalls.get(group.getId())))
             .toList();
 
     // The first 5 registrations of the ride. Each group's preview holds its own earliest ones, so

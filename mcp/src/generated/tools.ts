@@ -4,7 +4,7 @@ import * as api from './zod.js'
 import { reshapeInput } from '../tools/schema.js'
 import type { ToolDefinition } from '../tools/types.js'
 
-export const CONTRACT_VERSION = '23.5.0'
+export const CONTRACT_VERSION = '23.6.0'
 
 // defaults.drop of tools.yaml: what a model never reads (geometries, thumbnails).
 const DEFAULT_DROP = [
@@ -13,6 +13,7 @@ const DEFAULT_DROP = [
   '**.thumbnailDarkUrl',
   '**.thumbnailExtent',
   '**.gpsSyncStatuses',
+  '**.rollCall',
   '**.bounds',
   '**.line',
   '**.polyline',

@@ -87,6 +87,12 @@ public record TeamDetailDto(
         boolean enableRideStories,
     @Schema(
             description =
+                "Whether captains and organizers may tick, at the start of a ride, who is there."
+                    + " Since 23.6.0",
+            required = true)
+        boolean enableRollCall,
+    @Schema(
+            description =
                 "Whether a new post starts signed by the team rather than by its author — the"
                     + " initial value of the editor's « on behalf of the team » box.",
             required = true)
@@ -343,6 +349,7 @@ public record TeamDetailDto(
         team.isEnableGroupCapacity(),
         team.isEnableGroupLeader(),
         team.isEnableRideStories(),
+        team.isEnableRollCall(),
         team.isPostsAsTeamByDefault(),
         true,
         team.isJoinable(),
