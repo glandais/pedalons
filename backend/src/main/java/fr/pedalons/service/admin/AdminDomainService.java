@@ -168,6 +168,18 @@ public class AdminDomainService {
     return AdminDomainDto.from(domain, teamCount, userCount);
   }
 
+  /** The emergency switch: closes every conversation of the site, or opens them again (MSG-2). */
+  @Admin
+  @Transactional
+  public AdminDomainDto setMessagingSuspended(String domainId, boolean suspended) {
+    Domain domain = findDomain(domainId);
+    domain.setMessagingSuspended(suspended);
+    domainRepository.persist(domain);
+    long teamCount = teamRepository.count("domain.id = ?1 and deleted = false", domain.getId());
+    long userCount = userRepository.count("domain.id = ?1 and deleted = false", domain.getId());
+    return AdminDomainDto.from(domain, teamCount, userCount);
+  }
+
   private Domain findDomain(String domainId) {
     Long id = TsidUtils.toLong(domainId);
     return domainRepository

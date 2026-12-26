@@ -20,7 +20,7 @@ abstract class ReportRequest with _$ReportRequest {
     /// What is reported
     required String targetType,
 
-    /// ID (TSID) of the comment, publication, ad or route — or of the user for a MEMBER
+    /// ID (TSID) of the comment, message, publication, ad or route — or of the user for a MEMBER. Reporting a MESSAGE shows the moderators its text and that of the five messages before it
     required String targetId,
 
     /// Why

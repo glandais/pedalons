@@ -14,11 +14,8 @@ import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Status;
 import jakarta.transaction.TransactionSynchronizationRegistry;
-import java.sql.PreparedStatement;
-import org.hibernate.Session;
 import org.jboss.logging.Logger;
 import org.jspecify.annotations.Nullable;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * The single place where a write announces itself (docs/LEDGER_*.md API-242): services call {@link
@@ -46,7 +43,7 @@ public class ContentChanges {
   @Inject Event<ContentChange> event;
   @Inject EntityManager entityManager;
   @Inject TransactionSynchronizationRegistry txRegistry;
-  @Inject ObjectMapper objectMapper;
+  @Inject PostgresNotifier notifier;
 
   public void emit(ContentChange change) {
     event.fire(change);
@@ -74,20 +71,7 @@ public class ContentChanges {
       LOG.debugf("Nothing to notify for %s %s: not found", change.type(), change.id());
       return;
     }
-    notify(objectMapper.writeValueAsString(notification));
-  }
-
-  /** {@code select pg_notify(...)} through the JDBC connection of the current transaction. */
-  private void notify(String json) {
-    entityManager
-        .unwrap(Session.class)
-        .doWork(connection -> {
-          try (PreparedStatement st = connection.prepareStatement("select pg_notify(?, ?)")) {
-            st.setString(1, ChangeListener.CHANNEL);
-            st.setString(2, json);
-            st.execute();
-          }
-        });
+    notifier.notify(notification);
   }
 
   private @Nullable ChangeNotification describe(ContentChange change) {

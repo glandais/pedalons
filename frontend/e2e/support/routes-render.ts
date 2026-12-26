@@ -265,6 +265,8 @@ export async function buildDataset(
       templateSlug: template.slug,
       previewId: preview.id,
       helpSlug: 'participer-a-une-sortie',
+      // Nobody's: every reader is told it does not exist.
+      conversationId: '0000000000001',
     },
   }
 }

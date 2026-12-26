@@ -7,5 +7,6 @@ export const ReportTargetType = {
   RIDE: 'RIDE',
   TRIP: 'TRIP',
   ROUTE: 'ROUTE',
+  MESSAGE: 'MESSAGE',
   MEMBER: 'MEMBER',
 } as const

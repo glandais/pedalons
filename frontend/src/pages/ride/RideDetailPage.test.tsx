@@ -183,6 +183,12 @@ vi.mock('@/components/ride/rollcall/RollCallModal', () => ({
 vi.mock('@/components/comment', () => ({
   CommentSection: () => <div data-testid="comment-section" />,
 }))
+vi.mock('@/components/messaging/RideDiscussion', () => ({
+  RideDiscussion: () => <div data-testid="ride-discussion" />,
+}))
+vi.mock('@/components/messaging/DiscussionButton', () => ({
+  DiscussionButton: () => <button>Discussion</button>,
+}))
 vi.mock('@/components/moderation/ContentActionsMenu', () => ({ ContentActionsMenu: () => null }))
 vi.mock('@/components/ridetemplate/SaveAsTemplateModal', () => ({
   SaveAsTemplateModal: ({ rideSlug }: { rideSlug: string }) => (
@@ -762,9 +768,29 @@ describe('RideDetailPage — a private team’s public ride, read by link (WEB-1
     state.ride = ride({
       team: { id: 't1', slug: 'np', name: 'N Peloton', visibility: 'TEAM', accessible: true },
     } as Partial<RideDto>)
+    state.team = member
     renderPage()
     expect(screen.getByRole('button', { name: 'Rejoindre' })).toBeTruthy()
     expect(screen.getByTestId('comment-section')).toBeTruthy()
+    expect(screen.queryByTestId('ride-discussion')).toBeNull()
+  })
+
+  it('shows a member the discussion in place of the comments once the team has messaging (MSG-2)', () => {
+    state.ride = ride({
+      team: { id: 't1', slug: 'np', name: 'N Peloton', visibility: 'TEAM', accessible: true },
+    } as Partial<RideDto>)
+    state.team = { ...member, messagingEnabled: true }
+    renderPage()
+    expect(screen.getByTestId('ride-discussion')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Discussion' })).toBeTruthy()
+    expect(screen.queryByTestId('comment-section')).toBeNull()
+  })
+
+  it('shows neither to who reads the ride from outside the team (MSG-2)', () => {
+    state.team = { ...member, messagingEnabled: true }
+    renderPage()
+    expect(screen.queryByTestId('ride-discussion')).toBeNull()
+    expect(screen.queryByTestId('comment-section')).toBeNull()
   })
 })
 

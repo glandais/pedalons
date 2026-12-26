@@ -1,4 +1,5 @@
 import type { Instant } from './instant.ts'
+import type { ModerationQuoteDto } from './moderationQuoteDto.ts'
 import type { PublicUserDto } from './publicUserDto.ts'
 import type { ReportReason } from './reportReason.ts'
 import type { ReportStatus } from './reportStatus.ts'
@@ -26,6 +27,8 @@ export interface ModerationItemDto {
   contentSlug?: string
   /** The reported text as it was when first reported (comment text, name and start of the description, or member name) */
   excerpt?: string
+  /** For a MESSAGE: it and up to five messages before it, oldest first, as the reporter saw them. Null for anything else; empty for a comment that became a message, whose text is in excerpt. Since 23.8.0 */
+  quote?: ModerationQuoteDto[]
   /** How many reports this target gathered */
   reportCount: number
   /** The distinct reasons given */

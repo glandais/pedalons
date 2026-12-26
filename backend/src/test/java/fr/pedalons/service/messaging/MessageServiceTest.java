@@ -12,6 +12,7 @@ import fr.pedalons.AbstractBaseTest;
 import fr.pedalons.common.exception.BadRequestException;
 import fr.pedalons.common.exception.ForbiddenException;
 import fr.pedalons.common.exception.InternalException;
+import fr.pedalons.common.exception.TooManyRequestsException;
 import fr.pedalons.domain.messaging.Conversation;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.team.Team;
@@ -20,6 +21,7 @@ import fr.pedalons.enums.ConversationMembership;
 import fr.pedalons.enums.ConversationReadPolicy;
 import fr.pedalons.enums.ConversationState;
 import fr.pedalons.enums.ConversationWritePolicy;
+import fr.pedalons.enums.MessageMask;
 import fr.pedalons.enums.TeamRole;
 import fr.pedalons.enums.Visibility;
 import fr.pedalons.infrastructure.security.MessageCipher;
@@ -73,6 +75,7 @@ class MessageServiceTest extends AbstractBaseTest {
     domainResolver.setDomainForTest(domain);
     lea = dataService.createUser("lea@example.com", "Léa");
     team = dataService.createTeam(lea, "Team", "team", Visibility.PUBLIC);
+    dataService.enableMessaging(team);
     tom = dataService.createUser("tom@example.com", "Tom");
     dataService.addUserToTeam(tom, team, TeamRole.MEMBER);
     conversation =
@@ -221,7 +224,7 @@ class MessageServiceTest extends AbstractBaseTest {
     assertEquals("Départ 9 h", changes.messages().getFirst().text());
     assertNotNull(changes.messages().getFirst().editedAt());
     assertNull(changes.messages().getLast().text());
-    assertTrue(changes.messages().getLast().deleted());
+    assertTrue(changes.messages().getLast().mask() == MessageMask.DELETED);
     assertNull(messaging.storedBody(third.id()), "a deleted text is still in the database");
   }
 
@@ -257,7 +260,7 @@ class MessageServiceTest extends AbstractBaseTest {
   }
 
   @Test
-  void onlyTheAuthorCorrectsOrDeletes_andOnlyForAWhile() {
+  void amongMembers_onlyTheAuthorCorrectsOrDeletes_andOnlyForAWhile() {
     MessageView sent = send(lea, "Départ 8 h");
     assertThrows(
         ForbiddenException.class, () -> as(tom, () -> messageService.edit(id, sent.id(), "9 h")));
@@ -285,6 +288,50 @@ class MessageServiceTest extends AbstractBaseTest {
   }
 
   @Test
+  void anOrganizerDeletesAnyMessage_butCorrectsNone() {
+    MessageView sent = send(tom, "Hors sujet");
+    assertThrows(
+        ForbiddenException.class, () -> as(lea, () -> messageService.edit(id, sent.id(), "Autre")));
+    as(
+        lea,
+        () -> {
+          messageService.delete(id, sent.id());
+          return null;
+        });
+    assertNull(messaging.storedBody(sent.id()));
+  }
+
+  @Test
+  void withoutMessagingInTheTeam_orOnASuspendedSite_nothingIsThere() {
+    send(lea, "Bonjour");
+    messaging.suspend(domain, true);
+    assertThrows(ConversationNotFoundException.class, () -> changes(lea, 0));
+    messaging.suspend(domain, false);
+    assertEquals(1, changes(lea, 0).messages().size());
+    messaging.disable(team);
+    assertThrows(ConversationNotFoundException.class, () -> changes(lea, 0));
+  }
+
+  @Test
+  void aTextFromSomeoneBlocked_isHandedToTheOthersOnly() {
+    dataService.createBlock(tom, lea);
+    send(lea, "Bonjour");
+    MessageView view = changes(tom, 0).messages().getFirst();
+    assertNull(view.text());
+    assertEquals(MessageMask.BLOCKED, view.mask());
+    assertEquals("Bonjour", changes(lea, 0).messages().getFirst().text());
+  }
+
+  @Test
+  void aBurstOfMessages_isStopped() {
+    for (int i = 0; i < 20; i++) {
+      send(tom, "Message " + i);
+    }
+    assertThrows(TooManyRequestsException.class, () -> send(tom, "Encore"));
+    send(lea, "Du calme");
+  }
+
+  @Test
   void aMessageOfAnotherConversation_isNotFoundHere() {
     Conversation other =
         messaging.save(
@@ -303,7 +350,7 @@ class MessageServiceTest extends AbstractBaseTest {
     for (User reader : List.of(lea, tom)) {
       MessageView view = changes(reader, 0).messages().getFirst();
       assertNull(view.text());
-      assertTrue(view.hidden());
+      assertEquals(MessageMask.HIDDEN, view.mask());
     }
   }
 

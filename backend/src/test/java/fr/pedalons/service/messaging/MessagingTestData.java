@@ -3,6 +3,8 @@ package fr.pedalons.service.messaging;
 import fr.pedalons.domain.messaging.Conversation;
 import fr.pedalons.domain.messaging.ConversationMember;
 import fr.pedalons.domain.messaging.Message;
+import fr.pedalons.domain.platform.Domain;
+import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.ConversationMembership;
 import fr.pedalons.enums.ConversationState;
@@ -26,6 +28,26 @@ class MessagingTestData {
   Conversation save(Conversation conversation) {
     em.persist(conversation);
     return conversation;
+  }
+
+  @Transactional
+  void suspend(Domain domain, boolean suspended) {
+    em.find(Domain.class, domain.getId()).setMessagingSuspended(suspended);
+  }
+
+  @Transactional
+  void disable(Team team) {
+    em.find(Team.class, team.getId()).setMessagingEnabledAt(null);
+  }
+
+  /** A single value, straight from the database. */
+  @Transactional
+  <T> T value(String sql, Class<T> type, Object... parameters) {
+    var query = em.createNativeQuery(sql, type);
+    for (int i = 0; i < parameters.length; i++) {
+      query.setParameter(i + 1, parameters[i]);
+    }
+    return query.getSingleResultOrNull();
   }
 
   @Transactional
@@ -66,6 +88,12 @@ class MessagingTestData {
             null,
             Instant.now()));
     return id;
+  }
+
+  /** So that a test writing a lot does not meet the limit per minute. */
+  @Transactional
+  void forgetMessages() {
+    em.createNativeStatement("delete from messages").execute();
   }
 
   @Transactional

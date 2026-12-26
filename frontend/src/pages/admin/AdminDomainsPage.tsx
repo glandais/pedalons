@@ -20,13 +20,17 @@ import {
   IconToggleRight,
   IconPlus,
   IconPencil,
+  IconMessageCircle,
+  IconMessageCircleOff,
 } from '@tabler/icons-react'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { DomainFormModal } from '@/components/admin/DomainFormModal'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { Pagination } from '@/components/common/Pagination'
 import {
   useListDomains,
   useToggleDomainActive,
+  useSetDomainMessaging,
   getListDomainsQueryKey,
 } from '@/api/endpoints/admin-domains/admin-domains'
 import { useQueryClient } from '@tanstack/react-query'
@@ -49,6 +53,8 @@ export function AdminDomainsPage() {
   const queryClient = useQueryClient()
   const { data, isLoading, error } = useListDomains(filters)
   const toggleMutation = useToggleDomainActive()
+  const messagingMutation = useSetDomainMessaging()
+  const [toSuspend, setToSuspend] = useState<AdminDomainDto | undefined>(undefined)
 
   // Empty on the server and on the client's first render (so the two match); filled in right
   // after mount, since `window` doesn't exist during SSR.
@@ -64,6 +70,19 @@ export function AdminDomainsPage() {
     )
   }
 
+  /** The emergency stop of every conversation of the domain (docs/LEDGER_*.md MSG-2). */
+  const setMessaging = (domainId: string, suspended: boolean) => {
+    messagingMutation.mutate(
+      { domainId, data: { suspended } },
+      {
+        onSuccess: () => {
+          setToSuspend(undefined)
+          return queryClient.invalidateQueries({ queryKey: getListDomainsQueryKey() })
+        },
+      }
+    )
+  }
+
   // Tooltip and accessible name alike: the icon alone says nothing to a screen reader.
   const toggleLabel = (host: string, active: boolean) =>
     host === currentHostname && active
@@ -71,6 +90,11 @@ export function AdminDomainsPage() {
       : active
         ? t('admin.domains.deactivate')
         : t('admin.domains.activate')
+
+  const messagingLabel = (domain: AdminDomainDto) =>
+    domain.messagingSuspended
+      ? t('admin.domains.messaging.resume')
+      : t('admin.domains.messaging.suspend')
 
   const handleCreateDomain = () => {
     setEditingDomain(undefined)
@@ -166,6 +190,24 @@ export function AdminDomainsPage() {
                               <IconPencil size={18} />
                             </ActionIcon>
                           </Tooltip>
+                          <Tooltip label={messagingLabel(domain)}>
+                            <ActionIcon
+                              variant="subtle"
+                              color={domain.messagingSuspended ? 'danger' : undefined}
+                              aria-label={messagingLabel(domain)}
+                              onClick={() =>
+                                domain.messagingSuspended
+                                  ? setMessaging(domain.id, false)
+                                  : setToSuspend(domain)
+                              }
+                            >
+                              {domain.messagingSuspended ? (
+                                <IconMessageCircleOff size={18} />
+                              ) : (
+                                <IconMessageCircle size={18} />
+                              )}
+                            </ActionIcon>
+                          </Tooltip>
                           <Tooltip label={toggleLabel(domain.domain, domain.active)}>
                             <ActionIcon
                               aria-label={toggleLabel(domain.domain, domain.active)}
@@ -214,6 +256,16 @@ export function AdminDomainsPage() {
         )}
       </Stack>
 
+      <ConfirmDialog
+        isOpen={!!toSuspend}
+        onClose={() => setToSuspend(undefined)}
+        onConfirm={() => toSuspend && setMessaging(toSuspend.id, true)}
+        title={t('admin.domains.messaging.confirmTitle', { domain: toSuspend?.name ?? '' })}
+        message={t('admin.domains.messaging.confirm')}
+        confirmText={t('admin.domains.messaging.suspend')}
+        variant="danger"
+        isLoading={messagingMutation.isPending}
+      />
       <DomainFormModal isOpen={isModalOpen} onClose={handleCloseModal} domain={editingDomain} />
     </AdminLayout>
   )

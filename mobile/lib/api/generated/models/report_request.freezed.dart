@@ -18,7 +18,7 @@ mixin _$ReportRequest {
 
 /// The team the target belongs to. Its organizers and administrators moderate the report.
  String get teamSlug;/// What is reported
- String get targetType;/// ID (TSID) of the comment, publication, ad or route — or of the user for a MEMBER
+ String get targetType;/// ID (TSID) of the comment, message, publication, ad or route — or of the user for a MEMBER. Reporting a MESSAGE shows the moderators its text and that of the five messages before it
  String get targetId;/// Why
  String get reason;/// Optional free text for the moderators, up to 500 characters
  String? get message;/// For a MEMBER report only: ID of a notification of the reporter carrying a message that member wrote to the people registered to a ride (changes MESSAGE), of the same team. The moderators then read the message. Since 22.13.0
@@ -237,7 +237,7 @@ class _ReportRequest implements ReportRequest {
 @override final  String teamSlug;
 /// What is reported
 @override final  String targetType;
-/// ID (TSID) of the comment, publication, ad or route — or of the user for a MEMBER
+/// ID (TSID) of the comment, message, publication, ad or route — or of the user for a MEMBER. Reporting a MESSAGE shows the moderators its text and that of the five messages before it
 @override final  String targetId;
 /// Why
 @override final  String reason;

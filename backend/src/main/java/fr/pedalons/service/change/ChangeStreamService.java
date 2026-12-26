@@ -59,6 +59,13 @@ public class ChangeStreamService {
     // exp is in seconds since the epoch; a token without one cannot be authenticated here.
     Instant expiresAt = Instant.ofEpochSecond(jwt.getExpirationTime());
     hub.subscribe(
-        userId, sessionId, domainId, admin, roles, new JaxRsSseChannel(sink, sse), expiresAt);
+        userId,
+        sessionId,
+        domainId,
+        admin,
+        !pedalonsContext.isDelegated(),
+        roles,
+        new JaxRsSseChannel(sink, sse),
+        expiresAt);
   }
 }

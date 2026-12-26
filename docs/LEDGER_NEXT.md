@@ -8,7 +8,7 @@ dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 
 76 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (14) et par surface de [recette](#recettes-à-faire) (62) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (14) et par surface de [recette](#recettes-à-faire) (63) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -437,7 +437,6 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P2** [`MSG-5`](ledger/MSG/MSG-5.md) Messagerie, lot 4 : canaux d'équipe, mentions, réactions, message épinglé
 - **P2** [`MSG-4`](ledger/MSG/MSG-4.md) Messagerie, lot 3 : images, fichiers, GPX avec carte, partage d'un contenu
 - **P2** [`MSG-3`](ledger/MSG/MSG-3.md) Messagerie, lot 2 : voyages et étapes, annonces, lignes système, réponses rapides
-- **P2** [`MSG-2`](ledger/MSG/MSG-2.md) Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une équipe pilote
 - **P3** [`MSG-8`](ledger/MSG/MSG-8.md) Messagerie, lot 7 : recherche, sondages, aperçu du texte dans le push
 - **P3** [`MSG-7`](ledger/MSG/MSG-7.md) Messagerie, lot 6 : canaux généraux et demandes entre équipes
 
@@ -473,6 +472,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 - **P3** [`MCP-13`](ledger/MCP/MCP-13.md) Voir la montée de scope de ChatGPT par mcp/www_authenticate
+- **P2** [`MSG-2`](ledger/MSG/MSG-2.md) Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une équipe pilote
 
 ### Site sur un téléphone (`phone-web`)
 
@@ -481,6 +481,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur
 - **P3** [`WEB-254`](ledger/WEB/WEB-254.md) Programme de sorties sur plusieurs dates, et propositions du générateur « à étudier »
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
+- **P2** [`MSG-2`](ledger/MSG/MSG-2.md) Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une équipe pilote
 
 ### Application Android (`android`)
 

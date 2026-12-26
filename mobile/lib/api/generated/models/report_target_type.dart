@@ -18,6 +18,8 @@ enum ReportTargetType {
   trip('TRIP'),
   @JsonValue('ROUTE')
   route('ROUTE'),
+  @JsonValue('MESSAGE')
+  message('MESSAGE'),
   @JsonValue('MEMBER')
   member('MEMBER'),
 

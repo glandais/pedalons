@@ -64,13 +64,13 @@ class ChangeHubTest {
 
   private FakeChannel subscribe(long userId, long domainId, boolean admin, Set<Long> teams) {
     FakeChannel channel = new FakeChannel();
-    hub.subscribe(userId, SESSION, domainId, admin, members(teams), channel, LATER);
+    hub.subscribe(userId, SESSION, domainId, admin, true, members(teams), channel, LATER);
     return channel;
   }
 
   private FakeChannel subscribeSession(long userId, long sessionId) {
     FakeChannel channel = new FakeChannel();
-    hub.subscribe(userId, sessionId, DOMAIN, false, members(Set.of(10L)), channel, LATER);
+    hub.subscribe(userId, sessionId, DOMAIN, false, true, members(Set.of(10L)), channel, LATER);
     return channel;
   }
 
@@ -248,7 +248,7 @@ class ChangeHubTest {
             return CompletableFuture.failedFuture(new IllegalStateException("gone"));
           }
         };
-    hub.subscribe(1, SESSION, DOMAIN, false, members(Set.of(10L)), failing, LATER);
+    hub.subscribe(1, SESSION, DOMAIN, false, true, members(Set.of(10L)), failing, LATER);
 
     hub.dispatch(ride(DOMAIN, 10));
 
@@ -259,7 +259,8 @@ class ChangeHubTest {
   @Test
   void heartbeat_closesExpiredStreamsAndPingsTheOthers() {
     FakeChannel expired = new FakeChannel();
-    hub.subscribe(1, SESSION, DOMAIN, false, Map.of(), expired, Instant.now().minusSeconds(1));
+    hub.subscribe(
+        1, SESSION, DOMAIN, false, true, Map.of(), expired, Instant.now().minusSeconds(1));
     FakeChannel live = subscribe(2, DOMAIN, false, Set.of());
 
     hub.heartbeat();
@@ -353,8 +354,9 @@ class ChangeHubTest {
   void draft_isHiddenFromMembers_shownToOrganisers() {
     FakeChannel member = new FakeChannel();
     FakeChannel organizer = new FakeChannel();
-    hub.subscribe(1, SESSION, DOMAIN, false, Map.of(10L, TeamRole.MEMBER), member, LATER);
-    hub.subscribe(2, SESSION, DOMAIN, false, Map.of(10L, TeamRole.ORGANIZER), organizer, LATER);
+    hub.subscribe(1, SESSION, DOMAIN, false, true, Map.of(10L, TeamRole.MEMBER), member, LATER);
+    hub.subscribe(
+        2, SESSION, DOMAIN, false, true, Map.of(10L, TeamRole.ORGANIZER), organizer, LATER);
 
     hub.dispatch(draft(DOMAIN, 10, ChangeNature.EDITED));
     assertTrue(member.events.isEmpty());
@@ -372,7 +374,7 @@ class ChangeHubTest {
     assertTrue(before.closed);
 
     FakeChannel after = new FakeChannel();
-    assertFalse(hub.subscribe(1, SESSION, DOMAIN, false, Map.of(), after, LATER));
+    assertFalse(hub.subscribe(1, SESSION, DOMAIN, false, true, Map.of(), after, LATER));
     assertTrue(after.closed);
     assertEquals(0, hub.streamCount());
   }
@@ -385,10 +387,26 @@ class ChangeHubTest {
 
     assertFalse(hub.canAccept(3));
     FakeChannel refused = new FakeChannel();
-    assertFalse(hub.subscribe(3, SESSION, DOMAIN, false, Map.of(), refused, LATER));
+    assertFalse(hub.subscribe(3, SESSION, DOMAIN, false, true, Map.of(), refused, LATER));
     assertTrue(refused.closed);
 
     assertTrue(hub.canAccept(1));
     assertEquals(2, hub.streamCount());
+  }
+
+  /** One's own reading mark, moved on another device: nobody else hears of it, no application. */
+  @Test
+  void aReadingMark_goesToItsOwnerOnly() {
+    FakeChannel owner = subscribe(1, DOMAIN, false, Set.of(10L));
+    FakeChannel other = subscribe(2, DOMAIN, true, Set.of(10L));
+    FakeChannel application = new FakeChannel();
+    hub.subscribe(1, SESSION, DOMAIN, false, false, Map.of(), application, LATER);
+
+    hub.dispatchMessage(new MessageSignal(DOMAIN, 5L, null, 1L));
+
+    assertEquals(1, owner.events.size());
+    assertTrue(owner.events.getFirst().startsWith("message|"), owner.events.getFirst());
+    assertTrue(other.events.isEmpty());
+    assertTrue(application.events.isEmpty());
   }
 }

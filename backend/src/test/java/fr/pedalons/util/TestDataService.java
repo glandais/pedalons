@@ -1635,6 +1635,13 @@ public class TestDataService {
   @Inject CommentRepository commentRepository;
 
   @Transactional
+  public void enableMessaging(Team team) {
+    Team managed = teamRepository.findById(team.getId());
+    managed.setMessagingEnabledAt(Instant.now());
+    team.setMessagingEnabledAt(managed.getMessagingEnabledAt());
+  }
+
+  @Transactional
   public Comment createComment(User createdBy, TeamEntity teamEntity, String content) {
     Comment comment = new Comment(createdBy, teamEntity, content);
     commentRepository.persistAndFlush(comment);

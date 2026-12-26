@@ -99,6 +99,7 @@ const AT_REST = {
   /** The thread under a ride (its page has it for a member, whichever group it opens on): empty. */
   rideComments: ok({ items: [], total: 0, itemTotal: 0, page: 0, size: 20 }),
   routesBulk: ok({ routes: [...routeDetails().values()] }),
+  conversations: ok({ items: [], unread: 0, otherUnread: false, available: false }),
   notifications: ok({ items: NOTIFICATIONS, total: 47, unreadCount: 2, page: 0, size: 20 }),
   templates: page('templates', TEMPLATES, 47, 20),
 } satisfies Record<string, Reply>
@@ -117,6 +118,7 @@ const routes: Array<
   ['get', /^\/api\/users\/me$/, () => 'me'],
   ['get', /^\/api\/version$/, () => 'version'],
   ['get', /^\/api\/notifications\/unread-count$/, () => 'unreadCount'],
+  ['get', /^\/api\/me\/conversations$/, () => 'conversations'],
   ['get', /^\/api\/notifications$/, () => 'notifications'],
   ['get', /^\/api\/gps\/available$/, () => 'gpsAvailable'],
   ['get', /^\/api\/users\/me\/invitations$/, () => 'myInvitations'],

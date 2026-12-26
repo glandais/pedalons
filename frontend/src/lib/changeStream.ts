@@ -1,8 +1,10 @@
 import type { QueryClient } from '@tanstack/react-query'
-import type { ChangeEventDto } from '@/api/dto'
+import type { ChangeEventDto, MessageEventDto } from '@/api/dto'
 import { useAuthStore } from '@/store/authStore'
 import { refreshAccessToken, type RefreshResult } from '@/lib/axiosInstance'
 import { invalidateComputedQueries, invalidateForChanges } from '@/lib/changeInvalidation'
+import { applyMessageEvents, invalidateMessaging } from '@/lib/messaging/messagingCache'
+import { useMessagingStore } from '@/store/messagingStore'
 import { reconnectDelayMs } from '@/lib/reconnectDelay'
 import { createSseParser } from '@/lib/sseParser'
 
@@ -25,6 +27,10 @@ export interface ChangeStreamHandlers {
    * natures): the server sends them in bursts (a catch-up of thumbnails, a weather pass).
    */
   onChanges: (changes: ChangeEventDto[]) => void
+  /** The `message` events of the same window: a conversation changed, or its reading mark (MSG-2). */
+  onMessages?: (events: MessageEventDto[]) => void
+  /** Whether the stream is up, each time that changes. */
+  onLive?: (live: boolean) => void
   /** `resync`: signals may have been lost, read everything again. */
   onResync: () => void
   /**
@@ -91,6 +97,14 @@ function isChange(value: unknown): value is ChangeEventDto {
   return typeof v.type === 'string' && typeof v.id === 'string' && Array.isArray(v.natures)
 }
 
+function isMessageEvent(value: unknown): value is MessageEventDto {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as Record<string, unknown>).conversationId === 'string'
+  )
+}
+
 /**
  * The client of `GET /api/me/changes` (API-243, ledger `WEB-248`): a `fetch` read as a stream, not
  * an `EventSource`, which cannot send the `Authorization` header (the token lives in memory).
@@ -111,6 +125,7 @@ export function createChangeStream(deps: ChangeStreamDeps): ChangeStream {
   let controller: AbortController | null = null
   let connectedOnce = false
   const pending = new Map<string, ChangeEventDto>()
+  let pendingMessages: MessageEventDto[] = []
   let flushTimer: ReturnType<typeof setTimeout> | undefined
 
   const sleep = abortableSleep
@@ -118,10 +133,16 @@ export function createChangeStream(deps: ChangeStreamDeps): ChangeStream {
   function flush() {
     clearTimeout(flushTimer)
     flushTimer = undefined
-    if (pending.size === 0) return
-    const batch = [...pending.values()]
-    pending.clear()
-    deps.onChanges(batch)
+    if (pending.size > 0) {
+      const batch = [...pending.values()]
+      pending.clear()
+      deps.onChanges(batch)
+    }
+    if (pendingMessages.length > 0) {
+      const batch = pendingMessages
+      pendingMessages = []
+      deps.onMessages?.(batch)
+    }
   }
 
   /** Pending signals are dropped: a resync or the next connection reads everything again. */
@@ -129,6 +150,7 @@ export function createChangeStream(deps: ChangeStreamDeps): ChangeStream {
     clearTimeout(flushTimer)
     flushTimer = undefined
     pending.clear()
+    pendingMessages = []
   }
 
   function enqueue(change: ChangeEventDto) {
@@ -136,6 +158,12 @@ export function createChangeStream(deps: ChangeStreamDeps): ChangeStream {
     const key = changeKey(change)
     if (!pending.has(key)) pending.set(key, change)
     // One timer, armed by the first signal: a steady burst is applied every window, never put off.
+    flushTimer ??= setTimeout(flush, batchWindowMs)
+  }
+
+  function enqueueMessage(event: MessageEventDto) {
+    if (batchWindowMs <= 0) return deps.onMessages?.([event])
+    pendingMessages.push(event)
     flushTimer ??= setTimeout(flush, batchWindowMs)
   }
 
@@ -148,10 +176,12 @@ export function createChangeStream(deps: ChangeStreamDeps): ChangeStream {
         discardPending()
         return deps.onResync()
       }
-      if (message.event !== 'change') return
+      if (message.event !== 'change' && message.event !== 'message') return
       try {
         const change: unknown = JSON.parse(message.data)
-        if (isChange(change)) enqueue(change)
+        if (message.event === 'message') {
+          if (isMessageEvent(change)) enqueueMessage(change)
+        } else if (isChange(change)) enqueue(change)
       } catch {
         // A payload we cannot read is a signal we cannot act on; the next resync covers it.
       }
@@ -212,7 +242,12 @@ export function createChangeStream(deps: ChangeStreamDeps): ChangeStream {
           refreshedOn401 = false
           deps.onOpen(connectedOnce)
           connectedOnce = true
-          await read(response.body, signal)
+          deps.onLive?.(true)
+          try {
+            await read(response.body, signal)
+          } finally {
+            deps.onLive?.(false)
+          }
           wait = reconnectDelayMs(attempt++, random)
         }
       } catch {
@@ -264,10 +299,18 @@ export function startChangeStream(queryClient: QueryClient): () => void {
     getToken: () => useAuthStore.getState().getToken(),
     refreshToken: refreshAccessToken,
     onChanges: (changes) => invalidateForChanges(queryClient, changes),
-    onResync: () => invalidateComputedQueries(queryClient),
+    onMessages: (events) => applyMessageEvents(queryClient, events),
+    onLive: (live) => useMessagingStore.getState().setLive(live),
+    onResync: () => {
+      invalidateComputedQueries(queryClient)
+      invalidateMessaging(queryClient)
+    },
     onOpen: (reconnection) => {
       const fresh = !hiddenSinceStart || Date.now() - startedAt < FRESH_PAGE_MS
-      if (reconnection || !fresh) invalidateComputedQueries(queryClient)
+      if (reconnection || !fresh) {
+        invalidateComputedQueries(queryClient)
+        invalidateMessaging(queryClient)
+      }
     },
   })
   const sync = () => {

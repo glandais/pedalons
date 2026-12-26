@@ -29,6 +29,7 @@ import fr.pedalons.repository.ride.RideGroupStoryRepository;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.gps.sync.GpsRouteSyncService;
 import fr.pedalons.service.gpx.GpxPreviewService;
+import fr.pedalons.service.messaging.MessageAuthorship;
 import fr.pedalons.service.notification.NotificationService;
 import fr.pedalons.service.oauth.OAuthClientDeletion;
 import io.quarkus.narayana.jta.QuarkusTransaction;
@@ -62,6 +63,7 @@ import org.jboss.logging.Logger;
  *       photos deleted — and the record of the ads this member wrote to;
  *   <li>comments, except a top-level comment others answered, which stays as a blank tombstone so
  *       their replies keep their thread (see {@link CommentRepository});
+ *   <li>messages: their text, wherever they were sent; an empty line keeps their place;
  *   <li>blocks made or received, and reports about the member; the reports they filed or decided
  *       stay, without their name;
  *   <li>notifications, push devices, data exports, GPX previews, the avatar file.
@@ -115,6 +117,7 @@ public class AccountErasureService {
   @Inject EntityManager em;
   @Inject UserRepository userRepository;
   @Inject CommentRepository commentRepository;
+  @Inject MessageAuthorship messageAuthorship;
   @Inject RideGroupStoryRepository rideGroupStoryRepository;
   @Inject UserBlockRepository userBlockRepository;
   @Inject PlannerSaveRepository plannerSaveRepository;
@@ -213,6 +216,7 @@ public class AccountErasureService {
     rideGroupStoryRepository.deleteByAuthor(userId);
 
     forgetAds(userId);
+    messageAuthorship.forget(userId);
     forgetComments(userId);
     forgetModeration(userId);
 

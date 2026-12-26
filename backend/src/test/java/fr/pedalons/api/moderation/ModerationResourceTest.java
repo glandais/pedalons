@@ -1,6 +1,7 @@
 package fr.pedalons.api.moderation;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
@@ -19,6 +20,7 @@ import fr.pedalons.domain.post.Post;
 import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.domain.trip.TripStage;
 import fr.pedalons.domain.user.User;
+import fr.pedalons.dto.comments.request.CommentRequest;
 import fr.pedalons.dto.moderation.request.ModerationDecisionRequest;
 import fr.pedalons.dto.moderation.request.ReportRequest;
 import fr.pedalons.enums.ModerationAction;
@@ -399,6 +401,58 @@ class ModerationResourceTest extends AbstractResourceTest {
   }
 
   /** docs/LEDGER_*.md MOD-2: no open report is left on the comments of a removed publication. */
+  /** The moderators read what the reporter read: the message and what was said just before. */
+  @Test
+  void aReportedMessage_isQuotedWithWhatCameBefore_hiddenAtThree_thenRemoved() {
+    dataService.createRide(team1, user1, "Boucle", "boucle", Instant.now());
+    dataService.enableMessaging(team1);
+    String comments = "/api/teams/" + team1Slug + "/rides/boucle/comments";
+    postComment(USER1, comments, "Qui vient ?");
+    String insult = postComment(USER2, comments, "Pas toi, abruti");
+    postComment(USER1, comments, "Après");
+    User user7 = dataService.createUser("user7@example.com", "Test User 7");
+    dataService.addUserToTeam(user7, team1, TeamRole.MEMBER);
+
+    // An installed app reports it as the comment it thinks it is.
+    Long id = TsidUtils.toLong(insult);
+    report(USER3, ReportTargetType.COMMENT, id);
+    get(USER1, teamReports())
+        .statusCode(200)
+        .body("items[0].targetType", equalTo("MESSAGE"))
+        .body("items[0].quote.text", contains("Qui vient ?", "Pas toi, abruti"))
+        .body("items[0].quote.reported", contains(false, true));
+    get(USER3, comments).body("items.content", contains("Qui vient ?", "Après"));
+    get(USER6, comments).body("items", hasSize(3));
+
+    report(USER6, ReportTargetType.MESSAGE, id);
+    report("user7", ReportTargetType.MESSAGE, id);
+    get(USER2, comments).body("items", hasSize(2));
+
+    resolve(
+            USER1,
+            teamReports() + "/resolve",
+            ReportTargetType.MESSAGE,
+            id,
+            ModerationAction.REMOVE_CONTENT)
+        .statusCode(204);
+    get(USER1, comments).body("items.content", contains("Qui vient ?", "Après"));
+    get(USER1, teamReports()).body("items", hasSize(0));
+  }
+
+  private String postComment(String user, String path, String text) {
+    return given()
+        .auth()
+        .oauth2(getAccessToken(user))
+        .contentType("application/json")
+        .body(new CommentRequest(text, null))
+        .when()
+        .post(path)
+        .then()
+        .statusCode(201)
+        .extract()
+        .path("id");
+  }
+
   @Test
   void removeContent_ofAPublication_closesTheReportsOfItsComments() {
     Comment onPost = dataService.createComment(user3, post, "Sous le billet");

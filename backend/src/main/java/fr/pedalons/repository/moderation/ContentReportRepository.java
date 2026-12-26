@@ -58,6 +58,7 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
       ReportReason reason,
       @Nullable String message,
       @Nullable String excerpt,
+      byte @Nullable [] quote,
       boolean adminOnly,
       Instant now) {
     long id = TSID.Factory.getTsid().toLong();
@@ -67,10 +68,11 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
                 """
                 insert into content_reports
                   (id, domain_id, team_id, reporter_id, target_type, target_id, target_user_id,
-                   reason, message, excerpt, admin_only, status, created_at)
+                   reason, message, excerpt, quote, admin_only, status, created_at)
                 values
                   (:id, :domainId, :teamId, :reporterId, :targetType, :targetId, :targetUserId,
-                   :reason, cast(:message as varchar), cast(:excerpt as varchar), :adminOnly,
+                   :reason, cast(:message as varchar), cast(:excerpt as varchar),
+                   cast(:quote as bytea), :adminOnly,
                    :status, :now)
                 on conflict do nothing
                 """)
@@ -84,6 +86,7 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
             .setParameter("reason", reason.name())
             .setParameter("message", message)
             .setParameter("excerpt", excerpt)
+            .setParameter("quote", quote, byte[].class)
             .setParameter("adminOnly", adminOnly)
             .setParameter("status", ReportStatus.OPEN.name())
             .setParameter("now", Timestamp.from(now))
@@ -453,9 +456,13 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
         .createStatement(
             "update ContentReport r set r.status = :status, r.resolvedBy = :resolvedBy,"
                 + " r.resolvedAt = :resolvedAt"
-                + " where r.team.id = :teamId and r.status = :open and r.targetType = :type"
-                + " and r.targetId in"
-                + " (select c.id from Comment c where c.teamEntity.id = :teamEntityId)")
+                + " where r.team.id = :teamId and r.status = :open"
+                + " and ((r.targetType = :type and r.targetId in"
+                + " (select c.id from Comment c where c.teamEntity.id = :teamEntityId))"
+                + " or (r.targetType = :message and r.targetId in"
+                + " (select m.id from Message m where m.conversation.teamEntity.id ="
+                + " :teamEntityId)))")
+        .setParameter("message", ReportTargetType.MESSAGE)
         .setParameter("status", status)
         .setParameter("resolvedBy", resolvedBy)
         .setParameter("resolvedAt", resolvedAt)
@@ -463,6 +470,30 @@ public class ContentReportRepository implements PanacheRepository<ContentReport>
         .setParameter("open", ReportStatus.OPEN)
         .setParameter("type", ReportTargetType.COMMENT)
         .setParameter("teamEntityId", teamEntityId)
+        .execute();
+  }
+
+  /** The reports of these teams that quote a conversation (docs/LEDGER_*.md MSG-2). */
+  public List<ContentReport> findQuoting(Collection<Long> teamIds) {
+    return teamIds.isEmpty() ? List.of() : list("quote is not null and team.id in ?1", teamIds);
+  }
+
+  /**
+   * Makes the reports of these comments reports of messages, or the other way round, when a team
+   * turns messaging on or off: the ids are the same (docs/LEDGER_*.md MSG-2). Decided ones too:
+   * they still count for who may hide what.
+   */
+  public void retarget(Collection<Long> ids, ReportTargetType from, ReportTargetType to) {
+    if (ids.isEmpty()) {
+      return;
+    }
+    getEntityManager()
+        .createStatement(
+            "update ContentReport r set r.targetType = :to"
+                + " where r.targetType = :from and r.targetId in (:ids)")
+        .setParameter("to", to)
+        .setParameter("from", from)
+        .setParameter("ids", ids)
         .execute();
   }
 

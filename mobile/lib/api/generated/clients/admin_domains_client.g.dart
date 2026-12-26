@@ -491,6 +491,37 @@ class _AdminDomainsClient implements AdminDomainsClient {
   }
 
   @override
+  Future<AdminDomainDto> setDomainMessaging({
+    required String domainId,
+    required DomainMessagingRequest body,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(body.toJson());
+    final _options = _setStreamType<AdminDomainDto>(
+      Options(method: 'PUT', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/admin/domains/${domainId}/messaging',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late AdminDomainDto _value;
+    try {
+      _value = AdminDomainDto.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<AdminDomainDto> toggleDomainActive({required String domainId}) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};

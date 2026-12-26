@@ -511,6 +511,27 @@ A visible team that is not `joinable` takes requests. What must hold:
 - The message goes into no notification, log or webhook; the publication filter applies to it. Ten requests a person
   a day, one pending per person and team (team row lock, then the person's advisory lock), 30 days after a refusal.
 
+### Internal messaging (MSG-1, MSG-2)
+
+Design and decisions: [docs/plans/2026-12-26-messagerie.md](../docs/plans/2026-12-26-messagerie.md). What must hold:
+
+- **`ConversationAccess` alone says who reads and who writes**, at every request, and alone makes the
+  `ReadableConversation` that `MessageRepository` asks for. A ride's discussion is the team's; a group's channel is
+  read by the people registered in it, its captain and the team's organizers. **No bypass for platform admins.**
+- **404 to who may not read, 403 to who reads without writing**, a team without messaging or a suspended domain
+  included. `GET …/rides/{ride}/conversations` tells a member that a group's channel is not theirs, never that it
+  holds anything.
+- **Every endpoint of `api.messaging` is `@MemberSessionOnly`**: no application, device or MCP client. The comments
+  API answers from the ride's discussion (`RideCommentMessages`) for the clients that only know comments, and never
+  from a group's channel.
+- **Texts are encrypted** (AES-256-GCM, `MESSAGES_ENCRYPTION_KEY`), bound to their conversation and message; the quote
+  of a report the same way. They go into no log, push, webhook, e-mail, change event or server-rendered page: the
+  `message` event of `/api/me/changes` holds a conversation id and a number, sent to its readers only.
+- **A report joins the message and up to five before it**, as the reporter saw them: what they did not see (deleted,
+  hidden, blocked) comes without its text. It is the only way a moderator who is not in a conversation reads any of it.
+- 20 messages a minute per person, 5,000 characters, 15 minutes to correct one.
+- Guarded by `MessagingAccessMatrixTest`, which fails when a method of the service is missing from it.
+
 ### After the ride (API-347)
 
 A short text per ride group: who came, and how it went. It may name people, so:

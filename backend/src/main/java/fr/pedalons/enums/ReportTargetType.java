@@ -14,6 +14,8 @@ public enum ReportTargetType {
   RIDE,
   TRIP,
   ROUTE,
+  /** A message of a conversation (docs/LEDGER_*.md MSG-2). */
+  MESSAGE,
   /** Another member of the team; the target id is the user's. */
   MEMBER
 }

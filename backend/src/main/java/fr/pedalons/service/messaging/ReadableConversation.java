@@ -13,10 +13,15 @@ public final class ReadableConversation {
 
   private final Conversation conversation;
   private final long firstVisibleSeq;
+  private final boolean organizer;
+  private final boolean writable;
 
-  ReadableConversation(Conversation conversation, long firstVisibleSeq) {
+  ReadableConversation(
+      Conversation conversation, long firstVisibleSeq, boolean organizer, boolean writable) {
     this.conversation = conversation;
     this.firstVisibleSeq = firstVisibleSeq;
+    this.organizer = organizer;
+    this.writable = writable;
   }
 
   public Long id() {
@@ -26,6 +31,16 @@ public final class ReadableConversation {
   /** The first message the caller may see: where a guest of a private channel came in. */
   public long firstVisibleSeq() {
     return firstVisibleSeq;
+  }
+
+  /** The caller organizes the conversation's team: they delete the messages of others in it. */
+  public boolean isOrganizer() {
+    return organizer;
+  }
+
+  /** What {@link ConversationAccess#requireWritable} would answer, to tell a client. */
+  public boolean isWritable() {
+    return writable;
   }
 
   Conversation conversation() {

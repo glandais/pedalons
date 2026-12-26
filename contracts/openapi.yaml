@@ -692,6 +692,7 @@ components:
       - baseUrl
       - singleTeam
       - enableGpxPlanner
+      - messagingSuspended
       - active
       - teamCount
       - userCount
@@ -721,6 +722,9 @@ components:
           type: string
           description: "Android app SHA-256 certificate fingerprints for passkey origin\
             \ verification (comma-separated, colon-hex format)"
+        messagingSuspended:
+          type: boolean
+          description: "Whether every conversation of the site is closed, for an emergency"
         active:
           type: boolean
           description: Whether domain is active
@@ -1088,6 +1092,12 @@ components:
           description: "Why the team has its plan, for the platform admin only («\
             \ club pilote », « offert par … »). Omitted: left as it is; blank clears\
             \ it."
+        messagingEnabled:
+          type: boolean
+          description: "Turns messaging on or off for the team. On, the comments of\
+            \ its rides become discussions; off, the discussions become comments again\
+            \ and the channels of the groups are closed. Omitted: left as it is. Since\
+            \ 23.8.0"
     AdminTeamDto:
       description: Admin team view with domain info
       type: object
@@ -1100,6 +1110,7 @@ components:
       - visibility
       - joinable
       - tier
+      - messagingEnabled
       - deleted
       - memberCount
       - createdAt
@@ -1156,6 +1167,9 @@ components:
         tierNote:
           type: string
           description: "Why the team has its plan, for the platform admin only"
+        messagingEnabled:
+          type: boolean
+          description: Whether its rides have discussions instead of comments
         deleted:
           type: boolean
           description: Is team soft-deleted
@@ -2556,6 +2570,189 @@ components:
           items:
             $ref: "#/components/schemas/Visibility"
           description: "Always [TEAM]: ads are members-only in every team."
+    ConversationDto:
+      description: "A conversation the caller reads, and where they are in it"
+      type: object
+      required:
+      - id
+      - teamSlug
+      - teamName
+      - rideSlug
+      - rideName
+      - rideDateTime
+      - audience
+      - state
+      - canWrite
+      - canModerate
+      - lastSeq
+      - lastRev
+      - lastReadSeq
+      - unread
+      - followed
+      - notifyLevel
+      properties:
+        id:
+          type: string
+          description: Conversation ID (TSID)
+        teamSlug:
+          type: string
+          description: Slug of its team
+        teamName:
+          type: string
+          description: Name of its team
+        rideSlug:
+          type: string
+          description: Slug of the ride it is about
+        rideName:
+          type: string
+          description: Name of the ride it is about
+        rideDateTime:
+          description: When that ride leaves
+          type: string
+          $ref: "#/components/schemas/Instant"
+        groupId:
+          type: string
+          description: ID (TSID) of the ride's group; null for the whole ride
+        groupName:
+          type: string
+          description: "Name of that group; null for the whole ride, or a deleted\
+            \ group"
+        audience:
+          description: "Who reads it: TEAM, everybody in it; REGISTERED, the group's\
+            \ people"
+          type: string
+          $ref: "#/components/schemas/ConversationReadPolicy"
+        readerCount:
+          type: integer
+          format: int32
+          description: "How many people read it, the caller included; absent from\
+            \ a list"
+        state:
+          description: "OPEN, or closed by an organizer"
+          type: string
+          $ref: "#/components/schemas/ConversationState"
+        canWrite:
+          type: boolean
+          description: "Whether the caller writes in it: false once closed, or 30\
+            \ days after the ride"
+        canModerate:
+          type: boolean
+          description: Whether the caller closes it and deletes anyone's message
+        lastSeq:
+          type: integer
+          format: int64
+          description: Place of the last message
+        lastRev:
+          type: integer
+          format: int64
+          description: "Number of the last change, for sinceRev"
+        lastReadSeq:
+          type: integer
+          format: int64
+          description: Place of the last message the caller read
+        unread:
+          type: integer
+          format: int64
+          description: How many messages they have not read
+        followed:
+          type: boolean
+          description: "Whether it is about something they take part in: its unread\
+            \ messages count on the badge, the others only show a dot"
+        notifyLevel:
+          description: "What is pushed to them, their choice or the default"
+          type: string
+          $ref: "#/components/schemas/ConversationNotifyLevel"
+        mutedUntil:
+          description: Until when they paused the pushes of this conversation
+          type: string
+          $ref: "#/components/schemas/Instant"
+        lastMessageAt:
+          description: When the last message was sent
+          type: string
+          $ref: "#/components/schemas/Instant"
+        lastMessage:
+          description: The last message; absent outside a list
+          type: object
+          $ref: "#/components/schemas/MessageDto"
+    ConversationListResponse:
+      description: "The conversations of the caller, most recent first"
+      type: object
+      required:
+      - available
+      - unread
+      - otherUnread
+      - items
+      properties:
+        available:
+          type: boolean
+          description: "Whether any team of the caller has messaging: without, show\
+            \ no entry"
+        unread:
+          type: integer
+          format: int64
+          description: Unread messages of the followed conversations
+        otherUnread:
+          type: boolean
+          description: Whether another conversation has unread messages
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConversationDto"
+          description: The conversations
+    ConversationNotificationsRequest:
+      description: What the caller wants pushed of a conversation; replaces both fields
+      type: object
+      properties:
+        level:
+          description: "ALL, MENTIONS (answers to one's own messages) or NONE; null\
+            \ for the default"
+          type: string
+          $ref: "#/components/schemas/ConversationNotifyLevel"
+        mutedUntil:
+          description: Pause every push until then; null for no pause
+          type: string
+          $ref: "#/components/schemas/Instant"
+    ConversationNotifyLevel:
+      type: string
+      enum:
+      - ALL
+      - MENTIONS
+      - NONE
+    ConversationReadPolicy:
+      type: string
+      enum:
+      - TEAM
+      - ORGANIZERS
+      - ADMINS
+      - REGISTERED
+      - MEMBERS
+      - DOMAIN
+    ConversationReadRequest:
+      description: How far the caller read a conversation
+      type: object
+      required:
+      - seq
+      properties:
+        seq:
+          type: integer
+          format: int64
+          description: Place (seq) of the last message read; never goes back
+          minimum: 0
+    ConversationState:
+      type: string
+      enum:
+      - OPEN
+      - LOCKED
+      - ARCHIVED
+    ConversationStateRequest:
+      description: "Closes a conversation to new messages, or opens it again"
+      type: object
+      required:
+      - open
+      properties:
+        open:
+          type: boolean
+          description: Whether it takes messages
     CountResponse:
       description: Number of items matching a filter set
       type: object
@@ -3146,6 +3343,15 @@ components:
           items:
             $ref: "#/components/schemas/GpsServiceType"
           description: List of connected GPS services
+    DomainMessagingRequest:
+      description: Suspend or resume messaging on a site
+      type: object
+      required:
+      - suspended
+      properties:
+        suspended:
+          type: boolean
+          description: Whether every conversation of the site is closed
     ElevationRefreshKind:
       type: string
       enum:
@@ -3325,6 +3531,8 @@ components:
       - RIDE_MESSAGE_CLOSED
       - RIDE_MESSAGE_NO_RECIPIENT
       - RIDE_MESSAGE_RATE_LIMITED
+      - MESSAGE_RATE_LIMITED
+      - MESSAGING_NOT_CONFIGURED
       - RIDE_STORY_CLOSED
       - RIDE_STORY_CONFLICT
       - ROLL_CALL_CLOSED
@@ -4261,6 +4469,32 @@ components:
         clearAverageSpeed:
           type: boolean
           description: Remove the average speed. Not with averageSpeed (400 BAD_REQUEST)
+    GroupConversationDto:
+      type: object
+      description: The channel of a group of a ride
+      required:
+      - groupId
+      - readable
+      - canOpen
+      properties:
+        groupId:
+          type: string
+          description: ID (TSID) of the group
+        readable:
+          type: boolean
+          description: "Whether the caller reads the group's channel. False says nothing\
+            \ of whether there is one: registering to the group is what opens it"
+        conversation:
+          description: "The channel; null when not opened, or not readable"
+          type: object
+          $ref: "#/components/schemas/ConversationDto"
+        canOpen:
+          type: boolean
+          description: "Whether the caller may open the channel: the captain, an organizer"
+        readerCount:
+          type: integer
+          format: int32
+          description: How many people read or would read it; null if not readable
     GroupRequest:
       description: Ride group creation request
       type: object
@@ -4910,6 +5144,118 @@ components:
       enum:
       - NAME
       - JOINED_AT
+    MessageDto:
+      type: object
+      description: "A message of a conversation, as this reader gets it"
+      required:
+      - id
+      - seq
+      - rev
+      - kind
+      - createdAt
+      properties:
+        id:
+          type: string
+          description: Message ID (TSID)
+        seq:
+          type: integer
+          format: int64
+          description: "Its place in the conversation, without a gap"
+        rev:
+          type: integer
+          format: int64
+          description: Number of its last change
+        kind:
+          description: What it is
+          type: string
+          $ref: "#/components/schemas/MessageKind"
+        author:
+          description: Who wrote it; null for a line of the site itself
+          type: object
+          $ref: "#/components/schemas/PublicUserDto"
+        clientId:
+          description: The id its author's device drew for it; to its author only
+          type: string
+          $ref: "#/components/schemas/UUID"
+        text:
+          type: string
+          description: "Its text, plain; null when mask says why it is not shown"
+        replyToSeq:
+          type: integer
+          format: int64
+          description: Place of the message it answers
+        createdAt:
+          description: When it was sent
+          type: string
+          $ref: "#/components/schemas/Instant"
+        editedAt:
+          description: When its author last corrected it
+          type: string
+          $ref: "#/components/schemas/Instant"
+        mask:
+          description: "Why the text is not shown: DELETED, HIDDEN by reports, REPORTED\
+            \ by this reader, or BLOCKED, its author being someone they blocked"
+          type: string
+          $ref: "#/components/schemas/MessageMask"
+    MessageEditRequest:
+      description: The corrected text of a message
+      type: object
+      required:
+      - text
+      properties:
+        text:
+          type: string
+          description: "The text, plain"
+          pattern: \S
+          maxLength: 5000
+    MessageEventDto:
+      description: "A conversation changed, or the person read it on another device"
+      type: object
+      required:
+      - conversationId
+      properties:
+        conversationId:
+          type: string
+          description: ID (TSID) of the conversation
+        rev:
+          type: integer
+          format: int64
+          description: "Number of the change: ask for sinceRev unless you are already\
+            \ there. Absent when only the person's own reading mark moved"
+    MessageKind:
+      type: string
+      enum:
+      - TEXT
+      - SYSTEM
+      - ANNOUNCEMENT
+    MessageMask:
+      type: string
+      enum:
+      - DELETED
+      - HIDDEN
+      - REPORTED
+      - BLOCKED
+    MessageRequest:
+      description: A message to send
+      type: object
+      required:
+      - clientId
+      - text
+      properties:
+        clientId:
+          description: "Drawn by the device for this message and kept until it is\
+            \ answered: sent again under the same id, it is still one message"
+          type: string
+          $ref: "#/components/schemas/UUID"
+        text:
+          type: string
+          description: "The text, plain"
+          pattern: \S
+          maxLength: 5000
+        replyToSeq:
+          type: integer
+          format: int64
+          description: Place (seq) of the message it answers
     MessageResponse:
       description: Simple message response
       type: object
@@ -4917,6 +5263,40 @@ components:
         message:
           type: string
           description: Response message
+    MessagesResponse:
+      description: "Messages of a conversation: a page of them, or what changed since\
+        \ a rev"
+      type: object
+      required:
+      - reset
+      - rev
+      - firstSeq
+      - lastSeq
+      - messages
+      properties:
+        reset:
+          type: boolean
+          description: "With sinceRev only: too much changed, or the client is ahead\
+            \ of the server. Drop everything held of this conversation and read its\
+            \ last page again; messages is then empty"
+        rev:
+          type: integer
+          format: int64
+          description: What to pass as sinceRev next time
+        firstSeq:
+          type: integer
+          format: int64
+          description: "The first message still kept: nothing to ask for before it"
+        lastSeq:
+          type: integer
+          format: int64
+          description: The last message
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/MessageDto"
+          description: "A page: most recent first. Changes: in the order they happened,\
+            \ each message once, as it is now"
     MinRole:
       type: string
       enum:
@@ -5012,6 +5392,13 @@ components:
           type: string
           description: "The reported text as it was when first reported (comment text,\
             \ name and start of the description, or member name)"
+        quote:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModerationQuoteDto"
+          description: "For a MESSAGE: it and up to five messages before it, oldest\
+            \ first, as the reporter saw them. Null for anything else; empty for a\
+            \ comment that became a message, whose text is in excerpt. Since 23.8.0"
         reportCount:
           type: integer
           format: int32
@@ -5066,6 +5453,28 @@ components:
           type: integer
           format: int32
           description: How many items
+    ModerationQuoteDto:
+      type: object
+      description: One message of what a report of a message quotes
+      required:
+      - authorName
+      - sentAt
+      - reported
+      properties:
+        authorName:
+          type: string
+          description: Name of its author when it was reported
+        text:
+          type: string
+          description: "Its text; null when the reporter did not see it (deleted,\
+            \ hidden)"
+        sentAt:
+          description: When it was sent
+          type: string
+          $ref: "#/components/schemas/Instant"
+        reported:
+          type: boolean
+          description: Whether it is the reported one
     MyInvitationDto:
       description: An invitation waiting for the current user
       type: object
@@ -6999,8 +7408,9 @@ components:
           $ref: "#/components/schemas/ReportTargetType"
         targetId:
           type: string
-          description: "ID (TSID) of the comment, publication, ad or route — or of\
-            \ the user for a MEMBER"
+          description: "ID (TSID) of the comment, message, publication, ad or route\
+            \ — or of the user for a MEMBER. Reporting a MESSAGE shows the moderators\
+            \ its text and that of the five messages before it"
           pattern: \S
         reason:
           description: Why
@@ -7042,6 +7452,7 @@ components:
       - RIDE
       - TRIP
       - ROUTE
+      - MESSAGE
       - MEMBER
     ResetPasswordRequest:
       description: Reset password request
@@ -7188,6 +7599,37 @@ components:
           type: integer
           format: int32
           description: Junctions the new stretch crosses more than once
+    RideConversationRequest:
+      description: Which conversation of a ride to open
+      type: object
+      properties:
+        groupId:
+          type: string
+          description: "ID (TSID) of a group, for its channel; null for the ride"
+    RideConversationsDto:
+      description: "The conversations of a ride, for one of its team's members"
+      type: object
+      properties:
+        discussion:
+          description: The discussion of the whole ride; null until someone writes
+          type: object
+          $ref: "#/components/schemas/ConversationDto"
+        canOpenDiscussion:
+          type: boolean
+          description: Whether the caller may write the first message of the discussion
+        readerCount:
+          type: integer
+          format: int32
+          description: How many people read the discussion
+        groups:
+          type: array
+          items:
+            $ref: "#/components/schemas/GroupConversationDto"
+          description: One per group of the ride
+      required:
+      - canOpenDiscussion
+      - readerCount
+      - groups
     RideDto:
       description: Ride summary data
       type: object
@@ -10364,6 +10806,7 @@ components:
       - enableGroupCapacity
       - enableGroupLeader
       - enableRideStories
+      - messagingEnabled
       - enableRollCall
       - postsAsTeamByDefault
       - joinable
@@ -10452,6 +10895,11 @@ components:
           description: "Whether captains and organizers may tell, after a ride, who\
             \ came and how it went. Clients hide the after-ride section when false.\
             \ Since 23.5.0"
+        messagingEnabled:
+          type: boolean
+          description: "Whether the team's rides have discussions, and their groups\
+            \ channels, instead of comments. Set by the platform's administrators.\
+            \ Since 23.8.0"
         enableRollCall:
           type: boolean
           description: "Whether captains and organizers may tick, at the start of\
@@ -12125,6 +12573,10 @@ components:
           description: The credit the forecast's licence asks for
           type: object
           $ref: "#/components/schemas/WeatherAttributionDto"
+    UUID:
+      type: string
+      format: uuid
+      pattern: "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}"
     UnitSystem:
       type: string
       enum:
@@ -13065,6 +13517,8 @@ tags:
   description: "Address lookup, proxied to the Stadia Maps geocoder"
 - name: Invitations
   description: Redeem a team invitation
+- name: Messaging
+  description: Conversations and messages; member sessions only
 - name: Moderation
   description: "Reports, moderation queues and blocks"
 - name: Notifications
@@ -14030,6 +14484,54 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "401":
           description: Not Authorized
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
+  /api/admin/domains/{domainId}/messaging:
+    put:
+      summary: Suspend or resume messaging
+      description: "An emergency switch for the whole site: suspended, no conversation\
+        \ is read, written or pushed, whatever the teams have. Nothing is deleted"
+      operationId: setDomainMessaging
+      tags:
+      - Admin - Domains
+      parameters:
+      - description: Domain ID
+        name: domainId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DomainMessagingRequest"
+        required: true
+      responses:
+        "200":
+          description: The domain
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDomainDto"
+        "404":
+          description: Domain not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden - not a platform admin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not Authorized
+        "400":
+          description: Bad Request
       security:
       - SecurityScheme:
         - user
@@ -15885,6 +16387,369 @@ paths:
               schema:
                 $ref: "#/components/schemas/ConfigDto"
       x-oauth-scope: none
+  /api/conversations/{conversationId}:
+    get:
+      summary: A conversation
+      description: With how many people read it
+      operationId: getConversation
+      tags:
+      - Messaging
+      parameters:
+      - description: Conversation ID (TSID)
+        name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: A conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationDto"
+        "404":
+          description: "No such conversation, or not one the caller reads"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not Authorized
+        "403":
+          description: Not Allowed
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
+  /api/conversations/{conversationId}/messages:
+    post:
+      summary: Send a message
+      description: Idempotent by clientId
+      operationId: sendMessage
+      tags:
+      - Messaging
+      parameters:
+      - description: Conversation ID (TSID)
+        name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageRequest"
+        required: true
+      responses:
+        "200":
+          description: Send a message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageDto"
+        "400":
+          description: "Text empty, too long or refused, or replyToSeq unknown"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: The caller reads it but may not do this
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: "No such conversation, or not one the caller reads"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Too many messages in a minute
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not Authorized
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
+    get:
+      summary: Messages of a conversation
+      description: "Without a parameter, the last page; with beforeSeq, the page before\
+        \ that place; with sinceRev, everything that changed since: messages, corrections,\
+        \ deletions. Applying the same answer twice changes nothing"
+      operationId: listMessages
+      tags:
+      - Messaging
+      parameters:
+      - description: Conversation ID (TSID)
+        name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+      - description: The messages before this place (seq); ignored with sinceRev
+        name: beforeSeq
+        in: query
+        schema:
+          type: integer
+          format: int64
+      - description: "The rev of the last answer: what changed since"
+        name: sinceRev
+        in: query
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: Messages of a conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessagesResponse"
+        "404":
+          description: "No such conversation, or not one the caller reads"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not Authorized
+        "403":
+          description: Not Allowed
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
+  /api/conversations/{conversationId}/messages/{messageId}:
+    put:
+      summary: Correct one's own message
+      description: Within 15 minutes
+      operationId: editMessage
+      tags:
+      - Messaging
+      parameters:
+      - description: Conversation ID (TSID)
+        name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+      - description: Message ID (TSID)
+        name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageEditRequest"
+        required: true
+      responses:
+        "200":
+          description: Correct one's own message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageDto"
+        "403":
+          description: The caller reads it but may not do this
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: "No such conversation, or not one the caller reads"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not Authorized
+        "400":
+          description: Bad Request
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
+    delete:
+      summary: Delete a message
+      description: "One's own, or anyone's for an organizer. The text is erased, its\
+        \ place stays"
+      operationId: deleteMessage
+      tags:
+      - Messaging
+      parameters:
+      - description: Conversation ID (TSID)
+        name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+      - description: Message ID (TSID)
+        name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Done
+        "403":
+          description: The caller reads it but may not do this
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: "No such conversation, or not one the caller reads"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not Authorized
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
+  /api/conversations/{conversationId}/notifications:
+    put:
+      summary: Choose what is pushed of a conversation
+      description: For the caller only
+      operationId: setConversationNotifications
+      tags:
+      - Messaging
+      parameters:
+      - description: Conversation ID (TSID)
+        name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversationNotificationsRequest"
+        required: true
+      responses:
+        "200":
+          description: Choose what is pushed of a conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationDto"
+        "404":
+          description: "No such conversation, or not one the caller reads"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not Authorized
+        "403":
+          description: Not Allowed
+        "400":
+          description: Bad Request
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
+  /api/conversations/{conversationId}/read:
+    put:
+      summary: Mark a conversation as read
+      description: Up to a place; never goes back
+      operationId: markConversationRead
+      tags:
+      - Messaging
+      parameters:
+      - description: Conversation ID (TSID)
+        name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversationReadRequest"
+        required: true
+      responses:
+        "204":
+          description: Done
+        "404":
+          description: "No such conversation, or not one the caller reads"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not Authorized
+        "403":
+          description: Not Allowed
+        "400":
+          description: Bad Request
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
+  /api/conversations/{conversationId}/state:
+    put:
+      summary: Close or reopen a conversation
+      description: "Organizers of the team only. Closed, it is still read"
+      operationId: setConversationState
+      tags:
+      - Messaging
+      parameters:
+      - description: Conversation ID (TSID)
+        name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversationStateRequest"
+        required: true
+      responses:
+        "200":
+          description: Close or reopen a conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationDto"
+        "403":
+          description: The caller reads it but may not do this
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: "No such conversation, or not one the caller reads"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not Authorized
+        "400":
+          description: Bad Request
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
   /api/device/me:
     get:
       summary: Get current user status
@@ -18145,10 +19010,12 @@ paths:
       description: "Server-sent events. `event: change` carries a ChangeEventDto (a\
         \ signal: read the object again, nothing else travels); `event: resync` (data\
         \ `{}`) says signals may have been lost and everything computed must be read\
-        \ again. A `: ping` comment is sent every 25 s. Team signals go to the team's\
-        \ members and platform administrators, a GPX preview's to its owner. The stream\
-        \ ends when the access token expires: reconnect with a fresh one. Event ids\
-        \ grow per backend and are not resumable."
+        \ again; `event: message` (since 23.8.0, member sessions only) carries a MessageEventDto,\
+        \ `{conversationId, rev}`: a conversation the person reads changed, or, without\
+        \ rev, they read it on another device. A `: ping` comment is sent every 25\
+        \ s. Team signals go to the team's members and platform administrators, a\
+        \ GPX preview's to its owner. The stream ends when the access token expires:\
+        \ reconnect with a fresh one. Event ids grow per backend and are not resumable."
       operationId: stream
       tags:
       - Changes
@@ -18171,6 +19038,30 @@ paths:
       - SecurityScheme:
         - user
       x-oauth-scope: read
+  /api/me/conversations:
+    get:
+      summary: The conversations of the caller
+      description: "Those with a message, on rides to come or over for less than 15\
+        \ days, or written in since. Read it when the app opens and whenever a message\
+        \ event names a conversation that is not in it"
+      operationId: listMyConversations
+      tags:
+      - Messaging
+      responses:
+        "200":
+          description: The conversations of the caller
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationListResponse"
+        "401":
+          description: Not Authorized
+        "403":
+          description: Not Allowed
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
   /api/notifications:
     get:
       summary: List my notifications
@@ -24506,6 +25397,104 @@ paths:
       - SecurityScheme:
         - user
       x-oauth-scope: content
+  /api/teams/{teamSlug}/rides/{rideSlug}/conversations:
+    post:
+      summary: Open a conversation of a ride
+      description: "The discussion of the ride, by anyone in the team, or the channel\
+        \ of a group, by its captain or an organizer. Already open, it is returned\
+        \ as it is"
+      operationId: openRideConversation
+      tags:
+      - Messaging
+      parameters:
+      - description: Ride URL slug
+        name: rideSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      - description: Team URL slug
+        name: teamSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RideConversationRequest"
+        required: true
+      responses:
+        "200":
+          description: Open a conversation of a ride
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationDto"
+        "403":
+          description: "Not allowed to open it, or the ride has been over for 30 days"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: "No such ride, not a member of its team, or a team without\
+            \ messaging"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not Authorized
+        "400":
+          description: Bad Request
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
+    get:
+      summary: The conversations of a ride
+      description: "Its discussion, open to the whole team, and the channel of each\
+        \ of its groups"
+      operationId: getRideConversations
+      tags:
+      - Messaging
+      parameters:
+      - description: Ride URL slug
+        name: rideSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      - description: Team URL slug
+        name: teamSlug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: The conversations of a ride
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RideConversationsDto"
+        "404":
+          description: "No such ride, not a member of its team, or a team without\
+            \ messaging"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not Authorized
+        "403":
+          description: Not Allowed
+      security:
+      - SecurityScheme:
+        - user
+      x-oauth-scope: never
   /api/teams/{teamSlug}/rides/{rideSlug}/groups/{groupId}/join:
     post:
       summary: Join ride group
@@ -30337,7 +31326,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 23.6.0
+  version: 23.8.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

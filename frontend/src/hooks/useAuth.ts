@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from 'react'
+import { useMessagingStore } from '@/store/messagingStore'
 import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
 import i18next from 'i18next'
@@ -138,6 +139,7 @@ export function useAuth() {
 
   const logout = useCallback(() => {
     queryClient.clear()
+    useMessagingStore.getState().clear()
     storeLogout()
   }, [storeLogout, queryClient])
 
@@ -145,6 +147,7 @@ export function useAuth() {
   const logoutAll = useCallback(async () => {
     await storeLogoutAll()
     queryClient.clear()
+    useMessagingStore.getState().clear()
   }, [storeLogoutAll, queryClient])
 
   // Wrap mutations to maintain existing API

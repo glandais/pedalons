@@ -30,11 +30,14 @@ import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -105,6 +108,7 @@ class MessagingAccessMatrixTest extends AbstractBaseTest {
       """;
 
   @Inject MessageService messageService;
+  @Inject ConversationAudience conversationAudience;
   @Inject MessagingTestData messaging;
   @Inject TestDataService dataService;
   @Inject TestDataCleaner dataCleaner;
@@ -130,6 +134,7 @@ class MessagingAccessMatrixTest extends AbstractBaseTest {
 
     User admin = user("admin");
     team = dataService.createTeam(admin, "Team", "team", Visibility.PUBLIC);
+    dataService.enableMessaging(team);
     organizer = member("organizer", TeamRole.ORGANIZER);
     member("member", TeamRole.MEMBER);
     User registered = member("registered", TeamRole.MEMBER);
@@ -156,6 +161,7 @@ class MessagingAccessMatrixTest extends AbstractBaseTest {
 
     User otherAdmin = user("otherTeam");
     Team otherTeam = dataService.createTeam(otherAdmin, "Other", "other-team", Visibility.PUBLIC);
+    dataService.enableMessaging(otherTeam);
     // The guest is in the other team as well: on its domain, the first one is still closed.
     dataService.addUserToTeam(guest, otherTeam, TeamRole.MEMBER);
     Domain otherDomain = dataService.createDomain("other.test", "Other site", "https://other.test");
@@ -232,6 +238,8 @@ class MessagingAccessMatrixTest extends AbstractBaseTest {
         OPERATIONS.keySet().stream().sorted().toList(),
         Arrays.stream(MessageService.class.getDeclaredMethods())
             .filter(m -> !m.isSynthetic() && !Modifier.isPrivate(m.getModifiers()))
+            // The others take a ReadableConversation, which only ConversationAccess hands out.
+            .filter(m -> m.getParameterTypes()[0] == Long.class)
             .map(Method::getName)
             .distinct()
             .sorted()
@@ -260,6 +268,58 @@ class MessagingAccessMatrixTest extends AbstractBaseTest {
       }
     }
     assertAll(checks.build());
+  }
+
+  /**
+   * Who is told of a message, asked in one go, is exactly who would be let in one by one ({@link
+   * ConversationAudience}): the live stream and the pushes go by it.
+   */
+  @Test
+  void theAudienceOfARide_isWhoeverMayOpenIt() {
+    assertAudienceOfTheRide();
+    dataService.hideForModeration(ride);
+    assertAudienceOfTheRide();
+    dataService.setTeamEntityStatus(ride, Status.DRAFT);
+    assertAudienceOfTheRide();
+  }
+
+  private void assertAudienceOfTheRide() {
+    for (String name : List.of("ride", "rideGroup", "rideRegistered")) {
+      Conversation conversation = conversation(name);
+      Set<Long> audience = conversationAudience.readersOf(conversation.getId());
+      Set<Long> readers = new HashSet<>();
+      callers.forEach((callerName, caller) -> {
+        if (caller.user() != null && !caller.delegated() && caller.alias() == null) {
+          boolean reads =
+              asCaller.call(
+                  caller,
+                  () -> {
+                    try {
+                      messageService.page(conversation.getId(), null);
+                      return true;
+                    } catch (ConversationNotFoundException e) {
+                      return false;
+                    }
+                  });
+          if (reads) {
+            readers.add(caller.user().getId());
+          }
+        }
+      });
+      assertEquals(readers, audience, name + ", " + ride.getStatus());
+    }
+  }
+
+  /** Read for good, written in for 30 days after the end. */
+  @Test
+  void aRideOverForAMonth_isReadOnly() {
+    Ride old =
+        dataService.createRide(
+            team, organizer, "Old", "old", Instant.now().minus(Duration.ofDays(32)));
+    Conversation conversation =
+        messaging.save(Conversation.ofContext(old, null, ConversationReadPolicy.TEAM));
+    assertAccess("R", "member", conversation);
+    assertAccess("R", "admin", conversation);
   }
 
   /** A cancelled ride is where people make other plans; a draft or a deleted one is not there. */
@@ -363,6 +423,7 @@ class MessagingAccessMatrixTest extends AbstractBaseTest {
   private void assertAccess(String expected, String callerName, Conversation conversation) {
     Caller caller = callers.get(callerName);
     User author = caller.user() == null ? organizer : caller.user();
+    messaging.forgetMessages();
     Long messageId = messaging.write(conversation, author, "Rendez-vous à 8 h");
     String where =
         callerName

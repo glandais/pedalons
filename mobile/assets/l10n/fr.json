@@ -704,6 +704,7 @@
         "reportsAction": "Examiner",
         "reportTarget": {
           "COMMENT": "Commentaire signalé",
+          "MESSAGE": "Message signalé",
           "POST": "Publication signalée",
           "AD": "Annonce signalée",
           "RIDE": "Sortie signalée",
@@ -3313,6 +3314,7 @@
     "block": "Bloquer {name}",
     "reportTitle": {
       "COMMENT": "Signaler ce commentaire",
+      "MESSAGE": "Signaler ce message",
       "POST": "Signaler cette publication",
       "AD": "Signaler cette annonce",
       "RIDE": "Signaler cette sortie",
@@ -3353,6 +3355,7 @@
     },
     "targetType": {
       "COMMENT": "Commentaire",
+      "MESSAGE": "Message",
       "POST": "Publication",
       "AD": "Annonce",
       "RIDE": "Sortie",

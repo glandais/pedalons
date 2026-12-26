@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
 import i18next from 'i18next'
-import { Select, Stack, Textarea, Title } from '@mantine/core'
+import { Select, Stack, Switch, Textarea, Title } from '@mantine/core'
 import {
   getAdminGetTeamQueryKey,
   getAdminListTeamsQueryKey,
@@ -33,6 +33,10 @@ export function TeamPlanForm({ team }: { team: TeamDetailDto }) {
   // (docs/LEDGER_*.md WEB-225).
   const [initialTier] = useState<TeamTier>(team.tier)
   const [tier, setTier] = useState<TeamTier>(initialTier)
+  // Messaging the same way: turning it on takes the comments of the rides over, turning it off gives
+  // them back, so it is never sent without a click here (docs/LEDGER_*.md MSG-2).
+  const [initialMessaging] = useState(!!team.messagingEnabled)
+  const [messaging, setMessaging] = useState(initialMessaging)
   const adminTeam = useAdminGetTeam(team.id)
   const [editedTierNote, setEditedTierNote] = useState<string | null>(null)
   const tierNote = editedTierNote ?? adminTeam.data?.tierNote ?? ''
@@ -61,6 +65,7 @@ export function TeamPlanForm({ team }: { team: TeamDetailDto }) {
   const guard = useLeaveGuard(
     () =>
       tier !== initialTier ||
+      messaging !== initialMessaging ||
       (editedTierNote !== null && editedTierNote !== (adminTeam.data?.tierNote ?? ''))
   )
 
@@ -73,6 +78,7 @@ export function TeamPlanForm({ team }: { team: TeamDetailDto }) {
     event.preventDefault()
     const attributes = {
       ...(tier !== initialTier && { tier }),
+      ...(messaging !== initialMessaging && { messagingEnabled: messaging }),
       ...(editedTierNote !== null && { tierNote: editedTierNote }),
     }
     if (Object.keys(attributes).length === 0) {
@@ -115,6 +121,14 @@ export function TeamPlanForm({ team }: { team: TeamDetailDto }) {
             disabled={mutation.isPending}
             onChange={(e) => setEditedTierNote(e.currentTarget.value)}
             data-testid="team-tier-note"
+          />
+          <Switch
+            label={t('teams.settings.platformAdmin.messaging')}
+            description={t('teams.settings.platformAdmin.messagingHint')}
+            checked={messaging}
+            disabled={mutation.isPending}
+            onChange={(e) => setMessaging(e.currentTarget.checked)}
+            data-testid="team-messaging"
           />
         </Stack>
 

@@ -87,6 +87,13 @@ public class ContentReport {
   private @Nullable String excerpt;
 
   /**
+   * For a message: it and the few before it, as the reporter saw them, encrypted by {@code
+   * MessageCipher}. {@code MessageReports} alone writes and opens it (docs/LEDGER_*.md MSG-2).
+   */
+  @Column(name = "quote")
+  private byte @Nullable [] quote;
+
+  /**
    * A report quoting a request to join: seen by the team's administrators and the platform, not by
    * organizers, who do not see requests (docs/LEDGER_*.md API-341).
    */

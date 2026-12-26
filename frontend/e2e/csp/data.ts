@@ -125,6 +125,7 @@ export const team = (member: boolean): TeamDetailDto => ({
   enableRides: true,
   enableRoutes: true,
   enableMemberDirectory: false,
+  messagingEnabled: false,
   enableGroupCapacity: false,
   enableGroupLeader: false,
   enableRideStories: false,

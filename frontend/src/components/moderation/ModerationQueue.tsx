@@ -5,6 +5,7 @@ import {
   Anchor,
   Badge,
   Blockquote,
+  Box,
   Button,
   Group,
   Paper,
@@ -18,6 +19,7 @@ import { ModerationAction, ReportQueueStatus, ReportStatus, ReportTargetType } f
 import type {
   ModerationDecisionRequest,
   ModerationItemDto,
+  ModerationQuoteDto,
   ModerationQueueResponse,
   ReportReason,
 } from '@/api/dto'
@@ -76,6 +78,39 @@ function contentPath(item: ModerationItemDto): string | undefined {
   }
 }
 
+/** The reported message, after the few that came before it: what a report joins of a discussion. */
+function MessageQuote({ quote }: { quote: ModerationQuoteDto[] }) {
+  const { t } = useTranslation()
+  const { formatDateTime, isGuessedTimezone } = useFormattedDate()
+  return (
+    <Blockquote color="gray" p="sm" radius="sm">
+      <Stack gap="xs">
+        {quote.map((message, index) => (
+          <Box key={index} data-testid={message.reported ? 'reported-message' : undefined}>
+            <Text size="xs" c="dimmed" suppressHydrationWarning={isGuessedTimezone}>
+              {message.authorName} · {formatDateTime(message.sentAt)}
+              {message.reported && (
+                <Text span inherit c="danger" fw={600}>
+                  {' · '}
+                  {t('moderation.queue.reportedMessage')}
+                </Text>
+              )}
+            </Text>
+            <Text
+              size="sm"
+              fw={message.reported ? 600 : undefined}
+              c={message.text ? undefined : 'dimmed'}
+              style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
+            >
+              {message.text ?? t('moderation.queue.messageUnseen')}
+            </Text>
+          </Box>
+        ))}
+      </Stack>
+    </Blockquote>
+  )
+}
+
 interface ModerationItemCardProps {
   item: ModerationItemDto
   scope: 'team' | 'platform'
@@ -100,7 +135,9 @@ function ModerationItemCard({
   const contentLabel = item.contentName
     ? item.targetType === ReportTargetType.COMMENT
       ? t('moderation.queue.commentOn', { name: item.contentName })
-      : item.contentName
+      : item.targetType === ReportTargetType.MESSAGE
+        ? t('moderation.queue.messageIn', { name: item.contentName })
+        : item.contentName
     : undefined
 
   return (
@@ -159,7 +196,8 @@ function ModerationItemCard({
           </Text>
         </Group>
 
-        {item.excerpt && (
+        {item.quote && item.quote.length > 0 && <MessageQuote quote={item.quote} />}
+        {item.excerpt && !item.quote?.length && (
           <Blockquote color="gray" p="sm" radius="sm">
             <Text
               size="sm"

@@ -113,6 +113,13 @@ public class Conversation {
   @Column(name = "last_rev", nullable = false, updatable = false)
   private long lastRev = 0;
 
+  /**
+   * Messages up to this one were comments, taken over when the team turned messaging on: they are
+   * unread for nobody. Written by {@code ConversationRepository.markImported} alone.
+   */
+  @Column(name = "initial_seq", nullable = false, updatable = false)
+  private long initialSeq = 0;
+
   @Column(name = "last_message_at", updatable = false)
   private @Nullable Instant lastMessageAt;
 
@@ -156,6 +163,11 @@ public class Conversation {
             + ":"
             + readPolicy;
     return conversation;
+  }
+
+  /** The natural key of what everybody in the team reads about this ride, trip or stage. */
+  public static String discussionKey(TeamEntity entity) {
+    return "entity:" + entity.getId() + ":" + ConversationReadPolicy.TEAM;
   }
 
   /** A channel of a team. */

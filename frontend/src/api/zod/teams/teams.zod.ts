@@ -450,6 +450,11 @@ export const ListTeamsResponse = zod
               .describe(
                 'Whether captains and organizers may tell, after a ride, who came and how it went. Clients hide the after-ride section when false. Since 23.5.0'
               ),
+            messagingEnabled: zod
+              .boolean()
+              .describe(
+                "Whether the team's rides have discussions, and their groups channels, instead of comments. Set by the platform's administrators. Since 23.8.0"
+              ),
             enableRollCall: zod
               .boolean()
               .describe(
@@ -1568,6 +1573,11 @@ export const CreateTeamResponse = zod
       .describe(
         'Whether captains and organizers may tell, after a ride, who came and how it went. Clients hide the after-ride section when false. Since 23.5.0'
       ),
+    messagingEnabled: zod
+      .boolean()
+      .describe(
+        "Whether the team's rides have discussions, and their groups channels, instead of comments. Set by the platform's administrators. Since 23.8.0"
+      ),
     enableRollCall: zod
       .boolean()
       .describe(
@@ -2673,6 +2683,11 @@ export const UpdateTeamResponse = zod
       .describe(
         'Whether captains and organizers may tell, after a ride, who came and how it went. Clients hide the after-ride section when false. Since 23.5.0'
       ),
+    messagingEnabled: zod
+      .boolean()
+      .describe(
+        "Whether the team's rides have discussions, and their groups channels, instead of comments. Set by the platform's administrators. Since 23.8.0"
+      ),
     enableRollCall: zod
       .boolean()
       .describe(
@@ -3320,6 +3335,11 @@ export const GetTeamResponse = zod
       .boolean()
       .describe(
         'Whether captains and organizers may tell, after a ride, who came and how it went. Clients hide the after-ride section when false. Since 23.5.0'
+      ),
+    messagingEnabled: zod
+      .boolean()
+      .describe(
+        "Whether the team's rides have discussions, and their groups channels, instead of comments. Set by the platform's administrators. Since 23.8.0"
       ),
     enableRollCall: zod
       .boolean()
@@ -4047,6 +4067,11 @@ export const GetTeamDashboardResponse = zod
           .boolean()
           .describe(
             'Whether captains and organizers may tell, after a ride, who came and how it went. Clients hide the after-ride section when false. Since 23.5.0'
+          ),
+        messagingEnabled: zod
+          .boolean()
+          .describe(
+            "Whether the team's rides have discussions, and their groups channels, instead of comments. Set by the platform's administrators. Since 23.8.0"
           ),
         enableRollCall: zod
           .boolean()
@@ -27435,7 +27460,7 @@ export const GetTeamDashboardResponse = zod
               .optional()
               .describe('Reason of the most recent open report, null when none'),
             latestTargetType: zod
-              .enum(['COMMENT', 'POST', 'AD', 'RIDE', 'TRIP', 'ROUTE', 'MEMBER'])
+              .enum(['COMMENT', 'POST', 'AD', 'RIDE', 'TRIP', 'ROUTE', 'MESSAGE', 'MEMBER'])
               .optional()
               .describe('What the most recent open report is about, null when none'),
             latestExcerpt: zod
@@ -28200,6 +28225,11 @@ export const ChangeTeamSlugResponse = zod
       .boolean()
       .describe(
         'Whether captains and organizers may tell, after a ride, who came and how it went. Clients hide the after-ride section when false. Since 23.5.0'
+      ),
+    messagingEnabled: zod
+      .boolean()
+      .describe(
+        "Whether the team's rides have discussions, and their groups channels, instead of comments. Set by the platform's administrators. Since 23.8.0"
       ),
     enableRollCall: zod
       .boolean()

@@ -17,12 +17,14 @@ export const ReportContentBody = zod
         'The team the target belongs to. Its organizers and administrators moderate the report.'
       ),
     targetType: zod
-      .enum(['COMMENT', 'POST', 'AD', 'RIDE', 'TRIP', 'ROUTE', 'MEMBER'])
+      .enum(['COMMENT', 'POST', 'AD', 'RIDE', 'TRIP', 'ROUTE', 'MESSAGE', 'MEMBER'])
       .describe('What is reported'),
     targetId: zod
       .string()
       .regex(reportContentBodyTargetIdRegExp)
-      .describe('ID (TSID) of the comment, publication, ad or route — or of the user for a MEMBER'),
+      .describe(
+        'ID (TSID) of the comment, message, publication, ad or route — or of the user for a MEMBER. Reporting a MESSAGE shows the moderators its text and that of the five messages before it'
+      ),
     reason: zod
       .enum([
         'SPAM',
@@ -82,7 +84,7 @@ export const ListTeamReportsResponse = zod
         zod
           .object({
             targetType: zod
-              .enum(['COMMENT', 'POST', 'AD', 'RIDE', 'TRIP', 'ROUTE', 'MEMBER'])
+              .enum(['COMMENT', 'POST', 'AD', 'RIDE', 'TRIP', 'ROUTE', 'MESSAGE', 'MEMBER'])
               .describe('Type of the reported target'),
             targetId: zod.string().describe('ID (TSID) of the reported target'),
             teamSlug: zod.string().describe('Slug of the team the reports were filed in'),
@@ -101,7 +103,7 @@ export const ListTeamReportsResponse = zod
                 'Name of the publication — of the commented one for a comment. Null for a member, or when the content is gone.'
               ),
             contentType: zod
-              .enum(['COMMENT', 'POST', 'AD', 'RIDE', 'TRIP', 'ROUTE', 'MEMBER'])
+              .enum(['COMMENT', 'POST', 'AD', 'RIDE', 'TRIP', 'ROUTE', 'MESSAGE', 'MEMBER'])
               .optional()
               .describe(
                 'Type of the content to open: the publication itself, or the one a comment is on (POST, RIDE, TRIP, ROUTE or AD). Null for a member, or when the content is gone.'
@@ -115,6 +117,26 @@ export const ListTeamReportsResponse = zod
               .optional()
               .describe(
                 'The reported text as it was when first reported (comment text, name and start of the description, or member name)'
+              ),
+            quote: zod
+              .array(
+                zod
+                  .object({
+                    authorName: zod.string().describe('Name of its author when it was reported'),
+                    text: zod
+                      .string()
+                      .optional()
+                      .describe(
+                        'Its text; null when the reporter did not see it (deleted, hidden)'
+                      ),
+                    sentAt: zod.iso.datetime({ offset: true }).describe('When it was sent'),
+                    reported: zod.boolean().describe('Whether it is the reported one'),
+                  })
+                  .describe('One message of what a report of a message quotes')
+              )
+              .optional()
+              .describe(
+                'For a MESSAGE: it and up to five messages before it, oldest first, as the reporter saw them. Null for anything else; empty for a comment that became a message, whose text is in excerpt. Since 23.8.0'
               ),
             reportCount: zod.int().describe('How many reports this target gathered'),
             reasons: zod
@@ -187,7 +209,7 @@ export const resolveTeamReportsBodyTargetIdRegExp = new RegExp('\\S')
 export const ResolveTeamReportsBody = zod
   .object({
     targetType: zod
-      .enum(['COMMENT', 'POST', 'AD', 'RIDE', 'TRIP', 'ROUTE', 'MEMBER'])
+      .enum(['COMMENT', 'POST', 'AD', 'RIDE', 'TRIP', 'ROUTE', 'MESSAGE', 'MEMBER'])
       .describe('Type of the reported target'),
     targetId: zod
       .string()

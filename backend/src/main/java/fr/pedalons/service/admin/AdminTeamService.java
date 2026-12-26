@@ -10,6 +10,7 @@ import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.enums.TeamTier;
 import fr.pedalons.repository.team.TeamRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
+import fr.pedalons.service.messaging.MessagingActivation;
 import fr.pedalons.service.security.annotation.Admin;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -23,6 +24,7 @@ import org.jspecify.annotations.Nullable;
 public class AdminTeamService {
 
   @Inject TeamRepository teamRepository;
+  @Inject MessagingActivation messagingActivation;
 
   @Inject UserTeamRepository userTeamRepository;
 
@@ -86,6 +88,12 @@ public class AdminTeamService {
     String tierNote = request.tierNote();
     if (tierNote != null) {
       team.setTierNote(tierNote.isBlank() ? null : tierNote.strip());
+    }
+    Boolean messaging = request.messagingEnabled();
+    if (messaging != null) {
+      // Its own changes first: the activation reads the team again, under a lock.
+      teamRepository.persistAndFlush(team);
+      messagingActivation.set(team, messaging);
     }
     teamRepository.persist(team);
     long memberCount = userTeamRepository.count("team.id = ?1", team.getId());

@@ -10,6 +10,7 @@ import fr.pedalons.dto.admin.AdminStatsDto;
 import fr.pedalons.dto.admin.CreateDomainAliasRequest;
 import fr.pedalons.dto.admin.CreateDomainRequest;
 import fr.pedalons.dto.admin.CreateGpsCredentialRequest;
+import fr.pedalons.dto.admin.DomainMessagingRequest;
 import fr.pedalons.dto.admin.UpdateDomainAliasRequest;
 import fr.pedalons.dto.admin.UpdateDomainRequest;
 import fr.pedalons.dto.admin.UpdateGpsCredentialRequest;
@@ -282,6 +283,36 @@ public class AdminDomainResource {
 
     AdminDomainDto domain = adminDomainService.toggleDomainActive(domainId);
     return Response.ok(domain).build();
+  }
+
+  @PUT
+  @Path("/{domainId}/messaging")
+  @Admin
+  @Operation(
+      operationId = "setDomainMessaging",
+      summary = "Suspend or resume messaging",
+      description =
+          "An emergency switch for the whole site: suspended, no conversation is read, written or"
+              + " pushed, whatever the teams have. Nothing is deleted")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "The domain",
+        content = @Content(schema = @Schema(implementation = AdminDomainDto.class))),
+    @APIResponse(
+        responseCode = "404",
+        description = "Domain not found",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description = "Forbidden - not a platform admin",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  public Response setDomainMessaging(
+      @Parameter(description = "Domain ID") @PathParam("domainId") String domainId,
+      @Valid DomainMessagingRequest request) {
+    return Response.ok(adminDomainService.setMessagingSuspended(domainId, request.suspended()))
+        .build();
   }
 
   // GPS Credentials endpoints

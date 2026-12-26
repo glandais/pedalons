@@ -31,6 +31,9 @@ abstract class AdminDomainDto with _$AdminDomainDto {
     /// Whether the interactive planner is open in the GPX tools
     required bool enableGpxPlanner,
 
+    /// Whether every conversation of the site is closed, for an emergency
+    required bool messagingSuspended,
+
     /// Whether domain is active
     required bool active,
 

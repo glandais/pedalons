@@ -264,6 +264,9 @@ const screens: Record<string, Screen> = {
   profileAccount: { roles: SIGNED_IN, sees: heading('Mon compte') },
   profileHelp: { roles: SIGNED_IN, sees: heading('Aide et à propos') },
   notifications: { roles: SIGNED_IN, sees: heading('Notifications') },
+  messages: { roles: SIGNED_IN, sees: heading('Messages') },
+  // The dataset's team has comments, not messaging: flow-messaging.e2e.ts reads a real conversation.
+  conversation: { roles: SIGNED_IN, sees: heading('Conversation inaccessible') },
   calendar: { roles: SIGNED_IN, sees: heading('Calendrier') },
   allRoutes: {
     roles: EVERYONE,

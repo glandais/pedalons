@@ -22,6 +22,7 @@ import fr.pedalons.domain.team.TeamInviteLink;
 import fr.pedalons.domain.team.TeamPage;
 import fr.pedalons.domain.trip.Trip;
 import fr.pedalons.domain.trip.TripStage;
+import fr.pedalons.service.messaging.MessageAuthorship;
 import fr.pedalons.service.timezone.EventTimezoneResolver;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -286,6 +287,20 @@ public final class ContentExport {
           c.getParent() == null ? null : TsidUtils.toString(c.getParent().getId()),
           c.getCreatedAt(),
           c.getUpdatedAt());
+    }
+  }
+
+  /** {@code content/messages.json}: their own messages, never what others wrote. */
+  public record MessageEntry(
+      String id, @Nullable String ride, @Nullable String team, String text, Instant sentAt) {
+
+    public static MessageEntry from(MessageAuthorship.Written message) {
+      return new MessageEntry(
+          TsidUtils.toString(message.id()),
+          message.onRide(),
+          message.team(),
+          message.text(),
+          message.sentAt());
     }
   }
 

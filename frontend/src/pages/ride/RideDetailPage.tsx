@@ -53,6 +53,8 @@ import {
   someGroupLeavesAtOwnTime,
 } from '@/utils/groupStart'
 import { CommentSection } from '../../components/comment'
+import { DiscussionButton } from '@/components/messaging/DiscussionButton'
+import { RideDiscussion } from '@/components/messaging/RideDiscussion'
 import { paths } from '@/config/paths'
 import { useRideGroupMembership } from '@/hooks/useRideGroupMembership'
 import { ErrorBoundary } from '../../components/common/ErrorBoundary'
@@ -343,6 +345,8 @@ function RideDetailContent({
   const canEdit = permissions.canEdit
   const canReadComments = !!permissions.canComment
   const canSeeParticipants = !!permissions.canSeeParticipants
+  // Undefined until the team is read: neither the discussion nor the comments, rather than one then the other.
+  const messaging = teamQuery.data && !!teamQuery.data.messagingEnabled
   // What each group card offers is `groupAction(ride, group)`, from `canRegister` — exact on a
   // detail: published, the reader a member, not every group gone. A member already registered moves
   // group from the other cards (« Changer pour », API-171). `ride.full` is deliberately left out: each
@@ -536,6 +540,9 @@ function RideDetailContent({
               }
             />
             <FactsStrip kind="ride" facts={rideFacts(ride)} />
+            {canReadComments && messaging && (
+              <DiscussionButton teamSlug={teamSlug!} rideSlug={rideSlug!} shownId={shown?.id} />
+            )}
           </Stack>
         </PublicationHeader>
 
@@ -921,8 +928,30 @@ function RideDetailContent({
           />
         </Box>
 
-        {/* Comments Section - only visible to team members */}
-        {canReadComments && (
+        {/* The discussion takes the place of the comments in a team that has messaging (MSG-2); neither
+          until the team says which. Members only, both. */}
+        {canReadComments && messaging && (
+          <Box mt="lg">
+            <ErrorBoundary variant="inline">
+              <RideDiscussion
+                teamSlug={teamSlug!}
+                ride={ride}
+                shown={shown}
+                joinActions={
+                  stuckAction && (
+                    <GroupJoinActions
+                      action={groupAction(ride, shown)}
+                      group={shown}
+                      membership={membership}
+                      canSwitch={canSwitchTo(ride, shown)}
+                    />
+                  )
+                }
+              />
+            </ErrorBoundary>
+          </Box>
+        )}
+        {canReadComments && messaging === false && (
           <Box mt="lg">
             <CommentSection
               teamSlug={teamSlug!}

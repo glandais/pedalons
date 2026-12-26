@@ -36,7 +36,7 @@ self.addEventListener('push', (event) => {
       icon: '/pwa-192x192.png',
       badge: '/pwa-64x64.png',
       // One notification per inbox entry: a retried delivery replaces it instead of stacking.
-      tag: data.notificationId || undefined,
+      tag: data.tag || data.notificationId || undefined,
       data: { path: data.path || '/' },
     })
   )

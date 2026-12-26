@@ -16,6 +16,7 @@ import '../models/admin_stats_dto.dart';
 import '../models/create_domain_alias_request.dart';
 import '../models/create_domain_request.dart';
 import '../models/create_gps_credential_request.dart';
+import '../models/domain_messaging_request.dart';
 import '../models/update_domain_alias_request.dart';
 import '../models/update_domain_request.dart';
 import '../models/update_gps_credential_request.dart';
@@ -213,6 +214,19 @@ abstract class AdminDomainsClient {
   Future<void> deleteDomainGpsCredential({
     @Path('credentialId') required String credentialId,
     @Path('domainId') required String domainId,
+  });
+
+  /// Suspend or resume messaging.
+  ///
+  /// An emergency switch for the whole site: suspended, no conversation is read, written or pushed, whatever the teams have. Nothing is deleted.
+  ///
+  /// [domainId] - Domain ID.
+  ///
+  /// [body] - Name not received - field will be skipped.
+  @PUT('/api/admin/domains/{domainId}/messaging')
+  Future<AdminDomainDto> setDomainMessaging({
+    @Path('domainId') required String domainId,
+    @Body() required DomainMessagingRequest body,
   });
 
   /// Toggle domain active status.
