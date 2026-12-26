@@ -21,7 +21,7 @@ Touchez **Envoyer un message de test** : un message part tout de suite vers le s
 
 ![le résultat d'un message de test réussi](webhook-test)
 
-La ligne **Dernier envoi** indique l'état du dernier message envoyé par ce webhook : **Réussi**, **Échec** ou **En attente** (une nouvelle tentative est prévue). En cas d'échec, la cause s'affiche dessous. Sur le site, l'état se lit aussi sur la section repliée, qui s'ouvre toute seule quand le dernier envoi a échoué. Un message refusé par une erreur du service (5xx), un délai dépassé (y compris une réponse 408), une limite de débit, une connexion refusée ou une erreur réseau est renvoyé plus tard, jusqu'à 5 tentatives en tout ; les autres refus ne sont pas renvoyés.
+La ligne **Dernier envoi** indique l'état du dernier message envoyé par ce webhook : **Réussi**, **Échec** ou **En attente** (une nouvelle tentative est prévue). En cas d'échec, la cause s'affiche dessous. Sur le site, l'état se lit aussi sur la section repliée, qui s'ouvre toute seule quand le dernier envoi d'un webhook activé a échoué. Un message refusé par une erreur du service (5xx), un délai dépassé (y compris une réponse 408), une limite de débit, une connexion refusée ou une erreur réseau est renvoyé plus tard, jusqu'à 5 tentatives en tout ; les autres refus ne sont pas renvoyés.
 
 ## Relayer les commentaires dans un autre salon
 

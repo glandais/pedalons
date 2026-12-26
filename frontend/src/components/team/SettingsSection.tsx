@@ -42,7 +42,7 @@ export function SettingsSection({
       aria-labelledby={titleId}
       style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}
     >
-      <Title order={3} size="lg">
+      <Title order={3}>
         <UnstyledButton
           w="100%"
           py="md"
@@ -54,7 +54,7 @@ export function SettingsSection({
         >
           <Group component="span" justify="space-between" wrap="nowrap" gap="sm">
             <Group component="span" gap="xs" style={{ minWidth: 0 }}>
-              <Text span inherit id={titleId} c={danger ? 'red' : undefined}>
+              <Text span fz="lg" fw={700} id={titleId} c={danger ? 'red' : undefined}>
                 {title}
               </Text>
               {!open && (

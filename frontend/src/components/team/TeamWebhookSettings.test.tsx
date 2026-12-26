@@ -163,6 +163,11 @@ describe('the folded sections (WEB-414)', () => {
     ['not set up', { configured: false, enabled: false }, 'Non configuré'],
     ['never used', discord, 'Discord Actif'],
     ['off', { ...discord, enabled: false, lastStatus: 'SENT' }, 'Discord Désactivé'],
+    [
+      'off after a failure',
+      { ...discord, enabled: false, lastStatus: 'FAILED' },
+      'Discord Désactivé',
+    ],
     ['delivered', { ...discord, lastStatus: 'SENT' }, 'Discord Dernier envoi : Réussi'],
   ])('is folded and says its state: %s', (_why, data, state) => {
     hooks.commentsData = data

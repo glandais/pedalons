@@ -113,7 +113,12 @@ function WebhookSection({ purpose, teamSlug, webhook, api }: WebhookSectionProps
         comments ? t('teams.settings.commentWebhook.title') : t('teams.settings.webhook.title')
       }
       state={webhook && <WebhookState webhook={webhook} />}
-      attention={webhook?.configured && webhook.lastStatus === NotificationDeliveryStatus.FAILED}
+      // Switched off, it sends nothing: its last failure is no longer worth opening for.
+      attention={
+        webhook?.configured &&
+        webhook.enabled &&
+        webhook.lastStatus === NotificationDeliveryStatus.FAILED
+      }
     >
       <Text size="sm" c="dimmed">
         {comments

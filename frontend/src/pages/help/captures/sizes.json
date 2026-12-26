@@ -1009,11 +1009,11 @@
   },
   "webhook-comments-form.site.en": {
     "width": 688,
-    "height": 524
+    "height": 530
   },
   "webhook-comments-form.site.fr": {
     "width": 688,
-    "height": 544
+    "height": 550
   },
   "webhook-form.app.en": {
     "width": 411,
@@ -1025,11 +1025,11 @@
   },
   "webhook-form.site.en": {
     "width": 688,
-    "height": 537
+    "height": 542
   },
   "webhook-form.site.fr": {
     "width": 688,
-    "height": 589
+    "height": 594
   },
   "webhook-test.app.en": {
     "width": 411,
@@ -1041,11 +1041,11 @@
   },
   "webhook-test.site.en": {
     "width": 688,
-    "height": 609
+    "height": 614
   },
   "webhook-test.site.fr": {
     "width": 688,
-    "height": 661
+    "height": 666
   },
   "write-post-editor.app.en": {
     "width": 411,

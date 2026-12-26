@@ -21,7 +21,7 @@ Tap **Send a test message**: a message goes to the channel right away, and the r
 
 ![the result of a successful test message](webhook-test)
 
-The **Last delivery** line tells you how the last message sent by this webhook went: **Delivered**, **Failed** or **Pending** (another attempt is planned). On a failure, the cause is shown below. On the site, the folded section shows this too, and opens by itself when the last delivery failed. A message refused with a service error (5xx), a timeout (a 408 answer included), a rate limit, a refused connection or a network error is sent again later, up to 5 attempts in all; other refusals are not retried.
+The **Last delivery** line tells you how the last message sent by this webhook went: **Delivered**, **Failed** or **Pending** (another attempt is planned). On a failure, the cause is shown below. On the site, the folded section shows this too, and opens by itself when the last delivery of an enabled webhook failed. A message refused with a service error (5xx), a timeout (a 408 answer included), a rate limit, a refused connection or a network error is sent again later, up to 5 attempts in all; other refusals are not retried.
 
 ## Relay comments to another channel
 
