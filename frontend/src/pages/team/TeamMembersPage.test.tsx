@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -20,7 +20,10 @@ const state = vi.hoisted(() => ({
   team: undefined as unknown,
   pending: 0,
   joinRequestReads: 0,
+  getMembers: vi.fn(),
+  notify: vi.fn(),
 }))
+vi.mock('@mantine/notifications', () => ({ notifications: { show: state.notify } }))
 
 vi.mock('@/api/endpoints/teams/teams', () => ({
   useGetTeam: () => ({ data: state.team, isLoading: false }),
@@ -42,6 +45,7 @@ vi.mock('@/api/endpoints/team-join-requests/team-join-requests', () => ({
 }))
 vi.mock('../../components/team/TeamInviteLinkModal', () => ({ TeamInviteLinkModal: () => null }))
 vi.mock('@/api/endpoints/team-members/team-members', () => ({
+  getMembers: state.getMembers,
   useUpdateMemberRole: () => ({ mutate: vi.fn(), isPending: false }),
   useRemoveMember: () => ({ mutate: vi.fn(), isPending: false }),
   getGetMembersQueryKey: (slug: string) => ['members', slug],
@@ -186,5 +190,73 @@ describe('TeamMembersPage join requests', () => {
   it.each(['ORGANIZER', 'MEMBER'])('asks for none for the %s role', (role) => {
     renderPage(team({ role }))
     expect(state.joinRequestReads).toBe(0)
+  })
+})
+
+/** « Exporter » (API-342): the administrator's, one file per export, one message on failure. */
+describe('TeamMembersPage export', () => {
+  const createObjectURL = vi.fn(() => 'blob:members')
+  const button = () => screen.getByRole('button', { name: 'Exporter la liste des membres (CSV)' })
+  const roster = {
+    members: [{ id: 'm1', user: { id: 'u1', displayName: 'Alice' }, role: 'ADMIN' }],
+    total: 1,
+  }
+
+  beforeEach(() => {
+    useAuthStore.setState({ user: null })
+    state.getMembers.mockReset()
+    state.notify.mockReset()
+    createObjectURL.mockClear()
+    URL.createObjectURL = createObjectURL
+    URL.revokeObjectURL = vi.fn()
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  })
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+  })
+
+  it('downloads one file on a double click', async () => {
+    state.getMembers.mockImplementation(async (_slug, params) =>
+      params.page === 0 ? roster : { members: [], total: 1 }
+    )
+    renderPage(team({ timezone: 'Europe/Paris' }))
+    fireEvent.click(button())
+    fireEvent.click(button())
+
+    await waitFor(() => expect(state.notify).toHaveBeenCalled())
+    expect(state.notify).toHaveBeenCalledExactlyOnceWith({
+      message: '1 membre exporté',
+      color: 'green',
+    })
+    expect(createObjectURL).toHaveBeenCalledOnce()
+    expect(state.getMembers).toHaveBeenCalledTimes(2)
+  })
+
+  it('says once that it failed, and makes no file', async () => {
+    state.getMembers.mockResolvedValueOnce(roster).mockRejectedValueOnce(new Error('page 2 lost'))
+    renderPage(team({ timezone: 'Europe/Paris' }))
+    fireEvent.click(button())
+
+    await waitFor(() => expect(state.notify).toHaveBeenCalled())
+    expect(state.notify).toHaveBeenCalledExactlyOnceWith({
+      message: "L'export n'a pas pu être fait. Réessayez.",
+      color: 'red',
+    })
+    expect(createObjectURL).not.toHaveBeenCalled()
+    expect(button()).not.toBeDisabled()
+  })
+
+  it('is offered to a platform admin', () => {
+    useAuthStore.setState({
+      user: { id: 'me', platformRole: 'PLATFORM_ADMIN' } as unknown as UserDto,
+    })
+    renderPage(team({ role: null }))
+    expect(button()).toBeInTheDocument()
+  })
+
+  it.each(['ORGANIZER', 'MEMBER'])('is not there for the %s role', (role) => {
+    renderPage(team({ role }))
+    expect(screen.queryByRole('button', { name: /Exporter/ })).toBeNull()
   })
 })
