@@ -173,7 +173,7 @@ echo "delete from content_reports where admin_only;" |
   docker exec -i "$(docker ps -qf name=${ENV_NAME}_postgres)" sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 
-**Texts written after a ride (`API-347`, migration `V154`).** A release from before `V154` does not know
+**Texts written after a ride (`API-347`, migration `V155`).** A release from before `V155` does not know
 `ride_group_stories`: an account it erases keeps its texts in the database. Nobody reads them (a text of a deleted
 account is left out), and the nightly `RideDaySweep` (03:50) of the new release deletes them, so there is nothing to do
 for the overlap of the rolling deploy, or after a forced rollback once the new release is back. A removal of a ride group

@@ -135,7 +135,7 @@ Push notifications show their title and text on your device, and, depending on y
 
 To make moderation possible (see section 6 of the terms of service), we record:
 
-- **Your reports**: who reported (you), what is reported (the content or the member, and the team concerned), the author of the content or the member concerned, the reason you chose, the optional message you add, a **copy of the reported text** (at most 1,000 characters), and the decision taken (content removed or report dismissed, by whom and when). The copy lets the decision be checked even if the content has since been edited or deleted.
+- **Your reports**: who reported (you), what is reported (the content or the member, and the team concerned), the author of the content or the member concerned, the reason you chose, the optional message you add, a **copy of the reported text** (at most 1,000 characters; a text written after a ride is kept whole), and the decision taken (content removed or report dismissed, by whom and when). The copy lets the decision be checked even if the content has since been edited or deleted.
 - **Your blocks**: who blocked whom, and since when.
 
 Who can see them:

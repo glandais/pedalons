@@ -135,7 +135,7 @@ Les notifications push affichent leur titre et leur texte sur votre appareil, et
 
 Pour permettre la modération (voir la section 6 des conditions d'utilisation), nous enregistrons :
 
-- **Vos signalements** : qui a signalé (vous), ce qui est signalé (le contenu ou le membre, et l'équipe concernée), la personne qui a publié le contenu ou celle qui est visée, le motif choisi, le message facultatif que vous ajoutez, une **copie du texte signalé** (1 000 caractères au plus) et la décision prise (contenu supprimé ou signalement rejeté, par qui et quand). La copie permet de vérifier la décision même si le contenu a été modifié ou supprimé depuis.
+- **Vos signalements** : qui a signalé (vous), ce qui est signalé (le contenu ou le membre, et l'équipe concernée), la personne qui a publié le contenu ou celle qui est visée, le motif choisi, le message facultatif que vous ajoutez, une **copie du texte signalé** (1 000 caractères au plus ; un texte écrit après une sortie est gardé en entier) et la décision prise (contenu supprimé ou signalement rejeté, par qui et quand). La copie permet de vérifier la décision même si le contenu a été modifié ou supprimé depuis.
 - **Vos blocages** : qui a bloqué qui, et depuis quand.
 
 Qui y a accès :

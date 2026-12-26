@@ -16,7 +16,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 /**
- * What V154 (docs/LEDGER_*.md API-347) leaves in a database Flyway built, which the entity-built
+ * What V155 (docs/LEDGER_*.md API-347) leaves in a database Flyway built, which the entity-built
  * schema of the other tests does not prove: the database drops a text with its group, one text per
  * group, and a report's excerpt holds 3000 characters.
  */
