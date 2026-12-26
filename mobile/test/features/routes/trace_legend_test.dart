@@ -218,7 +218,7 @@ void main() {
     );
     expect(find.text('Asphalte, trafic dense'), findsOneWidget);
     expect(
-      find.text("Trafic à attendre d'après le type de route, sans comptage."),
+      find.text("Trafic estimé d'après le type de route, et non mesuré sur place."),
       findsOneWidget,
     );
   });
