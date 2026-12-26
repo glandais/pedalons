@@ -1115,6 +1115,10 @@
         "deleteColumn": "Delete column",
         "deleteTable": "Delete table"
       },
+      "stopped": {
+        "title": "The editor stopped.",
+        "message": "Your text is kept."
+      },
       "linkOn": "Link on “{text}”",
       "linkEditTitle": "Edit the link",
       "linkTitle": "Insert a link",
