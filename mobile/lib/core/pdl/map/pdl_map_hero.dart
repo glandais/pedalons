@@ -7,6 +7,7 @@ import '../../theme/map_colors.generated.dart';
 import '../../theme/pdl_colors.dart';
 import '../../theme/pdl_icons.dart';
 import '../../theme/pdl_tokens.dart';
+import '../pdl_blur_group.dart';
 import '../pdl_section_header.dart';
 import '../pdl_setting_row.dart';
 import '../pdl_sheet.dart';
@@ -377,7 +378,10 @@ class _PdlMapHeroState extends State<PdlMapHero> {
 
   @override
   Widget build(BuildContext context) {
-    final Widget stack = _buildStack(context);
+    final Widget stack = PdlBlurGroup(
+      sigma: PdlMotion.blurOverlayButton,
+      child: _buildStack(context),
+    );
     final Widget sized = widget.height == null
         ? stack
         : SizedBox(height: widget.height, child: stack);

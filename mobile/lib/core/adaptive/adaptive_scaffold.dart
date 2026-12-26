@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../keys.dart';
 import '../pdl/pdl.dart';
+import '../theme/pdl_tokens.dart';
 import 'breakpoints.dart';
 import 'navigation_destination.dart';
 
@@ -47,21 +48,24 @@ class AdaptiveScaffold extends StatelessWidget {
     // pages, each with its own scaffold, app bar and bottom padding. Letting
     // the shell extend its body under the tabs would make every page pad for
     // them a second time.
-    return Scaffold(
-      body: child,
-      bottomNavigationBar: PdlBottomTabs(
-        selectedIndex: selectedIndex,
-        onSelected: onDestinationSelected,
-        items: kAppDestinations
-            .map(
-              (dest) => PdlTabItem(
-                key: keys.navigation.tab(dest),
-                icon: dest.icon,
-                activeIcon: dest.selectedIcon,
-                label: dest.label.tr(),
-              ),
-            )
-            .toList(),
+    return PdlBlurGroup(
+      sigma: PdlMotion.blurToolbar,
+      child: Scaffold(
+        body: child,
+        bottomNavigationBar: PdlBottomTabs(
+          selectedIndex: selectedIndex,
+          onSelected: onDestinationSelected,
+          items: kAppDestinations
+              .map(
+                (dest) => PdlTabItem(
+                  key: keys.navigation.tab(dest),
+                  icon: dest.icon,
+                  activeIcon: dest.selectedIcon,
+                  label: dest.label.tr(),
+                ),
+              )
+              .toList(),
+        ),
       ),
     );
   }
