@@ -236,6 +236,10 @@ const FORMS: [id: string, why: string, cache: Cache, to: string][] = [
   ['ad-edit', 'read only', { team: {}, ...READ_ONLY }, TO_ADS],
   ['ride-template-new', 'a member', { team: {} }, TO_TEAM],
   ['ride-template-edit', 'a member', { team: {} }, TO_TEAM],
+  ['ride-templates', 'a member', { team: {} }, TO_TEAM],
+  ['ride-program', 'a member', { team: {} }, TO_TEAM],
+  ['team-admin-places', 'a member', { team: {} }, TO_TEAM],
+  ['team-admin-reports', 'a member', { team: {} }, TO_TEAM],
   ['team-settings', 'an organizer', { team: { role: 'ORGANIZER' } }, TO_TEAM],
   ['team-members', 'an organizer', { team: { role: 'ORGANIZER' } }, TO_TEAM],
   ['team-admin-tags', 'an organizer', { team: { role: 'ORGANIZER' } }, TO_TEAM],
@@ -253,6 +257,10 @@ const ORGANIZER_ROUTES = [
   'route-generate',
   'ride-template-new',
   'ride-template-edit',
+  'ride-templates',
+  'ride-program',
+  'team-admin-places',
+  'team-admin-reports',
 ]
 
 describe('the forms and the management pages (WEB-378)', () => {
@@ -311,6 +319,47 @@ describe('the forms and the management pages (WEB-378)', () => {
 
   it.each(['ad-new', 'ad-edit'])('%s stays for a member who may', async (id) => {
     expect(await open(id, { team: {}, ...EDITABLE })).toBeUndefined()
+  })
+})
+
+describe("the administration's own address, which has no page (WEB-378)", () => {
+  const initial = useAuthStore.getState()
+  beforeEach(() => useAuthStore.setState(session.member))
+  afterEach(() => useAuthStore.setState(initial, true))
+
+  it.each([
+    ['ADMIN', paths.teamSettings('np')],
+    ['ORGANIZER', paths.rideTemplates('np')],
+    ['MEMBER', paths.team('np')],
+    [null, paths.team('np')],
+  ])('%s', async (role, to) => {
+    expect(await open('team-admin', { team: { role } })).toBe(`302 ${to}`)
+  })
+
+  it('stays when no team was read, and before the login', async () => {
+    expect(await open('team-admin', {})).toBeUndefined()
+    useAuthStore.setState(session.anonymous)
+    expect(await open('team-admin', { team: {} })).toBeUndefined()
+  })
+})
+
+describe("the platform's administration (WEB-378)", () => {
+  const initial = useAuthStore.getState()
+  afterEach(() => useAuthStore.setState(initial, true))
+  const pages = routesConfig.filter(({ id }) => id === 'admin' || id.startsWith('admin-'))
+
+  it('has all its pages here', () => expect(pages).toHaveLength(9))
+
+  it.each(pages.map(({ id }) => id))('%s', async (id) => {
+    useAuthStore.setState(session.member)
+    expect(await open(id, {})).toBe(`302 ${paths.home()}`)
+    useAuthStore.setState({ user: { ...ME, platformRole: 'PLATFORM_ADMIN' } })
+    expect(await open(id, {})).toBeUndefined()
+    // The login comes first, and an unknown session is the client's to settle.
+    useAuthStore.setState(session.anonymous)
+    expect(await open(id, {})).toBeUndefined()
+    useAuthStore.setState(session.unknown)
+    expect(await open(id, {})).toBeUndefined()
   })
 })
 

@@ -74,7 +74,12 @@ test('the forms and the management pages: a plain member, then the modules off',
     [`${ads}/nouvelle`, undefined, true],
     [`${ads}/${ad.slug}/modifier`, ads, true],
     [`${base}/admin/modeles-sortie/nouveau`, base, false],
-    [`${base}/admin/modeles-sortie/${template.slug}/modifier`, base, false],
+    // Without rides the API serves no template: its form is a 404 then.
+    [`${base}/admin/modeles-sortie/${template.slug}/modifier`, base, true],
+    [`${base}/admin/modeles-sortie`, base, false],
+    [`${base}/admin/programme-sorties`, base, false],
+    [`${base}/admin/lieux`, base, false],
+    [`${base}/admin/signalements`, base, false],
     [`${base}/admin/parametres`, base, false],
     [`${base}/admin/membres`, base, false],
     [`${base}/admin/tags`, base, false],
@@ -91,6 +96,16 @@ test('the forms and the management pages: a plain member, then the modules off',
       .soft(await answer(path), `${path}, anonymous`)
       .toBe(`302 /connexion?next=${encodeURIComponent(path)}`)
   }
+
+  // The administration's own address has no page: its first tab, or the team.
+  expect.soft(await answer(`${base}/admin`, owner)).toBe(`302 ${base}/admin/parametres`)
+  expect.soft(await answer(`${base}/admin`, member)).toBe(`302 ${base}`)
+  // The platform's administration, for a person who does not administer it.
+  for (const path of ['/plateforme', '/plateforme/equipes'])
+    expect.soft(await answer(path, member), path).toBe('302 /')
+  // What does not exist is a 404 in its edit form, as on its page.
+  for (const path of [`${ads}/inconnue/modifier`, `${base}/admin/modeles-sortie/inconnu/modifier`])
+    expect.soft(await answer(path, owner), path).toBe('404')
 
   await updateTeam(owner, team, { enableRoutes: false, enablePosts: false, enableAds: false })
   for (const [path, , module] of pages) {

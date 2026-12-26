@@ -3,7 +3,9 @@ import { getGetRideQueryKey } from '@/api/endpoints/rides/rides'
 import { getGetTripQueryKey } from '@/api/endpoints/trips/trips'
 import { getGetPostQueryKey } from '@/api/endpoints/posts/posts'
 import { getGetRouteQueryKey } from '@/api/endpoints/routes/routes'
+import { getGetAdQueryKey } from '@/api/endpoints/ads/ads'
 import { getGetPageQueryKey } from '@/api/endpoints/team-pages/team-pages'
+import { getGetTemplateQueryKey } from '@/api/endpoints/ride-templates/ride-templates'
 import type { TeamDetailDto, TeamPublicationDto } from '@/api/dto'
 import { ApiClientError } from '@/lib/apiError'
 import type { RouteParams } from './routes.types'
@@ -18,10 +20,11 @@ export interface EntityRead {
 
 /**
  * The entity a page shows, when the route has one: a ride (and its groups, its maps), a trip (and
- * its stages), a post, a route, a team page. Undefined on a page of the team itself.
+ * its stages), a post, a route, a team page, an ad, a ride template. Undefined on a page of the team itself.
  */
 export function readEntity(queryClient: QueryClient, params: RouteParams): EntityRead | undefined {
-  const { teamSlug, rideSlug, tripSlug, postSlug, routeSlug, pageSlug } = params
+  const { teamSlug, rideSlug, tripSlug, postSlug, routeSlug, pageSlug, adSlug, templateSlug } =
+    params
   if (!teamSlug) return undefined
   const key = rideSlug
     ? getGetRideQueryKey(teamSlug, rideSlug)
@@ -33,7 +36,11 @@ export function readEntity(queryClient: QueryClient, params: RouteParams): Entit
           ? getGetRouteQueryKey(teamSlug, routeSlug)
           : pageSlug
             ? getGetPageQueryKey(teamSlug, pageSlug)
-            : undefined
+            : adSlug
+              ? getGetAdQueryKey(teamSlug, adSlug)
+              : templateSlug
+                ? getGetTemplateQueryKey(teamSlug, templateSlug)
+                : undefined
   if (!key) return undefined
   return {
     team: queryClient.getQueryData<{ team: TeamPublicationDto }>(key)?.team,

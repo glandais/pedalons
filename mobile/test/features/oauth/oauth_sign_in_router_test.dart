@@ -71,6 +71,9 @@ class _FakeAuthRepository extends Fake implements AuthRepository {
 class _FakeStorage extends Fake implements SecureTokenStorage {
   @override
   Future<void> saveRefreshToken(String token) async {}
+
+  @override
+  Future<String?> getRefreshToken() async => null;
 }
 
 class _FakeUsers extends Fake implements UsersClient {

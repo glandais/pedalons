@@ -10,7 +10,7 @@ import { getGetPostQueryKey } from '@/api/endpoints/posts/posts'
 import { getGetRouteQueryKey } from '@/api/endpoints/routes/routes'
 import { getGetPageQueryKey } from '@/api/endpoints/team-pages/team-pages'
 import { centralLoginDataRedirect } from '@/pages/auth/centralLoginData'
-import { teamContentDataRedirect, teamDataRedirect } from './guardTeam'
+import { platformAdminDataRedirect, teamContentDataRedirect, teamDataRedirect } from './guardTeam'
 import { HELP_PAGES } from '@/pages/help/helpCatalog'
 import { prefetchFeatures } from '@/pages/features/featuresData'
 import { prefetchTeamSwitcher } from '@/components/team/teamSwitcherData'
@@ -94,7 +94,11 @@ import {
 } from '@/pages/route/routeFormData'
 import { prefetchAdDetail, adDetailDataRedirect, adDetailLeavesTo } from '@/pages/ad/adDetailData'
 import { editAdDataRedirect, prefetchCreateAdForm, prefetchEditAdForm } from '@/pages/ad/adFormData'
-import { teamAdminLeavesTo } from '@/pages/team/teamAdminData'
+import {
+  teamAdminLeavesTo,
+  teamAdminRootLeavesTo,
+  teamOrganizerLeavesTo,
+} from '@/pages/team/teamAdminData'
 import { prefetchTeamSettings } from '@/pages/team/teamSettingsData'
 import { prefetchNotificationList } from '@/pages/notification/notificationListData'
 import { prefetchTeamPlaces } from '@/pages/team/teamPlacesData'
@@ -798,6 +802,7 @@ export const routesConfig: RoutesConfig = [
     parentId: 'team-detail',
     breadcrumb: { type: 'static', i18nKey: tRegister('teams.admin.title') },
     prefetch: teamScopedPrefetch(),
+    dataRedirect: teamDataRedirect(teamAdminRootLeavesTo),
   },
   {
     id: 'team-admin-places',
@@ -807,6 +812,7 @@ export const routesConfig: RoutesConfig = [
     parentId: 'team-admin',
     breadcrumb: { type: 'static', i18nKey: tRegister('teams.admin.tabs.places') },
     prefetch: teamScopedPrefetch((qc, p, url) => prefetchTeamPlaces(qc, p.teamSlug!, url)),
+    dataRedirect: teamDataRedirect(teamOrganizerLeavesTo),
   },
   {
     // The tag vocabulary (docs/LEDGER_*.md WEB-40) — team admins only, the page redirects others.
@@ -875,6 +881,7 @@ export const routesConfig: RoutesConfig = [
     parentId: 'team-admin',
     breadcrumb: { type: 'static', i18nKey: tRegister('teams.admin.tabs.reports') },
     prefetch: teamScopedPrefetch((qc, p, url) => prefetchTeamReports(qc, p.teamSlug!, url)),
+    dataRedirect: teamDataRedirect(teamOrganizerLeavesTo),
   },
   {
     id: 'team-settings',
@@ -987,6 +994,7 @@ export const routesConfig: RoutesConfig = [
     parentId: 'team-admin',
     breadcrumb: { type: 'static', i18nKey: tRegister('teams.admin.tabs.rideTemplates') },
     prefetch: teamScopedPrefetch((qc, p, url) => prefetchRideTemplateList(qc, p.teamSlug!, url)),
+    dataRedirect: teamDataRedirect(teamOrganizerLeavesTo),
   },
   {
     // A programme of rides from a template (docs/LEDGER_*.md WEB-254): an organizer's page.
@@ -997,6 +1005,7 @@ export const routesConfig: RoutesConfig = [
     parentId: 'team-admin',
     breadcrumb: { type: 'static', i18nKey: tRegister('rideProgram.title') },
     prefetch: teamScopedPrefetch((qc, p, url) => prefetchRideProgram(qc, p.teamSlug!, url)),
+    dataRedirect: teamDataRedirect(teamOrganizerLeavesTo),
   },
   {
     id: 'ride-template-new',
@@ -1316,6 +1325,7 @@ export const routesConfig: RoutesConfig = [
     parentId: null,
     breadcrumb: { type: 'static', i18nKey: tRegister('admin.title') },
     prefetch: (queryClient) => prefetchAdminDashboard(queryClient),
+    dataRedirect: platformAdminDataRedirect,
   },
   {
     id: 'admin-domains',
@@ -1325,6 +1335,7 @@ export const routesConfig: RoutesConfig = [
     parentId: 'admin',
     breadcrumb: { type: 'static', i18nKey: tRegister('admin.tabs.domains') },
     prefetch: (queryClient) => prefetchAdminDomains(queryClient),
+    dataRedirect: platformAdminDataRedirect,
   },
   {
     id: 'admin-teams',
@@ -1334,6 +1345,7 @@ export const routesConfig: RoutesConfig = [
     parentId: 'admin',
     breadcrumb: { type: 'static', i18nKey: tRegister('admin.tabs.teams') },
     prefetch: (queryClient) => prefetchAdminTeams(queryClient),
+    dataRedirect: platformAdminDataRedirect,
   },
   {
     id: 'admin-users',
@@ -1343,6 +1355,7 @@ export const routesConfig: RoutesConfig = [
     parentId: 'admin',
     breadcrumb: { type: 'static', i18nKey: tRegister('admin.tabs.users') },
     prefetch: (queryClient) => prefetchAdminUsers(queryClient),
+    dataRedirect: platformAdminDataRedirect,
   },
   {
     id: 'admin-oauth-clients',
@@ -1352,6 +1365,7 @@ export const routesConfig: RoutesConfig = [
     parentId: 'admin',
     breadcrumb: { type: 'static', i18nKey: tRegister('admin.tabs.applications') },
     prefetch: (queryClient) => prefetchAdminOAuthClients(queryClient),
+    dataRedirect: platformAdminDataRedirect,
   },
   {
     id: 'admin-android-beta',
@@ -1361,6 +1375,7 @@ export const routesConfig: RoutesConfig = [
     parentId: 'admin',
     breadcrumb: { type: 'static', i18nKey: tRegister('admin.tabs.androidBeta') },
     prefetch: (queryClient) => prefetchAdminAndroidBeta(queryClient),
+    dataRedirect: platformAdminDataRedirect,
   },
   {
     id: 'admin-reports',
@@ -1370,6 +1385,7 @@ export const routesConfig: RoutesConfig = [
     parentId: 'admin',
     breadcrumb: { type: 'static', i18nKey: tRegister('admin.tabs.reports') },
     prefetch: (queryClient, _params, url) => prefetchAdminReports(queryClient, url),
+    dataRedirect: platformAdminDataRedirect,
   },
   {
     id: 'admin-stats',
@@ -1379,6 +1395,7 @@ export const routesConfig: RoutesConfig = [
     parentId: 'admin',
     breadcrumb: { type: 'static', i18nKey: tRegister('admin.tabs.stats') },
     prefetch: (queryClient) => prefetchAdminStats(queryClient),
+    dataRedirect: platformAdminDataRedirect,
   },
   {
     id: 'admin-maintenance',
@@ -1388,5 +1405,6 @@ export const routesConfig: RoutesConfig = [
     parentId: 'admin',
     breadcrumb: { type: 'static', i18nKey: tRegister('admin.tabs.maintenance') },
     prefetch: (queryClient) => prefetchAdminMaintenance(queryClient),
+    dataRedirect: platformAdminDataRedirect,
   },
 ]

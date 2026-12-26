@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
@@ -93,14 +94,28 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   /// Handle successful authentication
-  Future<void> _handleAuthSuccess(AuthResponse response) async {
+  ///
+  /// [newSession] : une connexion, et non un rafraîchissement. Celle qui était
+  /// enregistrée est alors fermée côté serveur : plus rien ne pourrait s'en
+  /// servir, et elle vivrait encore 30 jours (docs/LEDGER_*.md API-275). Jamais
+  /// après un rafraîchissement : l'ancien jeton désigne la **même** session.
+  Future<void> _handleAuthSuccess(
+    AuthResponse response, {
+    bool newSession = false,
+  }) async {
+    String? replaced;
     // Save refresh token if provided
     if (response.refreshToken != null) {
+      if (newSession) replaced = await _storage.getRefreshToken();
       await _storage.saveRefreshToken(response.refreshToken!);
     }
 
     // Sync token to holder for interceptor
     _syncTokenToHolder(response.accessToken);
+
+    if (replaced != null && replaced != response.refreshToken) {
+      unawaited(_endReplacedSession(replaced));
+    }
 
     // Fetch full user profile (includes connectedServices, etc.)
     UserDto? user = response.user;
@@ -157,6 +172,18 @@ class AuthNotifier extends StateNotifier<AuthState> {
     _resetUserScopedData();
   }
 
+  Future<void> _endReplacedSession(String refreshToken) async {
+    try {
+      await _repository.logout(refreshToken);
+    } catch (e) {
+      // Sans suite : la session expire d'elle-même.
+      log(
+        '[AuthNotifier] closing the replaced session failed: $e',
+        name: 'AuthNotifier',
+      );
+    }
+  }
+
   /// Register a new user
   Future<MessageResponse> register({
     required String email,
@@ -185,7 +212,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = state.copyWith(isLoading: true, error: null);
     try {
       final response = await _repository.loginWithPassword(email, password);
-      await _handleAuthSuccess(response);
+      await _handleAuthSuccess(response, newSession: true);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: getErrorMessage(e));
       rethrow;
@@ -268,7 +295,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = state.copyWith(isLoading: true, error: null);
     try {
       final response = await _repository.authenticateWithPasskey(credential);
-      await _handleAuthSuccess(response);
+      await _handleAuthSuccess(response, newSession: true);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: getErrorMessage(e));
       rethrow;

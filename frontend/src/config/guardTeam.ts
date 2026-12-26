@@ -2,6 +2,7 @@ import type { QueryClient, QueryKey } from '@tanstack/react-query'
 import type { TeamDetailDto } from '@/api/dto'
 import { getGetTeamQueryKey } from '@/api/endpoints/teams/teams'
 import { selectIsPlatformAdmin, useAuthStore } from '@/store/authStore'
+import { paths } from './paths'
 import type { AuthRequirement, RouteConfig, RouteParams } from './routes.types'
 
 /**
@@ -56,6 +57,17 @@ export function teamContentDataRedirect<T>(
     const content = team && queryClient.getQueryData<T>(contentKey(params))
     return team && content && leavesTo(team, content)
   }
+}
+
+/**
+ * The `dataRedirect` of the platform's administration (`AdminLayout`): the home page, for a signed-in
+ * person who does not administer the platform (docs/LEDGER_*.md WEB-378). Silent, as
+ * {@link readGuardTeam} is, while the session is unknown and before the login.
+ */
+export const platformAdminDataRedirect: DataRedirect = () => {
+  const state = useAuthStore.getState()
+  if (!state.isInitialized || !state.isAuthenticated || !state.user) return undefined
+  return selectIsPlatformAdmin(state) ? undefined : paths.home()
 }
 
 /**

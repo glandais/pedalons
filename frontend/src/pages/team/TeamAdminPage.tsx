@@ -1,11 +1,10 @@
 import { useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { paths } from '../../config/paths'
-import { useTeamAdminData } from './teamAdminData'
+import { teamAdminRootLeavesTo, useTeamAdminData } from './teamAdminData'
 import { LoadingPage } from '../../components/common/LoadingSpinner'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
-import { teamAccess } from '@/lib/teamAccess'
 
 export function TeamAdminPage() {
   const { t } = useTranslation()
@@ -23,22 +22,9 @@ export function TeamAdminPage() {
       return
     }
 
-    // A platform admin administers every team, member or not (docs/LEDGER_*.md API-137).
-    const access = teamAccess(team, isPlatformAdmin)
-    if (!access.isOrganizer) {
-      navigate(paths.team(teamSlug!), { replace: true })
-      return
-    }
-
-    // Settings is the first tab, for admins; organizers start on the ride templates.
-    if (access.isAdmin) {
-      navigate(paths.teamSettings(teamSlug!), { replace: true })
-      return
-    }
-
-    // Redirect to ride templates as the default admin tab
-    navigate(paths.rideTemplates(teamSlug!), { replace: true })
-  }, [team, isLoading, teamSlug, navigate, isPlatformAdmin])
+    // The route's loader answers this first; the page only decides where it kept silent (WEB-378).
+    navigate(teamAdminRootLeavesTo(team, isPlatformAdmin), { replace: true })
+  }, [team, isLoading, navigate, isPlatformAdmin])
 
   return <LoadingPage message={t('loading')} />
 }

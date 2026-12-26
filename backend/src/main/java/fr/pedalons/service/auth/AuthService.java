@@ -814,6 +814,18 @@ public class AuthService {
         .ifPresent(AuthSession::revoke);
   }
 
+  /**
+   * Ends the session a browser held when it signed in again, with the refresh token its cookie
+   * carried: the new cookie takes its place, so nobody could use that session nor end it, and it
+   * would live its 30 days (docs/LEDGER_*.md API-275). Called once the sign-in has succeeded: a
+   * failed or abandoned one keeps the session. The app, which has no cookie, does it itself.
+   */
+  @Transactional
+  @Public
+  public void endReplacedSession(@Nullable String previousRefreshToken) {
+    logout(previousRefreshToken);
+  }
+
   @Transactional
   @Logged
   public void logoutAll() {

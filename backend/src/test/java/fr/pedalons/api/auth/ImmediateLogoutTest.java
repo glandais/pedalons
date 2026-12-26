@@ -13,12 +13,14 @@ import fr.pedalons.enums.AuthTokenType;
 import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.auth.AuthTokenRepository;
 import fr.pedalons.repository.user.UserRepository;
+import io.quarkus.elytron.security.common.BcryptUtil;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -80,6 +82,48 @@ class ImmediateLogoutTest extends AbstractResourceTest {
         .statusCode(204);
 
     assertEquals(401, status(opened.access()));
+  }
+
+  private void setPassword(User user, String password) {
+    QuarkusTransaction.requiringNew()
+        .run(() ->
+            userRepository.update(
+                "passwordHash = ?2 where id = ?1", user.getId(), BcryptUtil.bcryptHash(password)));
+  }
+
+  private int signInOver(Opened previous, String password) {
+    return given()
+        .contentType(ContentType.JSON)
+        .cookie("refresh_token", previous.refresh())
+        .body(Map.of("email", user1.getEmail(), "password", password))
+        .when()
+        .post("/api/auth/login")
+        .then()
+        .extract()
+        .statusCode();
+  }
+
+  /** Signed in again over a session, the browser loses its cookie: that session ends (API-275). */
+  @Test
+  void signingInAgain_endsTheSessionTheCookieHeld_andNoOther() {
+    setPassword(user1, "un-mot-de-passe-1");
+    Opened replaced = open(user1);
+    Opened elsewhere = open(user1);
+
+    assertEquals(200, signInOver(replaced, "un-mot-de-passe-1"));
+
+    assertEquals(401, status(replaced.access()));
+    assertEquals(200, status(elsewhere.access()));
+  }
+
+  @Test
+  void aFailedSignIn_keepsTheSession() {
+    setPassword(user1, "un-mot-de-passe-1");
+    Opened kept = open(user1);
+
+    assertEquals(400, signInOver(kept, "un-autre"));
+
+    assertEquals(200, status(kept.access()));
   }
 
   @Test
