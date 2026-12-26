@@ -5,6 +5,7 @@ size: "S"
 group: "Évaluation du site par un regard d'administration d'équipe (23 décembre 2026)"
 status: done
 done: 2026-12-26
+e2e: web:green
 ---
 
 ## Livré
@@ -13,7 +14,7 @@ done: 2026-12-26
 
 La confirmation « Annuler la sortie » dit au moins combien de personnes inscrites recevront l'annulation en push, avec un message à copier (`GET …/rides/{rideSlug}/cancellation-reach`) ; la page Membres dit au moins combien de membres reçoivent les push, avec le lien d'aide à copier (`GET /api/teams/{teamSlug}/members/push-reach`). Aide, politique de confidentialité, `backend/SECURITY.md`, fiche produit, `data-safety.md`. Couvert par `RideCancellationReachResourceTest`, `MembersPushReachResourceTest`, `PushReachServiceTest`, `PushReachAgreementTest`, les tests Vitest et Flutter des deux blocs, et `frontend/e2e/push-reach.e2e.ts`.
 
-Les captures d'aide et le constat en production et sur appareil sont suivis par `MOB-312`.
+Les captures d'aide de l'app et le constat en production et sur appareil sont suivis par `MOB-312`.
 
 ### Décisions à ne pas défaire
 

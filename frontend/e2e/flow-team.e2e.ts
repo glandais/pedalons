@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import type { Browser, Locator, Page } from '@playwright/test'
 import type { AddMemberRequest, PlaceDetailDto, PlaceRequest } from '../src/api/dto'
 import { apiGetOrNull, apiPost, ApiError, type AuthResponse } from './support/api'
@@ -347,6 +348,41 @@ test.describe('members', () => {
     const roster = await rosterOf(owner, team.slug)
     expect(roster.members.map((m) => m.user.id)).toEqual([owner.user.id])
     expect((await teamAs(owner, team.slug)).memberCount).toBe(1)
+  })
+
+  test('the owner downloads the member list as a file a spreadsheet cannot run (API-342)', async ({
+    context,
+    page,
+  }) => {
+    const owner = await newUser('Flow team export owner')
+    // A display name a spreadsheet would run as a formula.
+    const member = await newUser('=SOMME(1;2) export')
+    const team = await newTeam(owner, unique('Export'))
+    await addMember(team.slug, member)
+    await signIn(context, owner)
+
+    await page.goto(`/equipes/${team.slug}/admin/membres`)
+    const button = main(page).getByRole('button', {
+      name: 'Exporter la liste des membres (CSV)',
+    })
+    await hydrated(button)
+    const downloading = page.waitForEvent('download')
+    await button.click()
+    const download = await downloading
+
+    expect(download.suggestedFilename()).toMatch(
+      new RegExp(`^membres-${team.slug}-\\d{4}-\\d{2}-\\d{2}\\.csv$`)
+    )
+    const content = await readFile(await download.path(), 'utf8')
+    expect(content.startsWith('\uFEFF"Nom affiché";"Rôle";"Date d\'adhésion"\r\n')).toBe(true)
+    const rows = content.split('\r\n').slice(1).filter(Boolean)
+    expect(rows).toHaveLength(2)
+    expect(rows.map((row) => row.replace(/;"\d{4}-\d{2}-\d{2}"$/, ''))).toEqual([
+      `"'${member.user.displayName}";"Membre"`,
+      `"${owner.user.displayName}";"Administrateur"`,
+    ])
+    expect(content).not.toContain('@e2e.test')
+    await expect(page.getByText('2 membres exportés', { exact: true })).toBeVisible()
   })
 
   test('an owner never adds a member directly, and the member screen offers an invitation', async ({

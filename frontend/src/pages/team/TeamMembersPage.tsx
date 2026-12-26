@@ -49,6 +49,7 @@ import { TeamInvitationList } from '../../components/team/TeamInvitationList'
 import { TeamInviteLinkModal } from '../../components/team/TeamInviteLinkModal'
 import { TeamJoinRequestList } from '../../components/team/TeamJoinRequestList'
 import { MembersPushReach } from '../../components/team/MembersPushReach'
+import { MemberExportButton } from '../../components/team/MemberExportButton'
 import { SearchInput } from '../../components/common/SearchInput'
 import { InvitationStatus, TeamRole } from '@/api/dto'
 import { Pagination } from '../../components/common/Pagination'
@@ -214,6 +215,7 @@ export function TeamMembersPage() {
             )}
           </Group>
           <Group gap="sm">
+            <MemberExportButton team={team} />
             {/* Open on a full team too: the cap applies when each person joins. */}
             <Button
               variant="default"

@@ -21,7 +21,7 @@ When people are registered in a group that has not left yet, the confirmation sa
 
 Under **Tell them elsewhere too**, **Copy this message** copies a sentence with the ride's name and date, to paste into the club's chat. This message is only given by that confirmation, not when you set the **Status** to **Cancelled** in the app's editor.
 
-<!-- capture: edit-ride-cancel — The cancellation confirmation: the people who will get a push and the message to copy -->
+![The cancellation confirmation: the people who will get a push and the message to copy](edit-ride-cancel)
 
 To reopen it, tap **Reinstate**: it goes back to draft, to be published again. The team is not told a second time. For an upcoming ride, the people still signed up who were told it was cancelled learn, when you publish it, that it is back on.
 

@@ -32,7 +32,19 @@ En haut de **Membres**, le rôle Administrateur, et lui seul, lit combien de mem
 
 **Copier le lien d'aide** copie l'adresse de l'article [Régler ses notifications](/aide/regler-ses-notifications), à transmettre aux autres.
 
-<!-- capture: manage-roles-push-reach — Le nombre de membres qui reçoivent les notifications push et le lien d'aide à copier -->
+![Le nombre de membres qui reçoivent les notifications push et le lien d'aide à copier](manage-roles-push-reach)
+
+## Exporter la liste des membres
+
+Le rôle Administrateur peut télécharger la liste des membres dans un fichier CSV, qu'un tableur ouvre. C'est sur le site seulement, pas dans l'application.
+
+En haut de **Membres**, touchez **Exporter**.
+
+Le fichier a trois colonnes : le nom affiché, le rôle et la date d'adhésion. Il contient toute l'équipe, même si une recherche ou un filtre de rôle est actif. Il n'a pas d'adresse e-mail : la liste des membres n'en montre aucune, et le fichier ne montre rien de plus. Un nom qui commence par un signe comme « = », « + », « - » ou « @ » reçoit une apostrophe devant, pour que le tableur ne le prenne pas pour une formule.
+
+Le fichier suit la langue du site. Si un tableur met tout dans une seule colonne, importez-le comme un fichier texte et indiquez le séparateur : point-virgule pour un fichier en français, virgule en anglais.
+
+Ce fichier contient des données personnelles : gardez-le le temps utile, puis supprimez-le.
 
 ## Changer un rôle
 

@@ -21,7 +21,7 @@ Quand des personnes sont inscrites à un groupe pas encore parti, la confirmatio
 
 Sous **Prévenir aussi ailleurs**, **Copier ce message** copie une phrase avec le nom et la date de la sortie, à coller dans la messagerie du club. Ce message n'est donné que par cette confirmation, pas quand vous passez le **Statut** à **Annulé** dans l'éditeur de l'application.
 
-<!-- capture: edit-ride-cancel — La confirmation d'annulation : les personnes qui recevront un push et le message à copier -->
+![La confirmation d'annulation : les personnes qui recevront un push et le message à copier](edit-ride-cancel)
 
 Pour la rouvrir, touchez **Rétablir** : elle repasse en brouillon, à publier de nouveau. L'équipe n'est pas prévenue une seconde fois. S'il s'agit d'une sortie à venir, les personnes encore inscrites qui ont été prévenues de l'annulation apprennent à la publication qu'elle a de nouveau lieu.
 
