@@ -140,6 +140,8 @@ The token's `iss` must be the one of the domain that resolved the request (its `
 or the previous release's `pedalons`: a token of another domain, or whose `iss` differs, makes the caller anonymous.
 A token that carries `sid` is also checked against its session at every request (`CallerSession`): a revoked,
 expired or missing session is a 401, so a sign-out takes effect at once instead of after 15 minutes.
+An open change stream (`GET /api/me/changes`) is one long request: `ChangeHub` reads the sessions of its streams again
+every 10 s and closes those whose session has ended, never those of the person's other sessions (`API-274`).
 
 The `PedalonsQueryContext` (request-scoped) handles this resolution lazily on first access. Note that email alone is not unique — the same email can exist on different domains, so user lookup always includes the domain.
 
