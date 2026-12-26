@@ -26,7 +26,7 @@ mixin _$NotificationDto {
  String get teamName;/// Kind of page the notification opens. TEAM on a RIDE_CANCELLED is a ride deleted or unpublished, whose page is gone: subjectName is still the ride's name, subjectSlug the team's; open the team's agenda
  String get subjectType;/// Slug of the ride, trip, post or route — of the team, for TEAM
  String get subjectSlug;/// Name of the ride, trip, post or route — of the team, for TEAM
- String get subjectName;/// What changed, for RIDE_UPDATED; empty otherwise. MESSAGE, always alone, is not a change: the person named by actorName wrote to the people registered, and excerpt is their text
+ String get subjectName;/// What changed, for RIDE_UPDATED. MESSAGE, always alone, is not a change: the person named by actorName wrote to the people registered, and excerpt is their text. On a TEAM_INVITATION about a request to join: JOIN_REQUESTED (actorName asks to join), JOIN_ACCEPTED or JOIN_DECLINED (the reader's request), always alone, since 23.3.0. Empty otherwise
  List<NotificationChange> get changes;/// Display name of whoever caused it, when someone did (a scheduled publication has no actor)
  String? get actorName;/// User ID (TSID) of the person who wrote the message, on a RIDE_UPDATED whose changes are MESSAGE only — what reporting or blocking them needs; absent on every other notification. Since 22.13.0
  String? get actorId;/// Slug of the stage of the trip subjectSlug names whose thread the comment is on, for COMMENT_REPLY and COMMENT_ON_MY_PUBLICATION: open that stage rather than the trip. Absent for any other notification, and on those sent before 21.18.0
@@ -271,9 +271,9 @@ class _NotificationDto implements NotificationDto {
 @override final  String subjectSlug;
 /// Name of the ride, trip, post or route — of the team, for TEAM
 @override final  String subjectName;
-/// What changed, for RIDE_UPDATED; empty otherwise. MESSAGE, always alone, is not a change: the person named by actorName wrote to the people registered, and excerpt is their text
+/// What changed, for RIDE_UPDATED. MESSAGE, always alone, is not a change: the person named by actorName wrote to the people registered, and excerpt is their text. On a TEAM_INVITATION about a request to join: JOIN_REQUESTED (actorName asks to join), JOIN_ACCEPTED or JOIN_DECLINED (the reader's request), always alone, since 23.3.0. Empty otherwise
  final  List<NotificationChange> _changes;
-/// What changed, for RIDE_UPDATED; empty otherwise. MESSAGE, always alone, is not a change: the person named by actorName wrote to the people registered, and excerpt is their text
+/// What changed, for RIDE_UPDATED. MESSAGE, always alone, is not a change: the person named by actorName wrote to the people registered, and excerpt is their text. On a TEAM_INVITATION about a request to join: JOIN_REQUESTED (actorName asks to join), JOIN_ACCEPTED or JOIN_DECLINED (the reader's request), always alone, since 23.3.0. Empty otherwise
 @override List<NotificationChange> get changes {
   if (_changes is EqualUnmodifiableListView) return _changes;
   // ignore: implicit_dynamic_type

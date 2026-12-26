@@ -18,6 +18,12 @@ enum NotificationChange {
   reinstated('REINSTATED'),
   @JsonValue('MESSAGE')
   message('MESSAGE'),
+  @JsonValue('JOIN_REQUESTED')
+  joinRequested('JOIN_REQUESTED'),
+  @JsonValue('JOIN_ACCEPTED')
+  joinAccepted('JOIN_ACCEPTED'),
+  @JsonValue('JOIN_DECLINED')
+  joinDeclined('JOIN_DECLINED'),
 
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);

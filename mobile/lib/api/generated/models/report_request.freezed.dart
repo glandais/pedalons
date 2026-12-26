@@ -22,7 +22,8 @@ mixin _$ReportRequest {
  String get targetId;/// Why
  String get reason;/// Optional free text for the moderators, up to 500 characters
  String? get message;/// For a MEMBER report only: ID of a notification of the reporter carrying a message that member wrote to the people registered to a ride (changes MESSAGE), of the same team. The moderators then read the message. Since 22.13.0
- String? get notificationId;
+ String? get notificationId;/// For a MEMBER report only: ID of a pending request to join the team, made by that user (not a member). Team administrators only; the report, which quotes the request's message, is seen by them alone. Not with notificationId. Since 23.3.0
+ String? get joinRequestId;
 /// Create a copy of ReportRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -36,20 +37,20 @@ $ReportRequestCopyWith<ReportRequest> get copyWith => _$ReportRequestCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as ReportRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReportRequest&&(identical(other.teamSlug, _this.teamSlug) || other.teamSlug == _this.teamSlug)&&(identical(other.targetType, _this.targetType) || other.targetType == _this.targetType)&&(identical(other.targetId, _this.targetId) || other.targetId == _this.targetId)&&(identical(other.reason, _this.reason) || other.reason == _this.reason)&&(identical(other.message, _this.message) || other.message == _this.message)&&(identical(other.notificationId, _this.notificationId) || other.notificationId == _this.notificationId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReportRequest&&(identical(other.teamSlug, _this.teamSlug) || other.teamSlug == _this.teamSlug)&&(identical(other.targetType, _this.targetType) || other.targetType == _this.targetType)&&(identical(other.targetId, _this.targetId) || other.targetId == _this.targetId)&&(identical(other.reason, _this.reason) || other.reason == _this.reason)&&(identical(other.message, _this.message) || other.message == _this.message)&&(identical(other.notificationId, _this.notificationId) || other.notificationId == _this.notificationId)&&(identical(other.joinRequestId, _this.joinRequestId) || other.joinRequestId == _this.joinRequestId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ReportRequest;
-  return Object.hash(runtimeType,_this.teamSlug,_this.targetType,_this.targetId,_this.reason,_this.message,_this.notificationId);
+  return Object.hash(runtimeType,_this.teamSlug,_this.targetType,_this.targetId,_this.reason,_this.message,_this.notificationId,_this.joinRequestId);
 }
 
 @override
 String toString() {
   final _this = this as ReportRequest;
-  return 'ReportRequest(teamSlug: ${_this.teamSlug}, targetType: ${_this.targetType}, targetId: ${_this.targetId}, reason: ${_this.reason}, message: ${_this.message}, notificationId: ${_this.notificationId})';
+  return 'ReportRequest(teamSlug: ${_this.teamSlug}, targetType: ${_this.targetType}, targetId: ${_this.targetId}, reason: ${_this.reason}, message: ${_this.message}, notificationId: ${_this.notificationId}, joinRequestId: ${_this.joinRequestId})';
 }
 
 
@@ -60,7 +61,7 @@ abstract mixin class $ReportRequestCopyWith<$Res>  {
   factory $ReportRequestCopyWith(ReportRequest value, $Res Function(ReportRequest) _then) = _$ReportRequestCopyWithImpl;
 @useResult
 $Res call({
- String teamSlug, String targetType, String targetId, String reason, String? message, String? notificationId
+ String teamSlug, String targetType, String targetId, String reason, String? message, String? notificationId, String? joinRequestId
 });
 
 
@@ -77,7 +78,7 @@ class _$ReportRequestCopyWithImpl<$Res>
 
 /// Create a copy of ReportRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? teamSlug = null,Object? targetType = null,Object? targetId = null,Object? reason = null,Object? message = freezed,Object? notificationId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? teamSlug = null,Object? targetType = null,Object? targetId = null,Object? reason = null,Object? message = freezed,Object? notificationId = freezed,Object? joinRequestId = freezed,}) {
   return _then(ReportRequest(
 teamSlug: null == teamSlug ? _self.teamSlug : teamSlug // ignore: cast_nullable_to_non_nullable
 as String,targetType: null == targetType ? _self.targetType : targetType // ignore: cast_nullable_to_non_nullable
@@ -85,6 +86,7 @@ as String,targetId: null == targetId ? _self.targetId : targetId // ignore: cast
 as String,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
 as String,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String?,notificationId: freezed == notificationId ? _self.notificationId : notificationId // ignore: cast_nullable_to_non_nullable
+as String?,joinRequestId: freezed == joinRequestId ? _self.joinRequestId : joinRequestId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -170,10 +172,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String teamSlug,  String targetType,  String targetId,  String reason,  String? message,  String? notificationId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String teamSlug,  String targetType,  String targetId,  String reason,  String? message,  String? notificationId,  String? joinRequestId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ReportRequest() when $default != null:
-return $default(_that.teamSlug,_that.targetType,_that.targetId,_that.reason,_that.message,_that.notificationId);case _:
+return $default(_that.teamSlug,_that.targetType,_that.targetId,_that.reason,_that.message,_that.notificationId,_that.joinRequestId);case _:
   return orElse();
 
 }
@@ -191,10 +193,10 @@ return $default(_that.teamSlug,_that.targetType,_that.targetId,_that.reason,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String teamSlug,  String targetType,  String targetId,  String reason,  String? message,  String? notificationId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String teamSlug,  String targetType,  String targetId,  String reason,  String? message,  String? notificationId,  String? joinRequestId)  $default,) {final _that = this;
 switch (_that) {
 case _ReportRequest():
-return $default(_that.teamSlug,_that.targetType,_that.targetId,_that.reason,_that.message,_that.notificationId);case _:
+return $default(_that.teamSlug,_that.targetType,_that.targetId,_that.reason,_that.message,_that.notificationId,_that.joinRequestId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +213,10 @@ return $default(_that.teamSlug,_that.targetType,_that.targetId,_that.reason,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String teamSlug,  String targetType,  String targetId,  String reason,  String? message,  String? notificationId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String teamSlug,  String targetType,  String targetId,  String reason,  String? message,  String? notificationId,  String? joinRequestId)?  $default,) {final _that = this;
 switch (_that) {
 case _ReportRequest() when $default != null:
-return $default(_that.teamSlug,_that.targetType,_that.targetId,_that.reason,_that.message,_that.notificationId);case _:
+return $default(_that.teamSlug,_that.targetType,_that.targetId,_that.reason,_that.message,_that.notificationId,_that.joinRequestId);case _:
   return null;
 
 }
@@ -226,7 +228,7 @@ return $default(_that.teamSlug,_that.targetType,_that.targetId,_that.reason,_tha
 @JsonSerializable()
 
 class _ReportRequest implements ReportRequest {
-  const _ReportRequest({required this.teamSlug, required this.targetType, required this.targetId, required this.reason, this.message, this.notificationId});
+  const _ReportRequest({required this.teamSlug, required this.targetType, required this.targetId, required this.reason, this.message, this.notificationId, this.joinRequestId});
   factory _ReportRequest.fromJson(Map<String, dynamic> json) => _$ReportRequestFromJson(json);
 
 /// The team the target belongs to. Its organizers and administrators moderate the report.
@@ -241,6 +243,8 @@ class _ReportRequest implements ReportRequest {
 @override final  String? message;
 /// For a MEMBER report only: ID of a notification of the reporter carrying a message that member wrote to the people registered to a ride (changes MESSAGE), of the same team. The moderators then read the message. Since 22.13.0
 @override final  String? notificationId;
+/// For a MEMBER report only: ID of a pending request to join the team, made by that user (not a member). Team administrators only; the report, which quotes the request's message, is seen by them alone. Not with notificationId. Since 23.3.0
+@override final  String? joinRequestId;
 
 /// Create a copy of ReportRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -255,18 +259,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReportRequest&&(identical(other.teamSlug, teamSlug) || other.teamSlug == teamSlug)&&(identical(other.targetType, targetType) || other.targetType == targetType)&&(identical(other.targetId, targetId) || other.targetId == targetId)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.message, message) || other.message == message)&&(identical(other.notificationId, notificationId) || other.notificationId == notificationId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReportRequest&&(identical(other.teamSlug, teamSlug) || other.teamSlug == teamSlug)&&(identical(other.targetType, targetType) || other.targetType == targetType)&&(identical(other.targetId, targetId) || other.targetId == targetId)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.message, message) || other.message == message)&&(identical(other.notificationId, notificationId) || other.notificationId == notificationId)&&(identical(other.joinRequestId, joinRequestId) || other.joinRequestId == joinRequestId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,teamSlug,targetType,targetId,reason,message,notificationId);
+    return Object.hash(runtimeType,teamSlug,targetType,targetId,reason,message,notificationId,joinRequestId);
 }
 
 @override
 String toString() {
-    return 'ReportRequest(teamSlug: $teamSlug, targetType: $targetType, targetId: $targetId, reason: $reason, message: $message, notificationId: $notificationId)';
+    return 'ReportRequest(teamSlug: $teamSlug, targetType: $targetType, targetId: $targetId, reason: $reason, message: $message, notificationId: $notificationId, joinRequestId: $joinRequestId)';
 }
 
 
@@ -277,7 +281,7 @@ abstract mixin class _$ReportRequestCopyWith<$Res> implements $ReportRequestCopy
   factory _$ReportRequestCopyWith(_ReportRequest value, $Res Function(_ReportRequest) _then) = __$ReportRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String teamSlug, String targetType, String targetId, String reason, String? message, String? notificationId
+ String teamSlug, String targetType, String targetId, String reason, String? message, String? notificationId, String? joinRequestId
 });
 
 
@@ -294,7 +298,7 @@ class __$ReportRequestCopyWithImpl<$Res>
 
 /// Create a copy of ReportRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? teamSlug = null,Object? targetType = null,Object? targetId = null,Object? reason = null,Object? message = freezed,Object? notificationId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? teamSlug = null,Object? targetType = null,Object? targetId = null,Object? reason = null,Object? message = freezed,Object? notificationId = freezed,Object? joinRequestId = freezed,}) {
   return _then(_ReportRequest(
 teamSlug: null == teamSlug ? _self.teamSlug : teamSlug // ignore: cast_nullable_to_non_nullable
 as String,targetType: null == targetType ? _self.targetType : targetType // ignore: cast_nullable_to_non_nullable
@@ -302,6 +306,7 @@ as String,targetId: null == targetId ? _self.targetId : targetId // ignore: cast
 as String,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
 as String,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String?,notificationId: freezed == notificationId ? _self.notificationId : notificationId // ignore: cast_nullable_to_non_nullable
+as String?,joinRequestId: freezed == joinRequestId ? _self.joinRequestId : joinRequestId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
