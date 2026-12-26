@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **134 entrées ouvertes** et des 101 entrées écartées. Chaque entrée a son fichier
+Index des **133 entrées ouvertes** et des 101 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
 77 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (15) et par surface de [recette](#recettes-à-faire) (64) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (14) et par surface de [recette](#recettes-à-faire) (64) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -63,7 +63,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 ### Évaluation du site par un regard d'administration d'équipe (23 décembre 2026)
 
-- [ ] **P2** [`MOB-312`](ledger/MOB/MOB-312.md) Joignabilité (NOTIF-34) : captures d'aide à prendre et constat en production et sur appareil (S)
+- [ ] **P2** [`MOB-312`](ledger/MOB/MOB-312.md) Joignabilité (NOTIF-34) : captures d'aide de l'app et constat en production et sur appareil (S)
 
 ### Évaluation du site par un regard d'organisation de sorties (23 décembre 2026)
 
@@ -147,10 +147,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 - [ ] **P2** [`API-125`](ledger/API/API-125.md) Les restes d'`API-120` : ce que l'étape 0 n'a pas encore observé (S) · *recette*
 - [ ] **P2** [`API-122`](ledger/API/API-122.md) L'état « déjà chez le service GPS » de « Prochaines sorties » éprouvé sur un vrai Karoo et un vrai Edge (S) · *recette*
-
-### Évaluation du site par un regard d'administration d'équipe (23 décembre 2026)
-
-- [ ] **P3** [`API-342`](ledger/API/API-342.md) Exporter la liste des membres d'une équipe (S) · *tests*
 
 ### Extension Karoo : ce que le découpage de novembre 2026 a figé sans le corriger
 
@@ -444,10 +440,6 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P3** [`MSG-8`](ledger/MSG/MSG-8.md) Messagerie, lot 7 : recherche, sondages, aperçu du texte dans le push
 - **P3** [`MSG-7`](ledger/MSG/MSG-7.md) Messagerie, lot 6 : canaux généraux et demandes entre équipes
 
-### Web (Playwright, `frontend/e2e/`) : écrits, pas encore verts (`web:written`)
-
-- **P3** [`API-342`](ledger/API/API-342.md) Exporter la liste des membres d'une équipe
-
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 
 - **P2** [`MOB-26`](ledger/MOB/MOB-26.md) Clés d'accès
@@ -493,7 +485,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Application Android (`android`)
 
-- **P2** [`MOB-312`](ledger/MOB/MOB-312.md) Joignabilité (NOTIF-34) : captures d'aide à prendre et constat en production et sur appareil
+- **P2** [`MOB-312`](ledger/MOB/MOB-312.md) Joignabilité (NOTIF-34) : captures d'aide de l'app et constat en production et sur appareil
 - **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie et pointage au départ : captures d'aide, Patrol à lancer et constat sur appareil
 - **P2** [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : captures d'aide, Patrol à lancer et constat sur appareil
 - **P2** [`MOB-298`](ledger/MOB/MOB-298.md) App : un rafraîchissement raté garde la fiche d'un voyage, et un bandeau dit l'échec sur les fiches sortie, voyage et équipe
@@ -514,7 +506,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### Application iOS (`ios`)
 
-- **P2** [`MOB-312`](ledger/MOB/MOB-312.md) Joignabilité (NOTIF-34) : captures d'aide à prendre et constat en production et sur appareil
+- **P2** [`MOB-312`](ledger/MOB/MOB-312.md) Joignabilité (NOTIF-34) : captures d'aide de l'app et constat en production et sur appareil
 - **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie et pointage au départ : captures d'aide, Patrol à lancer et constat sur appareil
 - **P2** [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : captures d'aide, Patrol à lancer et constat sur appareil
 - **P2** [`MOB-298`](ledger/MOB/MOB-298.md) App : un rafraîchissement raté garde la fiche d'un voyage, et un bandeau dit l'échec sur les fiches sortie, voyage et équipe
@@ -563,7 +555,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 ### En production (`prod`)
 
-- **P2** [`MOB-312`](ledger/MOB/MOB-312.md) Joignabilité (NOTIF-34) : captures d'aide à prendre et constat en production et sur appareil
+- **P2** [`MOB-312`](ledger/MOB/MOB-312.md) Joignabilité (NOTIF-34) : captures d'aide de l'app et constat en production et sur appareil
 - **P2** [`MOB-37`](ledger/MOB/MOB-37.md) Les tests Patrol la nuit sur un émulateur Android : passage de nuit rétabli, premières nuits à surveiller
 - **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
 - **P2** [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code

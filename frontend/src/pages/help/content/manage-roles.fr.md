@@ -32,7 +32,7 @@ En haut de **Membres**, le rôle Administrateur, et lui seul, lit combien de mem
 
 **Copier le lien d'aide** copie l'adresse de l'article [Régler ses notifications](/aide/regler-ses-notifications), à transmettre aux autres.
 
-<!-- capture: manage-roles-push-reach — Le nombre de membres qui reçoivent les notifications push et le lien d'aide à copier -->
+![Le nombre de membres qui reçoivent les notifications push et le lien d'aide à copier](manage-roles-push-reach)
 
 ## Exporter la liste des membres
 

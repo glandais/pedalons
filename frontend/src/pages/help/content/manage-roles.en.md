@@ -32,7 +32,7 @@ At the top of **Members**, the Administrator role, and only it, reads how many m
 
 **Copy the help link** copies the address of [Set up notifications](/help/set-up-notifications), to pass on to the others.
 
-<!-- capture: manage-roles-push-reach — The number of members who get push notifications and the help link to copy -->
+![The number of members who get push notifications and the help link to copy](manage-roles-push-reach)
 
 ## Export the member list
 

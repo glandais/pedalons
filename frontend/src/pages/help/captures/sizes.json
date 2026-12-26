@@ -231,6 +231,14 @@
     "width": 776,
     "height": 198
   },
+  "edit-ride-cancel.site.en": {
+    "width": 456,
+    "height": 461
+  },
+  "edit-ride-cancel.site.fr": {
+    "width": 456,
+    "height": 461
+  },
   "edit-ride-menu.app.en": {
     "width": 411,
     "height": 840
@@ -670,6 +678,14 @@
   "manage-roles-members.site.fr": {
     "width": 1108,
     "height": 464
+  },
+  "manage-roles-push-reach.site.en": {
+    "width": 1072,
+    "height": 181
+  },
+  "manage-roles-push-reach.site.fr": {
+    "width": 1072,
+    "height": 181
   },
   "notifications-inbox.app.en": {
     "width": 411,
