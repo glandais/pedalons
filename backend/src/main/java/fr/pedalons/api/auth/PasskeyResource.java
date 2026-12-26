@@ -146,6 +146,7 @@ public class PasskeyResource {
     String ipAddress = getClientIp(forwardedFor, realIp);
 
     AuthResult result = authService.authenticateWithPasskey(response, userAgent, ipAddress);
+    authService.endReplacedSession(refreshTokenCookies.readToken(headers));
     return refreshTokenCookies.signedIn(result, headers);
   }
 
