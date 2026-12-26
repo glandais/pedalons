@@ -51,10 +51,10 @@ describe('MembersPushReach (NOTIF-34)', () => {
   })
 
   it('says how many members get push notifications, and why the others do not', async () => {
-    await renderBlock(() => Promise.resolve({ available: true, total: 60, reachable: 42 }))
+    await renderBlock(() => Promise.resolve({ available: true, total: 60, reachable: 40 }))
     expect(
       screen.getByRole('heading', {
-        name: '42 membres sur 60 reçoivent les notifications push',
+        name: 'Au moins 40 membres sur 60 reçoivent les notifications push',
       })
     ).toBeInTheDocument()
     expect(screen.getByText(/^Les autres n'ont pas activé le push/)).toBeInTheDocument()
@@ -78,7 +78,7 @@ describe('MembersPushReach (NOTIF-34)', () => {
     ['en', '/help/set-up-notifications'],
   ] as const)('copies the address of the help article in %s', async (language, path) => {
     locale.current = language
-    await renderBlock(() => Promise.resolve({ available: true, total: 60, reachable: 42 }))
+    await renderBlock(() => Promise.resolve({ available: true, total: 60, reachable: 40 }))
     await act(async () => {
       screen.getByRole('button', { name: "Copier le lien d'aide" }).click()
     })

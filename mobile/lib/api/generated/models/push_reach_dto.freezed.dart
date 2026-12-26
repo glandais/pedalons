@@ -18,7 +18,7 @@ mixin _$PushReachDto {
 
 /// False when the server cannot send push notifications
  bool get available;/// How many people the count is about
- int get total;/// Null when the number could point at someone, or when push is not available. Never who.
+ int get total;/// Rounded down to ten; at least this many. Null when the number could point at someone, or when push is not available. Never who.
  int? get reachable;
 /// Create a copy of PushReachDto
 /// with the given fields replaced by the non-null parameter values.
@@ -227,7 +227,7 @@ class _PushReachDto implements PushReachDto {
 @override final  bool available;
 /// How many people the count is about
 @override final  int total;
-/// Null when the number could point at someone, or when push is not available. Never who.
+/// Rounded down to ten; at least this many. Null when the number could point at someone, or when push is not available. Never who.
 @override final  int? reachable;
 
 /// Create a copy of PushReachDto

@@ -6704,7 +6704,7 @@
           "reachable" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "Null when the number could point at someone, or when push is not available. Never who."
+            "description" : "Rounded down to ten; at least this many. Null when the number could point at someone, or when push is not available. Never who."
           }
         }
       },
@@ -24540,7 +24540,7 @@
     "/api/teams/{teamSlug}/members/push-reach" : {
       "get" : {
         "summary" : "Members who get push notifications, counted",
-        "description" : "How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, and none when it could point at someone. Administrators only. Since 23.7.0.",
+        "description" : "How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, rounded down to ten, and none when it could point at someone. Administrators only. Since 23.7.0.",
         "operationId" : "getMembersPushReach",
         "tags" : [ "Team Members" ],
         "parameters" : [ {
@@ -28030,7 +28030,7 @@
     "/api/teams/{teamSlug}/rides/{rideSlug}/cancellation-reach" : {
       "get" : {
         "summary" : "Who a cancellation can reach by push, counted",
-        "description" : "How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, and none when it could point at someone. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.",
+        "description" : "How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, rounded down to ten; none when it could point at someone, or once the group of someone registered has left. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.",
         "operationId" : "getRideCancellationReach",
         "tags" : [ "Rides" ],
         "parameters" : [ {

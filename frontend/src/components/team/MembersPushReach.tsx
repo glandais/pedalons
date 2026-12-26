@@ -9,7 +9,7 @@ import { HELP_PAGES } from '@/pages/help/helpCatalog'
 import { useMembersPushReach } from '@/pages/team/teamMembersData'
 
 /**
- * How many members a push notification reaches (docs/LEDGER_*.md NOTIF-34), on the members page:
+ * At least how many members a push notification reaches (docs/LEDGER_*.md NOTIF-34), on the members page:
  * the caller renders it once the reader is known to be an administrator. No block at all when the
  * server withholds the number, cannot send push, or fails.
  */

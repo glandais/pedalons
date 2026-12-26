@@ -4192,7 +4192,7 @@ export const DeleteRideParams = zod.object({
 export const DeleteRideResponse = zod.void()
 
 /**
- * How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, and none when it could point at someone. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.
+ * How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, rounded down to ten; none when it could point at someone, or once the group of someone registered has left. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.
  * @summary Who a cancellation can reach by push, counted
  */
 export const GetRideCancellationReachParams = zod.object({
@@ -4208,7 +4208,7 @@ export const GetRideCancellationReachResponse = zod
       .int()
       .optional()
       .describe(
-        'Null when the number could point at someone, or when push is not available. Never who.'
+        'Rounded down to ten; at least this many. Null when the number could point at someone, or when push is not available. Never who.'
       ),
   })
   .describe('How many people a push notification can reach. Since 23.7.0')

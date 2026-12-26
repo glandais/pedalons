@@ -233,7 +233,7 @@ export const LeaveTeamParams = zod.object({
 export const LeaveTeamResponse = zod.void()
 
 /**
- * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, and none when it could point at someone. Administrators only. Since 23.7.0.
+ * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, rounded down to ten, and none when it could point at someone. Administrators only. Since 23.7.0.
  * @summary Members who get push notifications, counted
  */
 export const GetMembersPushReachParams = zod.object({
@@ -248,7 +248,7 @@ export const GetMembersPushReachResponse = zod
       .int()
       .optional()
       .describe(
-        'Null when the number could point at someone, or when push is not available. Never who.'
+        'Rounded down to ten; at least this many. Null when the number could point at someone, or when push is not available. Never who.'
       ),
   })
   .describe('How many people a push notification can reach. Since 23.7.0')

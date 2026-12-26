@@ -471,7 +471,7 @@ export const useLeaveTeam = <TError = ErrorType<ErrorResponse | void>, TContext 
   return useMutation(getLeaveTeamMutationOptions(options), queryClient)
 }
 /**
- * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, and none when it could point at someone. Administrators only. Since 23.7.0.
+ * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, rounded down to ten, and none when it could point at someone. Administrators only. Since 23.7.0.
  * @summary Members who get push notifications, counted
  */
 export const getMembersPushReach = (
@@ -527,7 +527,7 @@ export type GetMembersPushReachQueryResult = NonNullable<
 export type GetMembersPushReachQueryError = ErrorType<ErrorResponse>
 
 /**
- * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, and none when it could point at someone. Administrators only. Since 23.7.0.
+ * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, rounded down to ten, and none when it could point at someone. Administrators only. Since 23.7.0.
  * @summary Members who get push notifications, counted
  */
 export function useGetMembersPushReach<
@@ -554,7 +554,7 @@ export function useGetMembersPushReach<
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMembersPushReach>>, TError>
 }
 /**
- * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, and none when it could point at someone. Administrators only. Since 23.7.0.
+ * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, rounded down to ten, and none when it could point at someone. Administrators only. Since 23.7.0.
  * @summary Members who get push notifications, counted
  */
 export function useGetMembersPushReach<
@@ -581,7 +581,7 @@ export function useGetMembersPushReach<
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMembersPushReach>>, TError>
 }
 /**
- * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, and none when it could point at someone. Administrators only. Since 23.7.0.
+ * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, rounded down to ten, and none when it could point at someone. Administrators only. Since 23.7.0.
  * @summary Members who get push notifications, counted
  */
 export function useGetMembersPushReach<
@@ -598,7 +598,7 @@ export function useGetMembersPushReach<
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMembersPushReach>>, TError>
 }
 /**
- * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, and none when it could point at someone. Administrators only. Since 23.7.0.
+ * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, rounded down to ten, and none when it could point at someone. Administrators only. Since 23.7.0.
  * @summary Members who get push notifications, counted
  */
 export function useGetMembersPushReach<
@@ -624,7 +624,7 @@ export function useGetMembersPushReach<
 }
 
 /**
- * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, and none when it could point at someone. Administrators only. Since 23.7.0.
+ * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, rounded down to ten, and none when it could point at someone. Administrators only. Since 23.7.0.
  * @summary Members who get push notifications, counted
  */
 export const prefetchGetMembersPushReachQuery = async <

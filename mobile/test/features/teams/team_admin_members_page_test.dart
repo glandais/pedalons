@@ -417,7 +417,9 @@ void main() {
       );
 
       expect(
-        find.text('30 membres sur 38 reçoivent les notifications push'),
+        find.text(
+          'Au moins 30 membres sur 38 reçoivent les notifications push',
+        ),
         findsOneWidget,
       );
       expect(

@@ -6,6 +6,6 @@ export interface PushReachDto {
   available: boolean
   /** How many people the count is about */
   total: number
-  /** Null when the number could point at someone, or when push is not available. Never who. */
+  /** Rounded down to ten; at least this many. Null when the number could point at someone, or when push is not available. Never who. */
   reachable?: number
 }

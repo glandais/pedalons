@@ -17,16 +17,26 @@ class PushReachServiceTest {
   }
 
   @Test
-  void atLeastThreeOnEachSide_theNumber() {
-    assertEquals(3, PushReachService.shown(10, 3));
-    assertEquals(7, PushReachService.shown(10, 7));
-    assertEquals(31, PushReachService.shown(38, 31));
+  void theNumberIsRoundedDownToTen() {
+    assertEquals(10, PushReachService.shown(20, 13));
+    assertEquals(30, PushReachService.shown(38, 30));
+    assertEquals(30, PushReachService.shown(38, 31));
+    assertEquals(10, PushReachService.shown(23, 19));
+    assertEquals(20, PushReachService.shown(23, 20));
+  }
+
+  @Test
+  void roundedDownToNothing_noNumber() {
+    assertNull(PushReachService.shown(20, 9));
+    assertNull(PushReachService.shown(10, 7));
   }
 
   @Test
   void fewerThanThreeOnOneSide_noNumber() {
-    for (int reachable : new int[] {0, 1, 2, 8, 9, 10}) {
-      assertNull(PushReachService.shown(10, reachable), "10 people, " + reachable);
+    for (int reachable : new int[] {0, 1, 2, 18, 19, 20}) {
+      assertNull(PushReachService.shown(20, reachable), "20 people, " + reachable);
     }
+    assertNull(PushReachService.shown(12, 10));
+    assertEquals(10, PushReachService.shown(13, 10));
   }
 }

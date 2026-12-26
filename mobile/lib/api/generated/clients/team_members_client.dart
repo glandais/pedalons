@@ -84,7 +84,7 @@ abstract class TeamMembersClient {
 
   /// Members who get push notifications, counted.
   ///
-  /// How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, and none when it could point at someone. Administrators only. Since 23.7.0.
+  /// How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, rounded down to ten, and none when it could point at someone. Administrators only. Since 23.7.0.
   ///
   /// [teamSlug] - Team URL slug.
   @GET('/api/teams/{teamSlug}/members/push-reach')

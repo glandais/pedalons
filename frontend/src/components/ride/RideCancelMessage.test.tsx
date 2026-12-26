@@ -101,13 +101,16 @@ describe('RideCancelMessage (NOTIF-34)', () => {
     else Reflect.deleteProperty(navigator, 'clipboard')
   })
 
-  it('says how many people a push reaches, and how many it does not', async () => {
+  it('says at least how many people a push reaches, the others without a number', async () => {
     answer(() => Promise.resolve({ available: true, total: 38, reachable: 30 }))
     const dialog = await open(ride())
     expect(
-      await within(dialog).findByText('30 personnes sur 38 recevront une notification push.')
+      await within(dialog).findByText(
+        'Au moins 30 personnes sur 38 devraient recevoir une notification push.'
+      )
     ).toBeInTheDocument()
-    expect(dialog).toHaveTextContent("8 personnes ne le verront qu'en ouvrant le site ou l'app.")
+    expect(dialog).toHaveTextContent("Les autres ne le verront qu'en ouvrant le site ou l'app.")
+    expect(dialog).not.toHaveTextContent('8 personnes')
     expect(dialog).toHaveTextContent('Voulez-vous vraiment annuler cette sortie ?')
     expect(confirmButton(dialog)).not.toBeDisabled()
     expect(reachCalls()).toHaveLength(1)

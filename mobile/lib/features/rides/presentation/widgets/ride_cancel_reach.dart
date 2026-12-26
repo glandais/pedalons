@@ -148,13 +148,7 @@ class _RideCancelReachState extends ConsumerState<RideCancelReach> {
         ),
       ),
       const SizedBox(height: PdlSpacing.chipGap),
-      _line(
-        context,
-        PdlIcons.warning,
-        'rides.reach.others'.tr(
-          namedArgs: <String, String>{'others': '${value.total - reachable}'},
-        ),
-      ),
+      _line(context, PdlIcons.warning, 'rides.reach.others'.tr()),
     ];
   }
 

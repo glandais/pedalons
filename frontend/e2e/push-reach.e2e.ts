@@ -50,10 +50,10 @@ test('the cancellation says how many people a push reaches, and copies the messa
 
   const dialog = await openCancellation(page, ridePath(team.slug, ride.slug))
   await expect(
-    dialog.getByText('30 personnes sur 38 recevront une notification push.')
+    dialog.getByText('Au moins 30 personnes sur 38 devraient recevoir une notification push.')
   ).toBeVisible()
   await expect(
-    dialog.getByText("8 personnes ne le verront qu'en ouvrant le site ou l'app.")
+    dialog.getByText("Les autres ne le verront qu'en ouvrant le site ou l'app.")
   ).toBeVisible()
   await dialog.getByRole('button', { name: 'Copier ce message' }).click()
   await expect(dialog.getByRole('button', { name: 'Message copié' })).toBeVisible()
@@ -83,11 +83,13 @@ test('a failed count never holds the cancellation back', async ({ page, context 
 test('an administrator reads the figure of the members page', async ({ page, context }) => {
   const { owner, team } = await teamWithRide()
   await signIn(context, owner)
-  await stubReach(page, MEMBERS_REACH, { available: true, total: 60, reachable: 42 })
+  await stubReach(page, MEMBERS_REACH, { available: true, total: 60, reachable: 40 })
 
   await clientNavigate(page, `/equipes/${team.slug}/admin/membres`)
   await expect(
-    page.getByRole('heading', { name: '42 membres sur 60 reçoivent les notifications push' })
+    page.getByRole('heading', {
+      name: 'Au moins 40 membres sur 60 reçoivent les notifications push',
+    })
   ).toBeVisible()
   await expect(page.getByRole('button', { name: "Copier le lien d'aide" })).toBeVisible()
 })
@@ -98,7 +100,7 @@ test('an organizer has no members block, and never asks for it', async ({ page, 
   let asked = 0
   await page.route(MEMBERS_REACH, (route) => {
     asked += 1
-    return route.fulfill({ json: { available: true, total: 60, reachable: 42 } })
+    return route.fulfill({ json: { available: true, total: 60, reachable: 40 } })
   })
 
   await clientNavigate(page, `/equipes/${team.slug}/admin/membres`)

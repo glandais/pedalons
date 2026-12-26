@@ -113,8 +113,8 @@ public class TeamMemberResource {
       summary = "Members who get push notifications, counted",
       description =
           "How many members get push notifications: a registered device, cancellations not turned"
-              + " off and the team not muted. A number only, and none when it could point at"
-              + " someone. Administrators only. Since 23.7.0.")
+              + " off and the team not muted. A number only, rounded down to ten, and none when it"
+              + " could point at someone. Administrators only. Since 23.7.0.")
   @APIResponses({
     @APIResponse(
         responseCode = "200",

@@ -8,7 +8,6 @@ import static org.mockito.Mockito.when;
 
 import fr.pedalons.api.AbstractPushReachTest;
 import fr.pedalons.domain.platform.Domain;
-import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.NotificationChannel;
 import fr.pedalons.enums.NotificationType;
@@ -16,7 +15,6 @@ import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.enums.PushPlatform;
 import fr.pedalons.enums.Visibility;
 import io.quarkus.test.junit.QuarkusTest;
-import io.restassured.http.ContentType;
 import io.restassured.response.ValidatableResponse;
 import java.util.EnumSet;
 import java.util.List;
@@ -32,13 +30,17 @@ class MembersPushReachResourceTest extends AbstractPushReachTest {
 
   private List<User> added;
 
-  /** Team 1 holds three members (user1 to user3) without a device, and seven more with one. */
+  /**
+   * Team 1 holds three members (user1 to user3) and one more without a device, and nine with one:
+   * no number until a tenth is reachable.
+   */
   @Override
   @BeforeEach
   public void setUp() {
     super.setUp();
-    added = members(team1, "member", 7);
+    added = members(team1, "member", 9);
     withDevice(added);
+    members(team1, "nodevice", 1);
   }
 
   private ValidatableResponse reach(@Nullable String token, String teamSlug) {
@@ -62,51 +64,52 @@ class MembersPushReachResourceTest extends AbstractPushReachTest {
 
   @Test
   void everyLiveMemberCounts_theCallerIncluded() {
-    assertReach(10, 7);
-    assertEquals(Set.of("available", "total", "reachable"), reachAs(user1).keySet());
-    withDevice(List.of(user1));
+    assertReach(13, null);
     // Two devices are one person.
     devices.seed(added.getFirst(), PushPlatform.IOS, token(added.getFirst()) + "-ipad");
-    // 8 of 10: fewer than three people are left out.
-    assertReach(10, null);
+    assertReach(13, null);
+    withDevice(List.of(user1));
+    assertReach(13, 10);
+    assertEquals(Set.of("available", "total", "reachable"), reachAs(user1).keySet());
+  }
+
+  @Test
+  void theNumberDoesNotMoveWithinATen() {
+    withDevice(List.of(user1));
+    assertReach(13, 10);
+
+    withDevice(members(team1, "joining", 1));
+    assertReach(14, 10);
   }
 
   @Test
   void mutedTeam_cancellationsOff_andDeletedAccountsAreNotReachable() {
-    List<User> more = members(team1, "more", 4);
+    List<User> more = members(team1, "more", 11);
     withDevice(more);
-    assertReach(14, 11);
+    assertReach(24, 20);
 
-    given()
-        .auth()
-        .oauth2(testTokens.site(more.get(0)))
-        .contentType(ContentType.JSON)
-        .body(
-            Map.of(
-                "preferences",
-                List.of(),
-                "teams",
-                List.of(Map.of("teamSlug", team1Slug, "muted", true))))
-        .when()
-        .put("/api/notifications/preferences")
-        .then()
-        .statusCode(200);
-    assertReach(14, 10);
+    muteTeam(more.get(0), team1);
+    assertReach(24, 10);
+    withDevice(members(team1, "second", 1));
+    assertReach(25, 20);
     cancellationsPushOff(more.get(1));
-    assertReach(14, 9);
+    assertReach(25, 10);
+    withDevice(members(team1, "third", 1));
+    assertReach(26, 20);
     // Another type turned off changes nothing.
     notifications.seedPreference(
         more.get(2), NotificationType.RIDE_PUBLISHED, NotificationChannel.PUSH, false);
-    assertReach(14, 9);
+    assertReach(26, 20);
     dataService.deleteUser(more.get(3));
-    assertReach(13, 8);
+    assertReach(25, 10);
   }
 
   @Test
   void onlyAdministratorsReadIt() {
-    assertEquals(7, reachAs(user1).get("reachable"));
+    withDevice(List.of(user1));
+    assertEquals(10, reachAs(user1).get("reachable"));
     User platformAdmin = dataService.createPlatformAdminUser("root@example.com", "Root");
-    assertEquals(7, reachAs(platformAdmin).get("reachable"));
+    assertEquals(10, reachAs(platformAdmin).get("reachable"));
 
     assertNoNumber(reach(null, team1Slug).statusCode(401));
     // Organizer, member, someone outside the team.
@@ -143,20 +146,27 @@ class MembersPushReachResourceTest extends AbstractPushReachTest {
 
   @Test
   void theQueriesDoNotGrowWithTheMembers() {
-    var ten = queryStats.measureAll("push-reach [10 members]", () -> assertReach(10, 7));
-    withDevice(members(team1, "more", 30));
-    var forty = queryStats.measureAll("push-reach [40 members]", () -> assertReach(40, 37));
+    withDevice(List.of(user1));
+    cancellationsPushOff(user2);
+    muteTeam(user3, team1);
+    var few = queryStats.measureAll("push-reach [13 members]", () -> assertReach(13, 10));
+    List<User> more = members(team1, "more", 27);
+    withDevice(more);
+    more.subList(0, 3).forEach(this::cancellationsPushOff);
+    more.subList(3, 6).forEach(user -> muteTeam(user, team1));
+    var forty = queryStats.measureAll("push-reach [40 members]", () -> assertReach(40, 30));
 
-    assertEquals(ten.statements(), forty.statements());
+    assertEquals(few.statements(), forty.statements());
   }
 
   @Test
-  void anotherDomainIsNeverCounted() {
+  void anotherDomainsTeamIsNotFound() {
     Domain other = dataService.createDomain("other.test", "Other", "https://other.test");
     User stranger = dataService.createUser(other, "stranger@example.com", "Stranger");
-    Team sameSlug = dataService.createTeam(other, stranger, "Team 1", team1Slug, Visibility.PUBLIC);
-    withDevice(List.of(stranger));
+    dataService.createTeam(other, stranger, "Theirs", "theirs", Visibility.PUBLIC);
+    // Past every access check: only the domain filter can keep it from them.
+    User platformAdmin = dataService.createPlatformAdminUser("root@example.com", "Root");
 
-    assertReach(10, 7);
+    assertNoNumber(reach(testTokens.site(platformAdmin), "theirs").statusCode(404));
   }
 }

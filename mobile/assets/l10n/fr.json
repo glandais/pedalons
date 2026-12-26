@@ -872,7 +872,7 @@
       "reportTo": "Seules les personnes ayant le rôle Administrateur dans l'équipe et l'équipe Pédalons verront ce signalement."
     },
     "reach": {
-      "title": "{reachable} membres sur {total} reçoivent les notifications push",
+      "title": "Au moins {reachable} membres sur {total} reçoivent les notifications push",
       "hint": "Les autres n'ont pas activé le push, ou ont coupé les annonces de l'équipe ou les annulations.",
       "copyHelp": "Copier le lien d'aide",
       "copiedHelp": "Lien copié"
@@ -1405,8 +1405,8 @@
       "savedEmptied": "Le texte enregistré a été vidé entre-temps."
     },
     "reach": {
-      "push": "{reachable} personnes sur {total} recevront une notification push.",
-      "others": "{others} personnes ne le verront qu'en ouvrant le site ou l'app.",
+      "push": "Au moins {reachable} personnes sur {total} devraient recevoir une notification push.",
+      "others": "Les autres ne le verront qu'en ouvrant le site ou l'app.",
       "hidden": "Les personnes qui n'ont pas activé les notifications push ne le verront qu'en ouvrant le site ou l'app.",
       "elsewhere": "Prévenir aussi ailleurs",
       "message": "La sortie « {name} » ({date}) est annulée.",

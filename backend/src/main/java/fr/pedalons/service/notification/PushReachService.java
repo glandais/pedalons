@@ -16,8 +16,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * How many of some people a cancellation can reach by push (docs/LEDGER_*.md NOTIF-34): a device
- * registered and the push of {@code RIDE_CANCELLED} not turned off. A number only: nothing here is
- * stored or logged, and who is reachable never leaves this class.
+ * registered and the push of {@code RIDE_CANCELLED} not turned off. A rounded number only: nothing
+ * here is stored or logged, and neither who is reachable nor the exact count leaves this package.
  */
 @ApplicationScoped
 public class PushReachService {
@@ -31,6 +31,12 @@ public class PushReachService {
    */
   static final int MIN_EACH_SIDE = 3;
 
+  /**
+   * The number given is rounded down to this: two exact numbers, read before and after one person
+   * joins, would tell whether that person is reachable.
+   */
+  static final int STEP = 10;
+
   @Inject NotificationChannels channels;
   @Inject PushDeviceRepository deviceRepository;
   @Inject NotificationPreferenceRepository preferenceRepository;
@@ -43,9 +49,23 @@ public class PushReachService {
    */
   public PushReachDto of(List<Long> userIds, @Nullable Long mutedTeamId) {
     int total = userIds.size();
-    if (!channels.available().contains(NotificationChannel.PUSH)) {
+    if (!available()) {
       return new PushReachDto(false, total, null);
     }
+    return new PushReachDto(true, total, shown(total, countReachable(userIds, mutedTeamId)));
+  }
+
+  /** The answer without a number, when the caller has a reason of its own to give none. */
+  public PushReachDto withheld(int total) {
+    return new PushReachDto(available(), total, null);
+  }
+
+  private boolean available() {
+    return channels.available().contains(NotificationChannel.PUSH);
+  }
+
+  /** The exact count, never to be handed out as it is: see {@link #shown}. */
+  int countReachable(List<Long> userIds, @Nullable Long mutedTeamId) {
     Set<Long> reachable = deviceRepository.findUserIdsWithDevice(userIds);
     NotificationType type = NotificationType.RIDE_CANCELLED;
     boolean byDefault = type.isEnabledByDefault(NotificationChannel.PUSH);
@@ -61,13 +81,17 @@ public class PushReachService {
     if (mutedTeamId != null) {
       reachable.removeAll(teamMuteRepository.findMutedUserIds(mutedTeamId, userIds));
     }
-    return new PushReachDto(true, total, shown(total, reachable.size()));
+    return reachable.size();
   }
 
-  /** The number, or null when it could point at someone. */
+  /**
+   * The number to give, at least this many being reachable: null when the exact counts could point
+   * at someone, else rounded down to {@link #STEP}, and null when that leaves nothing.
+   */
   static @Nullable Integer shown(int total, int reachable) {
     boolean safe =
         total >= MIN_PEOPLE && reachable >= MIN_EACH_SIDE && total - reachable >= MIN_EACH_SIDE;
-    return safe ? reachable : null;
+    int rounded = reachable / STEP * STEP;
+    return safe && rounded > 0 ? rounded : null;
   }
 }

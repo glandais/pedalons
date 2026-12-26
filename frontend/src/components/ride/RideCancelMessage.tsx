@@ -103,9 +103,7 @@ function ReachFigures({ reach }: { reach: PushReachDto }) {
           color="var(--mantine-color-warning-text)"
           style={{ flexShrink: 0, marginTop: 3 }}
         />
-        <Text c="var(--mantine-color-text)">
-          {t('rides.reach.others', { others: total - reachable })}
-        </Text>
+        <Text c="var(--mantine-color-text)">{t('rides.reach.others')}</Text>
       </Group>
     </Stack>
   )

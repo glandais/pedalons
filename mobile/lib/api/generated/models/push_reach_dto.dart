@@ -17,7 +17,7 @@ abstract class PushReachDto with _$PushReachDto {
     /// How many people the count is about
     required int total,
 
-    /// Null when the number could point at someone, or when push is not available. Never who.
+    /// Rounded down to ten; at least this many. Null when the number could point at someone, or when push is not available. Never who.
     int? reachable,
   }) = _PushReachDto;
 

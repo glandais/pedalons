@@ -976,7 +976,8 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
   /**
    * How many of the people a cancellation would tell can be reached by push (docs/LEDGER_*.md
    * NOTIF-34): the audience of the notification — registered members whose group has not left, the
-   * caller left out. Those who muted the team count: a cancellation reaches them.
+   * caller left out. Those who muted the team count: a cancellation reaches them. No number once a
+   * registered rider's group has left.
    */
   @CheckAccess(entityType = EntityType.RIDE, action = ActionType.UPDATE)
   public PushReachDto cancellationReach(String teamSlug, String rideSlug) {
@@ -987,13 +988,20 @@ public class RideService extends TeamEntityService<Ride, RideRepository, RideDto
     }
     Instant now = Instant.now();
     Long callerId = pedalonsContext.getUser().getId();
-    return pushReachService.of(
-        participationRepository.findRegisteredMemberStarts(ride.getId()).stream()
+    List<RideParticipationRepository.RegisteredStart> riders =
+        participationRepository.findRegisteredMemberStarts(ride.getId());
+    List<Long> ahead =
+        riders.stream()
             .filter(rider -> rider.startAt().isAfter(now))
             .map(rider -> rider.user().getId())
             .filter(id -> !id.equals(callerId))
-            .toList(),
-        null);
+            .toList();
+    // Once a group with someone registered has left, no number: moving a start back and forth
+    // would otherwise count any set of people apart, down to one.
+    if (riders.stream().anyMatch(rider -> !rider.startAt().isAfter(now))) {
+      return pushReachService.withheld(ahead.size());
+    }
+    return pushReachService.of(ahead, null);
   }
 
   /**

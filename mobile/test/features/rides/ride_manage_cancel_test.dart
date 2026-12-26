@@ -201,15 +201,17 @@ void main() {
 
       expect(rides.reachCalls, <String>['n-peloton/np-665']);
       expect(
-        find.text('30 personnes sur 38 recevront une notification push.'),
-        findsOneWidget,
-      );
-      expect(
         find.text(
-          '8 personnes ne le verront qu\'en ouvrant le site ou l\'app.',
+          'Au moins 30 personnes sur 38 devraient recevoir une notification '
+          'push.',
         ),
         findsOneWidget,
       );
+      expect(
+        find.text('Les autres ne le verront qu\'en ouvrant le site ou l\'app.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('8 personnes'), findsNothing);
       expect(find.text('Prévenir aussi ailleurs'), findsOneWidget);
     });
 
@@ -245,7 +247,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.textContaining('recevront'), findsNothing);
+      expect(find.textContaining('devraient recevoir'), findsNothing);
       expect(find.byKey(k.copyMessage), findsOneWidget);
     });
 

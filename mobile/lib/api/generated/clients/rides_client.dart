@@ -85,7 +85,7 @@ abstract class RidesClient {
 
   /// Who a cancellation can reach by push, counted.
   ///
-  /// How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, and none when it could point at someone. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.
+  /// How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, rounded down to ten; none when it could point at someone, or once the group of someone registered has left. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.
   ///
   /// [rideSlug] - Ride URL slug.
   ///
