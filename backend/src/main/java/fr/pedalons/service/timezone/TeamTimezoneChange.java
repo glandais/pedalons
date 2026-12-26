@@ -32,6 +32,8 @@ import java.util.Set;
  * wrong setting, and their times were typed in front of the old zone's label. The past keeps its
  * <em>instants</em>: a stage already ridden, a trip under way or a past ride is relabelled at
  * constant instant, its groups' times rewritten in the new zone so that their departures stay put.
+ * So does a group that has already left, even when its ride's own time is still to come
+ * (docs/LEDGER_*.md API-345).
  * An entity located by a place or a route keeps everything. Each rewritten ride or trip goes through
  * {@link PublicationEndCalculator}, the only writer of the stored end.
  */
@@ -131,8 +133,8 @@ public class TeamTimezoneChange {
   }
 
   /**
-   * A ride and its groups. Upcoming, the ride keeps its wall time and so does each group's own
-   * time; past or under way, the ride and its groups keep their instants — which may leave a group
+   * A ride and its groups. Upcoming, the ride keeps its wall time and so does each group still to
+   * leave; a group that has left keeps its instant. Past or under way, the ride and its groups keep their instants — which may leave a group
    * on another local date than its ride, a day offset that its next save keeps
    * (docs/LEDGER_*.md API-101).
    */
@@ -144,6 +146,9 @@ public class TeamTimezoneChange {
       return;
     }
     for (RideGroup group : ride.getGroups()) {
+      if (group.getStartAt().isBefore(now)) {
+        continue;
+      }
       LocalTime own = EventTimezoneResolver.ownTime(previousDateTime, group.getStartAt(), from);
       long days = EventTimezoneResolver.dayOffset(previousDateTime, group.getStartAt(), from);
       EventTimezoneResolver.setStart(group, ride.getDateTime(), own, to, days);

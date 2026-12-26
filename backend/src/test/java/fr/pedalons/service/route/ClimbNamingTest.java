@@ -11,11 +11,15 @@ import fr.pedalons.dto.routes.response.ClimbDto;
 import fr.pedalons.dto.routes.response.TrackDto;
 import fr.pedalons.enums.ClimbKind;
 import fr.pedalons.enums.ClimbNameSource;
+import fr.pedalons.enums.WaypointType;
+import fr.pedalons.infrastructure.gpx.WaypointFormats;
 import fr.pedalons.service.route.ClimbNaming.ClimbName;
 import fr.pedalons.service.route.ClimbNaming.NamedPoint;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * A climb is named after the waypoint the route's author put at its top (docs/LEDGER_*.md API-10),
@@ -122,7 +126,7 @@ class ClimbNamingTest {
             "Col du Test",
             near(track.get(30), 200, "x").lat(),
             near(track.get(30), 200, "x").lng(),
-            true);
+            WaypointType.SUMMIT);
 
     assertEquals("Col du Test", ClimbNaming.nameOf(climb, track, List.of(closerCafe, typedSummit)));
     // Without a summit within reach, any named point still does
@@ -210,7 +214,7 @@ class ClimbNamingTest {
             "Mon col",
             near(track.get(30), 100, "x").lat(),
             near(track.get(30), 100, "x").lng(),
-            true);
+            WaypointType.SUMMIT);
 
     ClimbName name =
         osm(track, List.of(summit), feature("pass", "Col du Galibier", track.get(30), 0, TOP_ELE));
@@ -229,6 +233,71 @@ class ClimbNamingTest {
             feature("pass", "Col du Galibier", track.get(30), 0, TOP_ELE));
 
     assertEquals(new ClimbName("Ravito", ClimbNameSource.WAYPOINT), name);
+  }
+
+  // ------------------------------------------------ a waypoint that is not a place (API-335)
+
+  private static NamedPoint typed(TrackPoint p, double metersEast, String name, WaypointType type) {
+    NamedPoint at = near(p, metersEast, name);
+    return new NamedPoint(name, at.lat(), at.lng(), type);
+  }
+
+  @ParameterizedTest
+  @EnumSource(
+      value = WaypointType.class,
+      names = {"WATER", "SUPPLY", "TOILETS", "DANGER", "BIKE_SHOP", "REGROUP", "SPLIT"})
+  void aWaypointThatIsNotAPlace_namesNothing_andLeavesTheOsmPass(WaypointType type) {
+    List<TrackPoint> track = track(50);
+    List<NamedPoint> waypoints =
+        List.of(typed(track.get(30), 50, WaypointFormats.label(type), type));
+
+    assertNull(osm(track, waypoints));
+    assertEquals(
+        new ClimbName("Col du Galibier", ClimbNameSource.OSM),
+        osm(track, waypoints, feature("pass", "Col du Galibier", track.get(30), 0, TOP_ELE)));
+  }
+
+  @ParameterizedTest
+  @EnumSource(
+      value = WaypointType.class,
+      names = {"SUMMIT", "INFO", "CAFE", "VIEWPOINT", "REAL_START"})
+  void aWaypointOfAnyOtherType_stillNamesTheClimb(WaypointType type) {
+    List<TrackPoint> track = track(50);
+
+    assertEquals(
+        new ClimbName("Le Lieu", ClimbNameSource.WAYPOINT),
+        osm(
+            track,
+            List.of(typed(track.get(30), 50, "Le Lieu", type)),
+            feature("pass", "Col du Galibier", track.get(30), 0, TOP_ELE)));
+  }
+
+  /** An imported GPX rarely types its points: its passes are plain waypoints. */
+  @Test
+  void anImportedPassWithoutAType_namesTheClimb_withAndWithoutOsm() {
+    List<TrackPoint> track = track(50);
+    WaypointType untyped = WaypointFormats.fromGpx(null, null);
+    List<NamedPoint> waypoints =
+        List.of(typed(track.get(30), 50, "Col de la Croix de Fer", untyped));
+    ClimbName expected = new ClimbName("Col de la Croix de Fer", ClimbNameSource.WAYPOINT);
+
+    assertEquals(expected, osm(track, waypoints));
+    assertEquals(
+        expected,
+        osm(track, waypoints, feature("pass", "Col du Galibier", track.get(30), 0, TOP_ELE)));
+  }
+
+  @Test
+  void aCloserWaterPoint_doesNotHideAnUntypedPass() {
+    List<TrackPoint> track = track(50);
+
+    assertEquals(
+        new ClimbName("Col de la Croix de Fer", ClimbNameSource.WAYPOINT),
+        osm(
+            track,
+            List.of(
+                typed(track.get(30), 50, "Eau", WaypointType.WATER),
+                near(track.get(30), 200, "Col de la Croix de Fer"))));
   }
 
   @Test
