@@ -28,3 +28,24 @@ export function teamAdminLeavesTo(
 ): string | undefined {
   return teamAccess(team, isPlatformAdmin).isAdmin ? undefined : paths.team(team.slug)
 }
+
+/**
+ * Where the management pages open to organizers leave to — ride templates, programme, places,
+ * reports: the team, for anyone else, as `TeamAdminLayout` does (docs/LEDGER_*.md WEB-378).
+ */
+export function teamOrganizerLeavesTo(
+  team: TeamDetailDto,
+  isPlatformAdmin: boolean
+): string | undefined {
+  return teamAccess(team, isPlatformAdmin).isOrganizer ? undefined : paths.team(team.slug)
+}
+
+/**
+ * Where the administration's own address leads, which has no page: its first tab, the settings for
+ * an administrator, the ride templates for an organizer, and the team for anyone else.
+ */
+export function teamAdminRootLeavesTo(team: TeamDetailDto, isPlatformAdmin: boolean): string {
+  const access = teamAccess(team, isPlatformAdmin)
+  if (access.isAdmin) return paths.teamSettings(team.slug)
+  return access.isOrganizer ? paths.rideTemplates(team.slug) : paths.team(team.slug)
+}
