@@ -96,23 +96,53 @@ class RideGroupsSection extends ConsumerStatefulWidget {
   final DateTime? now;
 
   @override
-  ConsumerState<RideGroupsSection> createState() => _RideGroupsSectionState();
+  ConsumerState<RideGroupsSection> createState() => RideGroupsSectionState();
 }
 
-class _RideGroupsSectionState extends ConsumerState<RideGroupsSection> {
+class RideGroupsSectionState extends ConsumerState<RideGroupsSection> {
   bool _expanded = false;
+
+  /// Les cartes dans leur ordre : le groupe où l'on est inscrit en tête.
+  List<RideGroupDto> get _ordered {
+    final RideDto ride = widget.ride;
+    final RideGroupDto? registered = ride.groups
+        .where((RideGroupDto g) => g.id == ride.registeredGroupId)
+        .firstOrNull;
+    return <RideGroupDto>[
+      ?registered,
+      ...ride.groups.where((RideGroupDto g) => g != registered),
+    ];
+  }
+
+  /// Déplie les autres groupes quand aucune carte montrée n'offre
+  /// « Rejoindre » (ledger `MOB-309`).
+  void expandIfNoJoinShown() {
+    if (_expanded) return;
+    final bool joinShown = _ordered
+        .take(_kCollapsedGroupCount)
+        .any(
+          (RideGroupDto g) =>
+              rideGroupCardAction(
+                ride: widget.ride,
+                group: g,
+                canRegister: widget.ride.permissions.canRegister ?? false,
+                now: widget.now,
+              ) ==
+              RideGroupAction.join,
+        );
+    if (!joinShown) setState(() => _expanded = true);
+  }
 
   @override
   Widget build(BuildContext context) {
     final RideDto ride = widget.ride;
     // Le groupe où l'on est inscrit passe en tête, détaché des autres.
-    final RideGroupDto? registered = ride.groups
-        .where((RideGroupDto g) => g.id == ride.registeredGroupId)
-        .firstOrNull;
-    final List<RideGroupDto> groups = <RideGroupDto>[
-      ?registered,
-      ...ride.groups.where((RideGroupDto g) => g != registered),
-    ];
+    final List<RideGroupDto> groups = _ordered;
+    final RideGroupDto? registered = ride.registeredGroupId == null
+        ? null
+        : groups
+              .where((RideGroupDto g) => g.id == ride.registeredGroupId)
+              .firstOrNull;
 
     final RideRegistrationState registration = ref.watch(
       rideRegistrationProvider(widget.rideKey),
