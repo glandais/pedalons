@@ -5,6 +5,7 @@ import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/core/theme/pedalons_theme.dart';
 import 'package:pedalons/features/moderation/data/moderation_repository.dart';
 import 'package:pedalons/features/moderation/presentation/moderation_menu.dart';
+import 'package:pedalons/features/moderation/presentation/report_sheet.dart';
 
 import '../../support/localization.dart';
 
@@ -166,6 +167,44 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'une demande d\'adhésion : ni « ce membre » ni son nom en titre',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            moderationRepositoryProvider.overrideWithValue(repository),
+          ],
+          child: MaterialApp(
+            theme: PedalonsTheme.build(Brightness.light),
+            home: Scaffold(
+              body: Builder(
+                builder: (BuildContext context) => TextButton(
+                  onPressed: () => showReportSheet(
+                    context,
+                    subject: const ModerationSubject(
+                      teamSlug: 'gaby',
+                      type: ReportTargetType.member,
+                      id: 'u2',
+                      memberName: 'Hélène',
+                      joinRequestId: 'r1',
+                    ),
+                  ),
+                  child: const Text('ouvrir'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('ouvrir'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Signaler cette demande'), findsOneWidget);
+      expect(find.text('Signaler Hélène'), findsNothing);
+    },
+  );
 
   testWidgets('Bloquer → Confirmer', (WidgetTester tester) async {
     await open(tester, blockUserId: 'u2', blockUserName: 'Hélène');

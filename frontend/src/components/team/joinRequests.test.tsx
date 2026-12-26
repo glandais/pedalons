@@ -3,14 +3,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
+import { notifications } from '@mantine/notifications'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ErrorCode, type TeamDetailDto, type UserDto } from '@/api/dto'
 import { ApiClientError } from '@/lib/apiError'
 import { useAuthStore } from '@/store/authStore'
+import {
+  getGetTeamDashboardQueryKey,
+  getGetTeamQueryKey,
+  getListTeamsQueryKey,
+} from '@/api/endpoints/teams/teams'
 
 vi.mock('react-i18next', async () => {
   const { frenchT } = await import('@/test/frenchT')
   return { useTranslation: () => ({ t: frenchT, i18n: { language: 'fr' } }) }
+})
+vi.mock('i18next', async (importOriginal) => {
+  const { frenchT } = await import('@/test/frenchT')
+  const actual = await importOriginal<typeof import('i18next')>()
+  return { ...actual, default: Object.assign(Object.create(actual.default), { t: frenchT }) }
 })
 type Callbacks = {
   onSuccess?: () => void
@@ -59,9 +70,9 @@ const team = (over: Record<string, unknown> = {}) =>
     ...over,
   }) as unknown as TeamDetailDto
 
-function wrap(node: ReactNode) {
+function wrap(node: ReactNode, client = new QueryClient()) {
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <MantineProvider>
         <MemoryRouter>{node}</MemoryRouter>
       </MantineProvider>
@@ -145,6 +156,48 @@ describe('JoinRequestAction (docs/LEDGER_*.md API-341)', () => {
     wrap(<JoinRequestAction team={team(over)} />)
     expect(screen.queryByRole('button')).toBeNull()
     expect(screen.queryByRole('link')).toBeNull()
+  })
+})
+
+describe('withdrawing', () => {
+  const pending = team({ joinRequest: { status: 'PENDING', createdAt: '' } })
+
+  /** Withdraws over a cached team that the reread finds with this role. */
+  async function withdrawnWith(role: 'MEMBER' | undefined) {
+    const show = vi.spyOn(notifications, 'show')
+    const client = new QueryClient()
+    client.setQueryData<unknown>(getGetTeamQueryKey('club'), { role })
+    client.setQueryData<unknown>(getListTeamsQueryKey(), {})
+    client.setQueryData<unknown>(getGetTeamDashboardQueryKey('club'), {})
+    let answered: unknown
+    state.withdraw.mockImplementation((_: unknown, callbacks: Callbacks) => {
+      answered = callbacks.onSuccess?.()
+    })
+    wrap(<JoinRequestAction team={pending} />, client)
+    fireEvent.click(button('Retirer ma demande'))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Retirer ma demande' }))
+    await act(async () => {
+      await answered
+    })
+    const invalidated = [getListTeamsQueryKey(), getGetTeamDashboardQueryKey('club')].map(
+      (key) => client.getQueryState(key)?.isInvalidated
+    )
+    return { show, invalidated }
+  }
+
+  it('says the request is withdrawn', async () => {
+    const { show, invalidated } = await withdrawnWith(undefined)
+    expect(show).toHaveBeenCalledWith(expect.objectContaining({ message: 'Demande retirée.' }))
+    expect(invalidated).toEqual([false, false])
+    show.mockRestore()
+  })
+
+  it('says nothing when it had just been accepted, and rereads the memberships', async () => {
+    const { show, invalidated } = await withdrawnWith('MEMBER')
+    expect(show).not.toHaveBeenCalled()
+    expect(invalidated).toEqual([true, true])
+    show.mockRestore()
   })
 })
 
@@ -290,6 +343,9 @@ describe('TeamJoinRequestList', () => {
     wrap(<TeamJoinRequestList team={administered()} />)
     fireEvent.click(button("Plus d'actions"))
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Signaler cette demande' }))
+    expect(
+      await screen.findByRole('dialog', { name: 'Signaler cette demande' })
+    ).toBeInTheDocument()
     expect(
       await screen.findByText(/Seules les personnes ayant le rôle Administrateur/)
     ).toBeInTheDocument()

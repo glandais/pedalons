@@ -1,13 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
 import i18next from 'i18next'
-import { getGetTeamQueryKey, getListTeamsQueryKey } from '@/api/endpoints/teams/teams'
+import { getGetTeamQueryKey } from '@/api/endpoints/teams/teams'
 import {
   useRequestToJoin,
   useWithdrawJoinRequest,
 } from '@/api/endpoints/team-join-requests/team-join-requests'
-import { ErrorCode } from '@/api/dto'
+import { ErrorCode, type TeamDetailDto } from '@/api/dto'
 import { apiErrorCode } from '@/lib/apiError'
+import { invalidateMembership } from './membershipCache'
 
 /** Refusals that say the screen is out of date: rereading the team gives it the right state. */
 const STALE_CODES: ErrorCode[] = [
@@ -45,9 +46,9 @@ export function useJoinRequestActions(teamSlug: string) {
         onError: (error) => {
           const code = apiErrorCode(error)
           if (code && STALE_CODES.includes(code)) {
-            void reread()
-            // The member's views follow too: the team lists show the role.
-            void queryClient.invalidateQueries({ queryKey: getListTeamsQueryKey() })
+            // A member already: the team lists and the dashboard show the role too.
+            if (code === ErrorCode.ALREADY_MEMBER) invalidateMembership(queryClient, teamSlug)
+            else void reread()
             onSent()
           }
         },
@@ -59,8 +60,15 @@ export function useJoinRequestActions(teamSlug: string) {
     withdrawMutation.mutate(
       { teamSlug },
       {
-        onSuccess: () => {
-          void reread()
+        // The server answers success when nothing was pending any more, an acceptance included:
+        // the team is reread before anything is said.
+        onSuccess: async () => {
+          await reread()
+          const team = queryClient.getQueryData<TeamDetailDto>(getGetTeamQueryKey(teamSlug))
+          if (team?.role) {
+            invalidateMembership(queryClient, teamSlug)
+            return
+          }
           notifications.show({
             message: i18next.t('teams.joinRequest.withdrawn'),
             color: 'green',

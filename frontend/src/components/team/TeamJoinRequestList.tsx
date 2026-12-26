@@ -32,15 +32,13 @@ import { getCurrentLocale } from '@/config/locale-context'
 import { useResponsive } from '@/hooks/useResponsive'
 import { invalidateTeamDashboard } from '@/lib/teamDashboardCache'
 import { HELP_PAGES, isHelpPageAvailable } from '@/pages/help/helpCatalog'
+import { joinRequestsParams } from '@/pages/team/teamMembersData'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { useFormattedDate } from '@/utils/dateFormat'
 import { ConfirmDialog } from '../common/ConfirmDialog'
 import { UserAvatar } from '../common/UserAvatar'
 import { ReportModal } from '../moderation/ReportModal'
 import { isTeamFull } from './memberLimitRules'
-
-/** The server's page cap is 100; past this many, the oldest are answered first. */
-const PAGE_SIZE = 50
 
 /**
  * The pending requests to join, at the head of the members page (docs/LEDGER_*.md API-341). For
@@ -55,7 +53,7 @@ export function TeamJoinRequestList({ team }: { team: TeamDetailDto }) {
   const isPlatformAdmin = useAuthStore(selectIsPlatformAdmin)
   const [toDecline, setToDecline] = useState<TeamJoinRequestDto | null>(null)
 
-  const query = useListJoinRequests(team.slug, { size: PAGE_SIZE })
+  const query = useListJoinRequests(team.slug, joinRequestsParams)
   const acceptMutation = useAcceptJoinRequest()
   const declineMutation = useDeclineJoinRequest()
 

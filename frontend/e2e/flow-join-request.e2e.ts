@@ -126,7 +126,9 @@ test('after a refusal the person reads the date, with no button, and the API ref
   await page.goto(`/equipes/${team.slug}`)
   const main = page.getByRole('main')
   await expect(
-    main.getByText(/Votre demande n'a pas été acceptée\. Vous pourrez en envoyer une autre/)
+    main.getByText(
+      /Votre demande n'a pas été acceptée\. Vous pourrez en envoyer une autre à partir du \d{1,2}(er)? \p{L}+\.? \d{4}\./u
+    )
   ).toBeVisible()
   await expect(main.getByRole('button', { name: 'Demander à rejoindre' })).toHaveCount(0)
   expect(await refusal(candidate, requestsPath(team.slug), {})).toMatchObject({

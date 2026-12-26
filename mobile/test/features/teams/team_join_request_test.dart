@@ -49,6 +49,9 @@ class _Requests implements TeamJoinRequestsRepository {
   final _Teams teams;
   Object? requestError;
   Object? withdrawError;
+
+  /// La demande venait d'être acceptée : le retrait réussit, sans rien retirer.
+  bool acceptedMeanwhile = false;
   final List<String?> messages = <String?>[];
   int withdrawals = 0;
 
@@ -66,7 +69,7 @@ class _Requests implements TeamJoinRequestsRepository {
     final Object? error = withdrawError;
     if (error != null) throw error;
     withdrawals++;
-    teams.team = _closed();
+    teams.team = _closed(role: acceptedMeanwhile ? 'MEMBER' : null);
   }
 
   @override
@@ -231,6 +234,47 @@ void main() {
     expect(find.byKey(keys.team.requestJoinButton), findsOneWidget);
     expect(find.text('Demande retirée.'), findsOneWidget);
   });
+
+  testWidgets('retirer une demande tout juste acceptée : pas de « Demande '
+      'retirée »', (WidgetTester tester) async {
+    final _Teams teams = _Teams(_closed(joinRequest: _pending));
+    final _Requests requests = _Requests(teams)..acceptedMeanwhile = true;
+    await open(tester, teams, requests);
+
+    await tester.tap(find.byKey(keys.team.requestPending));
+    await settle(tester);
+    await tester.tap(find.byKey(keys.team.requestWithdraw));
+    await settle(tester);
+
+    expect(requests.withdrawals, 1);
+    expect(find.byKey(keys.team.requestPending), findsNothing);
+    expect(find.text('Demande retirée.'), findsNothing);
+  });
+
+  for (final String code in <String>[
+    'ALREADY_MEMBER',
+    'TEAM_JOIN_REQUEST_NOT_NEEDED',
+    'TEAM_JOIN_REQUEST_TOO_SOON',
+  ]) {
+    testWidgets('$code : la feuille se ferme, le message se dit', (
+      WidgetTester tester,
+    ) async {
+      final _Teams teams = _Teams(_closed());
+      final _Requests requests = _Requests(teams)
+        ..requestError = _apiError(409, code);
+      await open(tester, teams, requests);
+      await tester.tap(find.byKey(keys.team.requestJoinButton));
+      await settle(tester);
+      final int reads = teams.reads;
+      await tester.tap(find.byKey(keys.joinRequestSheet.send));
+      await settle(tester);
+
+      expect(find.byKey(keys.joinRequestSheet.send), findsNothing);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.text('Demande envoyée.'), findsNothing);
+      expect(teams.reads, greaterThan(reads));
+    });
+  }
 
   testWidgets('un retrait en échec se dit en bandeau', (
     WidgetTester tester,

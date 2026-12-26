@@ -47,6 +47,7 @@ vi.mock('@/api/endpoints/team-members/team-members', () => ({
   getGetMembersQueryKey: (slug: string) => ['members', slug],
 }))
 vi.mock('./teamMembersData', () => ({
+  joinRequestsParams: { size: 50 },
   useTeamMembersData: () => ({
     filters: { page: 0, size: 20 },
     setFilters: vi.fn(),

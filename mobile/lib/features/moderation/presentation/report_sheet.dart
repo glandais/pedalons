@@ -122,9 +122,12 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
     }
   }
 
-  String get _title => 'moderation.reportTitle.${_subject.type.toJson()}'.tr(
-    namedArgs: <String, String>{'name': _subject.memberName ?? ''},
-  );
+  // Une demande d'adhésion vise une personne qui n'est pas membre.
+  String get _title => _subject.joinRequestId != null
+      ? 'teams.joinRequests.report'.tr()
+      : 'moderation.reportTitle.${_subject.type.toJson()}'.tr(
+          namedArgs: <String, String>{'name': _subject.memberName ?? ''},
+        );
 
   @override
   Widget build(BuildContext context) {

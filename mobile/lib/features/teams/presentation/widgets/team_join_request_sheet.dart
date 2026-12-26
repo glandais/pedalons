@@ -107,6 +107,7 @@ class _JoinRequestSheetState extends ConsumerState<_JoinRequestSheet> {
       context,
       listen: false,
     );
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     try {
       await ref
           .read(teamJoinRequestsRepositoryProvider)
@@ -116,11 +117,26 @@ class _JoinRequestSheetState extends ConsumerState<_JoinRequestSheet> {
       Navigator.of(context).pop(true);
     } catch (error, stackTrace) {
       final ApiError resolved = resolveApiError(error, stackTrace);
-      // La fiche derrière la feuille n'est plus à jour : la relire.
+      // La fiche derrière la feuille n'est plus à jour : la relire, fermer la
+      // feuille et dire pourquoi, comme le site.
       if (resolved.code == 'ALREADY_MEMBER' ||
           resolved.code == 'TEAM_JOIN_REQUEST_NOT_NEEDED' ||
           resolved.code == 'TEAM_JOIN_REQUEST_TOO_SOON') {
-        notifyTeamChanged(container, slug);
+        notifyTeamChanged(
+          container,
+          slug,
+          contentScopeChanged: resolved.code == 'ALREADY_MEMBER',
+        );
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(resolved.message),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        if (mounted) Navigator.of(context).pop(false);
+        return;
       }
       if (!mounted) return;
       setState(() {

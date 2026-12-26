@@ -133,7 +133,7 @@ added to the page and forgotten in the prefetch. Don't reintroduce the exception
 | `pages/profile/profileData.ts` | `profile` and its sub-pages | prefetch-only: the summary, and each section's parameterless query |
 | `pages/profile/myRidesData.ts` | `my-participations` | the tab/page filters, the two totals and their shared hour boundary |
 | `pages/calendar/calendarData.ts` | `calendar` | `getInitialCalendarRange()`, the range the hook seeds itself with |
-| `pages/team/teamMembersData.ts` | `team-members`, `team-directory` | member filters, the pending-invitations params (admin screen only) |
+| `pages/team/teamMembersData.ts` | `team-members`, `team-directory` | member filters, the pending-invitations params (admin screen only), the join requests params (`Administrateur` and platform admin only) |
 | `pages/team/teamPlacesData.ts` | `team-admin-places` | the place filters `PlaceList` reads |
 | `pages/ridetemplate/rideTemplateListData.ts` | `ride-templates` | ride-template filters |
 | `pages/ride/rideFormData.ts` | `ride-new`, `ride-edit` | the two `PlaceSelect` param sets the form mounts |

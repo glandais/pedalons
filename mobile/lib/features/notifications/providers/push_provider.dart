@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import '../../../api/generated/export.dart';
 import '../../auth/domain/auth_state.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../teams/providers/team_join_requests_provider.dart';
 import '../../teams/providers/team_providers.dart';
 import '../data/notifications_repository.dart';
 import '../data/push_device_repository.dart';
@@ -270,6 +271,7 @@ class PushController extends StateNotifier<PushAuthorization> {
   /// rien.
   void _handleForeground(PushMessage message) {
     unawaited(_gateway.showForeground(message));
+    _invalidateTeamOf(message);
     unawaited(_ref.read(unreadNotificationCountProvider.notifier).refresh());
     _ref.invalidate(notificationsProvider);
   }
@@ -286,9 +288,23 @@ class PushController extends StateNotifier<PushAuthorization> {
     if (message.data['subjectType'] == NotificationSubjectType.team.toJson()) {
       _ref.invalidate(myInvitationsProvider);
     }
+    _invalidateTeamOf(message);
 
     final String? path = message.path;
     if (path != null) _ref.read(pendingPushRouteProvider.notifier).state = path;
+  }
+
+  /// Un message sur une équipe — invitation, demande d'adhésion ou sa réponse
+  /// (ledger `API-341`) — périme ce qui en a été lu : la fiche, « Mes
+  /// équipes » et les demandes en attente. Par familles entières : le push ne
+  /// dit pas lequel des trois c'est.
+  void _invalidateTeamOf(PushMessage message) {
+    if (message.data['subjectType'] != NotificationSubjectType.team.toJson()) {
+      return;
+    }
+    _ref.invalidate(teamDetailProvider);
+    _ref.invalidate(myTeamsProvider);
+    _ref.invalidate(teamJoinRequestsProvider);
   }
 
   Future<void> _markRead(String id) async {

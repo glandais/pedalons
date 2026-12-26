@@ -14,6 +14,7 @@ import '../../../../core/theme/pdl_tokens.dart';
 import '../../../../core/utils/api_error_handler.dart';
 import '../../../../keys.dart';
 import '../../../moderation/presentation/moderation_menu.dart';
+import '../../../teams/providers/team_join_requests_provider.dart';
 import '../../../teams/providers/team_providers.dart';
 import '../../providers/notifications_provider.dart';
 import '../../../teams/providers/team_change.dart';
@@ -163,6 +164,10 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       return;
     }
     final NotificationChange? join = notification.joinChange;
+    if (join == NotificationChange.joinRequested) {
+      // L'écran des membres est peut-être déjà dans la pile.
+      ref.invalidate(teamJoinRequestsProvider(notification.teamSlug));
+    }
     if (join == NotificationChange.joinAccepted ||
         join == NotificationChange.joinDeclined) {
       // La fiche déjà lue dit encore « Demande envoyée » : la relire.
