@@ -1,10 +1,10 @@
 package fr.pedalons.service.team;
 
 import fr.pedalons.common.Crons;
-import fr.pedalons.repository.notification.NotificationRepository;
 import fr.pedalons.repository.team.TeamInvitationRepository;
 import fr.pedalons.repository.team.TeamInviteLinkRepository;
 import fr.pedalons.repository.team.TeamJoinRequestRepository;
+import fr.pedalons.service.notification.NotificationService;
 import io.quarkus.logging.Log;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -36,7 +36,7 @@ public class TeamInvitationScheduler {
 
   @Inject TeamJoinRequestRepository joinRequestRepository;
 
-  @Inject NotificationRepository notificationRepository;
+  @Inject NotificationService notificationService;
 
   @ConfigProperty(name = "pedalons.teams.join-requests.retry-days", defaultValue = "30")
   int joinRequestRetryDays;
@@ -71,7 +71,8 @@ public class TeamInvitationScheduler {
         joinRequestRepository.findPendingIdsBefore(
             now.minus(joinRequestPendingDays, ChronoUnit.DAYS));
     long unanswered = joinRequestRepository.deletePendingByIds(overdue);
-    overdue.forEach(id -> notificationRepository.expireJoinRequest(id, now));
+    // The name leaves the administrators' inboxes with the request.
+    notificationService.forgetJoinRequests(overdue);
     if (withdrawn + declined + unanswered > 0) {
       Log.infof(
           "Join request sweep: %d withdrawn, %d declined, %d unanswered deleted",

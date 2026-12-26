@@ -6,9 +6,14 @@ import fr.pedalons.AbstractBaseTest;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.enums.JoinRequestStatus;
+import fr.pedalons.enums.NotificationChange;
 import fr.pedalons.enums.Visibility;
+import fr.pedalons.repository.team.TeamJoinRequestRepository;
+import fr.pedalons.service.notification.NotificationDispatchService;
+import fr.pedalons.util.NotificationTestData;
 import fr.pedalons.util.TestDataCleaner;
 import fr.pedalons.util.TestDataService;
+import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import java.time.Duration;
@@ -23,6 +28,9 @@ class TeamJoinRequestSchedulerTest extends AbstractBaseTest {
   @Inject TeamInvitationScheduler scheduler;
   @Inject TestDataService dataService;
   @Inject TestDataCleaner dataCleaner;
+  @Inject NotificationTestData notifications;
+  @Inject NotificationDispatchService dispatch;
+  @Inject TeamJoinRequestRepository requestRepository;
 
   @BeforeEach
   void setUp() {
@@ -45,6 +53,32 @@ class TeamJoinRequestSchedulerTest extends AbstractBaseTest {
 
     assertEquals(1, dataService.joinRequests(recent).size());
     assertEquals(List.of(), dataService.joinRequests(old));
+  }
+
+  @Test
+  void sweep_takesTheNotificationWithTheUnansweredRequest() {
+    User admin = dataService.createUser("admin@example.com", "Admin");
+    User asker = dataService.createUser("asker@example.com", "Asker");
+    Team recent = dataService.createTeam(admin, "Recent", "recent", Visibility.PUBLIC);
+    Team old = dataService.createTeam(admin, "Old", "old", Visibility.PUBLIC);
+    tell(dataService.createJoinRequest(recent, asker, "m"));
+    tell(dataService.createJoinRequest(old, asker, "m"));
+    assertEquals(2, notifications.notificationCount());
+    dataService.ageJoinRequests(old, Duration.ofDays(91));
+
+    scheduler.sweepInvitations();
+
+    assertEquals(1, notifications.notificationCount());
+    assertEquals(1, notifications.events().size());
+    assertEquals(1, dataService.joinRequests(recent).size());
+  }
+
+  /** What asking tells the administrators, as the service does it. */
+  private void tell(Long requestId) {
+    QuarkusTransaction.requiringNew()
+        .run(() ->
+            dispatch.sendJoinRequest(
+                requestRepository.findById(requestId), NotificationChange.JOIN_REQUESTED));
   }
 
   @Test

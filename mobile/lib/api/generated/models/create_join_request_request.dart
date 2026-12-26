@@ -11,7 +11,7 @@ part 'create_join_request_request.g.dart';
 @Freezed()
 abstract class CreateJoinRequestRequest with _$CreateJoinRequestRequest {
   const factory CreateJoinRequestRequest({
-    /// Optional free text for the team's administrators, up to 280 characters. Erased when the request is answered or withdrawn
+    /// Optional free text for the team's administrators, up to 280 characters. Erased when the request is answered or withdrawn; a report of the request keeps its own copy
     String? message,
   }) = _CreateJoinRequestRequest;
 

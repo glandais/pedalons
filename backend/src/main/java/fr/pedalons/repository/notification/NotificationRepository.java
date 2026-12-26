@@ -28,6 +28,11 @@ public class NotificationRepository implements PanacheRepository<Notification> {
   private static final String AND_UNREAD =
       " and n.readAt is null and (n.expiresAt is null or n.expiresAt > :now)";
 
+  /** Leaves out what tells an administrator of a request to join: it carries a name. */
+  private static final String AND_NOT_JOIN_REQUESTED =
+      " and not exists (select 1 from NotificationEventEntry j where j.id = n.event.id"
+          + " and j.changes = 'JOIN_REQUESTED')";
+
   /**
    * Who was told the ride is off — cancelled, unpublished or deleted — and not told since that it is
    * back on (docs/LEDGER_*.md NOTIF-32). Through the {@code rideId} of the event's payload: the
@@ -80,15 +85,24 @@ public class NotificationRepository implements PanacheRepository<Notification> {
    * A page of the inbox, newest first. The event is join-fetched: it holds everything a row
    * renders, so the page costs one query whatever its size. Ties on {@code createdAt} — every
    * notification of one fan-out shares it — are broken by id, so paging is stable.
+   *
+   * @param hideJoinRequests for an application or a device (docs/LEDGER_*.md API-341)
    */
   public List<Notification> page(
-      Long recipientId, Long domainId, boolean unreadOnly, Instant now, int page, int size) {
+      Long recipientId,
+      Long domainId,
+      boolean unreadOnly,
+      boolean hideJoinRequests,
+      Instant now,
+      int page,
+      int size) {
     TypedQuery<Notification> query =
         getEntityManager()
             .createQuery(
                 "select n from Notification n join fetch n.event"
                     + WHERE_INBOX
                     + (unreadOnly ? AND_UNREAD : "")
+                    + (hideJoinRequests ? AND_NOT_JOIN_REQUESTED : "")
                     + " order by n.createdAt desc, n.id desc",
                 Notification.class)
             .setParameter("recipientId", recipientId)
@@ -99,13 +113,15 @@ public class NotificationRepository implements PanacheRepository<Notification> {
     return query.setFirstResult(page * size).setMaxResults(size).getResultList();
   }
 
-  public long count(Long recipientId, Long domainId, boolean unreadOnly, Instant now) {
+  public long count(
+      Long recipientId, Long domainId, boolean unreadOnly, boolean hideJoinRequests, Instant now) {
     TypedQuery<Long> query =
         getEntityManager()
             .createQuery(
                 "select count(n) from Notification n"
                     + WHERE_INBOX
-                    + (unreadOnly ? AND_UNREAD : ""),
+                    + (unreadOnly ? AND_UNREAD : "")
+                    + (hideJoinRequests ? AND_NOT_JOIN_REQUESTED : ""),
                 Long.class)
             .setParameter("recipientId", recipientId)
             .setParameter("domainId", domainId);
@@ -198,8 +214,8 @@ public class NotificationRepository implements PanacheRepository<Notification> {
   }
 
   /**
-   * A request to join was answered, withdrawn or dropped: what it asked the administrators stops
-   * counting as unread (docs/LEDGER_*.md API-341).
+   * A request to join was answered: what it asked the administrators stops counting as unread
+   * (docs/LEDGER_*.md API-341). A withdrawn or dropped one is deleted instead.
    */
   public int expireJoinRequest(Long requestId, Instant now) {
     return getEntityManager()
@@ -221,7 +237,8 @@ public class NotificationRepository implements PanacheRepository<Notification> {
    * Reports of this team were decided: every moderator's notification about a target with no open
    * report left stops counting as unread, whoever decided (docs/LEDGER_*.md NOTIF-18). Derived from
    * the reports rather than from the target decided, because a removal also closes the reports of
-   * the comments that went with it. Call it once the decisions are flushed.
+   * the comments that went with it. A report kept to administrators counts only for one, or for a
+   * platform admin (docs/LEDGER_*.md API-341). Call it once the decisions are flushed.
    */
   public int expireDecidedReports(Long teamId, Instant now) {
     return getEntityManager()
@@ -235,7 +252,15 @@ public class NotificationRepository implements PanacheRepository<Notification> {
                 select 1 from content_reports r
                 where r.team_id = e.team_id and r.status = 'OPEN'
                   and r.target_type = (e.payload ->> 'targetType')
-                  and cast(r.target_id as text) = (e.payload ->> 'targetId'))
+                  and cast(r.target_id as text) = (e.payload ->> 'targetId')
+                  and (not r.admin_only
+                    or exists (
+                      select 1 from user_teams ut
+                      where ut.team_id = e.team_id and ut.user_id = n.recipient_id
+                        and ut.role = 'ADMIN')
+                    or exists (
+                      select 1 from users u
+                      where u.id = n.recipient_id and u.platform_role = 'PLATFORM_ADMIN')))
             """)
         .setParameter("now", Timestamp.from(now))
         .setParameter("teamId", teamId)

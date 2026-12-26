@@ -161,9 +161,13 @@ public class ModerationService {
 
   /**
    * Whether the caller sees the reports kept to administrators (docs/LEDGER_*.md API-341): deciding
-   * without seeing them answers the usual 404.
+   * without seeing them answers the usual 404. Never an application nor a device, whatever its
+   * member's role: the excerpt names someone asking to join.
    */
   private boolean seesAdminOnly(Team team) {
+    if (pedalonsContext.isDelegated()) {
+      return false;
+    }
     TeamRole role = pedalonsContext.teamRole(team.getId());
     return pedalonsContext.isPlatformAdmin() || (role != null && role.isAdmin());
   }

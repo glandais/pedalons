@@ -10,11 +10,15 @@ import fr.pedalons.common.exception.PedalonsException;
 import fr.pedalons.domain.platform.Domain;
 import fr.pedalons.domain.team.Team;
 import fr.pedalons.domain.user.User;
+import fr.pedalons.dto.common.asset.MediaDto;
 import fr.pedalons.dto.error.ErrorCode;
+import fr.pedalons.dto.teams.request.TeamRequest;
 import fr.pedalons.enums.JoinRequestStatus;
 import fr.pedalons.enums.Visibility;
+import fr.pedalons.infrastructure.exception.NotFoundException;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.service.security.DomainResolver;
+import fr.pedalons.util.NotificationTestData;
 import fr.pedalons.util.TestDataCleaner;
 import fr.pedalons.util.TestDataService;
 import fr.pedalons.util.TransactionRace;
@@ -31,6 +35,8 @@ import org.junit.jupiter.api.Test;
 class TeamJoinRequestRaceTest extends AbstractBaseTest {
 
   @Inject TeamJoinRequestService joinRequestService;
+  @Inject TeamService teamService;
+  @Inject NotificationTestData notifications;
   @Inject TransactionRace race;
   @Inject UserTeamRepository userTeamRepository;
   @Inject TestDataService dataService;
@@ -52,6 +58,7 @@ class TeamJoinRequestRaceTest extends AbstractBaseTest {
     team = dataService.createTeam(admin, "Test Team", "test-team", Visibility.PUBLIC);
     askerA = dataService.createUser("asker-a@example.com", "Asker A");
     askerB = dataService.createUser("asker-b@example.com", "Asker B");
+    dataService.setTeamJoinable(team, false);
   }
 
   @Test
@@ -64,6 +71,50 @@ class TeamJoinRequestRaceTest extends AbstractBaseTest {
         () -> joinRequestService.request(team.getSlug(), null));
 
     assertEquals(1, dataService.joinRequests(team).size());
+  }
+
+  @Test
+  void aRequestWaitsForTheTeamTurningPrivate_andFindsNoTeam() {
+    assertThrows(
+        NotFoundException.class,
+        () ->
+            race.run(
+                domain,
+                admin,
+                () -> teamService.updateTeam(team.getSlug(), turningPrivate()),
+                askerA,
+                () -> joinRequestService.request(team.getSlug(), null)));
+
+    assertTrue(dataService.joinRequests(team).isEmpty());
+  }
+
+  @Test
+  void turningPrivateWaitsForARequest_andDropsIt() throws Exception {
+    race.run(
+        domain,
+        askerA,
+        () -> joinRequestService.request(team.getSlug(), null),
+        admin,
+        () -> teamService.updateTeam(team.getSlug(), turningPrivate()));
+
+    assertTrue(dataService.joinRequests(team).isEmpty());
+    assertEquals(0, notifications.notificationCount());
+  }
+
+  private static TeamRequest turningPrivate() {
+    return new TeamRequest(
+        "Test Team",
+        MediaDto.builder().build(),
+        Visibility.TEAM,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        null,
+        null,
+        null);
   }
 
   @Test

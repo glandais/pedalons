@@ -228,7 +228,11 @@ class TeamJoinRequestResourceTest extends AbstractResourceTest {
     assertEquals(JoinRequestStatus.WITHDRAWN, row.status());
     assertNull(row.message());
     assertNotNull(row.closedAt());
+    // The name leaves the inbox, not only the unread count.
+    inbox(USER1).body("items", hasSize(0));
     assertEquals(0, unread(USER1));
+    assertTrue(notifications.eventEntries().isEmpty());
+    assertEquals(0, notifications.notificationCount());
     list(USER1).statusCode(200).body("requests", hasSize(0)).body("total", equalTo(0));
     team(USER4).body("joinRequest", nullValue());
     withdraw(USER4).statusCode(204);
@@ -454,6 +458,8 @@ class TeamJoinRequestResourceTest extends AbstractResourceTest {
     call(USER1, "PUT", "/api/teams/" + team1Slug, teamBody(Visibility.TEAM)).statusCode(200);
 
     assertSettled();
+    inbox(USER1).body("items", hasSize(0));
+    assertTrue(notifications.eventEntries().isEmpty());
   }
 
   private static TeamRequest teamBody(Visibility visibility) {
@@ -470,6 +476,88 @@ class TeamJoinRequestResourceTest extends AbstractResourceTest {
         null,
         null,
         null);
+  }
+
+  @Test
+  void removingAMember_dropsAHiddenRequest() {
+    dataService.createJoinRequest(team1, user3, "resté");
+
+    call(
+            USER1,
+            "DELETE",
+            "/api/teams/" + team1Slug + "/members/" + TsidUtils.toString(user3.getId()),
+            null)
+        .statusCode(204);
+
+    assertTrue(dataService.joinRequests(team1).isEmpty());
+    list(USER1).statusCode(200).body("total", equalTo(0));
+  }
+
+  @Test
+  void leavingTheTeam_dropsAHiddenRequest() {
+    dataService.createJoinRequest(team1, user3, "resté");
+
+    call(USER3, "POST", "/api/teams/" + team1Slug + "/members/leave", null).statusCode(204);
+
+    assertTrue(dataService.joinRequests(team1).isEmpty());
+    list(USER1).statusCode(200).body("total", equalTo(0));
+  }
+
+  // ---------------------------------------------------------------- applications
+
+  private String application(User user) {
+    return testTokens.forApplication(user, "pdl_test", EnumSet.allOf(OAuthScope.class));
+  }
+
+  private ValidatableResponse with(
+      String token, String method, String path, @Nullable Object body) {
+    var spec = given().contentType(ContentType.JSON).auth().oauth2(token);
+    if (body != null) {
+      spec = spec.body(body);
+    }
+    return spec.when().request(method, path).then();
+  }
+
+  @Test
+  void anApplication_isNotToldOfTheRequestOfItsMember() {
+    ask(USER4).statusCode(200);
+
+    with(application(user4), "GET", "/api/teams/" + team1Slug, null)
+        .statusCode(200)
+        .body("joinRequest", nullValue());
+    team(USER4).body("joinRequest.status", equalTo("PENDING"));
+  }
+
+  @Test
+  void anApplicationOfAnAdministrator_doesNotReadWhoAsks() {
+    ask(USER4).statusCode(200);
+    String token = application(user1);
+
+    with(token, "GET", "/api/notifications", null)
+        .statusCode(200)
+        .body("items", hasSize(0))
+        .body("total", equalTo(0))
+        .body("unreadCount", equalTo(0));
+    with(token, "GET", "/api/notifications?unreadOnly=true", null)
+        .statusCode(200)
+        .body("items", hasSize(0))
+        .body("total", equalTo(0));
+    with(token, "GET", "/api/notifications/unread-count", null)
+        .statusCode(200)
+        .body("count", equalTo(0));
+    inbox(USER1).body("items", hasSize(1)).body("unreadCount", equalTo(1));
+  }
+
+  @Test
+  void anApplication_stillReadsTheAnswerToItsMember() {
+    ask(USER4).statusCode(200);
+    decline(USER1, pendingId()).statusCode(204);
+
+    with(application(user4), "GET", "/api/notifications", null)
+        .statusCode(200)
+        .body("items", hasSize(1))
+        .body("items[0].changes", contains("JOIN_DECLINED"))
+        .body("unreadCount", equalTo(1));
   }
 
   // ---------------------------------------------------------------- limits
@@ -557,7 +645,9 @@ class TeamJoinRequestResourceTest extends AbstractResourceTest {
 
   @Test
   void aReportOfARequest_isSeenByAdministratorsOnly() {
-    String platform = platform();
+    User platformAdmin = dataService.createPlatformAdminUser("platform@example.com", "Platform");
+    String platform = "platform";
+    dataService.addUserToTeam(user5, team1, TeamRole.ADMIN);
     ask(USER4).statusCode(200);
     String id = pendingId();
 
@@ -575,6 +665,13 @@ class TeamJoinRequestResourceTest extends AbstractResourceTest {
     assertEquals(1, dashboardReports(USER1));
     drain();
     assertTrue(notifications.notificationTypesFor(user2).isEmpty(), "an organizer is not told");
+    // Silence for the organizer means something only if the others were told.
+    assertTrue(
+        notifications.notificationTypesFor(user5).contains(NotificationType.CONTENT_REPORTED));
+    assertTrue(
+        notifications
+            .notificationTypesFor(platformAdmin)
+            .contains(NotificationType.CONTENT_REPORTED));
     dismiss(USER2, user4).statusCode(404);
     queue(USER1).body("items", hasSize(1));
     dismiss(USER1, user4).statusCode(204);
@@ -585,6 +682,70 @@ class TeamJoinRequestResourceTest extends AbstractResourceTest {
     call(USER1, "GET", "/api/teams/" + team1Slug + "/reports?status=RESOLVED", null)
         .statusCode(200)
         .body("items", hasSize(1));
+  }
+
+  @Test
+  void anApplication_neitherSeesNorDecidesNorFilesAReportOfARequest() {
+    ask(USER4).statusCode(200);
+    String id = pendingId();
+    String token = application(user1);
+    ReportRequest quoting =
+        new ReportRequest(
+            team1Slug,
+            ReportTargetType.MEMBER,
+            TsidUtils.toString(user4.getId()),
+            ReportReason.HARASSMENT,
+            null,
+            null,
+            id);
+
+    with(token, "POST", "/api/reports", quoting).statusCode(404);
+    queue(USER1).body("items", hasSize(0));
+    report(USER1, user4, id).statusCode(204);
+
+    String teamReports = "/api/teams/" + team1Slug + "/reports";
+    with(token, "GET", teamReports, null).statusCode(200).body("items", hasSize(0));
+    with(token, "GET", "/api/teams/" + team1Slug + "/dashboard", null)
+        .statusCode(200)
+        .body("organizer.reports.openCount", equalTo(0));
+    with(
+            token,
+            "POST",
+            teamReports + "/resolve",
+            Map.of(
+                "targetType",
+                "MEMBER",
+                "targetId",
+                TsidUtils.toString(user4.getId()),
+                "action",
+                "DISMISS"))
+        .statusCode(404);
+    queue(USER1).body("items", hasSize(1));
+    assertEquals(1, dashboardReports(USER1));
+  }
+
+  @Test
+  void aDecisionOfAnOrganizer_expiresTheirNotification_whenOnlyAnAdminOnlyReportIsLeft() {
+    dataService.addUserToTeam(user5, team1, TeamRole.ADMIN);
+    ask(USER4).statusCode(200);
+    String id = pendingId();
+    report(USER1, user4, id).statusCode(204);
+    drain();
+    accept(USER1, id).statusCode(200);
+    report(USER3, user4, null).statusCode(204);
+    drain();
+    assertTrue(
+        notifications.notificationTypesFor(user2).contains(NotificationType.CONTENT_REPORTED));
+    long organizerBefore = unread(USER2);
+    long adminBefore = unread(USER5);
+    assertTrue(organizerBefore > 0);
+
+    // Only the ordinary report: the administrators' one stays open.
+    dismiss(USER2, user4).statusCode(204);
+
+    queue(USER1).body("items", hasSize(1));
+    assertEquals(organizerBefore - 1, unread(USER2));
+    assertEquals(adminBefore, unread(USER5));
   }
 
   @Test

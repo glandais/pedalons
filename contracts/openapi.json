@@ -2685,7 +2685,7 @@
         "properties" : {
           "message" : {
             "type" : "string",
-            "description" : "Optional free text for the team's administrators, up to 280 characters. Erased when the request is answered or withdrawn",
+            "description" : "Optional free text for the team's administrators, up to 280 characters. Erased when the request is answered or withdrawn; a report of the request keeps its own copy",
             "maxLength" : 280
           }
         }

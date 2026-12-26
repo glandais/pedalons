@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CreateJoinRequestRequest {
 
-/// Optional free text for the team's administrators, up to 280 characters. Erased when the request is answered or withdrawn
+/// Optional free text for the team's administrators, up to 280 characters. Erased when the request is answered or withdrawn; a report of the request keeps its own copy
  String? get message;
 /// Create a copy of CreateJoinRequestRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -219,7 +219,7 @@ class _CreateJoinRequestRequest implements CreateJoinRequestRequest {
   const _CreateJoinRequestRequest({this.message});
   factory _CreateJoinRequestRequest.fromJson(Map<String, dynamic> json) => _$CreateJoinRequestRequestFromJson(json);
 
-/// Optional free text for the team's administrators, up to 280 characters. Erased when the request is answered or withdrawn
+/// Optional free text for the team's administrators, up to 280 characters. Erased when the request is answered or withdrawn; a report of the request keeps its own copy
 @override final  String? message;
 
 /// Create a copy of CreateJoinRequestRequest

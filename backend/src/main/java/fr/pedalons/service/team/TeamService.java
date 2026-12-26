@@ -328,11 +328,12 @@ public class TeamService {
 
   /**
    * Where the caller's request to join stands: one query, for this one team, and only for someone
-   * signed in who is not a member (docs/LEDGER_*.md API-341).
+   * signed in who is not a member (docs/LEDGER_*.md API-341). Not told to an application nor a
+   * device: asking to join is the member's own affair.
    */
   private @Nullable JoinRequestDto myJoinRequest(Team team, TeamAndRole teamAndRole) {
     Long userId = pedalonsContext.getUserIdNullable();
-    if (userId == null || teamAndRole.teamRole() != null) {
+    if (userId == null || teamAndRole.teamRole() != null || pedalonsContext.isDelegated()) {
       return null;
     }
     return joinRequestRepository
@@ -361,6 +362,13 @@ public class TeamService {
   @CheckAccess(entityType = EntityType.TEAM, action = ActionType.UPDATE)
   public TeamDetailDto updateTeam(String teamSlug, TeamRequest request) {
     Team team = getTeam(teamSlug);
+    if (team.getVisibility() != Visibility.TEAM && request.visibility() == Visibility.TEAM) {
+      // Before anything is written: a request to join being made commits first and is dropped
+      // below, or waits and then finds the team private (docs/LEDGER_*.md API-341). The team's row
+      // comes before a person's lock, as everywhere. Re-read: an edit may have committed meanwhile.
+      teamRepository.lockForMembership(team.getId());
+      em.refresh(team);
+    }
 
     team.setName(request.name());
     if (team.getVisibility() != Visibility.TEAM && request.visibility() == Visibility.TEAM) {

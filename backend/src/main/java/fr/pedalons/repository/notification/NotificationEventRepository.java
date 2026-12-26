@@ -222,6 +222,11 @@ public class NotificationEventRepository implements PanacheRepository<Notificati
     return find("actorId = ?1 and changes = 'JOIN_REQUESTED'", actorId).list();
   }
 
+  /** The events holding one of these dedup keys. */
+  public List<NotificationEventEntry> findByDedupKeys(List<String> dedupKeys) {
+    return dedupKeys.isEmpty() ? List.of() : find("dedupKey in ?1", dedupKeys).list();
+  }
+
   /** The events that are a message to registered riders: alone to have {@code MESSAGE}. */
   private static final String MESSAGES = "createdAt > ?1 and changes = 'MESSAGE'";
 

@@ -258,6 +258,9 @@ public class TeamMembershipService {
     requireNotLastAdmin(team, targetMembership);
 
     userTeamRepository.delete(targetMembership);
+    // A request left pending while they were in (the previous release lets people in without
+    // closing it) must not come back to the administrators (docs/LEDGER_*.md API-341).
+    joinRequestSettler.settle(team, targetUser);
     pedalonsContext.invalidateTeamRoles();
   }
 

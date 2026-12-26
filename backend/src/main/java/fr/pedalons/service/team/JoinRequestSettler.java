@@ -5,6 +5,7 @@ import fr.pedalons.domain.team.TeamJoinRequest;
 import fr.pedalons.domain.user.User;
 import fr.pedalons.repository.notification.NotificationRepository;
 import fr.pedalons.repository.team.TeamJoinRequestRepository;
+import fr.pedalons.service.notification.NotificationService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -23,6 +24,8 @@ public class JoinRequestSettler {
 
   @Inject NotificationRepository notificationRepository;
 
+  @Inject NotificationService notificationService;
+
   /**
    * The person is in the team, however they got there: their requests go, and the administrators'
    * notification stops counting as unread.
@@ -34,7 +37,7 @@ public class JoinRequestSettler {
     pending.ifPresent(r -> notificationRepository.expireJoinRequest(r.getId(), Instant.now()));
   }
 
-  /** The team no longer takes requests from outside: the pending ones go. */
+  /** The team no longer takes requests from outside: the pending ones go, notifications too. */
   @Transactional(Transactional.TxType.MANDATORY)
   public void settleAll(Team team) {
     List<Long> pending = requestRepository.findPendingIds(team.getId());
@@ -42,7 +45,6 @@ public class JoinRequestSettler {
       return;
     }
     requestRepository.deletePending(team.getId());
-    Instant now = Instant.now();
-    pending.forEach(id -> notificationRepository.expireJoinRequest(id, now));
+    notificationService.forgetJoinRequests(pending);
   }
 }

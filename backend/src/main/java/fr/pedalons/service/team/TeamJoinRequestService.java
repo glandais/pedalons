@@ -27,6 +27,7 @@ import fr.pedalons.repository.team.TeamRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
 import fr.pedalons.repository.user.UserRepository;
 import fr.pedalons.service.notification.NotificationDispatchService;
+import fr.pedalons.service.notification.NotificationService;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.CheckAccess;
 import fr.pedalons.service.security.annotation.Logged;
@@ -72,6 +73,8 @@ public class TeamJoinRequestService {
   @Inject NotificationRepository notificationRepository;
 
   @Inject NotificationDispatchService notificationDispatch;
+
+  @Inject NotificationService notificationService;
 
   @Inject JoinRequestSettler settler;
 
@@ -143,7 +146,10 @@ public class TeamJoinRequestService {
     return JoinRequestDto.from(request, retryDays);
   }
 
-  /** Takes the pending request back. Nothing pending is fine. */
+  /**
+   * Takes the pending request back: the team no longer sees it, its notification included. Nothing
+   * pending is fine.
+   */
   @Logged
   @Transactional
   public void withdraw(String teamSlug) {
@@ -154,9 +160,8 @@ public class TeamJoinRequestService {
     requestRepository
         .findPending(team.getId(), userId)
         .ifPresent(request -> {
-          Instant now = Instant.now();
-          request.close(JoinRequestStatus.WITHDRAWN, now);
-          notificationRepository.expireJoinRequest(request.getId(), now);
+          request.close(JoinRequestStatus.WITHDRAWN, Instant.now());
+          notificationService.forgetJoinRequests(List.of(request.getId()));
         });
   }
 

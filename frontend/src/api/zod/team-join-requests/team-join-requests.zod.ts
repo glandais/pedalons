@@ -17,7 +17,7 @@ export const RequestToJoinBody = zod
       .max(requestToJoinBodyMessageMax)
       .optional()
       .describe(
-        "Optional free text for the team's administrators, up to 280 characters. Erased when the request is answered or withdrawn"
+        "Optional free text for the team's administrators, up to 280 characters. Erased when the request is answered or withdrawn; a report of the request keeps its own copy"
       ),
   })
   .describe('Ask to join a team')

@@ -205,12 +205,13 @@ public class ReportService {
 
   /**
    * A report of someone asking to join (docs/LEDGER_*.md API-341): only who may read the request —
-   * an administrator of the team or the platform — may report it, and anyone else is answered as
-   * for a member that does not exist.
+   * an administrator of the team or the platform, signed in as themselves — may report it, and
+   * anyone else, an application included, is answered as for a member that does not exist.
    */
   private Target joinRequestTarget(Team team, Long targetId, String joinRequestId) {
     TeamRole role = pedalonsContext.teamRole(team.getId());
-    if (!pedalonsContext.isPlatformAdmin() && (role == null || !role.isAdmin())) {
+    if (pedalonsContext.isDelegated()
+        || (!pedalonsContext.isPlatformAdmin() && (role == null || !role.isAdmin()))) {
       throw notFound(ReportTargetType.MEMBER, targetId);
     }
     TeamJoinRequest request =
