@@ -589,13 +589,12 @@ tiles compete for its page cache (`OPS-48`). A staging environment can take less
 `VARNISH_SIZE=256M`, `VARNISH_MEMORY=512M`); prod, more `BACKEND_MEMORY` if `docker stats` shows the
 backend near its limit.
 
-**Production's backend should run at `BACKEND_MEMORY=3G`**, with the image's own ratio (no
+**Production's backend runs at `BACKEND_MEMORY=3G`** since 2026-12-26, with the image's own ratio (no
 `JAVA_MAX_MEM_RATIO` in `.env`): a 1.8 GiB heap whose old gen is 1.2 GiB, and 1.2 GiB for the rest.
 Measured from 11 to 26 December 2026: 448 MiB at most still live after a full GC, 292 MiB of
 non-heap. 8G dates from the route generator that has since left the backend; the
 3.2 GiB it peaked at was mostly garbage, a heap of 4 GiB being in no hurry to collect. At 3G the
-limits of the current host add up to about 26 GiB of its 31.25, against 30.8 with 8G. Ledger `OPS-56`
-says whether the host has been changed.
+limits of the current host add up to about 26 GiB of its 31.25, against 30.8 with 8G. Ledger `OPS-56`.
 
 ### Only Caddy may reach traefik
 
