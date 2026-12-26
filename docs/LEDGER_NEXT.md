@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **128 entrées ouvertes** et des 101 entrées écartées. Chaque entrée a son fichier
+Index des **137 entrées ouvertes** et des 101 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-75 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+76 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (7) et par surface de [recette](#recettes-à-faire) (62) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (14) et par surface de [recette](#recettes-à-faire) (62) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -309,6 +309,10 @@ Contexte du domaine : [`ledger/LEGAL/README.md`](ledger/LEGAL/README.md).
 - [ ] **P3** [`LEGAL-30`](ledger/LEGAL/LEGAL-30.md) La politique ne nomme pas les tags parmi le contenu créé (XS)
 - [ ] **P3** [`LEGAL-26`](ledger/LEGAL/LEGAL-26.md) Revêtement des parcours : ODbL et mention de VersaTiles côté serveur (S)
 
+### Messagerie interne (plan du 26 décembre 2026)
+
+- [ ] **P2** [`LEGAL-36`](ledger/LEGAL/LEGAL-36.md) Messagerie : CGU, politique de confidentialité et fiches des stores (S) · *externe*
+
 ## BILL — Monétisation
 
 Contexte du domaine : [`ledger/BILL/README.md`](ledger/BILL/README.md).
@@ -326,6 +330,19 @@ Contexte du domaine : [`ledger/BILL/README.md`](ledger/BILL/README.md).
 - [ ] **P3** [`MCP-10`](ledger/MCP/MCP-10.md) Inscrire le serveur MCP à l'annuaire de connecteurs de Claude (Connectors Directory) (S) · *decision*
 - [ ] **P3** [`MCP-9`](ledger/MCP/MCP-9.md) Importer un GPX et joindre une photo depuis le MCP, quand l'extension fichiers sera stable (M) · *externe*
 - [ ] **P3** [`MCP-5`](ledger/MCP/MCP-5.md) Image Docker, publication npm de @glandais/pedalons-mcp, page d'aide (M)
+
+## MSG — Messagerie interne
+
+### Messagerie interne (plan du 26 décembre 2026)
+
+- [ ] **P2** [`MSG-6`](ledger/MSG/MSG-6.md) Messagerie, lot 5 : messages privés entre membres d'une équipe (M)
+- [ ] **P2** [`MSG-5`](ledger/MSG/MSG-5.md) Messagerie, lot 4 : canaux d'équipe, mentions, réactions, message épinglé (L)
+- [ ] **P2** [`MSG-4`](ledger/MSG/MSG-4.md) Messagerie, lot 3 : images, fichiers, GPX avec carte, partage d'un contenu (L)
+- [ ] **P2** [`MSG-3`](ledger/MSG/MSG-3.md) Messagerie, lot 2 : voyages et étapes, annonces, lignes système, réponses rapides (M)
+- [ ] **P2** [`MSG-2`](ledger/MSG/MSG-2.md) Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une équipe pilote (L)
+- [ ] **P2** [`MSG-1`](ledger/MSG/MSG-1.md) Messagerie, lot 0 : tables, contrôle d'accès, chiffrement, curseurs (L)
+- [ ] **P3** [`MSG-8`](ledger/MSG/MSG-8.md) Messagerie, lot 7 : recherche, sondages, aperçu du texte dans le push (M)
+- [ ] **P3** [`MSG-7`](ledger/MSG/MSG-7.md) Messagerie, lot 6 : canaux généraux et demandes entre équipes (M)
 
 ## Ce qui ne se ferme pas par du code
 
@@ -405,6 +422,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`MIG-2`](ledger/MIG/MIG-2.md) Redirections 302 → 301
 - **P3** [`BRAND-11`](ledger/BRAND/BRAND-11.md) Un design system Pédalons pour /design
 - **P3** [`SEC-52`](ledger/SEC/SEC-52.md) La clé de cloisonnement du moteur de parcours circule en clair sur le réseau partagé des piles, et le moteur…
+- **P2** [`LEGAL-36`](ledger/LEGAL/LEGAL-36.md) Messagerie : CGU, politique de confidentialité et fiches des stores
 - **P3** [`MCP-9`](ledger/MCP/MCP-9.md) Importer un GPX et joindre une photo depuis le MCP, quand l'extension fichiers sera stable
 
 ### Attend une décision (`decision`)
@@ -424,6 +442,13 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 - **P3** [`ISSUE-4`](ledger/ISSUE/ISSUE-4.md) Boucler avec le membre
 - **P3** [`MIG-8`](ledger/MIG/MIG-8.md) Après l'arrêt de biketeam
+- **P2** [`MSG-6`](ledger/MSG/MSG-6.md) Messagerie, lot 5 : messages privés entre membres d'une équipe
+- **P2** [`MSG-5`](ledger/MSG/MSG-5.md) Messagerie, lot 4 : canaux d'équipe, mentions, réactions, message épinglé
+- **P2** [`MSG-4`](ledger/MSG/MSG-4.md) Messagerie, lot 3 : images, fichiers, GPX avec carte, partage d'un contenu
+- **P2** [`MSG-3`](ledger/MSG/MSG-3.md) Messagerie, lot 2 : voyages et étapes, annonces, lignes système, réponses rapides
+- **P2** [`MSG-2`](ledger/MSG/MSG-2.md) Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une équipe pilote
+- **P3** [`MSG-8`](ledger/MSG/MSG-8.md) Messagerie, lot 7 : recherche, sondages, aperçu du texte dans le push
+- **P3** [`MSG-7`](ledger/MSG/MSG-7.md) Messagerie, lot 6 : canaux généraux et demandes entre équipes
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : à écrire (`mobile:todo`)
 
@@ -431,6 +456,13 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 - **P3** [`MOB-252`](ledger/MOB/MOB-252.md) Courbes de niveau dans l'application, servies par notre serveur de tuiles
 - **P3** [`API-275`](ledger/API/API-275.md) OAuth : reconnexion forcée (prompt=login, max_age, auth_time)
 - **P3** [`API-8`](ledger/API/API-8.md) Voisins de publication (`prev`/`next`) — absents de tout le contrat `11.5.1` (balayage de tous les schémas le…
+- **P2** [`MSG-6`](ledger/MSG/MSG-6.md) Messagerie, lot 5 : messages privés entre membres d'une équipe
+- **P2** [`MSG-5`](ledger/MSG/MSG-5.md) Messagerie, lot 4 : canaux d'équipe, mentions, réactions, message épinglé
+- **P2** [`MSG-4`](ledger/MSG/MSG-4.md) Messagerie, lot 3 : images, fichiers, GPX avec carte, partage d'un contenu
+- **P2** [`MSG-3`](ledger/MSG/MSG-3.md) Messagerie, lot 2 : voyages et étapes, annonces, lignes système, réponses rapides
+- **P2** [`MSG-2`](ledger/MSG/MSG-2.md) Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une équipe pilote
+- **P3** [`MSG-8`](ledger/MSG/MSG-8.md) Messagerie, lot 7 : recherche, sondages, aperçu du texte dans le push
+- **P3** [`MSG-7`](ledger/MSG/MSG-7.md) Messagerie, lot 6 : canaux généraux et demandes entre équipes
 
 ### Mobile (Patrol, `mobile/patrol_test/`) : écrits, pas encore verts (`mobile:written`)
 

@@ -1297,3 +1297,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content) — en partie, le reste est ouvert
 - [x] [`MCP-2`](ledger/MCP/MCP-2.md) Entrée HTTP sans état : métadonnées de ressource, 401 et montée de scope — 2026-12-23
 - [x] [`MCP-1`](ledger/MCP/MCP-1.md) Paquet mcp/ : génération depuis le contrat, liste blanche tools.yaml, outils de lecture en stdio — 2026-12-20
+
+## MSG — Messagerie interne
+
+Rien de livré sous ce préfixe.
