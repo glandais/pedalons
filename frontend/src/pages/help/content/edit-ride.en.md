@@ -50,7 +50,7 @@ After the start, each group can get a short account, in the **After the ride** s
 2. Fill in **Who came** (120 characters at most; it is a text, for instance "8 + 5, the group split at the pass") and **How did the ride go?** (2,000 characters at most). Both fields are optional.
 3. Tap **Save**. Emptying both fields erases the text.
 
-<!-- capture: edit-ride-story — Writing a group's account: who came and how the ride went -->
+![Writing about a group after the ride: who came and how it went](edit-ride-story)
 
 Only the team's members read it, with the name of the last person who wrote it. No notification is sent. The number of sign-ups stays beside it, uncorrected. If someone else saved a text while you were typing, what you typed is kept: tap **See the saved text** before saving in your turn. Removing a group from the ride also erases its text. Duplicating the ride does not copy it. The team's administrators can [turn this feature off](/help/create-a-team): the texts are then hidden, but kept.
 

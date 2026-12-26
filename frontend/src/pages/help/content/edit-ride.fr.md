@@ -50,7 +50,7 @@ Après le départ, chaque groupe peut recevoir un court bilan, dans la section *
 2. Remplissez **Personnes présentes** (120 caractères au plus ; c'est un texte, par exemple « 8 + 5, le groupe s'est séparé au col ») et **Comment s'est passée la sortie ?** (2 000 caractères au plus). Les deux champs sont facultatifs.
 3. Touchez **Enregistrer**. Vider les deux champs efface le texte.
 
-<!-- capture: edit-ride-story — La saisie du bilan d'un groupe : personnes présentes et récit de la sortie -->
+![La saisie d'un groupe après la sortie : personnes présentes et récit](edit-ride-story)
 
 Seuls les membres de l'équipe le lisent, avec le nom de la dernière personne qui l'a écrit. Aucune notification ne part. Le nombre d'inscriptions reste affiché à côté, sans être corrigé. Si une autre personne a enregistré un texte pendant votre saisie, celle-ci est conservée : touchez **Voir le texte enregistré** avant d'enregistrer à votre tour. Retirer un groupe de la sortie efface aussi son texte. Dupliquer la sortie ne le reprend pas. L'administration de l'équipe peut [couper cette fonction](/aide/creer-une-equipe) : les textes sont alors masqués, mais conservés.
 
