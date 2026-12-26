@@ -18,7 +18,7 @@ A visible team that is not open to join takes requests. To find it in the list, 
 2. Add a message if you like, 280 characters at most.
 3. Tap **Send the request**.
 
-<!-- capture: join-team-request — The request dialog: the optional message and the send button -->
+![The request dialog: the optional message and the send button](join-team-request)
 
 The team's administrators, and the Pédalons team, see your name, your picture and your message. The other members do not.
 

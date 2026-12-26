@@ -18,7 +18,7 @@ Une équipe visible qui n'est pas ouverte à l'adhésion reçoit des demandes. P
 2. Ajoutez un message si vous le souhaitez, de 280 caractères au plus.
 3. Touchez **Envoyer la demande**.
 
-<!-- capture: join-team-request — La fenêtre de la demande : le message facultatif et le bouton d'envoi -->
+![La fenêtre de la demande : le message facultatif et le bouton d'envoi](join-team-request)
 
 Les personnes ayant le rôle Administrateur dans l'équipe, et l'équipe Pédalons, voient votre nom, votre photo et votre message. Les autres membres ne les voient pas.
 

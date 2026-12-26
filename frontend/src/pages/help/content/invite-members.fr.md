@@ -41,7 +41,7 @@ Une équipe visible réglée sur **Sur demande** reçoit des demandes (voyez [cr
 - **Accepter** fait entrer la personne avec le rôle Membre.
 - **Refuser** demande une confirmation. La personne est prévenue, sans motif ni nom, et peut redemander 30 jours plus tard.
 
-<!-- capture: invite-members-requests — Une demande en attente, avec les boutons pour l'accepter et la refuser -->
+![Une demande en attente, avec les boutons pour l'accepter et la refuser](invite-members-requests)
 
 En offre Essentielle, les places restantes sont affichées au-dessus des demandes. Quand l'équipe est complète, **Accepter** est désactivé et la demande reste en attente.
 

@@ -41,7 +41,7 @@ A visible team set to **On request** takes requests (see [create and set up a te
 - **Accept** lets the person in with the Member role.
 - **Decline** asks for confirmation. The person is told, with no reason and no name, and can ask again 30 days later.
 
-<!-- capture: invite-members-requests — A pending request, with the buttons to accept and to decline it -->
+![A pending request, with the buttons to accept and to decline it](invite-members-requests)
 
 On the Essential plan, the places left are shown above the requests. When the team is full, **Accept** is disabled and the request stays pending.
 
