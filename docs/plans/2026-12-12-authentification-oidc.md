@@ -221,7 +221,7 @@ Les chiffres sont ceux des annotations écrites, sur les 306 méthodes JAX-RS du
   le Karoo et le Garmin gardent leurs droits actuels.
 - **Stockage** : les scopes accordés sont sur le code d'autorisation et sur la session. Le claim `scope` du jeton
   est une information, la session fait foi (elle est déjà relue à chaque requête).
-- **Demande** : `scope` est obligatoire ; un scope inconnu est refusé sur place, `400 OAUTH_SCOPE_INVALID`, sans redirection (depuis le contrat `23.0.0`, sans exception : le chemin hérité des apps 1.0.0 à 1.3.5 (138), qui n'en envoyaient pas, est retiré, `API-277`). `prompt=none` et `prompt=consent` sont acceptés ; `prompt=login` et `max_age` sont refusés sur place (`OAUTH_REQUEST_UNSUPPORTED`).
+- **Demande** : `scope` est obligatoire ; un scope inconnu est refusé sur place, `400 OAUTH_SCOPE_INVALID`, sans redirection (depuis le contrat `23.0.0`, sans exception : le chemin hérité des apps 1.0.0 à 1.3.5 (138), qui n'en envoyaient pas, est retiré, `API-277`). `prompt=none` et `prompt=consent` sont acceptés ; `prompt=login` et `max_age` étaient refusés sur place (`OAUTH_REQUEST_UNSUPPORTED`) ; ils sont servis depuis `API-275` (contrat `23.2.0`), avec `auth_time` dans l'`id_token`.
 - **Consentement mémorisé** par personne et par client. L'écran revient quand l'application demande un scope de
   plus, ou `prompt=consent`. Il revient **toujours** pour une URL de retour en boucle locale ou en schéma privé : là,
   rien ne garantit quelle application reçoit le code.

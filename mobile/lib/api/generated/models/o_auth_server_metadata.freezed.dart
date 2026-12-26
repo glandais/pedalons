@@ -23,7 +23,7 @@ mixin _$OAuthServerMetadata {
 @JsonKey(name: 'userinfo_endpoint') String get userinfoEndpoint;/// The public signing keys
 @JsonKey(name: 'jwks_uri') String get jwksUri;/// Revocation endpoint (RFC 7009)
 @JsonKey(name: 'revocation_endpoint') String get revocationEndpoint;/// The seven scopes: openid, profile, email, read, participate, content, team_admin
-@JsonKey(name: 'scopes_supported') List<String> get scopesSupported;/// The prompt values handled: none and consent
+@JsonKey(name: 'scopes_supported') List<String> get scopesSupported;/// The prompt values handled: none, login and consent
 @JsonKey(name: 'prompt_values_supported') List<String> get promptValuesSupported;/// Response types
 @JsonKey(name: 'response_types_supported') List<String> get responseTypesSupported;/// Response modes
 @JsonKey(name: 'response_modes_supported') List<String> get responseModesSupported;/// Grant types
@@ -282,9 +282,9 @@ class _OAuthServerMetadata implements OAuthServerMetadata {
   return EqualUnmodifiableListView(_scopesSupported);
 }
 
-/// The prompt values handled: none and consent
+/// The prompt values handled: none, login and consent
  final  List<String> _promptValuesSupported;
-/// The prompt values handled: none and consent
+/// The prompt values handled: none, login and consent
 @override@JsonKey(name: 'prompt_values_supported') List<String> get promptValuesSupported {
   if (_promptValuesSupported is EqualUnmodifiableListView) return _promptValuesSupported;
   // ignore: implicit_dynamic_type

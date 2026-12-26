@@ -82,4 +82,25 @@ public record OAuthAuthorizeRequest(
                     + " OAUTH_TARGET_INVALID")
         @Nullable
         @Size(max = 300)
-        String resource) {}
+        String resource,
+    @Schema(
+            description =
+                "prompt of the request, as sent to /oauth/authorize: checked again here"
+                    + " (login asks for a new sign-in)")
+        @Nullable
+        @Size(max = 500)
+        String prompt,
+    @Schema(
+            description =
+                "max_age of the request, as sent to /oauth/authorize, one to ten digits: checked"
+                    + " again here")
+        @Nullable
+        @Size(max = 500)
+        String maxAge,
+    @Schema(
+            description =
+                "The ticket of POST /api/oauth/reauthentication, taken before the new sign-in;"
+                    + " without what the request asks for, OAUTH_REAUTHENTICATION_REQUIRED")
+        @Nullable
+        @Size(max = 2000)
+        String reauthentication) {}

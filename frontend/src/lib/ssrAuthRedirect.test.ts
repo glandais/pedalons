@@ -60,4 +60,10 @@ describe('ssrAuthRedirect (WEB-378)', () => {
     expect(redirect('oauth-authorize', '/oauth/authorize?prompt=none', false)).toBeNull()
     expect(redirect('oauth-authorize', '/oauth/authorize?client_id=a', true)).toBeNull()
   })
+
+  it('leaves a request asking for a new sign-in to its own form (API-275)', () => {
+    expect(redirect('oauth-authorize', '/oauth/authorize?prompt=login+consent', false)).toBeNull()
+    expect(redirect('oauth-authorize', '/oauth/authorize?max_age=0', false)).toBeNull()
+    expect(redirect('oauth-authorize', '/oauth/authorize?prompt=consent', false)).not.toBeNull()
+  })
 })

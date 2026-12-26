@@ -334,9 +334,9 @@ and where the code goes, and never names the person who declared it.
    **`scope` is required** (ledger `API-270`, contract `21.0.0`): a space-separated list of the seven scopes below,
    lowercase, case-sensitive. A missing, empty or unknown scope is a `400 OAUTH_SCOPE_INVALID` shown on the page,
    never a redirect. Add `openid` (and a `&nonce=<opaque>`) to also get an `id_token`; no `openid` means no
-   `id_token`. `response_mode`, if present, must be `query`. `prompt=none` and `prompt=consent` are supported;
-   `prompt=login`, `select_account`, `create` and `max_age` are refused (`400 OAUTH_REQUEST_UNSUPPORTED`) rather than
-   ignored, since ignoring them would let the application believe it got a fresh sign-in.
+   `id_token`. `response_mode`, if present, must be `query`. `prompt=none`, `prompt=consent`,
+   `prompt=login` and `max_age` are supported (see [Asking for a fresh sign-in](#asking-for-a-fresh-sign-in));
+   `select_account`, `create` and any other value are refused (`400 OAUTH_REQUEST_UNSUPPORTED`) rather than ignored.
 
    **Scopes.** Three identity scopes, independent of each other, and four data scopes forming a ladder, each one
    including the previous (the member's roles are the same ladder):
@@ -405,6 +405,15 @@ it has read it: a code that leaks from it would be redeemable by whoever holds t
 never agreed to this application, or is not signed in, gets a card naming the application and one click to return
 `error=consent_required` or `error=login_required` (never an automatic redirect to a return address the member never
 approved). `prompt=consent` always shows the screen.
+
+<a id="asking-for-a-fresh-sign-in"></a>**Asking for a fresh sign-in** (ledger `API-275`, contract `23.2.0`). `prompt=login`
+makes the member sign in again for this request, however recent their session; `max_age=<seconds>` (one to ten digits)
+only when their sign-in is older than that, and `max_age=0` is the same as `prompt=login`. A remembered consent still
+spares the consent screen afterwards; `prompt=login consent` asks for both. With `prompt=none` and a sign-in older than
+`max_age`, the application gets `error=login_required`. **Check `auth_time` in the `id_token`** (ask for `openid`): the
+time of the sign-in, in epoch seconds, on every `id_token` where it is known. The parameters travel through the
+member's browser, who can remove them, and only `auth_time` shows it: refuse an `id_token` whose `auth_time` is absent
+or older than what you asked for.
 
 OpenID Connect (ledger `API-268`): each site publishes `https://<site>/.well-known/openid-configuration` (and the
 same document at `/.well-known/oauth-authorization-server`), which names the issuer (the site's URL), the

@@ -17,7 +17,7 @@ export const OauthAuthorizationServerMetadataResponse = zod
       .describe('The seven scopes: openid, profile, email, read, participate, content, team_admin'),
     prompt_values_supported: zod
       .array(zod.string())
-      .describe('The prompt values handled: none and consent'),
+      .describe('The prompt values handled: none, login and consent'),
     response_types_supported: zod.array(zod.string()).describe('Response types'),
     response_modes_supported: zod.array(zod.string()).describe('Response modes'),
     grant_types_supported: zod.array(zod.string()).describe('Grant types'),
@@ -64,7 +64,7 @@ export const OpenidConfigurationResponse = zod
       .describe('The seven scopes: openid, profile, email, read, participate, content, team_admin'),
     prompt_values_supported: zod
       .array(zod.string())
-      .describe('The prompt values handled: none and consent'),
+      .describe('The prompt values handled: none, login and consent'),
     response_types_supported: zod.array(zod.string()).describe('Response types'),
     response_modes_supported: zod.array(zod.string()).describe('Response modes'),
     grant_types_supported: zod.array(zod.string()).describe('Grant types'),
@@ -95,7 +95,7 @@ export const OpenidConfigurationResponse = zod
   .describe('OpenID Connect discovery / OAuth 2.0 authorization server metadata')
 
 /**
- * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope is refused (OAUTH_SCOPE_INVALID).
+ * Called by the site's consent screen once the signed-in user pressed « Autoriser »: mints a single-use authorization code and returns the redirect_uri to send the browser to. Not for applications — they send the browser to /oauth/authorize. Remembers what the member accepted from the application; with remembered=true, approves from that consent without a screen. A body without scope is refused (OAUTH_SCOPE_INVALID). prompt, maxAge and reauthentication are those of the request: what GET checks about the sign-in is checked again, before anything is written, and fails with OAUTH_REAUTHENTICATION_REQUIRED, with prompt=none too.
  * @summary Approve an OAuth authorization request
  */
 export const oauthAuthorizeBodyClientIdMax = 255
@@ -113,6 +113,12 @@ export const oauthAuthorizeBodyScopeMax = 500
 export const oauthAuthorizeBodyNonceMax = 500
 
 export const oauthAuthorizeBodyResourceMax = 300
+
+export const oauthAuthorizeBodyPromptMax = 500
+
+export const oauthAuthorizeBodyMaxAgeMax = 500
+
+export const oauthAuthorizeBodyReauthenticationMax = 2000
 
 export const OauthAuthorizeBody = zod
   .object({
@@ -173,6 +179,27 @@ export const OauthAuthorizeBody = zod
       .describe(
         'The resource (RFC 8707) the access token is for, as sent to /oauth/authorize; one value at most, among the resources the server knows, else OAUTH_TARGET_INVALID'
       ),
+    prompt: zod
+      .string()
+      .max(oauthAuthorizeBodyPromptMax)
+      .optional()
+      .describe(
+        'prompt of the request, as sent to /oauth/authorize: checked again here (login asks for a new sign-in)'
+      ),
+    maxAge: zod
+      .string()
+      .max(oauthAuthorizeBodyMaxAgeMax)
+      .optional()
+      .describe(
+        'max_age of the request, as sent to /oauth/authorize, one to ten digits: checked again here'
+      ),
+    reauthentication: zod
+      .string()
+      .max(oauthAuthorizeBodyReauthenticationMax)
+      .optional()
+      .describe(
+        'The ticket of POST /api/oauth/reauthentication, taken before the new sign-in; without what the request asks for, OAUTH_REAUTHENTICATION_REQUIRED'
+      ),
   })
   .describe('Approval of an OAuth 2.0 authorization request by the signed-in user')
 
@@ -185,7 +212,7 @@ export const OauthAuthorizeResponse = zod
   .describe('Where the site sends the browser once an OAuth 2.0 request is approved')
 
 /**
- * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
+ * Called by the consent screens of the site and the app with the query parameters the application put on /oauth/authorize. Answers what to show — the registered name, the return address found among the registered ones, the scopes — and where a refusal sends the browser. An unknown client or an unregistered redirect_uri is an error shown in place: nothing is ever sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in place too, never redirected: so is a scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID), a prompt that is not none, login or consent (OAUTH_REQUEST_UNSUPPORTED) and a max_age that is not one to ten digits (BAD_REQUEST). A signed-in member whose sign-in is not the one asked for (prompt=login, or max_age gone by) gets OAUTH_REAUTHENTICATION_REQUIRED, checked after everything else: take a ticket (POST /api/oauth/reauthentication), sign in again, then read the request again with it as reauthentication; with prompt=none, the decision sends login_required back instead. The decision says whether to ask the member (ASK), to approve without a screen because they already agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with an error (RETURN_ERROR when they approved this application before, OFFER_RETURN with a card and a click otherwise). Needs a signed-in member, except with prompt=none, which is answered without one (OFFER_RETURN, login_required).
  * @summary Read an OAuth authorization request before showing it
  */
 export const OauthAuthorizationRequestQueryParams = zod.object({
@@ -195,6 +222,7 @@ export const OauthAuthorizationRequestQueryParams = zod.object({
   max_age: zod.string().optional(),
   nonce: zod.string().optional(),
   prompt: zod.string().optional(),
+  reauthentication: zod.string().optional(),
   redirect_uri: zod.string().optional(),
   resource: zod.array(zod.string()).optional(),
   response_mode: zod.string().optional(),
@@ -292,6 +320,75 @@ export const OauthJwksResponse = zod
       .describe('The public keys: the current one, then those still accepted'),
   })
   .describe('JSON Web Key Set: the public keys that verify the tokens')
+
+/**
+ * Called by the consent screens of the site and the app for a request with prompt=login or max_age, before the person signs in: it records when the request was seen, so that a sign-in made after can be told from an earlier one. Open without a session, so that a person not signed in signs in once. The ticket is bound to the parameters sent and to the site's domain, names nobody and is good for 15 minutes. Neither the client nor its document is read, and nothing is said of them.
+ * @summary Take the ticket of a request that asks for a new sign-in
+ */
+export const oauthReauthenticationBodyClientIdMax = 255
+
+export const oauthReauthenticationBodyClientIdRegExp = new RegExp('\\S')
+export const oauthReauthenticationBodyRedirectUriMax = 2000
+
+export const oauthReauthenticationBodyRedirectUriRegExp = new RegExp('\\S')
+export const oauthReauthenticationBodyCodeChallengeRegExp = new RegExp('^[A-Za-z0-9_-]{43}$')
+export const oauthReauthenticationBodyStateMax = 500
+
+export const oauthReauthenticationBodyScopeMax = 500
+
+export const oauthReauthenticationBodyNonceMax = 500
+
+export const oauthReauthenticationBodyResourceMax = 300
+
+export const OauthReauthenticationBody = zod
+  .object({
+    clientId: zod
+      .string()
+      .max(oauthReauthenticationBodyClientIdMax)
+      .regex(oauthReauthenticationBodyClientIdRegExp)
+      .describe('client_id of the request'),
+    redirectUri: zod
+      .string()
+      .max(oauthReauthenticationBodyRedirectUriMax)
+      .regex(oauthReauthenticationBodyRedirectUriRegExp)
+      .describe('redirect_uri of the request'),
+    codeChallenge: zod
+      .string()
+      .regex(oauthReauthenticationBodyCodeChallengeRegExp)
+      .describe('code_challenge of the request'),
+    state: zod
+      .string()
+      .max(oauthReauthenticationBodyStateMax)
+      .optional()
+      .describe('state of the request, absent when it has none'),
+    scope: zod
+      .string()
+      .max(oauthReauthenticationBodyScopeMax)
+      .optional()
+      .describe('scope of the request, absent when it has none'),
+    nonce: zod
+      .string()
+      .max(oauthReauthenticationBodyNonceMax)
+      .optional()
+      .describe('nonce of the request, absent when it has none'),
+    resource: zod
+      .string()
+      .max(oauthReauthenticationBodyResourceMax)
+      .optional()
+      .describe('resource of the request, absent when it has none'),
+  })
+  .describe('The authorization request a re-authentication ticket is taken for')
+
+export const OauthReauthenticationResponse = zod
+  .object({
+    ticket: zod
+      .string()
+      .describe(
+        'Opaque value to send back once signed in again, as reauthentication of GET and POST /api/oauth/authorize'
+      ),
+    expiresIn: zod.int().describe('Seconds the ticket is good for'),
+  })
+  .describe('Proof of when an authorization request asking for a new sign-in was seen')
 
 /**
  * RFC 7009, form-encoded: token is the application's refresh token or access token. Answers 200 with no body whatever the token, so nothing tells whether it was valid. Only the access of an application is ended; a token of the site, the app or a device is left alone. token_type_hint is accepted and ignored. client_id, when sent, must be the application's.

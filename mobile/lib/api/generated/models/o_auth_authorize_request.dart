@@ -40,6 +40,15 @@ abstract class OAuthAuthorizeRequest with _$OAuthAuthorizeRequest {
 
     /// The resource (RFC 8707) the access token is for, as sent to /oauth/authorize; one value at most, among the resources the server knows, else OAUTH_TARGET_INVALID
     String? resource,
+
+    /// prompt of the request, as sent to /oauth/authorize: checked again here (login asks for a new sign-in)
+    String? prompt,
+
+    /// max_age of the request, as sent to /oauth/authorize, one to ten digits: checked again here
+    String? maxAge,
+
+    /// The ticket of POST /api/oauth/reauthentication, taken before the new sign-in; without what the request asks for, OAUTH_REAUTHENTICATION_REQUIRED
+    String? reauthentication,
   }) = _OAuthAuthorizeRequest;
 
   factory OAuthAuthorizeRequest.fromJson(Map<String, Object?> json) =>

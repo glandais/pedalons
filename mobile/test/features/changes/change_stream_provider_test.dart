@@ -12,6 +12,8 @@ import 'package:pedalons/features/auth/providers/auth_provider.dart';
 import 'package:pedalons/features/changes/change_signals.dart';
 import 'package:pedalons/features/changes/change_stream_provider.dart';
 import 'package:pedalons/features/changes/sse_parser.dart';
+import 'package:pedalons/features/notifications/data/notifications_repository.dart';
+import 'package:pedalons/features/notifications/providers/notifications_provider.dart';
 import 'package:pedalons/features/rides/data/ride_repository.dart';
 import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_weather_provider.dart';
@@ -55,6 +57,12 @@ class _Auth extends AuthNotifier {
 
   void signOut() => state = const AuthState(isInitialized: true);
 
+  void switchAccount() =>
+      state = state.copyWith(user: state.user!.copyWith(id: 'u2'));
+
+  void renameAccount() =>
+      state = state.copyWith(user: state.user!.copyWith(displayName: 'Léa'));
+
   void signIn() => state = const AuthState(
     isInitialized: true,
     accessToken: 'token',
@@ -97,6 +105,16 @@ class _CountingTeams implements TeamRepository {
     myTeamsCalls++;
     return const <TeamDetailDto>[];
   }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _CountingNotifications implements NotificationsRepository {
+  int calls = 0;
+
+  @override
+  Future<int> unreadCount() async => ++calls;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -287,6 +305,41 @@ void main() {
     await settle();
     expect(streams.single.hasListener, isFalse);
     expect(container.read(changeStreamProvider).running, isFalse);
+  });
+
+  // Une application demande une nouvelle connexion, avec un autre compte
+  // (docs/LEDGER_*.md API-275).
+  test('un autre compte sans déconnexion rouvre le flux', () async {
+    await boot();
+    auth.renameAccount();
+    await settle();
+    expect(streams, hasLength(1), reason: 'le même compte garde son flux');
+
+    auth.switchAccount();
+    await settle();
+    expect(streams, hasLength(2));
+    expect(streams.first.hasListener, isFalse);
+    expect(streams.last.hasListener, isTrue);
+  });
+
+  test('un autre compte sans déconnexion relit la pastille', () async {
+    final _CountingNotifications notifications = _CountingNotifications();
+    final ProviderContainer inbox = ProviderContainer(
+      overrides: [
+        authProvider.overrideWith(
+          (Ref ref) => auth = _Auth(ref, signedIn: true),
+        ),
+        notificationsRepositoryProvider.overrideWithValue(notifications),
+      ],
+    );
+    addTearDown(inbox.dispose);
+    inbox.listen(unreadNotificationCountProvider, (_, _) {});
+    await settle();
+    expect(inbox.read(unreadNotificationCountProvider), 1);
+
+    auth.switchAccount();
+    await settle();
+    expect(inbox.read(unreadNotificationCountProvider), 2);
   });
 
   test('la fin du flux rouvre (après un délai)', () async {

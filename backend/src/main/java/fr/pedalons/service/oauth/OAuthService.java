@@ -14,12 +14,15 @@ import fr.pedalons.dto.error.ErrorCode;
 import fr.pedalons.dto.oauth.OAuthAuthorizationRequestDto;
 import fr.pedalons.dto.oauth.OAuthAuthorizeRequest;
 import fr.pedalons.dto.oauth.OAuthAuthorizeResponse;
+import fr.pedalons.dto.oauth.OAuthReauthenticationRequest;
+import fr.pedalons.dto.oauth.OAuthReauthenticationResponse;
 import fr.pedalons.dto.oauth.OAuthTokenResponse;
 import fr.pedalons.enums.OAuthAuthorizeDecision;
 import fr.pedalons.enums.OAuthClientKind;
 import fr.pedalons.enums.OAuthRedirectKind;
 import fr.pedalons.enums.OAuthScope;
 import fr.pedalons.repository.auth.AuthSessionRepository;
+import fr.pedalons.repository.auth.LiveSession;
 import fr.pedalons.repository.auth.OAuthAuthorizationCodeRepository;
 import fr.pedalons.repository.auth.OAuthConsentRepository;
 import fr.pedalons.repository.user.UserRepository;
@@ -27,6 +30,7 @@ import fr.pedalons.service.auth.Issuers;
 import fr.pedalons.service.auth.RefreshTokenRotation;
 import fr.pedalons.service.device.DeviceJwtService;
 import fr.pedalons.service.security.AccessTokenVerifier;
+import fr.pedalons.service.security.CallerSession;
 import fr.pedalons.service.security.DomainResolver;
 import fr.pedalons.service.security.PedalonsQueryContext;
 import fr.pedalons.service.security.annotation.Logged;
@@ -39,6 +43,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
@@ -77,6 +82,13 @@ import org.jspecify.annotations.Nullable;
  * the screen must come back, and {@link #authorize} with {@code remembered} approves without it
  * after checking the same facts again.
  *
+ * <p>Signing in again (docs/LEDGER_*.md API-275): {@code prompt=login} and {@code max_age} are served
+ * by one rule, {@link #signedInForTheRequest}, applied when the request is read and again when it is
+ * approved. A sign-in made for the request is proven by a ticket ({@link
+ * OAuthReauthenticationTickets}, {@link #reauthentication}) taken before it. A request sent as it is
+ * does not succeed without that sign-in; a person who edits it cannot be detected, so the
+ * application checks {@code auth_time} in the id_token.
+ *
  * <p>Lock order, everywhere: the client first ({@code SELECT … FOR SHARE}), then the code or the
  * session. {@link OAuthClientDeletion} deletes the client, then ends its accesses and codes; a write
  * that took a code before the client would deadlock with it.
@@ -101,6 +113,10 @@ public class OAuthService {
 
   private static final int MAX_CLIENT_ID_LENGTH = ClientMetadataDocuments.MAX_CLIENT_ID_LENGTH;
   private static final int MAX_PARAM_LENGTH = 500;
+  private static final int MAX_RESOURCE_LENGTH = 300;
+
+  private static final Pattern MAX_AGE = Pattern.compile("[0-9]{1,10}");
+  private static final Set<String> PROMPTS = Set.of("none", "login", "consent");
 
   /** RFC 7636 §4.2: BASE64URL of a SHA-256 digest, 43 characters. */
   private static final Pattern CODE_CHALLENGE = Pattern.compile("^[A-Za-z0-9_-]{43}$");
@@ -120,6 +136,8 @@ public class OAuthService {
   @Inject AccessTokenVerifier accessTokenVerifier;
   @Inject OAuthResources oauthResources;
   @Inject ClientMetadataDocuments clientMetadataDocuments;
+  @Inject CallerSession callerSession;
+  @Inject OAuthReauthenticationTickets reauthenticationTickets;
 
   /**
    * The parameters of an authorization request as the application put them on {@code
@@ -137,7 +155,21 @@ public class OAuthService {
       @Nullable String responseMode,
       @Nullable String prompt,
       @Nullable String maxAge,
-      List<String> resources) {}
+      List<String> resources,
+      @Nullable String reauthentication) {
+
+    /** What a re-authentication ticket is bound to; {@code resources} holds one value at most. */
+    private OAuthReauthenticationTickets.Request ticketRequest() {
+      return new OAuthReauthenticationTickets.Request(
+          clientId,
+          redirectUri,
+          codeChallenge,
+          state,
+          scope,
+          nonce,
+          resources.isEmpty() ? null : resources.get(0));
+    }
+  }
 
   /** A request that passed the general checks; {@code granted} is the closed set of scopes. */
   private record Validated(
@@ -173,6 +205,12 @@ public class OAuthService {
    * is validated in full, then the member is only offered a card back to the application (never an
    * automatic redirect: any member declares an application, an automatic one would make the site an
    * open redirector).
+   *
+   * <p>A member whose sign-in is not the one asked for ({@code prompt=login}, {@code max_age}) is
+   * answered once everything else about the request has passed: {@code login_required} with {@code
+   * prompt=none}, else the error {@code OAUTH_REAUTHENTICATION_REQUIRED}. An error and not a new
+   * decision: the installed apps take an unknown decision for {@code ASK}, and would approve without
+   * the sign-in (docs/LEDGER_*.md API-275).
    */
   @Public
   public OAuthAuthorizationRequestDto describe(AuthorizationParams params) {
@@ -189,7 +227,14 @@ public class OAuthService {
       throw new NotAuthorizedException("Bearer");
     }
     Validated v = validate(params, false);
-    Prompt prompt = readPrompt(params.prompt(), params.maxAge());
+    SignInDemand demand = readDemand(params.prompt(), params.maxAge());
+    // Last, so that an impossible request is refused before anyone types a password for it.
+    boolean fresh =
+        userId == null
+            || signedInForTheRequest(demand, params.ticketRequest(), params.reauthentication());
+    if (!fresh && !demand.none()) {
+      throw new BadRequestException(ErrorCode.OAUTH_REAUTHENTICATION_REQUIRED);
+    }
     EnumSet<OAuthScope> requested = v.granted();
     String issuer = Issuers.of(domainResolver.getDomain());
 
@@ -227,9 +272,13 @@ public class OAuthService {
     if (userId == null) {
       decision = OAuthAuthorizeDecision.OFFER_RETURN;
       errorRedirectUri = withError(v.redirectUri(), "login_required", v.state(), issuer);
-    } else if (prompt == Prompt.CONSENT) {
+    } else if (!fresh) {
+      // prompt=none alone reaches here: no screen may be shown.
+      errorRedirectUri = withError(v.redirectUri(), "login_required", v.state(), issuer);
+      decision = agreed ? OAuthAuthorizeDecision.RETURN_ERROR : OAuthAuthorizeDecision.OFFER_RETURN;
+    } else if (demand.consent()) {
       decision = OAuthAuthorizeDecision.ASK;
-    } else if (prompt == Prompt.NONE) {
+    } else if (demand.none()) {
       errorRedirectUri = withError(v.redirectUri(), "consent_required", v.state(), issuer);
       if (!agreed) {
         decision = OAuthAuthorizeDecision.OFFER_RETURN;
@@ -257,21 +306,27 @@ public class OAuthService {
         OAuthRedirectUris.redirectHostOf(v.redirectUri()));
   }
 
-  private enum Prompt {
-    NONE,
-    CONSENT
-  }
+  /**
+   * What {@code prompt} and {@code max_age} ask for; {@code maxAge} is in seconds, null when not
+   * sent.
+   */
+  private record SignInDemand(
+      boolean none, boolean consent, boolean login, @Nullable Long maxAge) {}
 
   /**
-   * {@code prompt} and {@code max_age} of the request: {@code none} and {@code consent} alone are
-   * served; {@code none} with another value is malformed (OIDC Core §3.1.2.1); a forced re-sign-in
-   * ({@code login}, {@code select_account}, {@code create}) or any {@code max_age} is refused in
-   * place — ignoring them would make the application believe it got a fresh authentication.
+   * Reads {@code prompt} and {@code max_age}: {@code none} alone, or any of {@code login} and {@code
+   * consent}; {@code none} with another value is malformed (OIDC Core §3.1.2.1), as is a {@code
+   * max_age} that is not one to ten digits. Any other prompt ({@code select_account}, {@code
+   * create}) is refused in place: ignoring it would make the application believe it was honoured.
    */
-  private static @Nullable Prompt readPrompt(@Nullable String prompt, @Nullable String maxAge) {
-    if ((prompt != null && (prompt.length() > MAX_PARAM_LENGTH || INVISIBLE.matcher(prompt).find()))
-        || (maxAge != null
-            && (maxAge.length() > MAX_PARAM_LENGTH || INVISIBLE.matcher(maxAge).find()))) {
+  private static SignInDemand readDemand(@Nullable String prompt, @Nullable String sentMaxAge) {
+    // Sent without a value is omitted (RFC 6749 §3.1); the GET already reads it as null.
+    String maxAge = sentMaxAge == null || sentMaxAge.isEmpty() ? null : sentMaxAge;
+    if (prompt != null
+        && (prompt.length() > MAX_PARAM_LENGTH || INVISIBLE.matcher(prompt).find())) {
+      throw new BadRequestException(ErrorCode.BAD_REQUEST);
+    }
+    if (maxAge != null && !MAX_AGE.matcher(maxAge).matches()) {
       throw new BadRequestException(ErrorCode.BAD_REQUEST);
     }
     List<String> values =
@@ -279,14 +334,86 @@ public class OAuthService {
     if (values.size() > 1 && values.contains("none")) {
       throw new BadRequestException(ErrorCode.BAD_REQUEST);
     }
-    if (maxAge != null
-        || values.stream().anyMatch(v -> !v.equals("none") && !v.equals("consent"))) {
+    if (!PROMPTS.containsAll(values)) {
       throw new BadRequestException(ErrorCode.OAUTH_REQUEST_UNSUPPORTED);
     }
-    if (values.isEmpty()) {
-      return null;
+    return new SignInDemand(
+        values.contains("none"),
+        values.contains("consent"),
+        values.contains("login"),
+        maxAge == null ? null : Long.valueOf(maxAge));
+  }
+
+  /**
+   * Whether the signed-in member's sign-in is the one the request asks for, the only place that
+   * decides (docs/LEDGER_*.md API-275):
+   *
+   * <ul>
+   *   <li>{@code prompt=login}: a live ticket of this request, and a sign-in strictly after it;
+   *   <li>{@code max_age=N} without it: a sign-in N seconds old at most, or the line above ({@code
+   *       max_age=0} only passes that way, as {@code prompt=login} does);
+   *   <li>neither: nothing to prove.
+   * </ul>
+   *
+   * An unknown sign-in time satisfies neither.
+   */
+  private boolean signedInForTheRequest(
+      SignInDemand demand, OAuthReauthenticationTickets.Request request, @Nullable String ticket) {
+    Long maxAge = demand.maxAge();
+    if (!demand.login() && maxAge == null) {
+      return true;
     }
-    return values.contains("none") ? Prompt.NONE : Prompt.CONSENT;
+    Instant signedInAt = callerSession.live().map(LiveSession::signInTime).orElse(null);
+    if (signedInAt == null) {
+      return false;
+    }
+    if (!demand.login()
+        && maxAge != null
+        && maxAge > 0
+        && Duration.between(signedInAt, Instant.now()).compareTo(Duration.ofSeconds(maxAge)) <= 0) {
+      return true;
+    }
+    // Truncated to the ticket's precision: a sign-in of the same millisecond never passes.
+    return reauthenticationTickets
+        .verify(domainResolver.getDomain(), request, ticket)
+        .map(requestedAt -> signedInAt.truncatedTo(ChronoUnit.MILLIS).isAfter(requestedAt))
+        .orElse(false);
+  }
+
+  /**
+   * The ticket an authorization request asking for a new sign-in takes before that sign-in
+   * (docs/LEDGER_*.md API-275). Open without a session, so that a person who is not signed in signs
+   * in once. It reads neither the client nor a metadata document and says nothing of them: it checks
+   * the form of the parameters and signs.
+   */
+  @Public
+  public OAuthReauthenticationResponse reauthentication(OAuthReauthenticationRequest request) {
+    String clientId = request.clientId().trim();
+    String redirectUri = request.redirectUri().trim();
+    String state = request.state();
+    String scope = request.scope();
+    String nonce = request.nonce();
+    String resource = request.resource();
+    if (clientId.isEmpty()
+        || clientId.length() > MAX_CLIENT_ID_LENGTH
+        || INVISIBLE.matcher(clientId).find()
+        || redirectUri.isEmpty()
+        || redirectUri.length() > OAuthRedirectUris.MAX_LENGTH
+        || !OAuthRedirectUris.isUsable(redirectUri)
+        || !CODE_CHALLENGE.matcher(request.codeChallenge()).matches()
+        || (state != null && state.length() > MAX_PARAM_LENGTH)
+        || (scope != null && scope.length() > MAX_PARAM_LENGTH)
+        || (nonce != null && (nonce.length() > MAX_PARAM_LENGTH || INVISIBLE.matcher(nonce).find()))
+        || (resource != null && resource.length() > MAX_RESOURCE_LENGTH)) {
+      throw new BadRequestException(ErrorCode.BAD_REQUEST);
+    }
+    String ticket =
+        reauthenticationTickets.issue(
+            domainResolver.getDomain(),
+            new OAuthReauthenticationTickets.Request(
+                clientId, redirectUri, request.codeChallenge(), state, scope, nonce, resource),
+            Instant.now());
+    return new OAuthReauthenticationResponse(ticket, OAuthReauthenticationTickets.TTL.toSeconds());
   }
 
   private static List<OAuthScope> ordered(Set<OAuthScope> scopes) {
@@ -302,6 +429,10 @@ public class OAuthService {
    * <p>A client that is not declared, or a redirect_uri that is not one of its own, is refused
    * (docs/LEDGER_*.md API-201). The client is read with a shared lock, so that deleting it waits for
    * this write, or this write finds it gone.
+   *
+   * <p>{@code prompt} and {@code max_age} are checked again here, {@code remembered} included, before
+   * anything is written: the reading alone would be bypassed by a direct call (docs/LEDGER_*.md
+   * API-275).
    */
   @Transactional
   @Logged
@@ -309,22 +440,23 @@ public class OAuthService {
     Long domainId = domainResolver.getDomainId();
     Long userId = pedalonsQueryContext.getUserId();
     boolean remembered = Boolean.TRUE.equals(request.remembered());
-    Validated v =
-        validate(
-            new AuthorizationParams(
-                "code",
-                request.clientId(),
-                request.redirectUri(),
-                request.codeChallenge(),
-                request.codeChallengeMethod(),
-                request.state(),
-                request.scope(),
-                request.nonce(),
-                null,
-                null,
-                null,
-                request.resource() == null ? List.of() : List.of(request.resource())),
-            true);
+    AuthorizationParams params =
+        new AuthorizationParams(
+            "code",
+            request.clientId(),
+            request.redirectUri(),
+            request.codeChallenge(),
+            request.codeChallengeMethod(),
+            request.state(),
+            request.scope(),
+            request.nonce(),
+            null,
+            request.prompt(),
+            request.maxAge(),
+            request.resource() == null ? List.of() : List.of(request.resource()),
+            request.reauthentication());
+    Validated v = validate(params, true);
+    SignInDemand demand = readDemand(params.prompt(), params.maxAge());
     String clientId = v.client().clientId();
     String redirectUri = v.redirectUri();
     EnumSet<OAuthScope> granted = v.granted();
@@ -334,10 +466,15 @@ public class OAuthService {
             .findActiveByIdAndDomain(domainId, userId)
             .orElseThrow(() -> new BadRequestException(ErrorCode.TOKEN_INVALID));
 
+    if (!signedInForTheRequest(demand, params.ticketRequest(), params.reauthentication())) {
+      throw new BadRequestException(ErrorCode.OAUTH_REAUTHENTICATION_REQUIRED);
+    }
+
     // Without a screen: everything that made the GET say ISSUE is checked again.
     OAuthConsent consent = null;
     if (remembered) {
-      if (v.kind() != OAuthRedirectKind.HTTPS || !v.client().isRegistered()) {
+      // prompt=consent asks for the screen whatever is remembered (docs/LEDGER_*.md API-275).
+      if (demand.consent() || v.kind() != OAuthRedirectKind.HTTPS || !v.client().isRegistered()) {
         throw new BadRequestException(ErrorCode.OAUTH_CONSENT_REQUIRED);
       }
       consent =
@@ -368,6 +505,7 @@ public class OAuthService {
             Instant.now().plus(CODE_EXPIRY));
     authorizationCode.setScope(OAuthScopes.format(granted));
     authorizationCode.setResource(v.resource());
+    authorizationCode.setAuthTime(callerSession.live().map(LiveSession::signInTime).orElse(null));
     // Only a name the document declared (checked, 60 characters at most): without one the name is
     // the host, which can be longer than the column and which OAuthClientNames falls back to
     // anyway.
@@ -546,6 +684,7 @@ public class OAuthService {
     session.setScope(authorizationCode.getScope());
     session.setResource(authorizationCode.getResource());
     session.setClientName(authorizationCode.getClientName());
+    session.setAuthTime(authorizationCode.getAuthTime());
     authSessionRepository.persist(session);
     userRepository.recordLogin(user.getId());
 
@@ -559,7 +698,11 @@ public class OAuthService {
     String idToken =
         OAuthScopes.hasOpenId(scopes)
             ? idTokenService.issue(
-                user, authorizationCode.getClientId(), authorizationCode.getNonce(), accessToken)
+                user,
+                authorizationCode.getClientId(),
+                authorizationCode.getNonce(),
+                accessToken,
+                authorizationCode.getAuthTime())
             : null;
     return Optional.of(
         new OAuthTokenResponse(

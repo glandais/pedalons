@@ -160,7 +160,7 @@ mechanisms, and **every HTTP method of the API carries exactly one classificatio
 
 - **`@MemberSessionOnly`** answers 403 to any delegated token (application or device): e-mail change, passkeys
   (register, list, remove), pairing (approve, deny, list), OAuth consent (reading the request, `GET /api/oauth/authorize`,
-  included), declaring, listing, renaming or deleting an OAuth application (`API-201`), the authorized-applications list
+  and taking its re-authentication ticket, `POST /api/oauth/reauthentication`, included), declaring, listing, renaming or deleting an OAuth application (`API-201`), the authorized-applications list
   and its revocation, sign-out everywhere, removing a device, linking or unlinking a GPS service and its auto-sync,
   data export (request, read, download), account deletion and its impact, calendar feed token, the team's webhook,
   a member's role change or removal, a team invitation, team deletion and slug change, the biketeam migration, push
@@ -206,6 +206,22 @@ webhook summary, which `GET …/webhook` (never delegated) does not give: masked
 the screen of a loopback, private-scheme or local `https` address, which says it is asked again every time, is kept
 apart (`oauth_consents.silent_scopes` holds what an `HTTPS` screen was told): it never lets a code out without a
 screen, not even for the `HTTPS` address of the same application.
+
+**Signing in again** (`prompt=login`, `max_age`, `API-275`). The time a person signed in is stored
+(`auth_sessions.auth_time`, set by `AuthService.createAuthResult` except for a team domain's session, never by a
+renewal; a null on a session of the site or the app reads as `created_at`, on any other it is unknown:
+`LiveSession.signInTime()`), carried by the code, then by the application's session and the `auth_time` of the
+`id_token`. One rule (`OAuthService.signedInForTheRequest`), applied by `GET` **and** `POST /api/oauth/authorize`,
+`remembered` included, before anything is written: `prompt=login` needs a ticket of this request and a sign-in
+strictly after it; `max_age=N` a sign-in N seconds old at most, or that; an unknown time satisfies neither. Refused
+with the **error** `OAUTH_REAUTHENTICATION_REQUIRED`, never a new decision (an installed app takes an unknown
+decision for `ASK`); with `prompt=none`, `login_required`. The ticket (`OAuthReauthenticationTickets`,
+`POST /api/oauth/reauthentication`, open without a session, member-only, main site only) is a JWT of its own `typ`
+(`oauth-reauth+jwt`) and audience, 15 minutes, bound to the request's parameters and the domain; it is not a bearer,
+names nobody and is never logged. **Accepted**: a person who removes `prompt=login` or `max_age` from the address
+cannot be detected (no signed requests), so an application checks `auth_time`; a ticket prepared by someone else and
+followed by a genuine sign-in on the same machine passes, and `auth_time` still tells the truth; signing in again
+does not revoke the earlier session.
 
 **Meters (SEC-62).** The device flow accepts any `clientId` not prefixed `oauth:`, so a session it opens (a Karoo,
 a Garmin, or anything saying so) holds no scope: `DelegatedScopeFilter` keeps it to the resources of
@@ -806,9 +822,9 @@ under `/api/auth/central` (`CentralSignInResource`, `CentralSignInService`): `st
 - **Never a silent sign-in**: the main site's page always shows « Continue as … » to someone who arrives signed in, and
   the issue requires the **bearer token**, never the cookie alone (`@MemberSessionOnly`: an application's or a meter's token
   is refused). After a sign-in typed on that page itself the code goes out without another click.
-- **`@MainSiteOnly`** (`MainSiteFilter`): eighteen operations answer 403 `SIGN_IN_ON_MAIN_SITE` on an alias — password
+- **`@MainSiteOnly`** (`MainSiteFilter`): nineteen operations answer 403 `SIGN_IN_ON_MAIN_SITE` on an alias — password
   and code sign-in, sign-up, verification, address change (request and confirmation), forgotten and reset password, the
-  four passkey ceremonies, the OAuth consent (read and issue), approval and refusal of a meter pairing. Still allowed:
+  four passkey ceremonies, the OAuth consent (read, re-authentication ticket and issue), approval and refusal of a meter pairing. Still allowed:
   `refresh`, `logout`, `logout-all`, passkey list and deletion, the meters' own calls. `MainSiteOnlyTest` checks by
   reflection that no `@POST @PermitAll` method of `AuthResource` and `PasskeyResource` (bar `refresh` and `logout`) and
   no `@MemberSessionOnly` method of `DeviceOAuthResource` lacks it.

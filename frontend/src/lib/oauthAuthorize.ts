@@ -15,9 +15,12 @@ export interface OAuthAuthorizeParams {
   scope?: string
   /** Copied into the id_token when `openid` is granted. */
   nonce?: string
-  /** `none` or `consent` are served (docs/LEDGER_*.md API-270); the backend refuses any other. */
+  /**
+   * Space-separated: `none` and `consent` (docs/LEDGER_*.md API-270), `login` (API-275); the backend
+   * refuses any other.
+   */
   prompt?: string
-  /** Not served: the backend refuses it, and the screen says so. */
+  /** Seconds the sign-in may be old at most (docs/LEDGER_*.md API-275); the backend checks it. */
   maxAge?: string
   /** The resource (RFC 8707) the access token is for, one value at most (docs/LEDGER_*.md API-305). */
   resource?: string
@@ -38,6 +41,21 @@ const INVISIBLE = /[\p{Cc}\p{Cf}]/u
 // `https://pedalons.fr@elsewhere.example/` goes elsewhere.
 const USERINFO = /^[a-z][a-z0-9+.-]*:\/\/[^/?]*@/i
 const CODE_CHALLENGE = /^[A-Za-z0-9_-]{43}$/
+
+/** The values of a `prompt` parameter. */
+export function promptValues(prompt: string | null | undefined): string[] {
+  return (prompt ?? '').split(' ').filter(Boolean)
+}
+
+/**
+ * Whether the page handles the absence of a session itself, instead of the sign-in guard:
+ * `prompt=none` answers without one (docs/LEDGER_*.md API-270), and a request asking for a new
+ * sign-in (`prompt=login`, `max_age`) shows its own form, so that nobody signs in twice (API-275).
+ */
+export function handlesSignInItself(search: URLSearchParams): boolean {
+  const prompts = promptValues(search.get('prompt'))
+  return prompts.includes('none') || prompts.includes('login') || search.has('max_age')
+}
 
 /** An absolute URI without a fragment, whose scheme a browser navigates to. */
 export function isUsableRedirectUri(redirectUri: string): boolean {

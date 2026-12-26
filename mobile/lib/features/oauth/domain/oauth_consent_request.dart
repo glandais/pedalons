@@ -32,15 +32,37 @@ class OAuthConsentRequest {
   final String? scope;
   final String? nonce;
 
-  /// `prompt` et `max_age`, lus tels quels : le serveur décide de leur valeur
-  /// (`none` et `consent` sont servis, le reste est refusé sur place,
-  /// docs/LEDGER_*.md API-270).
+  /// `prompt` et `max_age`, lus tels quels et renvoyés au serveur, qui décide
+  /// de leur valeur : `none`, `consent` et `login` sont servis
+  /// (docs/LEDGER_*.md API-270, API-275), le reste est refusé sur place.
   final String? prompt;
   final String? maxAge;
 
   /// La ressource (RFC 8707) à laquelle le jeton d'accès est destiné, une
   /// valeur au plus (docs/LEDGER_*.md API-305).
   final String? resource;
+
+  /// `prompt=none` : rien ne doit être demandé à la personne.
+  bool get isSilent => _promptHas(prompt, 'none');
+
+  /// La demande peut exiger une nouvelle connexion (`prompt=login`, `max_age`,
+  /// docs/LEDGER_*.md API-275) ; jamais sous `prompt=none`.
+  bool get mayRequireSignIn =>
+      !isSilent && (_promptHas(prompt, 'login') || maxAge != null);
+
+  /// Le lien [query] s'ouvre **sans session** : l'écran de consentement répond
+  /// lui-même (`prompt=none`) ou connecte lui-même (`prompt=login`,
+  /// `max_age`), pour une seule connexion (docs/LEDGER_*.md API-270, API-275).
+  /// Un paramètre répété : le premier l'emporte, comme [tryParse].
+  static bool handlesOwnSignIn(Map<String, List<String>> query) {
+    final String? prompt = query['prompt']?.firstOrNull;
+    return _promptHas(prompt, 'none') ||
+        _promptHas(prompt, 'login') ||
+        query['max_age']?.firstOrNull != null;
+  }
+
+  static bool _promptHas(String? prompt, String value) =>
+      prompt != null && prompt.split(' ').contains(value);
 
   /// La demande de [query] (`Uri.queryParametersAll`), ou `null` quand elle
   /// est incomplète ou n'est pas une que ce flux sert.

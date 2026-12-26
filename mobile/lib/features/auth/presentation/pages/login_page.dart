@@ -22,7 +22,25 @@ enum _Mode { login, register }
 class LoginPage extends ConsumerStatefulWidget {
   final bool initialRegister;
 
-  const LoginPage({super.key, this.initialRegister = false});
+  /// Non nuls : le mode « nouvelle connexion » demandée par une application
+  /// (docs/LEDGER_*.md API-275). Sans inscription ; la réussite appelle
+  /// [onSignedIn] au lieu de `goAfterSignIn`, qui quitterait la page de
+  /// consentement et perdrait son ticket. Renoncer ([onGiveUp]) ne déconnecte
+  /// pas.
+  final VoidCallback? onSignedIn;
+  final VoidCallback? onGiveUp;
+
+  const LoginPage({super.key, this.initialRegister = false})
+    : onSignedIn = null,
+      onGiveUp = null;
+
+  const LoginPage.reauthentication({
+    super.key,
+    required VoidCallback this.onSignedIn,
+    required VoidCallback this.onGiveUp,
+  }) : initialRegister = false;
+
+  bool get isReauthentication => onSignedIn != null;
 
   @override
   ConsumerState<LoginPage> createState() => _LoginPageState();
@@ -89,7 +107,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       await authNotifier.loginWithPassword(email, password);
       TextInput.finishAutofillContext();
       if (mounted) {
-        goAfterSignIn(ref);
+        _signedIn();
       }
     } catch (e) {
       if (mounted) {
@@ -99,6 +117,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       if (mounted) {
         setState(() => _isLoading = false);
       }
+    }
+  }
+
+  /// Seule une connexion réussie passe ici, jamais une session déjà ouverte.
+  void _signedIn() {
+    final VoidCallback? onSignedIn = widget.onSignedIn;
+    if (onSignedIn != null) {
+      onSignedIn();
+    } else {
+      goAfterSignIn(ref);
     }
   }
 
@@ -112,7 +140,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       final passkeyService = ref.read(passkeyServiceProvider);
       await passkeyService.authenticate();
       if (mounted) {
-        goAfterSignIn(ref);
+        _signedIn();
       }
     } catch (e) {
       if (mounted) {
@@ -183,8 +211,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    final bool reauth = widget.isReauthentication;
+
     return Scaffold(
       appBar: AppBar(
+        leading: reauth
+            ? BackButton(
+                key: keys.login.reauthCancelButton,
+                onPressed: widget.onGiveUp,
+              )
+            : null,
         title: Text(
           (_mode == _Mode.register ? 'auth.register' : 'auth.login').tr(),
         ),
@@ -202,13 +238,27 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   const SizedBox(height: 32),
                   Image.asset('assets/icon.png', width: 80, height: 80),
                   const SizedBox(height: 16),
-                  Text(
-                    'app.name'.tr(),
-                    style: theme.textTheme.headlineLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
+                  if (reauth) ...[
+                    Text(
+                      'auth.reauth.title'.tr(),
+                      key: keys.login.reauthTitle,
+                      style: context.pdlText.screenTitle,
+                      textAlign: TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
+                    const SizedBox(height: PdlSpacing.chipGap),
+                    Text(
+                      'auth.reauth.message'.tr(),
+                      style: context.pdlText.body,
+                      textAlign: TextAlign.center,
+                    ),
+                  ] else
+                    Text(
+                      'app.name'.tr(),
+                      style: theme.textTheme.headlineLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   const SizedBox(height: 48),
 
                   if (_mode == _Mode.login)
@@ -221,12 +271,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   // site : elle s'ouvre dans le navigateur, sur le domaine de
                   // cette installation.
                   const SizedBox(height: 16),
-                  TextButton.icon(
-                    key: keys.login.discoverFeaturesButton,
-                    onPressed: () => openWebPage(Paths.features()),
-                    icon: const Icon(PdlIcons.openExternal),
-                    label: Text('auth.discoverFeatures'.tr()),
-                  ),
+                  if (!reauth)
+                    TextButton.icon(
+                      key: keys.login.discoverFeaturesButton,
+                      onPressed: () => openWebPage(Paths.features()),
+                      icon: const Icon(PdlIcons.openExternal),
+                      label: Text('auth.discoverFeatures'.tr()),
+                    ),
                   // On est souvent bloqué ici, avant toute session : le
                   // signalement part alors réduit, sans jeton
                   // (docs/LEDGER_*.md ISSUE-11) — le pendant du pied de page
@@ -382,12 +433,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ),
         ],
 
-        const SizedBox(height: 24),
-        TextButton(
-          key: keys.login.showRegisterButton,
-          onPressed: () => setState(() => _mode = _Mode.register),
-          child: Text('auth.register'.tr()),
-        ),
+        // Pas de création de compte quand une application demande de se
+        // reconnecter (docs/LEDGER_*.md API-275).
+        if (!widget.isReauthentication) ...[
+          const SizedBox(height: 24),
+          TextButton(
+            key: keys.login.showRegisterButton,
+            onPressed: () => setState(() => _mode = _Mode.register),
+            child: Text('auth.register'.tr()),
+          ),
+        ],
       ],
     );
   }

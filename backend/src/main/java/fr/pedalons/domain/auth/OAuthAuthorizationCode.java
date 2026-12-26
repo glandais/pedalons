@@ -62,6 +62,13 @@ public class OAuthAuthorizationCode {
   @Column(name = "nonce", length = 500)
   private @Nullable String nonce;
 
+  /**
+   * When the member who approved had signed in, for the {@code auth_time} of the id_token and of the
+   * session the exchange opens (docs/LEDGER_*.md API-275); null when unknown.
+   */
+  @Column(name = "auth_time")
+  private @Nullable Instant authTime;
+
   @Column(name = "domain_id", nullable = false)
   private Long domainId;
 

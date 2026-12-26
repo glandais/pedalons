@@ -105,7 +105,8 @@ public class AuthSessionRepository implements PanacheRepository<AuthSession> {
     return getEntityManager()
         .createQuery(
             "select new fr.pedalons.repository.auth.LiveSession(s.id, s.deviceClient, s.aliasId,"
-                + " s.scope) from AuthSession s where s.id = :id and s.user.id = :userId and"
+                + " s.scope, s.authTime, s.createdAt) from AuthSession s where s.id = :id and"
+                + " s.user.id = :userId and"
                 + " s.revoked = false and s.expiresAt > instant",
             LiveSession.class)
         .setParameter("id", sessionId)

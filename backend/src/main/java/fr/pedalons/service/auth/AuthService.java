@@ -886,6 +886,9 @@ public class AuthService {
     session.setUserAgent(userAgent);
     session.setIpAddress(ipAddress);
     session.setAliasId(aliasId);
+    // Every caller of this method has just proven who the person is; a team domain's session comes
+    // from a sign-in made earlier on the main site, so it records none (docs/LEDGER_*.md API-275).
+    session.setAuthTime(aliasId == null ? Instant.now() : null);
     authSessionRepository.persist(session);
 
     // After the persist: the access token names the session (docs/LEDGER_*.md API-268).

@@ -1,25 +1,37 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { notifications } from '@mantine/notifications'
 import { IconAlertTriangle, IconApps, IconCheck, IconX } from '@tabler/icons-react'
-import { Alert, Button, Code, Loader, Stack, Text, ThemeIcon } from '@mantine/core'
+import { Alert, Anchor, Button, Center, Code, Loader, Stack, Text, ThemeIcon } from '@mantine/core'
 import { TransactionalCard, TransactionalCardShell } from '@/components/common/TransactionalCard'
 import { LoadingPage } from '@/components/common/LoadingSpinner'
+import { LoginForm } from '@/components/auth/LoginForm'
 import { AuthenticatedRoute } from '@/components/auth/ProtectedRoute'
+import { PrefetchLink } from '@/components/common/PrefetchLink'
 import { OAuthScopeList } from '@/components/oauth/OAuthScopeList'
 import { useAuth } from '@/hooks/useAuth'
 import { useAppName } from '@/hooks/useAppName'
-import { useOauthAuthorize, useOauthAuthorizationRequest } from '@/api/endpoints/oauth/oauth'
+import {
+  getOauthAuthorizationRequestQueryKey,
+  oauthReauthentication,
+  useOauthAuthorize,
+  useOauthAuthorizationRequest,
+} from '@/api/endpoints/oauth/oauth'
 import type { OauthAuthorizationRequestParams } from '@/api/dto'
 import { ErrorCode, OAuthAuthorizeDecision } from '@/api/dto'
 import { apiErrorCode, apiErrorStatus } from '@/lib/apiError'
-import { parseAuthorizeParams } from '@/lib/oauthAuthorize'
+import { handlesSignInItself, parseAuthorizeParams, promptValues } from '@/lib/oauthAuthorize'
+import { paths } from '@/config/paths'
 
 /**
  * The consent screen of the OAuth 2.0 authorization code flow (docs/LEDGER_*.md API-199,
  * API-201): an application sent the browser here, the member — signed in by the route's guard —
  * reads who asks and where the code goes, then authorizes or refuses.
+ *
+ * With `prompt=login` or `max_age` the sign-in form shows here, in place, and no session is closed
+ * first (docs/LEDGER_*.md API-275). The server says when it is needed, after checking the rest.
  *
  * Applications are declared by members, so nothing is shown before the backend has read the
  * request: it finds the client, matches the `redirect_uri` against the registered ones and says
@@ -28,32 +40,56 @@ import { parseAuthorizeParams } from '@/lib/oauthAuthorize'
  */
 export function OAuthAuthorizePage() {
   const [searchParams] = useSearchParams()
-  const silent = searchParams.get('prompt') === 'none'
-  // `prompt=none` answers without a session (docs/LEDGER_*.md API-270): the backend says
-  // « login_required » itself, so the sign-in guard does not wrap it.
-  return silent ? (
-    <SilentGate />
+  // Another request starts from scratch: nothing learned or proved for the previous one.
+  const flow = <OAuthAuthorizeFlow key={searchParams.toString()} />
+  return handlesSignInItself(searchParams) ? (
+    <SessionGate>{flow}</SessionGate>
   ) : (
-    <AuthenticatedRoute>
-      <OAuthAuthorizeFlow />
-    </AuthenticatedRoute>
+    <AuthenticatedRoute>{flow}</AuthenticatedRoute>
   )
 }
 
-/** Waits for the session to be restored: a member signed in by cookie must not be told `login_required`. */
-function SilentGate() {
+/**
+ * Waits for the session to be restored, without asking for one: a member signed in by cookie must
+ * not be told `login_required`, nor taken for someone without a session.
+ */
+function SessionGate({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const { isLoading } = useAuth()
   if (isLoading) return <LoadingPage message={t('status.checkingAuth')} />
-  return <OAuthAuthorizeFlow />
+  return children
 }
+
+const TICKET_QUERY_KEY = 'oauth-reauthentication-ticket'
 
 function OAuthAuthorizeFlow() {
   const { t } = useTranslation()
   const [searchParams] = useSearchParams()
-  const { user } = useAuth()
+  const { user, isAuthenticated } = useAuth()
   const appName = useAppName()
+  const queryClient = useQueryClient()
   const request = useMemo(() => parseAuthorizeParams(searchParams), [searchParams])
+  const prompts = promptValues(request?.prompt)
+  // `prompt=none` never shows a form, whatever the server answers.
+  const silent = prompts.includes('none')
+
+  // A new sign-in (docs/LEDGER_*.md API-275). The ticket proves when the request was seen: a
+  // sign-in made after it satisfies the request. Kept in memory only, so a reload asks again.
+  const [arrivedAnonymous] = useState(() => !isAuthenticated)
+  const [signedTicket, setSignedTicket] = useState<string>()
+  // « Autoriser » answered that the sign-in is no longer recent enough.
+  const [refusedForAge, setRefusedForAge] = useState(false)
+  // One ticket per opening of the form.
+  const [opening, setOpening] = useState(0)
+  const [expiredOpening, setExpiredOpening] = useState<number>()
+  // Without a session there is nothing to read yet: the form comes first, one single sign-in.
+  const signInFirst =
+    !silent &&
+    arrivedAnonymous &&
+    signedTicket === undefined &&
+    request !== null &&
+    (prompts.includes('login') || request.maxAge !== undefined)
+
   const [leaving, setLeaving] = useState(false)
   // « Remembered » was refused by the server: the screen is shown whatever the read said.
   const [forceAsk, setForceAsk] = useState(false)
@@ -80,16 +116,74 @@ function OAuthAuthorizeFlow() {
             prompt: request.prompt,
             max_age: request.maxAge,
             resource: request.resource === undefined ? undefined : [request.resource],
+            reauthentication: signedTicket,
           }
         : undefined,
-    [request]
+    [request, signedTicket]
   )
 
   const description = useOauthAuthorizationRequest(readParams, {
     // The screen renders every error itself: no toast, no retry of a refusal, nothing kept.
-    query: { enabled: request !== null, retry: false, staleTime: Infinity, gcTime: 0 },
+    query: {
+      enabled: request !== null && !signInFirst,
+      retry: false,
+      staleTime: Infinity,
+      gcTime: 0,
+    },
     request: { skipErrorToast: true },
   })
+
+  const needsSignIn =
+    !silent &&
+    (signInFirst ||
+      refusedForAge ||
+      apiErrorCode(description.error) === ErrorCode.OAUTH_REAUTHENTICATION_REQUIRED)
+
+  const ticket = useQuery({
+    queryKey: [TICKET_QUERY_KEY, request, opening],
+    // The same values as the read and « Autoriser »: the ticket is bound to them.
+    queryFn: ({ signal }) =>
+      oauthReauthentication(
+        {
+          clientId: request!.clientId,
+          redirectUri: request!.redirectUri,
+          codeChallenge: request!.codeChallenge,
+          state: request!.state,
+          scope: request!.scope,
+          nonce: request!.nonce,
+          resource: request!.resource,
+        },
+        { skipErrorToast: true },
+        signal
+      ),
+    enabled: needsSignIn && request !== null,
+    retry: false,
+    staleTime: Infinity,
+    gcTime: 0,
+  })
+
+  useEffect(() => {
+    if (!needsSignIn || !ticket.data) return
+    const left = ticket.dataUpdatedAt + ticket.data.expiresIn * 1000 - Date.now()
+    const timer = setTimeout(() => setExpiredOpening(opening), Math.max(left, 0))
+    return () => clearTimeout(timer)
+  }, [needsSignIn, ticket.data, ticket.dataUpdatedAt, opening])
+
+  const signedIn = (provenBy: string) => {
+    // The account may have changed: nothing read for the previous one is kept. This page's own
+    // queries are left alone, the read below being a new one.
+    void queryClient.resetQueries({
+      predicate: ({ queryKey }) =>
+        queryKey[0] !== getOauthAuthorizationRequestQueryKey()[0] &&
+        queryKey[0] !== TICKET_QUERY_KEY,
+    })
+    issuing.current = false
+    setSignedTicket(provenBy)
+    setRefusedForAge(false)
+    setForceAsk(false)
+    setIssueFailed(false)
+    setOpening((previous) => previous + 1)
+  }
 
   const authorize = useOauthAuthorize({
     mutation: {
@@ -99,13 +193,25 @@ function OAuthAuthorizeFlow() {
       },
       onError: (error) => {
         const code = apiErrorCode(error)
+        if (code === ErrorCode.OAUTH_REAUTHENTICATION_REQUIRED) {
+          if (!silent) {
+            issuing.current = false
+            setRefusedForAge(true)
+            return
+          }
+          // No form under `prompt=none`: read again, the server now answers `login_required`.
+          void description.refetch().then(({ data }) => {
+            if (data?.decision === OAuthAuthorizeDecision.ISSUE) setIssueFailed(true)
+          })
+          return
+        }
         if (issuing.current) {
           if (code === ErrorCode.OAUTH_CONSENT_REQUIRED) {
             // The consent no longer covers the request: read it again and show the screen, or,
             // when the application asked not to see one, tell it.
             setForceAsk(true)
             const errorRedirectUri = description.data?.errorRedirectUri
-            if (request?.prompt === 'none' && errorRedirectUri) {
+            if (silent && errorRedirectUri) {
               setLeaving(true)
               window.location.assign(errorRedirectUri)
               return
@@ -141,6 +247,9 @@ function OAuthAuthorizeFlow() {
       scope: request.scope,
       nonce: request.nonce,
       resource: request.resource,
+      prompt: request.prompt,
+      maxAge: request.maxAge,
+      reauthentication: signedTicket,
       confirmed: true,
       ...(remembered ? { remembered: true } : {}),
     }
@@ -148,7 +257,7 @@ function OAuthAuthorizeFlow() {
   const readDecision = description.data?.decision
   useEffect(() => {
     const data = description.data
-    if (!request || !data || forceAsk) return
+    if (!request || !data || forceAsk || needsSignIn) return
     if (data.decision === OAuthAuthorizeDecision.ISSUE && !issuing.current) {
       issuing.current = true
       authorize.mutate({ data: authorizeData(true)! })
@@ -162,7 +271,7 @@ function OAuthAuthorizeFlow() {
       window.location.assign(data.errorRedirectUri)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per decision, never per render
-  }, [description.data, readDecision, forceAsk, request])
+  }, [description.data, readDecision, forceAsk, needsSignIn, request])
 
   const failureCard = (testId: string, title: string, text: string, retry?: () => void) => (
     <TransactionalCard
@@ -182,6 +291,15 @@ function OAuthAuthorizeFlow() {
         )
       }
     />
+  )
+
+  const loading = () => (
+    <TransactionalCardShell data-testid="oauth-loading">
+      <Stack align="center" gap="md">
+        <Loader size="lg" />
+        <Text c="dimmed">{t('oauth.loading')}</Text>
+      </Stack>
+    </TransactionalCardShell>
   )
 
   const invalid = () =>
@@ -252,6 +370,50 @@ function OAuthAuthorizeFlow() {
     return metadataRateLimited()
   }
 
+  if (needsSignIn) {
+    if (ticket.isError) {
+      return failureCard(
+        'oauth-ticket-failed',
+        t('oauth.errors.title'),
+        t('oauth.errors.loadFailed'),
+        () => void ticket.refetch()
+      )
+    }
+    // No form before its ticket: a sign-in typed earlier would not count.
+    if (!ticket.data) return loading()
+    if (expiredOpening === opening) {
+      return failureCard(
+        'oauth-reauthentication-expired',
+        t('oauth.reauthentication.expiredTitle'),
+        t('oauth.reauthentication.expired'),
+        () => setOpening((previous) => previous + 1)
+      )
+    }
+    const { ticket: provenBy } = ticket.data
+    return (
+      <TransactionalCardShell data-testid="oauth-reauthentication">
+        <Stack>
+          {/* The application is not named: nothing about it is checked yet. */}
+          <LoginForm
+            title={t('oauth.reauthentication.title')}
+            subtitle={t('oauth.reauthentication.description')}
+            titleOrder={1}
+            afterSignIn="stay"
+            onSignedIn={() => signedIn(provenBy)}
+            allowRegister={false}
+            forgotPasswordTo={isAuthenticated ? null : undefined}
+          />
+          {/* Never to the application's address, which may not be checked; the session stays. */}
+          <Center>
+            <Anchor component={PrefetchLink} to={paths.home()} size="sm">
+              {t('oauth.reauthentication.giveUp')}
+            </Anchor>
+          </Center>
+        </Stack>
+      </TransactionalCardShell>
+    )
+  }
+
   if (description.isError) {
     const code = apiErrorCode(description.error)
     if (code === ErrorCode.OAUTH_CLIENT_UNKNOWN) return unknownClient()
@@ -271,16 +433,7 @@ function OAuthAuthorizeFlow() {
     )
   }
 
-  if (!description.data) {
-    return (
-      <TransactionalCardShell data-testid="oauth-loading">
-        <Stack align="center" gap="md">
-          <Loader size="lg" />
-          <Text c="dimmed">{t('oauth.loading')}</Text>
-        </Stack>
-      </TransactionalCardShell>
-    )
-  }
+  if (!description.data) return loading()
 
   const consent = description.data
   if (issueFailed) {

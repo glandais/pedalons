@@ -11,6 +11,10 @@
     "profile": "Profile"
   },
   "auth": {
+    "reauth": {
+      "title": "Confirm your identity",
+      "message": "The application asks you to sign in again before going on."
+    },
     "login": "Login",
     "register": "Create account",
     "logout": "Logout",
@@ -2807,7 +2811,7 @@
       "metadataInvalid": "The document describing this application could not be read or is not valid. Nothing was sent to it.",
       "metadataRateLimited": "Too many authorization requests in a short time. Try again in a few minutes.",
       "requestUnsupportedTitle": "Request not supported",
-      "requestUnsupported": "The application asks for a forced sign-in, which Pédalons cannot do yet. No access was given to it.",
+      "requestUnsupported": "The application asks for a sign-in option that Pédalons does not support. No access was given to it.",
       "loadFailed": "The request could not be checked.",
       "title": "Invalid request",
       "invalidRequest": "The authorization link is incomplete or incorrect. Go back to the application and start the connection again.",
@@ -2828,6 +2832,7 @@
       "OAUTH_CLIENT_METADATA_INVALID": "The document describing this application could not be read or is not valid",
       "OAUTH_CLIENT_METADATA_RATE_LIMITED": "Too many authorization requests in a short time, try again in a few minutes",
       "OAUTH_REQUEST_UNSUPPORTED": "This request is not supported",
+      "OAUTH_REAUTHENTICATION_REQUIRED": "A new sign-in is required",
       "OAUTH_CONSENT_REQUIRED": "Your agreement must be given again",
       "INSUFFICIENT_SCOPE": "This application is not allowed to do this",
       "ALREADY_REGISTERED": "You are already taking part.",

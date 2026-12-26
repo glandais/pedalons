@@ -28,7 +28,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 /**
- * What a team's own domain (an alias) refuses (docs/LEDGER_*.md API-269): the eighteen operations
+ * What a team's own domain (an alias) refuses (docs/LEDGER_*.md API-269): the nineteen operations
  * that sign someone in, mail an authentication link, run a passkey ceremony, consent for an
  * application, change the address or approve a device. Plus the platform's rights, which are never
  * exercised from an alias.
@@ -38,7 +38,10 @@ class MainSiteOnlyTest extends AbstractCentralSignInTest {
 
   private static final String REFUSED = "SIGN_IN_ON_MAIN_SITE";
 
-  /** The eighteen operations of docs/LEDGER_*.md API-269 §3.6, method and path. */
+  /**
+   * The eighteen operations of docs/LEDGER_*.md API-269 §3.6, method and path, and the
+   * re-authentication ticket of API-275.
+   */
   private static final String OPERATIONS =
       """
       POST, /api/auth/register
@@ -57,6 +60,7 @@ class MainSiteOnlyTest extends AbstractCentralSignInTest {
       POST, /api/auth/passkeys/authenticate
       GET, /api/oauth/authorize
       POST, /api/oauth/authorize
+      POST, /api/oauth/reauthentication
       POST, /api/device/oauth/complete
       POST, /api/device/oauth/deny
       """;
@@ -89,8 +93,8 @@ class MainSiteOnlyTest extends AbstractCentralSignInTest {
   }
 
   @Test
-  void theListHasEighteenOperations() {
-    assertEquals(18, OPERATIONS.strip().lines().count());
+  void theListHasNineteenOperations() {
+    assertEquals(19, OPERATIONS.strip().lines().count());
   }
 
   @ParameterizedTest
@@ -108,6 +112,11 @@ class MainSiteOnlyTest extends AbstractCentralSignInTest {
     Response r = call(method.trim(), path.trim(), domain.getDomain(), testTokens.site(user1));
 
     assertNotRefused(r);
+  }
+
+  @Test
+  void onAnAlias_theReauthenticationTicketIsRefusedWithoutASessionToo() {
+    assertRefused(call("POST", "/api/oauth/reauthentication", ALIAS_HOST, null));
   }
 
   @Test
@@ -178,8 +187,8 @@ class MainSiteOnlyTest extends AbstractCentralSignInTest {
         }
       }
     }
-    // Eighteen, the two central-sign-in reads and emission excluded (their own resource).
-    assertEquals(18, annotated.size(), annotated.toString());
+    // Nineteen, the two central-sign-in reads and emission excluded (their own resource).
+    assertEquals(19, annotated.size(), annotated.toString());
     assertFalse(annotated.stream().anyMatch(n -> n.contains("#refresh")));
     assertFalse(annotated.stream().anyMatch(n -> n.contains("#logout")));
   }

@@ -155,6 +155,18 @@ final changeStreamProvider = Provider<ChangeStreamService>((Ref ref) {
     sync();
   });
 
+  // Un autre compte sans déconnexion (docs/LEDGER_*.md API-275) : le flux
+  // ouvert porte le jeton du précédent.
+  ref.listen<String?>(authProvider.select((s) => s.user?.id), (
+    String? previous,
+    String? next,
+  ) {
+    if (previous != null && next != null && previous != next) {
+      service.stop();
+      sync();
+    }
+  });
+
   final AppLifecycleListener lifecycle = AppLifecycleListener(
     onHide: () {
       foreground = false;

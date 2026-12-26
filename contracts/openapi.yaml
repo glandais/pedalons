@@ -3401,6 +3401,7 @@ components:
       - OAUTH_CLIENT_METADATA_INVALID
       - OAUTH_CLIENT_METADATA_RATE_LIMITED
       - OAUTH_CONSENT_REQUIRED
+      - OAUTH_REAUTHENTICATION_REQUIRED
       - INSUFFICIENT_SCOPE
       - SIGN_IN_ON_MAIN_SITE
       - CENTRAL_SIGN_IN_INVALID
@@ -5490,6 +5491,21 @@ components:
             \ /oauth/authorize; one value at most, among the resources the server\
             \ knows, else OAUTH_TARGET_INVALID"
           maxLength: 300
+        prompt:
+          type: string
+          description: "prompt of the request, as sent to /oauth/authorize: checked\
+            \ again here (login asks for a new sign-in)"
+          maxLength: 500
+        maxAge:
+          type: string
+          description: "max_age of the request, as sent to /oauth/authorize, one to\
+            \ ten digits: checked again here"
+          maxLength: 500
+        reauthentication:
+          type: string
+          description: "The ticket of POST /api/oauth/reauthentication, taken before\
+            \ the new sign-in; without what the request asks for, OAUTH_REAUTHENTICATION_REQUIRED"
+          maxLength: 2000
     OAuthAuthorizeResponse:
       description: Where the site sends the browser once an OAuth 2.0 request is approved
       type: object
@@ -5608,6 +5624,60 @@ components:
         error_description:
           type: string
           description: "What was wrong, for the developer"
+    OAuthReauthenticationRequest:
+      description: The authorization request a re-authentication ticket is taken for
+      type: object
+      required:
+      - clientId
+      - redirectUri
+      - codeChallenge
+      properties:
+        clientId:
+          type: string
+          description: client_id of the request
+          pattern: \S
+          maxLength: 255
+        redirectUri:
+          type: string
+          description: redirect_uri of the request
+          pattern: \S
+          maxLength: 2000
+        codeChallenge:
+          type: string
+          description: code_challenge of the request
+          pattern: "^[A-Za-z0-9_-]{43}$"
+        state:
+          type: string
+          description: "state of the request, absent when it has none"
+          maxLength: 500
+        scope:
+          type: string
+          description: "scope of the request, absent when it has none"
+          maxLength: 500
+        nonce:
+          type: string
+          description: "nonce of the request, absent when it has none"
+          maxLength: 500
+        resource:
+          type: string
+          description: "resource of the request, absent when it has none"
+          maxLength: 300
+    OAuthReauthenticationResponse:
+      description: Proof of when an authorization request asking for a new sign-in
+        was seen
+      type: object
+      required:
+      - ticket
+      - expiresIn
+      properties:
+        ticket:
+          type: string
+          description: "Opaque value to send back once signed in again, as reauthentication\
+            \ of GET and POST /api/oauth/authorize"
+        expiresIn:
+          type: integer
+          format: int64
+          description: Seconds the ticket is good for
     OAuthRedirectKind:
       type: string
       enum:
@@ -5679,7 +5749,7 @@ components:
           type: array
           items:
             type: string
-          description: "The prompt values handled: none and consent"
+          description: "The prompt values handled: none, login and consent"
         response_types_supported:
           type: array
           items:
@@ -12676,12 +12746,16 @@ tags:
     , scope=\"…\") when the scopes of the application do not cover it, and a scope\
     \ never gives more than the member's role in each team. Some operations are never\
     \ open to an application: the account, the devices and the other applications,\
-    \ the invitations and the roles, permanent deletion. prompt=none and prompt=consent\
-    \ are understood; prompt=login, any other prompt and max_age are refused in place.\
-    \ resource (RFC 8707) is read at the authorization and the token endpoint: one\
-    \ value among the resources the server knows, else OAUTH_TARGET_INVALID or invalid_target;\
-    \ the access token's aud then names the API and that resource. A client_id may\
-    \ also be the https URL of the application's metadata document (draft-ietf-oauth-client-id-metadata-document,\
+    \ the invitations and the roles, permanent deletion. prompt=none, prompt=login,\
+    \ prompt=consent and max_age are understood (OpenID Connect): login and a max_age\
+    \ gone by make the person sign in again before anything is issued; any other prompt\
+    \ is refused in place. The id_token carries auth_time, the time of that sign-in\
+    \ in seconds: an application that asked for a recent one must check it, since\
+    \ a person can edit the address it was sent to. resource (RFC 8707) is read at\
+    \ the authorization and the token endpoint: one value among the resources the\
+    \ server knows, else OAUTH_TARGET_INVALID or invalid_target; the access token's\
+    \ aud then names the API and that resource. A client_id may also be the https\
+    \ URL of the application's metadata document (draft-ietf-oauth-client-id-metadata-document,\
     \ client_id_metadata_document_supported in the discovery): read at the authorization\
     \ for a signed-in member only, never vetted, with the consent asked every time."
 - name: OAuth applications
@@ -17959,7 +18033,10 @@ paths:
         \ to send the browser to. Not for applications — they send the browser to\
         \ /oauth/authorize. Remembers what the member accepted from the application;\
         \ with remembered=true, approves from that consent without a screen. A body\
-        \ without scope is refused (OAUTH_SCOPE_INVALID)."
+        \ without scope is refused (OAUTH_SCOPE_INVALID). prompt, maxAge and reauthentication\
+        \ are those of the request: what GET checks about the sign-in is checked again,\
+        \ before anything is written, and fails with OAUTH_REAUTHENTICATION_REQUIRED,\
+        \ with prompt=none too."
       operationId: oauthAuthorize
       tags:
       - OAuth
@@ -17996,8 +18073,9 @@ paths:
             \ not S256, no explicit confirmation, OAUTH_SCOPE_INVALID (a scope that\
             \ is absent, empty or unknown), OAUTH_TARGET_INVALID (a resource the server\
             \ does not know), OAUTH_CLIENT_METADATA_INVALID (the document of a client_id\
-            \ URL), or OAUTH_CONSENT_REQUIRED (remembered without a consent that covers\
-            \ the scopes, or towards an address that is not a plain https one)"
+            \ URL), OAUTH_REQUEST_UNSUPPORTED, OAUTH_REAUTHENTICATION_REQUIRED, or\
+            \ OAUTH_CONSENT_REQUIRED (remembered without a consent that covers the\
+            \ scopes, or towards an address that is not a plain https one)"
           content:
             application/json:
               schema:
@@ -18017,13 +18095,18 @@ paths:
         \ or an unregistered redirect_uri is an error shown in place: nothing is ever\
         \ sent to that address (RFC 6749 §4.1.2.1). A malformed request is shown in\
         \ place too, never redirected: so is a scope that is absent, empty or unknown\
-        \ (OAUTH_SCOPE_INVALID) and a prompt or a max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED).\
-        \ The decision says whether to ask the member (ASK), to approve without a\
-        \ screen because they already agreed to all of it (ISSUE), or, with prompt=none,\
-        \ to send the browser back with an error (RETURN_ERROR when they approved\
-        \ this application before, OFFER_RETURN with a card and a click otherwise).\
-        \ Needs a signed-in member, except with prompt=none, which is answered without\
-        \ one (OFFER_RETURN, login_required)."
+        \ (OAUTH_SCOPE_INVALID), a prompt that is not none, login or consent (OAUTH_REQUEST_UNSUPPORTED)\
+        \ and a max_age that is not one to ten digits (BAD_REQUEST). A signed-in member\
+        \ whose sign-in is not the one asked for (prompt=login, or max_age gone by)\
+        \ gets OAUTH_REAUTHENTICATION_REQUIRED, checked after everything else: take\
+        \ a ticket (POST /api/oauth/reauthentication), sign in again, then read the\
+        \ request again with it as reauthentication; with prompt=none, the decision\
+        \ sends login_required back instead. The decision says whether to ask the\
+        \ member (ASK), to approve without a screen because they already agreed to\
+        \ all of it (ISSUE), or, with prompt=none, to send the browser back with an\
+        \ error (RETURN_ERROR when they approved this application before, OFFER_RETURN\
+        \ with a card and a click otherwise). Needs a signed-in member, except with\
+        \ prompt=none, which is answered without one (OFFER_RETURN, login_required)."
       operationId: oauthAuthorizationRequest
       tags:
       - OAuth
@@ -18049,6 +18132,10 @@ paths:
         schema:
           type: string
       - name: prompt
+        in: query
+        schema:
+          type: string
+      - name: reauthentication
         in: query
         schema:
           type: string
@@ -18096,7 +18183,8 @@ paths:
           description: "BAD_REQUEST, OAUTH_CLIENT_UNKNOWN, OAUTH_REDIRECT_URI_NOT_REGISTERED,\
             \ OAUTH_SCOPE_INVALID, OAUTH_TARGET_INVALID (resource unknown, or sent\
             \ more than once), OAUTH_CLIENT_METADATA_INVALID (the document a client_id\
-            \ URL points to could not be read or is not valid) or OAUTH_REQUEST_UNSUPPORTED"
+            \ URL points to could not be read or is not valid), OAUTH_REQUEST_UNSUPPORTED\
+            \ or OAUTH_REAUTHENTICATION_REQUIRED"
           content:
             application/json:
               schema:
@@ -18133,6 +18221,46 @@ paths:
               schema:
                 $ref: "#/components/schemas/JsonWebKeySetDto"
       x-oauth-scope: none
+  /api/oauth/reauthentication:
+    post:
+      summary: Take the ticket of a request that asks for a new sign-in
+      description: "Called by the consent screens of the site and the app for a request\
+        \ with prompt=login or max_age, before the person signs in: it records when\
+        \ the request was seen, so that a sign-in made after can be told from an earlier\
+        \ one. Open without a session, so that a person not signed in signs in once.\
+        \ The ticket is bound to the parameters sent and to the site's domain, names\
+        \ nobody and is good for 15 minutes. Neither the client nor its document is\
+        \ read, and nothing is said of them."
+      operationId: oauthReauthentication
+      tags:
+      - OAuth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OAuthReauthenticationRequest"
+        required: true
+      responses:
+        "200":
+          description: The ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OAuthReauthenticationResponse"
+        "400":
+          description: "BAD_REQUEST: a parameter is missing or malformed"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be\
+            \ done on the main site; FORBIDDEN: an application's or a device's token"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      x-oauth-scope: never
   /api/oauth/revoke:
     post:
       summary: Revoke an application's access
@@ -29331,7 +29459,7 @@ paths:
       x-oauth-scope: none
 info:
   title: Pedalons API
-  version: 23.1.0
+  version: 23.2.0
   description: API for Pedalons Cycling Team Management Platform
 servers:
 - url: /

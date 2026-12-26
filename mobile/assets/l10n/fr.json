@@ -11,6 +11,10 @@
     "profile": "Profil"
   },
   "auth": {
+    "reauth": {
+      "title": "Confirmez votre identité",
+      "message": "L'application demande une nouvelle connexion avant de continuer."
+    },
     "login": "Connexion",
     "register": "Créer un compte",
     "logout": "Déconnexion",
@@ -2807,7 +2811,7 @@
       "metadataInvalid": "Le document qui décrit cette application n'a pas pu être lu ou n'est pas valable. Rien ne lui a été envoyé.",
       "metadataRateLimited": "Trop de demandes d'autorisation en peu de temps. Réessayez dans quelques minutes.",
       "requestUnsupportedTitle": "Demande non prise en charge",
-      "requestUnsupported": "L'application demande une reconnexion forcée, que Pédalons ne sait pas encore faire. Aucun accès ne lui a été donné.",
+      "requestUnsupported": "L'application demande une option de connexion que Pédalons ne prend pas en charge. Aucun accès ne lui a été donné.",
       "loadFailed": "La demande n'a pas pu être vérifiée.",
       "title": "Demande invalide",
       "invalidRequest": "Le lien d'autorisation est incomplet ou incorrect. Revenez à l'application et relancez la connexion.",
@@ -2828,6 +2832,7 @@
       "OAUTH_CLIENT_METADATA_INVALID": "Le document qui décrit cette application n'a pas pu être lu ou n'est pas valable",
       "OAUTH_CLIENT_METADATA_RATE_LIMITED": "Trop de demandes d'autorisation en peu de temps, réessayez dans quelques minutes",
       "OAUTH_REQUEST_UNSUPPORTED": "Cette demande n'est pas prise en charge",
+      "OAUTH_REAUTHENTICATION_REQUIRED": "Une nouvelle connexion est demandée",
       "OAUTH_CONSENT_REQUIRED": "Votre accord est à redonner",
       "INSUFFICIENT_SCOPE": "Cette application n'a pas l'autorisation d'effectuer cette action",
       "ALREADY_REGISTERED": "Vous participez déjà.",

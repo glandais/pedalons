@@ -16,7 +16,7 @@ export interface OAuthServerMetadata {
   revocation_endpoint: string
   /** The seven scopes: openid, profile, email, read, participate, content, team_admin */
   scopes_supported: string[]
-  /** The prompt values handled: none and consent */
+  /** The prompt values handled: none, login and consent */
   prompt_values_supported: string[]
   /** Response types */
   response_types_supported: string[]

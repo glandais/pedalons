@@ -29,6 +29,11 @@ class OAuthConsentKeys {
   final loadFailed = const _OAuthConsentKey('loadFailed');
   final loadRetryButton = const _OAuthConsentKey('loadRetry');
 
+  /// Le ticket d'une nouvelle connexion n'a pas pu être pris
+  /// (docs/LEDGER_*.md API-275).
+  final reauthFailed = const _OAuthConsentKey('reauthFailed');
+  final reauthRetryButton = const _OAuthConsentKey('reauthRetry');
+
   /// L'identifiant de l'application, atténué sous le nom.
   final clientId = const _OAuthConsentKey('clientId');
 

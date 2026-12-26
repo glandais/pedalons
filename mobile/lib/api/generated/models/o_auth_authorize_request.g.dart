@@ -19,6 +19,9 @@ _OAuthAuthorizeRequest _$OAuthAuthorizeRequestFromJson(
   nonce: json['nonce'] as String?,
   remembered: json['remembered'] as bool?,
   resource: json['resource'] as String?,
+  prompt: json['prompt'] as String?,
+  maxAge: json['maxAge'] as String?,
+  reauthentication: json['reauthentication'] as String?,
 );
 
 Map<String, dynamic> _$OAuthAuthorizeRequestToJson(
@@ -34,4 +37,7 @@ Map<String, dynamic> _$OAuthAuthorizeRequestToJson(
   'nonce': instance.nonce,
   'remembered': instance.remembered,
   'resource': instance.resource,
+  'prompt': instance.prompt,
+  'maxAge': instance.maxAge,
+  'reauthentication': instance.reauthentication,
 };

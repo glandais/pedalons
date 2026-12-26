@@ -50,6 +50,15 @@ public class AuthSession {
   @Column(name = "created_at", nullable = false)
   private Instant createdAt = Instant.now();
 
+  /**
+   * When the person proved who they are to open this session (docs/LEDGER_*.md API-275): a sign-in
+   * of the site or the app, or for an application's session the one behind its authorization. A
+   * renewal never changes it. Null for a paired device, a team domain's session and the rows older
+   * than the column; read it through {@code LiveSession#signInTime()}.
+   */
+  @Column(name = "auth_time")
+  private @Nullable Instant authTime;
+
   @Column(name = "last_used_at")
   private @Nullable Instant lastUsedAt;
 

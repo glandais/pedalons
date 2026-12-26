@@ -48,4 +48,19 @@ export interface OAuthAuthorizeRequest {
    * @maxLength 300
    */
   resource?: string
+  /**
+   * prompt of the request, as sent to /oauth/authorize: checked again here (login asks for a new sign-in)
+   * @maxLength 500
+   */
+  prompt?: string
+  /**
+   * max_age of the request, as sent to /oauth/authorize, one to ten digits: checked again here
+   * @maxLength 500
+   */
+  maxAge?: string
+  /**
+   * The ticket of POST /api/oauth/reauthentication, taken before the new sign-in; without what the request asks for, OAUTH_REAUTHENTICATION_REQUIRED
+   * @maxLength 2000
+   */
+  reauthentication?: string
 }

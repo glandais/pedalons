@@ -31,6 +31,7 @@ import '../features/moderation/presentation/pages/team_reports_page.dart';
 import '../features/navigation/presentation/shell/main_shell.dart';
 import '../features/notifications/presentation/pages/notification_settings_page.dart';
 import '../features/notifications/presentation/pages/notifications_page.dart';
+import '../features/oauth/domain/oauth_consent_request.dart';
 import '../features/oauth/presentation/pages/oauth_consent_page.dart';
 import '../features/posts/domain/post_neighbours.dart';
 import '../features/places/presentation/pages/team_places_page.dart';
@@ -655,16 +656,17 @@ final Set<String> _authAdjacentPaths = <String>{
 
 final Set<String> _loginPaths = PathVariants.login().values.toSet();
 
-/// `prompt=none` sur `/oauth/authorize` : l'application vérifie la connexion
-/// sans rien afficher, donc **sans session** — l'écran répond lui-même
-/// (`OFFER_RETURN`, `login_required`). Ni `openDeepLink` ni `redirect` ne
-/// renvoient ce lien vers la connexion (docs/LEDGER_*.md API-270, MOB-248).
+/// `/oauth/authorize` avec `prompt=none`, `prompt=login` ou `max_age` : la
+/// page s'ouvre **sans session** — elle répond elle-même sans rien demander
+/// (`OFFER_RETURN`, `login_required`, docs/LEDGER_*.md API-270, MOB-248), ou
+/// connecte elle-même, une seule fois (docs/LEDGER_*.md API-275). Ni
+/// `openDeepLink` ni `redirect` ne renvoient ce lien vers la connexion.
 final Set<String> _oauthAuthorizePaths = PathVariants.oauthAuthorize().values
     .toSet();
 
-bool isSilentOAuthCheck(Uri uri) =>
+bool opensOAuthSignedOut(Uri uri) =>
     _oauthAuthorizePaths.contains(uri.path) &&
-    uri.queryParameters['prompt'] == 'none';
+    OAuthConsentRequest.handlesOwnSignIn(uri.queryParametersAll);
 
 bool isAuthAdjacent(String location) {
   // Les galeries de debug s'ouvrent sans session ; la branche disparaît d'une
@@ -801,9 +803,14 @@ Future<void> openDeepLink(
     unawaited(openWebPage(path));
     return;
   }
-  if (!signedIn &&
-      !isAuthAdjacent(path) &&
-      !isSilentOAuthCheck(Uri.parse(path))) {
+  if (!signedIn && opensOAuthSignedOut(Uri.parse(path))) {
+    // Sans ancêtres : l'accueil posé dessous serait redirigé vers la
+    // connexion, et la redirection relancée par la connexion faite sur la page
+    // l'emporterait avec son ticket (docs/LEDGER_*.md API-275).
+    router.go(path);
+    return;
+  }
+  if (!signedIn && !isAuthAdjacent(path)) {
     pending.location = path;
     router.go(Paths.login());
     return;
@@ -1709,7 +1716,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       if (!auth.isAuthenticated &&
           !isAuthAdjacent(location) &&
-          !isSilentOAuthCheck(state.uri)) {
+          !opensOAuthSignedOut(state.uri)) {
         return Paths.login();
       }
 
@@ -1786,7 +1793,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       // Le consentement OAuth d'une application externe (docs/LEDGER_*.md
       // API-200). Pas « auth-adjacent » : on ne consent pas sans compte ; hors
-      // session, le lien est gardé et rouvert après la connexion.
+      // session, le lien est gardé et rouvert après la connexion, sauf
+      // [opensOAuthSignedOut].
       ..._perLocale(
         PathVariants.oauthAuthorize(),
         perQuery(

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import type { OAuthAuthorizationRequestDto } from '@/api/dto'
@@ -29,24 +30,51 @@ const state = vi.hoisted(() => ({
   authorizeError: undefined as unknown,
   authorizeCalls: [] as unknown[],
   authLoading: false,
+  authenticated: true,
+  logout: vi.fn(),
   readParams: undefined as unknown,
+  readEnabled: true,
+  // When set, the read answers according to the request it is given.
+  readFor: undefined as undefined | ((params: { reauthentication?: string }) => object),
+  ticket: vi.fn(),
+  loginProps: {} as Record<string, unknown>,
 }))
 
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({
-    user: { displayName: 'Léa' },
-    isAuthenticated: true,
+    user: state.authenticated ? { displayName: 'Léa' } : null,
+    isAuthenticated: state.authenticated,
     isLoading: state.authLoading,
+    logout: state.logout,
   }),
+}))
+vi.mock('@/lib/prefetch', () => ({ prefetchUrl: vi.fn() }))
+// The form has its own tests: here, what it is given, and a sign-in that succeeds.
+vi.mock('@/components/auth/LoginForm', () => ({
+  LoginForm: (props: Record<string, unknown> & { onSignedIn: () => void }) => {
+    state.loginProps = props
+    return (
+      <button type="button" data-testid="login-form" onClick={props.onSignedIn}>
+        {String(props.title)} {String(props.subtitle)}
+      </button>
+    )
+  },
 }))
 vi.mock('@/hooks/useAppName', () => ({ useAppName: () => 'Pédalons' }))
 vi.mock('@/components/common/LoadingSpinner', () => ({
   LoadingPage: () => <div data-testid="loading-page" />,
 }))
 vi.mock('@/api/endpoints/oauth/oauth', () => ({
-  useOauthAuthorizationRequest: (params: unknown) => {
+  getOauthAuthorizationRequestQueryKey: () => ['/api/oauth/authorize'],
+  oauthReauthentication: (body: unknown) => state.ticket(body),
+  useOauthAuthorizationRequest: (
+    params: { reauthentication?: string },
+    options: { query: { enabled: boolean } }
+  ) => {
     state.readParams = params
-    return state.read
+    state.readEnabled = options.query.enabled
+    if (!options.query.enabled) return { data: undefined }
+    return state.readFor?.(params) ?? state.read
   },
   useOauthAuthorize: (options: { mutation: { onError: (error: unknown) => void } }) => ({
     isPending: false,
@@ -81,15 +109,21 @@ function apiError(status: number, code: ErrorCode) {
   return new ApiClientError(status, { code, message: code } as never)
 }
 
-function renderPage(search = QUERY) {
-  return render(
+let queryClient = new QueryClient()
+
+function page(search: string) {
+  return (
     <MantineProvider>
-      <MemoryRouter initialEntries={[`/oauth/authorize${search}`]}>
-        <OAuthAuthorizePage />
-      </MemoryRouter>
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={[`/oauth/authorize${search}`]}>
+          <OAuthAuthorizePage />
+        </MemoryRouter>
+      </QueryClientProvider>
     </MantineProvider>
   )
 }
+
+const renderPage = (search = QUERY) => render(page(search))
 
 const assign = vi.fn()
 
@@ -99,6 +133,17 @@ beforeEach(() => {
   state.authorizeCalls = []
   state.authLoading = false
   state.readParams = undefined
+  state.readEnabled = true
+  state.readFor = undefined
+  state.authenticated = true
+  state.logout.mockReset()
+  state.loginProps = {}
+  let tickets = 0
+  state.ticket.mockReset().mockImplementation(async () => {
+    tickets += 1
+    return { ticket: `ticket-${tickets}`, expiresIn: 900 }
+  })
+  queryClient = new QueryClient()
   assign.mockReset()
   vi.stubGlobal('location', { ...window.location, assign })
 })
@@ -393,5 +438,187 @@ describe('OAuthAuthorizePage', () => {
     state.read = { isError: true, error: apiError(400, code) }
     renderPage()
     expect(screen.getByTestId(testId)).toBeInTheDocument()
+  })
+
+  describe('a new sign-in (docs/LEDGER_*.md API-275)', () => {
+    const REQUIRED = {
+      isError: true,
+      error: apiError(400, ErrorCode.OAUTH_REAUTHENTICATION_REQUIRED),
+    }
+    /** The server: satisfied only by a request carrying the ticket of the sign-in just made. */
+    const requiresTicket =
+      (data: OAuthAuthorizationRequestDto = DESCRIPTION) =>
+      (params: { reauthentication?: string }) =>
+        params.reauthentication ? { data } : REQUIRED
+    const signIn = async () => fireEvent.click(await screen.findByTestId('login-form'))
+    const sent = () => (state.authorizeCalls.at(-1) as { data: Record<string, unknown> }).data
+
+    it('a session too old for max_age: the form, then the request read with the ticket', async () => {
+      state.readFor = requiresTicket()
+      const reset = vi.spyOn(queryClient, 'resetQueries')
+      renderPage(`${QUERY}&max_age=60&scope=openid&nonce=n1&resource=`)
+      // No form before its ticket.
+      expect(screen.queryByTestId('login-form')).toBeNull()
+      await signIn()
+      expect(screen.getByTestId('oauth-consent')).toBeInTheDocument()
+      expect(state.readParams).toMatchObject({ max_age: '60', reauthentication: 'ticket-1' })
+      expect(state.ticket).toHaveBeenCalledTimes(1)
+      // The same values as the read; an empty resource is not an absent one.
+      expect(state.ticket).toHaveBeenCalledWith({
+        clientId: 'pdl_0123',
+        redirectUri: 'https://app.example.org/cb',
+        codeChallenge: CHALLENGE,
+        state: 's1',
+        scope: 'openid',
+        nonce: 'n1',
+        resource: '',
+      })
+      expect(reset).toHaveBeenCalledTimes(1)
+
+      fireEvent.click(screen.getByText('oauth.confirm.authorize'))
+      expect(sent()).toMatchObject({ maxAge: '60', reauthentication: 'ticket-1', resource: '' })
+    })
+
+    it('a recent session for max_age sees no extra screen', () => {
+      state.read = { data: DESCRIPTION }
+      renderPage(`${QUERY}&max_age=86400`)
+      expect(screen.getByTestId('oauth-consent')).toBeInTheDocument()
+      expect(screen.queryByTestId('login-form')).toBeNull()
+      expect(state.ticket).not.toHaveBeenCalled()
+    })
+
+    it('prompt=login asks a session of a few seconds too, in a form naming no application', async () => {
+      state.readFor = requiresTicket()
+      renderPage(`${QUERY}&prompt=login`)
+      const form = await screen.findByTestId('login-form')
+      expect(form).toHaveTextContent(
+        'oauth.reauthentication.title oauth.reauthentication.description'
+      )
+      expect(state.loginProps).toMatchObject({
+        afterSignIn: 'stay',
+        allowRegister: false,
+        // Closed to a signed-in member: hidden.
+        forgotPasswordTo: null,
+      })
+      expect(screen.queryByText(/Carnet e2e/)).toBeNull()
+    })
+
+    it('max_age=0 does not loop once signed in again: one POST, with the ticket', async () => {
+      state.readFor = requiresTicket({ ...DESCRIPTION, decision: 'ISSUE' })
+      renderPage(`${QUERY}&prompt=login&max_age=0`)
+      await signIn()
+      expect(screen.getByTestId('oauth-transition')).toBeInTheDocument()
+      expect(screen.queryByTestId('login-form')).toBeNull()
+      expect(state.authorizeCalls).toHaveLength(1)
+      expect(sent()).toMatchObject({
+        prompt: 'login',
+        maxAge: '0',
+        reauthentication: 'ticket-1',
+        remembered: true,
+      })
+    })
+
+    it('without a session: one single sign-in, nothing read before it', async () => {
+      state.authenticated = false
+      state.readFor = requiresTicket()
+      const view = renderPage(`${QUERY}&prompt=login`)
+      expect(state.readEnabled).toBe(false)
+      await screen.findByTestId('login-form')
+      expect(state.loginProps.forgotPasswordTo).toBeUndefined()
+      // A session appearing by itself is not a sign-in: the form stays.
+      state.authenticated = true
+      view.rerender(page(`${QUERY}&prompt=login`))
+      await signIn()
+      expect(screen.getByTestId('oauth-consent')).toBeInTheDocument()
+      expect(screen.queryByTestId('login-form')).toBeNull()
+      expect(state.readParams).toMatchObject({ reauthentication: 'ticket-1' })
+    })
+
+    it('waits for the session to be restored before choosing', () => {
+      state.authLoading = true
+      renderPage(`${QUERY}&max_age=60`)
+      expect(screen.getByTestId('loading-page')).toBeInTheDocument()
+      expect(state.ticket).not.toHaveBeenCalled()
+    })
+
+    it('prompt=none with a session too old goes back to the application, never to a form', () => {
+      state.read = {
+        data: {
+          ...DESCRIPTION,
+          decision: 'RETURN_ERROR',
+          errorRedirectUri: 'https://app.example.org/cb?error=login_required',
+        },
+      }
+      renderPage(`${QUERY}&prompt=none&max_age=0`)
+      expect(assign).toHaveBeenCalledWith('https://app.example.org/cb?error=login_required')
+      expect(screen.queryByTestId('login-form')).toBeNull()
+      expect(state.ticket).not.toHaveBeenCalled()
+    })
+
+    it('prompt=none whose POST is refused for age reads again, without a form', async () => {
+      const refetch = vi.fn(async () => ({ data: { decision: 'RETURN_ERROR' } }))
+      state.read = { data: { ...DESCRIPTION, decision: 'ISSUE' }, refetch }
+      state.authorizeError = apiError(400, ErrorCode.OAUTH_REAUTHENTICATION_REQUIRED)
+      renderPage(`${QUERY}&prompt=none&max_age=1`)
+      await waitFor(() => expect(refetch).toHaveBeenCalledTimes(1))
+      expect(screen.queryByTestId('login-form')).toBeNull()
+      expect(state.ticket).not.toHaveBeenCalled()
+      expect(state.authorizeCalls).toHaveLength(1)
+    })
+
+    it('max_age gone by when « Autoriser » is pressed: the form again, with a new ticket', async () => {
+      state.read = { data: DESCRIPTION }
+      state.authorizeError = apiError(400, ErrorCode.OAUTH_REAUTHENTICATION_REQUIRED)
+      renderPage(`${QUERY}&max_age=60`)
+      fireEvent.click(screen.getByText('oauth.confirm.authorize'))
+      await signIn()
+      expect(screen.getByTestId('oauth-consent')).toBeInTheDocument()
+      state.authorizeError = undefined
+      fireEvent.click(screen.getByText('oauth.confirm.authorize'))
+      expect(sent()).toMatchObject({ reauthentication: 'ticket-1' })
+    })
+
+    it('still refused after a sign-in: the form again, with a fresh ticket', async () => {
+      state.readFor = () => REQUIRED
+      renderPage(`${QUERY}&prompt=login`)
+      await signIn()
+      await screen.findByTestId('login-form')
+      expect(state.ticket).toHaveBeenCalledTimes(2)
+    })
+
+    it('shows a failed ticket, and takes another on retry', async () => {
+      state.readFor = requiresTicket()
+      state.ticket.mockRejectedValueOnce(apiError(500, ErrorCode.INTERNAL_ERROR))
+      renderPage(`${QUERY}&prompt=login`)
+      await screen.findByTestId('oauth-ticket-failed')
+      expect(screen.queryByTestId('login-form')).toBeNull()
+      fireEvent.click(screen.getByText('oauth.errors.retry'))
+      expect(await screen.findByTestId('login-form')).toBeInTheDocument()
+    })
+
+    it('withdraws the form when its ticket expires, until a click asks for another', async () => {
+      state.readFor = requiresTicket()
+      state.ticket.mockResolvedValueOnce({ ticket: 'short', expiresIn: 0 })
+      renderPage(`${QUERY}&prompt=login`)
+      await screen.findByTestId('oauth-reauthentication-expired')
+      expect(state.ticket).toHaveBeenCalledTimes(1)
+      fireEvent.click(screen.getByText('oauth.errors.retry'))
+      await signIn()
+      expect(state.readParams).toMatchObject({ reauthentication: 'ticket-1' })
+      expect(state.ticket).toHaveBeenCalledTimes(2)
+    })
+
+    it('giving up goes to the home, the session left open', async () => {
+      state.readFor = requiresTicket()
+      renderPage(`${QUERY}&prompt=login`)
+      await screen.findByTestId('login-form')
+      expect(screen.getByRole('link', { name: 'oauth.reauthentication.giveUp' })).toHaveAttribute(
+        'href',
+        '/'
+      )
+      fireEvent.click(screen.getByRole('link', { name: 'oauth.reauthentication.giveUp' }))
+      expect(state.logout).not.toHaveBeenCalled()
+      expect(assign).not.toHaveBeenCalled()
+    })
   })
 })

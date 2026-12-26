@@ -6,6 +6,8 @@ import fr.pedalons.dto.oauth.OAuthAuthorizationRequestDto;
 import fr.pedalons.dto.oauth.OAuthAuthorizeRequest;
 import fr.pedalons.dto.oauth.OAuthAuthorizeResponse;
 import fr.pedalons.dto.oauth.OAuthErrorResponse;
+import fr.pedalons.dto.oauth.OAuthReauthenticationRequest;
+import fr.pedalons.dto.oauth.OAuthReauthenticationResponse;
 import fr.pedalons.dto.oauth.OAuthTokenResponse;
 import fr.pedalons.dto.oauth.OidcUserInfoResponse;
 import fr.pedalons.enums.OAuthScope;
@@ -22,6 +24,7 @@ import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.FormParam;
 import jakarta.ws.rs.GET;
@@ -70,8 +73,12 @@ import org.jspecify.annotations.Nullable;
             + " scope=\"…\") when the scopes of the application do not cover it, and a scope never"
             + " gives more than the member's role in each team. Some operations are never open to"
             + " an application: the account, the devices and the other applications, the"
-            + " invitations and the roles, permanent deletion. prompt=none and prompt=consent are"
-            + " understood; prompt=login, any other prompt and max_age are refused in place."
+            + " invitations and the roles, permanent deletion. prompt=none, prompt=login,"
+            + " prompt=consent and max_age are understood (OpenID Connect): login and a max_age"
+            + " gone by make the person sign in again before anything is issued; any other prompt"
+            + " is refused in place. The id_token carries auth_time, the time of that sign-in in"
+            + " seconds: an application that asked for a recent one must check it, since a person"
+            + " can edit the address it was sent to."
             + " resource (RFC 8707) is read at the authorization and the token endpoint: one value"
             + " among the resources the server knows, else OAUTH_TARGET_INVALID or invalid_target;"
             + " the access token's aud then names the API and that resource. A client_id may also"
@@ -105,8 +112,14 @@ public class OAuthResource {
               + " refusal sends the browser. An unknown client or an unregistered redirect_uri is"
               + " an error shown in place: nothing is ever sent to that address (RFC 6749"
               + " §4.1.2.1). A malformed request is shown in place too, never redirected: so is a"
-              + " scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID) and a prompt or a"
-              + " max_age that is not supported (OAUTH_REQUEST_UNSUPPORTED). The decision says"
+              + " scope that is absent, empty or unknown (OAUTH_SCOPE_INVALID), a prompt that is"
+              + " not none, login or consent (OAUTH_REQUEST_UNSUPPORTED) and a max_age that is not"
+              + " one to ten digits (BAD_REQUEST). A signed-in member whose sign-in is not the one"
+              + " asked for (prompt=login, or max_age gone by) gets"
+              + " OAUTH_REAUTHENTICATION_REQUIRED, checked after everything else: take a ticket"
+              + " (POST /api/oauth/reauthentication), sign in again, then read the request again"
+              + " with it as reauthentication; with prompt=none, the decision sends login_required"
+              + " back instead. The decision says"
               + " whether to ask the member (ASK), to approve without a screen because they already"
               + " agreed to all of it (ISSUE), or, with prompt=none, to send the browser back with"
               + " an error (RETURN_ERROR when they approved this application before, OFFER_RETURN"
@@ -129,7 +142,8 @@ public class OAuthResource {
             "BAD_REQUEST, OAUTH_CLIENT_UNKNOWN, OAUTH_REDIRECT_URI_NOT_REGISTERED,"
                 + " OAUTH_SCOPE_INVALID, OAUTH_TARGET_INVALID (resource unknown, or sent more than"
                 + " once), OAUTH_CLIENT_METADATA_INVALID (the document a client_id URL points to"
-                + " could not be read or is not valid) or OAUTH_REQUEST_UNSUPPORTED",
+                + " could not be read or is not valid), OAUTH_REQUEST_UNSUPPORTED or"
+                + " OAUTH_REAUTHENTICATION_REQUIRED",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
     @APIResponse(
         responseCode = "401",
@@ -156,7 +170,8 @@ public class OAuthResource {
       @QueryParam("response_mode") @Nullable String responseMode,
       @QueryParam("prompt") @Nullable String prompt,
       @QueryParam("max_age") @Nullable String maxAge,
-      @QueryParam("resource") @Nullable List<String> resource) {
+      @QueryParam("resource") @Nullable List<String> resource,
+      @QueryParam("reauthentication") @Nullable String reauthentication) {
     return Response.ok(
             oauthService.describe(
                 new OAuthService.AuthorizationParams(
@@ -171,7 +186,8 @@ public class OAuthResource {
                     responseMode,
                     prompt,
                     maxAge,
-                    resource == null ? List.of() : resource)))
+                    resource == null ? List.of() : resource,
+                    reauthentication)))
         .header(HttpHeaders.CACHE_CONTROL, "no-store")
         .build();
   }
@@ -192,7 +208,10 @@ public class OAuthResource {
               + " browser to. Not for applications — they send the browser to /oauth/authorize."
               + " Remembers what the member accepted from the application; with remembered=true,"
               + " approves from that consent without a screen. A body without scope is"
-              + " refused (OAUTH_SCOPE_INVALID).")
+              + " refused (OAUTH_SCOPE_INVALID). prompt,"
+              + " maxAge and reauthentication are those of the request: what GET checks about the"
+              + " sign-in is checked again, before anything is written, and fails with"
+              + " OAUTH_REAUTHENTICATION_REQUIRED, with prompt=none too.")
   @APIResponses({
     @APIResponse(
         responseCode = "403",
@@ -216,13 +235,54 @@ public class OAuthResource {
                 + " application's registered ones, a challenge that is not S256, no explicit"
                 + " confirmation, OAUTH_SCOPE_INVALID (a scope that is absent, empty or"
                 + " unknown), OAUTH_TARGET_INVALID (a resource the server does not know),"
-                + " OAUTH_CLIENT_METADATA_INVALID (the document of a client_id URL), or"
+                + " OAUTH_CLIENT_METADATA_INVALID (the document of a client_id URL),"
+                + " OAUTH_REQUEST_UNSUPPORTED, OAUTH_REAUTHENTICATION_REQUIRED, or"
                 + " OAUTH_CONSENT_REQUIRED (remembered without a consent that covers"
                 + " the scopes, or towards an address that is not a plain https one)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
   public Response authorize(@Valid OAuthAuthorizeRequest request) {
     return Response.ok(oauthService.authorize(request)).build();
+  }
+
+  @POST
+  @Path("/reauthentication")
+  @MainSiteOnly
+  @MemberSessionOnly
+  @PermitAll
+  @Consumes(MediaType.APPLICATION_JSON)
+  @Produces(MediaType.APPLICATION_JSON)
+  @Operation(
+      operationId = "oauthReauthentication",
+      summary = "Take the ticket of a request that asks for a new sign-in",
+      description =
+          "Called by the consent screens of the site and the app for a request with prompt=login"
+              + " or max_age, before the person signs in: it records when the request was seen, so"
+              + " that a sign-in made after can be told from an earlier one. Open without a"
+              + " session, so that a person not signed in signs in once. The ticket is bound to the"
+              + " parameters sent and to the site's domain, names nobody and is good for 15"
+              + " minutes. Neither the client nor its document is read, and nothing is said of"
+              + " them.")
+  @APIResponses({
+    @APIResponse(
+        responseCode = "200",
+        description = "The ticket",
+        content = @Content(schema = @Schema(implementation = OAuthReauthenticationResponse.class))),
+    @APIResponse(
+        responseCode = "400",
+        description = "BAD_REQUEST: a parameter is missing or malformed",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+    @APIResponse(
+        responseCode = "403",
+        description =
+            "SIGN_IN_ON_MAIN_SITE: refused on a team's own domain, to be done on the main site;"
+                + " FORBIDDEN: an application's or a device's token",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  })
+  public Response reauthentication(@Valid @NotNull OAuthReauthenticationRequest request) {
+    return Response.ok(oauthService.reauthentication(request))
+        .header(HttpHeaders.CACHE_CONTROL, "no-store")
+        .build();
   }
 
   @POST
