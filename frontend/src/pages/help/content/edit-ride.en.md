@@ -50,7 +50,7 @@ If the team's administrators turned on **Call the roll at the start**, a group's
 2. Tap **Call the roll**.
 3. Tap each person who is there; tap again to remove the tick. Each tick is saved at once, with no button to confirm, and the counter says how many people are at the start.
 
-<!-- capture: edit-ride-roll-call — A group's roll call: one row per person, with the number present -->
+![The roll call of a group at the start](edit-ride-roll-call)
 
 The list holds the people who joined the group. Those who came without joining it are not on it: note them after the start under "Tell how the ride went" (below). Only who may tick sees the list: other members, the ticked people included, do not. Several people can tick at the same time; on a same row, the last tick wins.
 

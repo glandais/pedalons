@@ -50,7 +50,7 @@ Si l'administration de l'équipe a activé **Pointer les personnes au départ**,
 2. Touchez **Pointer les personnes**.
 3. Touchez chaque personne présente ; touchez de nouveau pour retirer la coche. Chaque coche est enregistrée aussitôt, sans bouton à valider, et le compteur dit combien de personnes sont au départ.
 
-<!-- capture: edit-ride-roll-call — Le pointage au départ d'un groupe : une ligne par personne, avec le nombre de présences -->
+![Le pointage au départ d'un groupe](edit-ride-roll-call)
 
 La liste compte les personnes qui ont rejoint le groupe. Celles qui sont venues sans le rejoindre n'y figurent pas : notez-les après le départ dans « Raconter la sortie » (plus bas). La liste n'est visible que par qui peut pointer : les autres membres, y compris les personnes pointées, ne la voient pas. Plusieurs personnes peuvent pointer en même temps ; pour une même ligne, la dernière coche l'emporte.
 
