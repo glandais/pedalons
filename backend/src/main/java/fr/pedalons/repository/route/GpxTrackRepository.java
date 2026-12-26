@@ -77,12 +77,24 @@ public class GpxTrackRepository implements PanacheRepository<GpxTrack> {
     return revisions;
   }
 
-  /** The tracks themselves, in id order. */
-  public List<GpxTrack> findTracksByIds(Collection<Long> ids) {
+  /**
+   * The points of some tracks, in id order: a projection, so no {@link GpxTrack} joins the session.
+   * As managed entities, their points were compared again before every later query of the weather's
+   * planning pass (docs/LEDGER_*.md API-315).
+   */
+  public List<TrackPoints> findPointsByIds(Collection<Long> ids) {
     if (ids.isEmpty()) {
       return List.of();
     }
-    return list("id in ?1 order by id", ids);
+    return getEntityManager()
+        .createQuery(
+            "select t.id, t.trackPoints from GpxTrack t where t.id in :ids order by t.id",
+            Object[].class)
+        .setParameter("ids", ids)
+        .getResultList()
+        .stream()
+        .map(row -> new TrackPoints((Long) row[0], castPoints(row[1])))
+        .toList();
   }
 
   /**

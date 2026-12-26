@@ -26,6 +26,7 @@ import jakarta.inject.Inject;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -34,6 +35,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.BinaryOperator;
+import java.util.function.Function;
+import java.util.stream.Gatherers;
 import org.jboss.logging.Logger;
 import org.jspecify.annotations.Nullable;
 
@@ -64,6 +67,13 @@ public class WeatherPlanner {
 
   /** Dated previews read in one pass, the soonest first. */
   static final int MAX_PREVIEWS_PER_PASS = 500;
+
+  /**
+   * Rides, stages or trips read in one transaction, and needs compared in one. Hibernate checks
+   * every managed entity before each query, and a batch makes one query per route missing from the
+   * sample cache: the cost grows with the square of this number (docs/LEDGER_*.md API-315).
+   */
+  static final int BATCH_SIZE = 100;
 
   @Inject RideRepository rideRepository;
   @Inject RideWeatherPlans plans;
@@ -97,29 +107,146 @@ public class WeatherPlanner {
   /**
    * One planning pass. Public for the tests, which run with the scheduler off.
    *
-   * <p>The demand is read in one transaction, then each cell is upserted in its own: the planner
-   * never holds a {@code weather_cells} row lock while it waits for another. One pass holding them
-   * all to the end, in {@code HashMap} order, closed a cycle with the fetch worker's store
+   * <p>The demand is read by batches of {@value #BATCH_SIZE} objects, each in its own transaction:
+   * a batch that fails is logged and left out, and costs the others nothing. The pass is then
+   * incomplete — it does not know all the demand — so it only completes the index, and writes its
+   * cells as an object planned alone does ({@link #upsertBeside}): a cell shared with the lost
+   * batch keeps its nearer passage and its rank (docs/LEDGER_*.md API-315).
+   *
+   * <p>Each cell is then upserted in its own transaction: the planner never holds a {@code
+   * weather_cells} row lock while it waits for another. One pass holding them all to the end, in {@code HashMap} order, closed a cycle with the fetch worker's store
    * transaction — which locks the same rows, in its own order, until it commits — and PostgreSQL
    * aborted one side: the worker's, the provider's answer was thrown away and the batch put into
    * backoff. The same between the two planners of a rolling deploy. Each upsert is idempotent, so a
    * pass cut short loses nothing the next tick does not write again (docs/LEDGER_*.md API-100).
    */
   public int plan(Instant now) {
-    Map<CellKey, Set<ObjectRef>> index = WeatherObjectIndex.newBuilder();
-    Map<Long, Need> needs = new LinkedHashMap<>();
-    Map<CellKey, Instant> demand =
-        new HashMap<>(QuarkusTransaction.requiringNew().call(() -> demand(now, index, needs)));
+    Instant until = now.plus(RideWeatherCalculator.HORIZON);
+    WindowIds ids =
+        QuarkusTransaction.requiringNew()
+            .call(() ->
+                new WindowIds(
+                    rideRepository.findIdsForWeather(now, until),
+                    tripStageRepository.findIdsForWeather(now, until),
+                    tripRepository.findStagelessIdsForWeather(now, until)));
+    Batch all = Batch.empty();
+    // No short circuit: a kind that lost a batch does not cost the next one its own.
+    boolean complete =
+        readBatches(
+            all,
+            "rides",
+            ids.rides(),
+            batch -> readRides(rideRepository.findForWeather(batch, now, until), now),
+            now);
+    complete &=
+        readBatches(
+            all,
+            "trip stages",
+            ids.stages(),
+            batch ->
+                readTrips(
+                    tripLegs(tripStageRepository.findForWeather(batch, now, until), List.of()),
+                    now),
+            now);
+    complete &=
+        readBatches(
+            all,
+            "trips without stages",
+            ids.stagelessTrips(),
+            batch ->
+                readTrips(
+                    tripLegs(List.of(), tripRepository.findStagelessForWeather(batch, now, until)),
+                    now),
+            now);
+    Map<CellKey, Instant> demand = all.demand();
+    Map<CellKey, Set<ObjectRef>> index = all.index();
     Set<CellKey> teamCells = cellsAhead(demand, now);
     // One upsert for both: written one after the other, the previews' passage replaced the rides'
     // on a cell they share, and a ride leaving tomorrow was refreshed at the pace of a preview
     // dated the day after — every 6 h, while its reader flags it STALE after 2 (docs/LEDGER_*.md
     // API-211).
     previewsDemand(now, index).forEach((cell, need) -> demand.merge(cell, need, nearest(now)));
-    objectIndex.replaceWith(index);
-    demand.forEach((cell, need) -> upsert(cell, need, !teamCells.contains(cell), now));
-    writeNeeds(needs, now);
+    if (complete) {
+      objectIndex.replaceWith(index);
+      demand.forEach((cell, need) -> upsert(cell, need, !teamCells.contains(cell), now));
+    } else {
+      objectIndex.completeWith(index);
+      demand.forEach((cell, need) -> upsertBeside(cell, need, !teamCells.contains(cell), now));
+    }
+    writeNeeds(all.needs(), now);
     return demand.size();
+  }
+
+  /** What a pass has to read, by id: the batches are cut in these lists, not by an offset. */
+  private record WindowIds(List<Long> rides, List<Long> stages, List<Long> stagelessTrips) {}
+
+  /** What was read of some objects: the demand by cell, the same by object, and their needs. */
+  private record Batch(
+      Map<CellKey, Instant> demand, Map<CellKey, Set<ObjectRef>> index, Map<Long, Need> needs) {
+
+    static Batch empty() {
+      return new Batch(new HashMap<>(), WeatherObjectIndex.newBuilder(), new LinkedHashMap<>());
+    }
+
+    void add(Batch other, Instant now) {
+      other.demand.forEach((cell, need) -> demand.merge(cell, need, nearest(now)));
+      WeatherObjectIndex.merge(index, other.index);
+      needs.putAll(other.needs);
+    }
+  }
+
+  /**
+   * Reads objects by batches, each in its own transaction, and adds each one to {@code all} once
+   * read in full. Never throws.
+   *
+   * @return whether every batch was read
+   */
+  private static boolean readBatches(
+      Batch all, String kind, List<Long> ids, Function<List<Long>, Batch> read, Instant now) {
+    boolean complete = true;
+    for (List<Long> batch : batches(ids)) {
+      try {
+        all.add(QuarkusTransaction.requiringNew().call(() -> read.apply(batch)), now);
+      } catch (Exception e) {
+        LOG.errorf(
+            e,
+            "Weather planning of %d %s failed, ids %d to %d",
+            batch.size(),
+            kind,
+            batch.getFirst(),
+            batch.getLast());
+        complete = false;
+      }
+    }
+    return complete;
+  }
+
+  private static List<List<Long>> batches(Collection<Long> ids) {
+    return ids.stream().gather(Gatherers.windowFixed(BATCH_SIZE)).toList();
+  }
+
+  private Batch readRides(List<Ride> rides, Instant now) {
+    List<RidePlan> ridePlans = plans.plans(rides);
+    Batch batch =
+        new Batch(
+            demand(ridePlans, List.of(), now),
+            WeatherObjectIndex.newBuilder(),
+            new LinkedHashMap<>());
+    // Beside the demand, which stays merged per cell: the same cells, by object
+    indexRides(batch.index(), ChangeType.RIDE, ridePlans);
+    addRideNeeds(batch.needs(), ridePlans);
+    return batch;
+  }
+
+  private static Batch readTrips(TripLegs legs, Instant now) {
+    Batch batch =
+        new Batch(
+            demand(List.of(), legs.plans(), now),
+            WeatherObjectIndex.newBuilder(),
+            new LinkedHashMap<>());
+    indexTrips(batch.index(), legs);
+    addTripNeeds(batch.needs(), legs);
+    return batch;
   }
 
   /**
@@ -185,20 +312,27 @@ public class WeatherPlanner {
    * @param preview whether the object is a GPX preview
    */
   private void upsertAlone(Map<CellKey, Instant> demand, boolean preview, Instant now) {
-    demand.forEach((key, need) ->
-        QuarkusTransaction.requiringNew()
-            .run(() -> {
-              WeatherCell recent = recentlyDemanded(key, now);
-              if (recent == null) {
-                write(key, need, preview, now);
-              } else {
-                write(
-                    key,
-                    nearest(now).apply(need, recent.getNearestNeedAt()),
-                    preview && recent.isPreviewOnly(),
-                    now);
-              }
-            }));
+    demand.forEach((key, need) -> upsertBeside(key, need, preview, now));
+  }
+
+  /**
+   * Writes the demand of one cell by a writer that does not know all of it: an object planned alone
+   * ({@link #upsertAlone}), or a pass that lost a batch.
+   */
+  private void upsertBeside(CellKey key, Instant need, boolean previewOnly, Instant now) {
+    QuarkusTransaction.requiringNew()
+        .run(() -> {
+          WeatherCell recent = recentlyDemanded(key, now);
+          if (recent == null) {
+            write(key, need, previewOnly, now);
+          } else {
+            write(
+                key,
+                nearest(now).apply(need, recent.getNearestNeedAt()),
+                previewOnly && recent.isPreviewOnly(),
+                now);
+          }
+        });
   }
 
   private void upsert(CellKey key, Instant need, boolean previewOnly, Instant now) {
@@ -468,15 +602,27 @@ public class WeatherPlanner {
   private record ResolvedNeed(List<Long> cellIds, Instant from, Instant to) {}
 
   /**
-   * Stores the needs that changed, once their cells exist: one query for the cells, one for the
-   * stored needs, then one transaction per changed row — never one holding several locks. Then
-   * announces those Météo-France covers already: nothing will be fetched for them, and their
-   * clients would stay on ECMWF. Never fails: the next pass writes the same thing.
+   * Stores the needs that changed, once their cells exist, by batches of {@value #BATCH_SIZE}: one
+   * that fails costs the others nothing. Never fails: the next pass writes the same thing.
    */
   private void writeNeeds(Map<Long, Need> needs, Instant now) {
-    if (needs.isEmpty()) {
-      return;
+    // Across the batches: a trip whose stages fall in two of them is announced once.
+    Set<ObjectRef> announced = new HashSet<>();
+    for (List<Long> owners : batches(needs.keySet())) {
+      Map<Long, Need> batch = new LinkedHashMap<>();
+      for (Long owner : owners) {
+        batch.put(owner, Objects.requireNonNull(needs.get(owner)));
+      }
+      writeNeedsBatch(batch, announced, now);
     }
+  }
+
+  /**
+   * One query for the cells, one for the stored needs, then one transaction per changed row — never
+   * one holding several locks. Then announces those Météo-France covers already: nothing will be
+   * fetched for them, and their clients would stay on ECMWF. Never fails.
+   */
+  private void writeNeedsBatch(Map<Long, Need> needs, Set<ObjectRef> announced, Instant now) {
     try {
       Map<Long, ResolvedNeed> changed =
           QuarkusTransaction.requiringNew().call(() -> changedNeeds(needs));
@@ -501,11 +647,15 @@ public class WeatherPlanner {
         objects.add(Objects.requireNonNull(needs.get(owner)).ref());
       }
       for (ObjectRef ref : objects) {
+        if (announced.contains(ref)) {
+          continue;
+        }
         QuarkusTransaction.requiringNew()
             .run(() -> contentChanges.emit(ref.type(), ref.id(), ChangeNature.WEATHER));
+        announced.add(ref);
       }
     } catch (RuntimeException e) {
-      LOG.warnf(e, "Weather: storing the needs failed");
+      LOG.warnf(e, "Weather: storing %d need(s) failed", needs.size());
     }
   }
 
@@ -545,23 +695,6 @@ public class WeatherPlanner {
       }
     });
     return changed;
-  }
-
-  private Map<CellKey, Instant> demand(
-      Instant now, Map<CellKey, Set<ObjectRef>> index, Map<Long, Need> needs) {
-    Instant until = now.plus(RideWeatherCalculator.HORIZON);
-    List<Ride> rides = rideRepository.findForWeather(now, until);
-    TripLegs legs =
-        tripLegs(
-            tripStageRepository.findForWeather(now, until),
-            tripRepository.findStagelessForWeather(now, until));
-    List<RidePlan> ridePlans = plans.plans(rides);
-    // Beside the demand, which stays merged per cell: the same cells, by object
-    indexRides(index, ChangeType.RIDE, ridePlans);
-    indexTrips(index, legs);
-    addRideNeeds(needs, ridePlans);
-    addTripNeeds(needs, legs);
-    return demand(ridePlans, legs.plans(), now);
   }
 
   /**
