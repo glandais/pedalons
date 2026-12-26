@@ -41,6 +41,7 @@ class TeamForm {
     required this.enableMemberDirectory,
     this.enableGroupCapacity = true,
     this.enableGroupLeader = true,
+    this.enableRideStories = true,
     required this.postsAsTeamByDefault,
     this.joinable = true,
     this.location,
@@ -69,6 +70,7 @@ class TeamForm {
     enableMemberDirectory: false,
     enableGroupCapacity: true,
     enableGroupLeader: true,
+    enableRideStories: true,
     postsAsTeamByDefault: true,
   );
 
@@ -86,6 +88,7 @@ class TeamForm {
     enableMemberDirectory: team.enableMemberDirectory,
     enableGroupCapacity: team.enableGroupCapacity,
     enableGroupLeader: team.enableGroupLeader,
+    enableRideStories: team.enableRideStories,
     postsAsTeamByDefault: team.postsAsTeamByDefault,
     joinable: team.joinable,
     location: team.geometry?.coordinates,
@@ -116,6 +119,10 @@ class TeamForm {
   /// Éteints, ni l'affichage ni la saisie n'existent.
   final bool enableGroupCapacity;
   final bool enableGroupLeader;
+
+  /// « Raconter la sortie » : le texte d'après la sortie, par groupe (ledger
+  /// `API-347`). Éteint, les textes écrits sont gardés.
+  final bool enableRideStories;
 
   /// Où démarre la case « au nom de l'équipe » d'une nouvelle publication
   /// (ledger `API-6`). Sans effet tant que les publications sont coupées ;
@@ -157,6 +164,7 @@ class TeamForm {
     bool? enableMemberDirectory,
     bool? enableGroupCapacity,
     bool? enableGroupLeader,
+    bool? enableRideStories,
     bool? postsAsTeamByDefault,
     bool? joinable,
     List<double>? Function()? location,
@@ -179,6 +187,7 @@ class TeamForm {
     enableMemberDirectory: enableMemberDirectory ?? this.enableMemberDirectory,
     enableGroupCapacity: enableGroupCapacity ?? this.enableGroupCapacity,
     enableGroupLeader: enableGroupLeader ?? this.enableGroupLeader,
+    enableRideStories: enableRideStories ?? this.enableRideStories,
     postsAsTeamByDefault: postsAsTeamByDefault ?? this.postsAsTeamByDefault,
     joinable: joinable ?? this.joinable,
     location: location == null ? this.location : location(),
@@ -209,6 +218,7 @@ class TeamForm {
     enableMemberDirectory: enableMemberDirectory,
     enableGroupCapacity: enableGroupCapacity,
     enableGroupLeader: enableGroupLeader,
+    enableRideStories: enableRideStories,
     postsAsTeamByDefault: postsAsTeamByDefault,
     joinable: joinable,
     location: location,
@@ -238,6 +248,7 @@ class TeamForm {
       enableMemberDirectory: enableMemberDirectory,
       enableGroupCapacity: enableGroupCapacity,
       enableGroupLeader: enableGroupLeader,
+      enableRideStories: enableRideStories,
       postsAsTeamByDefault: postsAsTeamByDefault,
       joinable: joinable,
       geometry: point == null

@@ -31,6 +31,7 @@ class _StubModeration implements ModerationRepository {
     String? message,
     String? notificationId,
     String? joinRequestId,
+    String? rideGroupId,
   }) async => reports.add((targetType, targetId, notificationId));
 
   @override

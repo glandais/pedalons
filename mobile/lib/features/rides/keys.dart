@@ -574,3 +574,33 @@ class RideMessageKeys {
 
   Key group(String groupId) => _RideMessageKey('group_$groupId');
 }
+
+class _RideStoryKey extends ValueKey<String> {
+  const _RideStoryKey(String value) : super('rideStory_$value');
+}
+
+/// « Après la sortie » (ledger `API-347`) : la section de la page et sa
+/// feuille.
+class RideStoryKeys {
+  final section = const _RideStoryKey('section');
+
+  /// « Réessayer » d'une lecture ratée.
+  final retry = const _RideStoryKey('retry');
+  final turnout = const _RideStoryKey('turnout');
+  final text = const _RideStoryKey('text');
+  final save = const _RideStoryKey('save');
+  final error = const _RideStoryKey('error');
+
+  /// Le bandeau de confirmation d'un abandon, et « Voir le texte enregistré »
+  /// après un conflit.
+  final showSaved = const _RideStoryKey('showSaved');
+  final saved = const _RideStoryKey('saved');
+
+  Key card(String groupId) => _RideStoryKey('card_$groupId');
+
+  /// « Raconter la sortie » ou « Modifier ».
+  Key edit(String groupId) => _RideStoryKey('edit_$groupId');
+
+  /// Le `⋯` d'une carte : signaler le texte.
+  Key more(String groupId) => _RideStoryKey('more_$groupId');
+}

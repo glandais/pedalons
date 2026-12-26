@@ -130,6 +130,8 @@ Future<ModerationOutcome?> showModerationMenu(
             icon: PdlIcons.report,
             title: subject.joinRequestId != null
                 ? 'teams.joinRequests.report'.tr()
+                : subject.rideGroupId != null
+                ? 'rides.story.report'.tr()
                 : subject.type == ReportTargetType.member
                 ? 'moderation.reportMember'.tr()
                 : 'moderation.report'.tr(),
@@ -176,7 +178,9 @@ Future<ModerationOutcome?> showModerationMenu(
       refreshAfterReport(container, subject.type);
       _confirm(
         messenger,
-        subject.type == ReportTargetType.member && subject.joinRequestId == null
+        subject.type == ReportTargetType.member &&
+                subject.joinRequestId == null &&
+                subject.rideGroupId == null
             ? 'moderation.memberReported'.tr()
             : 'moderation.reported'.tr(),
       );

@@ -7,6 +7,7 @@ import '../../home/providers/next_ride_provider.dart';
 import '../../home/providers/week_events_provider.dart';
 import '../../teams/providers/team_dashboard_provider.dart';
 import 'ride_detail_provider.dart';
+import 'ride_stories_provider.dart';
 import 'ride_template_providers.dart';
 import 'ride_weather_provider.dart';
 
@@ -34,6 +35,8 @@ void invalidateRideChanged(Invalidate invalidate, {RideKey? rideKey}) {
   if (rideKey != null) {
     invalidate(rideDetailProvider(rideKey));
     invalidate(rideWeatherProvider(rideKey));
+    // Qui peut écrire suit le capitaine, le statut et l'heure des groupes.
+    invalidate(rideStoriesProvider(rideKey));
   }
   invalidate(publicationFeedProvider);
   invalidate(publicationFeedCountProvider);

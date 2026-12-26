@@ -81,6 +81,34 @@ final class Ride extends Module {
     await waitUntilGone(keys.rideMessage.sendButton);
   }
 
+  /// « Raconter la sortie » (or « Modifier ») on the group's card under « Après la sortie »,
+  /// then saves. Done once the sheet closed.
+  Future<void> writeStory(
+    String groupId, {
+    required String turnout,
+    required String text,
+  }) async {
+    await (await scrolledTo(keys.rideStory.edit(groupId))).tap();
+    await $(keys.rideStory.turnout).enterText(turnout);
+    await $(keys.rideStory.text).enterText(text);
+    await $(keys.rideStory.save).tap();
+    await waitUntilGone(keys.rideStory.save);
+  }
+
+  /// Waits until the group's card shows [text].
+  Future<void> waitUntilStoryShows(String groupId, String text) async {
+    await $(
+      find.descendant(
+        of: find.byKey(keys.rideStory.card(groupId), skipOffstage: false),
+        matching: find.text(text, skipOffstage: false),
+        skipOffstage: false,
+      ),
+    ).waitUntilExists();
+  }
+
+  /// Whether the group's card offers to write its text.
+  bool offersStory(String groupId) => _inTree(keys.rideStory.edit(groupId));
+
   /// Waits for the page's error state, and returns how long it took to come.
   ///
   /// The error is placed, not tapped: Patrol's « visible » (hit-testable at its centre) doesn't

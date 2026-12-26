@@ -25,6 +25,7 @@ class ModerationRepository {
     String? message,
     String? notificationId,
     String? joinRequestId,
+    String? rideGroupId,
   }) {
     final String? text = message?.trim();
     return _client.reportContent(
@@ -36,6 +37,7 @@ class ModerationRepository {
         message: text == null || text.isEmpty ? null : text,
         notificationId: notificationId,
         joinRequestId: joinRequestId,
+        rideGroupId: rideGroupId,
       ),
     );
   }

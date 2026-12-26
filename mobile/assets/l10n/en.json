@@ -448,7 +448,9 @@
       "useLocationTitle": "Use this place as the team location?",
       "useLocationMessage": "The start place \"{place}\" is not at the team's location. Do you want to move it there?",
       "useLocationKeep": "Keep the location",
-      "useLocationConfirm": "Use this place"
+      "useLocationConfirm": "Use this place",
+      "enableRideStories": "Tell how the ride went",
+      "enableRideStoriesHint": "After the ride, captains and organizers say how many people came and how it went. Off, the texts already written are kept."
     },
     "about": "About",
     "tabs": {
@@ -1338,6 +1340,31 @@
       },
       "rateLimited": "Too many messages sent for now. Try again later.",
       "rateLimitedIn": "Too many messages sent. Try again in {delay}."
+    },
+    "story": {
+      "title": "After the ride",
+      "signups": {
+        "zero": "{} sign-ups",
+        "one": "{} sign-up",
+        "other": "{} sign-ups"
+      },
+      "turnout": "Who came",
+      "turnoutHint": {
+        "zero": "Nobody had joined the group. Count the people who came without joining it.",
+        "one": "One person had joined the group. Also count those who came without joining it.",
+        "other": "{} people had joined the group. Also count those who came without joining it."
+      },
+      "text": "How did the ride go?",
+      "textHint": "Visible to the team's members.",
+      "optional": "Both fields are optional and can be changed later.",
+      "add": "Tell how it went",
+      "edit": "Edit",
+      "byLeader": "{name}, captain",
+      "byOrganizer": "{name}, organizer",
+      "saved": "Text saved.",
+      "showSaved": "See the saved text",
+      "loadError": "What was written after the ride can't be shown.",
+      "report": "Report this text"
     }
   },
   "posts": {
@@ -2969,7 +2996,9 @@
       "ROUTE_IN_USE": "This route is still used by rides or trips: it cannot be permanently deleted.",
       "RIDE_MESSAGE_CLOSED": "You cannot message the people registered: the ride is not published, or it has already started.",
       "RIDE_MESSAGE_NO_RECIPIENT": "Nobody but you is registered at the moment.",
-      "RIDE_MESSAGE_RATE_LIMITED": "Too many messages sent for now. Try again later."
+      "RIDE_MESSAGE_RATE_LIMITED": "Too many messages sent for now. Try again later.",
+      "RIDE_STORY_CLOSED": "This ride can't be told: it has not left, it is cancelled, or the team turned this off.",
+      "RIDE_STORY_CONFLICT": "Someone else saved a text in the meantime. What you typed is kept here."
     },
     "outdated": {
       "title": "Update required",

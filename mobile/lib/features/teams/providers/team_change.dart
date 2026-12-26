@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/widgets/refresh_failure.dart';
 import '../../ads/providers/ad_list_provider.dart';
 import '../../rides/providers/ride_changes.dart';
+import '../../rides/providers/ride_stories_provider.dart';
 import '../../routes/providers/route_changes.dart';
 import 'membership_scoped_content.dart';
 import 'team_dashboard_provider.dart';
@@ -47,6 +48,7 @@ void notifyTeamChanged(
   if (contentScopeChanged) {
     invalidateMembershipScopedContent(container.invalidate);
     invalidateRideChanged(container.invalidate);
+    container.invalidate(rideStoriesProvider);
     invalidateRouteChanged(container.invalidate, teamSlug: slug);
     container.invalidate(adListProvider);
   }

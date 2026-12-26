@@ -5,6 +5,7 @@ import 'package:pedalons/api/generated/export.dart';
 import 'package:pedalons/features/changes/change_invalidation.dart';
 import 'package:pedalons/features/gpxtools/providers/gpx_preview_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
+import 'package:pedalons/features/rides/providers/ride_stories_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_weather_provider.dart';
 import 'package:pedalons/features/routes/providers/route_detail_provider.dart';
 import 'package:pedalons/features/teams/providers/team_providers.dart';
@@ -77,6 +78,22 @@ void main() {
       id: 'p-uuid',
     );
     expect(seen, <ProviderOrFamily>[gpxPreviewWeatherProvider('p-uuid')]);
+  });
+
+  test('STORY : ce qui a été écrit après la sortie, pas la fiche', () {
+    send(ChangeEventDtoTypeType.ride, <String>['STORY'], slug: 'np-1');
+    expect(seen, <ProviderOrFamily>[rideStoriesProvider(ride)]);
+  });
+
+  test('STORY à côté d\'une autre nature : les deux', () {
+    send(ChangeEventDtoTypeType.ride, <String>[
+      'STORY',
+      'WEATHER',
+    ], slug: 'np-1');
+    expect(seen, <ProviderOrFamily>[
+      rideStoriesProvider(ride),
+      rideWeatherProvider(ride),
+    ]);
   });
 
   test('une sortie modifiée : détail, météo et fils', () {

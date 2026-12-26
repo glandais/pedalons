@@ -5,6 +5,7 @@ import '../gpxtools/providers/gpx_preview_provider.dart';
 import '../home/providers/next_ride_provider.dart';
 import '../rides/providers/ride_changes.dart';
 import '../rides/providers/ride_detail_provider.dart';
+import '../rides/providers/ride_stories_provider.dart';
 import '../rides/providers/ride_weather_provider.dart';
 import '../routes/providers/route_changes.dart';
 import '../routes/providers/route_detail_provider.dart';
@@ -30,6 +31,8 @@ import '../trips/providers/trip_weather_provider.dart';
 /// * `THUMBNAIL` (avec ou sans `WEATHER`) : seulement ce qui montre une
 ///   vignette (fil, tableau de bord, « Ma prochaine sortie », listes de
 ///   parcours) — pas le détail, la météo ni le calendrier (ledger `MOB-237`) ;
+/// * `STORY` : seulement ce qui a été écrit après la sortie (ledger
+///   `API-347`), rien d'autre de la sortie n'a bougé ;
 /// * toute autre nature : ce que fait l'écran qui vient d'écrire
 ///   (`notifyRideChanged`, `notifyTripChanged`, `notifyRouteChanged`,
 ///   `notifyGpxPreviewChanged`) ;
@@ -52,6 +55,7 @@ const Set<String> kKnownChangeNatures = <String>{
   'RESTORED',
   'WEATHER',
   'THUMBNAIL',
+  'STORY',
 };
 
 /// Les natures d'un parcours qui changent ce que montrent les sorties et les
@@ -155,6 +159,15 @@ void invalidateForChange(
   final Set<String> natures = event.natures
       .where(kKnownChangeNatures.contains)
       .toSet();
+  if (natures.remove('STORY') && event.type == ChangeEventDtoTypeType.ride) {
+    final String? rideTeam = event.team;
+    final String? rideSlug = event.slug;
+    if (rideTeam != null && rideSlug != null) {
+      invalidate(
+        rideStoriesProvider(RideKey(teamSlug: rideTeam, rideSlug: rideSlug)),
+      );
+    }
+  }
   if (natures.isEmpty) return;
   final bool weatherOnly = natures.length == 1 && natures.contains('WEATHER');
   final bool thumbnailOnly = _thumbnailOnly(natures);
@@ -260,6 +273,7 @@ void invalidateAllComputed(
   invalidateRideChanged(invalidate);
   invalidate(rideDetailProvider);
   invalidate(rideWeatherProvider);
+  invalidate(rideStoriesProvider);
   invalidate(tripDetailProvider);
   invalidate(tripWeatherProvider);
   reloadGeometries(null);
