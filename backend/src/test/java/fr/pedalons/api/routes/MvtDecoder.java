@@ -9,6 +9,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * A minimal Mapbox vector tile reader: layers, then each feature's properties — the geometry is
@@ -34,6 +36,15 @@ public final class MvtDecoder {
       }
     }
     return layers;
+  }
+
+  /** The {@code slug} of each feature of the {@code routes} layer. */
+  public static Set<String> routeSlugs(byte[] tile) {
+    Set<String> slugs = new TreeSet<>();
+    for (Map<String, Object> feature : layers(tile).getOrDefault("routes", List.of())) {
+      slugs.add((String) feature.get("slug"));
+    }
+    return slugs;
   }
 
   /** The {@code rides} of each feature of the {@code heat} layer, by its {@code slug}. */
