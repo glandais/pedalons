@@ -16,7 +16,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 /**
- * What V156 (docs/LEDGER_*.md API-348) does to a database Flyway built: the roll call is off for
+ * What V157 (docs/LEDGER_*.md API-348) does to a database Flyway built: the roll call is off for
  * the existing teams, the existing registrations are not ticked, and the previous release, which
  * names neither column, still writes.
  */
@@ -46,7 +46,7 @@ class RollCallMigrationTest extends AbstractBaseTest {
         statement.execute("set session_replication_role = replica");
         statement.execute(REGISTRATION.formatted(1, 1));
 
-        migrate(postgres, "156");
+        migrate(postgres, "157");
 
         statement.execute(REGISTRATION.formatted(2, 2));
         assertEquals(
