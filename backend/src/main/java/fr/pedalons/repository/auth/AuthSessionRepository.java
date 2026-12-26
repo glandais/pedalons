@@ -6,9 +6,11 @@ import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 @ApplicationScoped
@@ -74,6 +76,25 @@ public class AuthSessionRepository implements PanacheRepository<AuthSession> {
   /** Whether the session is neither revoked nor expired — a device's, checked on every request. */
   public boolean isLive(Long sessionId) {
     return count("id = ?1 and revoked = false and expiresAt > instant", sessionId) > 0;
+  }
+
+  /**
+   * Those of {@code sessionIds} that are neither revoked nor expired, the same rule as {@link
+   * #isLive} (a session that no longer exists is absent): one query for all of them
+   * (docs/LEDGER_*.md API-274).
+   */
+  public Set<Long> findLiveIds(Collection<Long> sessionIds) {
+    if (sessionIds.isEmpty()) {
+      return Set.of();
+    }
+    return new HashSet<>(
+        getEntityManager()
+            .createQuery(
+                "select s.id from AuthSession s where s.id in :ids and s.revoked = false"
+                    + " and s.expiresAt > instant",
+                Long.class)
+            .setParameter("ids", sessionIds)
+            .getResultList());
   }
 
   /**
