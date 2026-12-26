@@ -4,6 +4,8 @@ Proposition du 26 décembre 2026. Ledger `WEB-414`.
 
 **Décidé le 26 décembre 2026 : A**, codée le même jour.
 
+**Choix revu le même jour** : un sommaire et une page par sujet, une piste absente de ce plan (ledger `WEB-414`, qui fait foi).
+
 ## La page aujourd'hui
 
 Elle réunit identité, lieux, visibilité, fonctions, offre, deux webhooks et suppression, avec trois boutons
