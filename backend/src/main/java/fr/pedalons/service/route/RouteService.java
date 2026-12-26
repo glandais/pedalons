@@ -791,7 +791,6 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
     // loaded between the clear of the tracks and their refill (HHH90032003). Docs/LEDGER_*.md
     // WEB-100, C3c: the waypoints are never cleared, they are updated and removed in place.
     List<GpxWaypoint> currentWaypoints = List.copyOf(route.getWaypoints());
-    Float previousDistance = route.getDistance();
 
     validateVisibility(team, request);
     // Not TEAM while a ride or a trip visible outside the team uses it: refused with the list of
@@ -830,9 +829,10 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
       }
     }
 
-    // Outside the try: a malformed list is a 400, not a GPX_FAILURE
+    // Outside the try: a malformed list is a 400, not a GPX_FAILURE. Before the clear below too: it
+    // reads the tracks being replaced.
     WaypointPlan waypointPlan =
-        gpx == null ? null : updatePlan(request, gpxPath, currentWaypoints, previousDistance);
+        gpx == null ? null : updatePlan(request, gpxPath, route, currentWaypoints);
 
     try {
       // If GPX file provided, update track and climbs
@@ -908,26 +908,31 @@ public class RouteService extends TeamEntityService<Route, RouteRepository, Rout
   /**
    * The waypoints placed on a track that is replaced (docs/LEDGER_*.md WEB-100, C3c): the request's
    * list when it has one; else, for a new file, the author's waypoints kept and the file's own
-   * replacing the imported ones; else (a redrawn track) all of them, placed again.
+   * replacing the imported ones; else (a redrawn track) all of them, placed again. Without a list
+   * the old track goes with them: they keep their distance when the new one only extends it
+   * (docs/LEDGER_*.md API-334).
    */
   private static WaypointPlan updatePlan(
-      RouteRequest request,
-      @Nullable Path gpxPath,
-      List<GpxWaypoint> current,
-      @Nullable Float previousDistance) {
+      RouteRequest request, @Nullable Path gpxPath, Route route, List<GpxWaypoint> current) {
+    Float previousDistance = route.getDistance();
     if (request.waypoints() != null) {
       return new WaypointPlan(
           WaypointDrafts.fromRequest(
               request.waypoints(), WaypointDrafts.knownOf(current), previousDistance),
           false);
     }
+    TrackAxis previousAxis =
+        TrackAxis.ofTracks(
+            route.getTracks().stream().sorted(Comparator.comparing(GpxTrack::getId)).toList());
     if (gpxPath != null) {
       return new WaypointPlan(
           WaypointDrafts.fromRows(
               current, previousDistance, w -> w.getOrigin() == WaypointOrigin.AUTHOR),
-          true);
+          true,
+          previousAxis);
     }
-    return new WaypointPlan(WaypointDrafts.fromRows(current, previousDistance, w -> true), false);
+    return new WaypointPlan(
+        WaypointDrafts.fromRows(current, previousDistance, w -> true), false, previousAxis);
   }
 
   /**

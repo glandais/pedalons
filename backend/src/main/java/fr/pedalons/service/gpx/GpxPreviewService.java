@@ -800,6 +800,8 @@ public class GpxPreviewService {
   /**
    * The waypoints placed on a track that is replaced: the editor's list when it sent one, else the
    * author's of the preview kept with the file's own (a new file), else all of them (a redraw).
+   * Without a list the old track goes with them: they keep their distance when the new one only
+   * extends it (docs/LEDGER_*.md API-334).
    */
   private static WaypointPlan updatePlan(
       GpxPreview preview, @Nullable List<WaypointRequest> waypoints, boolean newFile) {
@@ -809,11 +811,17 @@ public class GpxPreviewService {
       return new WaypointPlan(
           WaypointDrafts.fromRequest(waypoints, PreviewWaypoints.known(current), oldTotal), false);
     }
+    TrackAxis previousAxis =
+        TrackAxis.ofPointLists(
+            preview.getTracks().stream().map(PreviewTrack::trackPoints).toList());
     if (newFile) {
       return new WaypointPlan(
-          PreviewWaypoints.drafts(current, oldTotal, true, PreviewWaypoints::isAuthor), true);
+          PreviewWaypoints.drafts(current, oldTotal, true, PreviewWaypoints::isAuthor),
+          true,
+          previousAxis);
     }
-    return new WaypointPlan(PreviewWaypoints.drafts(current, oldTotal, true, d -> true), false);
+    return new WaypointPlan(
+        PreviewWaypoints.drafts(current, oldTotal, true, d -> true), false, previousAxis);
   }
 
   /**

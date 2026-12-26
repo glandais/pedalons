@@ -349,6 +349,102 @@ class RouteWaypointsResourceTest extends AbstractResourceTest {
         "the imported ones are the new file's");
   }
 
+  // ------------------------------------------------------------------ update, the track is
+  // extended
+
+  /** On a road due north, {@code km} from its south end, west of Nantes. */
+  private static GeoPoint onRoad(double km) {
+    return new GeoPoint(-1.5, 47.1 + km / 111.195);
+  }
+
+  private static WaypointRequest water(double km, Double distance) {
+    return new WaypointRequest(
+        null, onRoad(km), WaypointType.WATER, "Eau", null, distance, WaypointOrigin.AUTHOR);
+  }
+
+  private String draw(List<GeoPoint> points, WaypointRequest waypoint) {
+    return given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .multiPart(routePart(request(List.of(waypoint), points)))
+        .when()
+        .post("/api/teams/" + team1Slug + "/routes")
+        .then()
+        .statusCode(201)
+        .extract()
+        .path("slug");
+  }
+
+  private void redrawWithoutList(String slug, List<GeoPoint> points) {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .multiPart(routePart(request(null, points)))
+        .when()
+        .put("/api/teams/" + team1Slug + "/routes/" + slug)
+        .then()
+        .statusCode(200);
+  }
+
+  private double waterDistance(String slug) {
+    return ((Number) named(waypoints(slug), "Eau").get("distance")).doubleValue();
+  }
+
+  /** Docs/LEDGER_*.md API-334: scaled with the length, the point went to km 12, on the way back. */
+  @Test
+  void updateRoute_redrawExtendsTheEnd_withoutList_keepsTheDistance() {
+    String slug = draw(List.of(onRoad(0), onRoad(10)), water(8, null));
+    assertEquals(8000, waterDistance(slug), 100);
+
+    redrawWithoutList(slug, List.of(onRoad(0), onRoad(10), onRoad(0)));
+
+    assertEquals(8000, waterDistance(slug), 100);
+  }
+
+  @Test
+  void updateRoute_newFileExtendsTheEnd_withoutList_keepsTheDistance() {
+    String slug = draw(List.of(onRoad(0), onRoad(10)), water(8, null));
+    StringBuilder gpx =
+        new StringBuilder(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?><gpx creator=\"test\" version=\"1.1\""
+                + " xmlns=\"http://www.topografix.com/GPX/1/1\"><trk><name>Retour</name><trkseg>");
+    for (GeoPoint p : List.of(onRoad(0), onRoad(10), onRoad(0))) {
+      gpx.append("<trkpt lat=\"%s\" lon=\"%s\"><ele>10</ele></trkpt>".formatted(p.lat(), p.lng()));
+    }
+    gpx.append("</trkseg></trk></gpx>");
+
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .multiPart(routePart(request(null, null)))
+        .multiPart(
+            "gpxFile",
+            "retour.gpx",
+            gpx.toString().getBytes(StandardCharsets.UTF_8),
+            "application/gpx+xml")
+        .when()
+        .put("/api/teams/" + team1Slug + "/routes/" + slug)
+        .then()
+        .statusCode(200);
+
+    assertEquals(8000, waterDistance(slug), 100);
+  }
+
+  /**
+   * Not an extension of the end: the distance is still scaled. Out 5 km and back, the point on the
+   * way back (km 6 of 10); the start moves back 5 km, the way back passes it at km 11 of 20. Kept
+   * as it is, km 6 would choose the passage at km 9, on the way out.
+   */
+  @Test
+  void updateRoute_redrawMovesTheStart_withoutList_scalesTheDistance() {
+    String slug = draw(List.of(onRoad(5), onRoad(10), onRoad(5)), water(9, 6000.0));
+    assertEquals(6000, waterDistance(slug), 100);
+
+    redrawWithoutList(slug, List.of(onRoad(0), onRoad(10), onRoad(0)));
+
+    assertEquals(11_000, waterDistance(slug), 100);
+  }
+
   // ------------------------------------------------------------------ validation
 
   @Test

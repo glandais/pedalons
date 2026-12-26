@@ -397,13 +397,13 @@ public class GpxProcessingService {
         fallbackKm += result.fallbackAfterErrorKm();
       }
 
-      List<WaypointDraft> drafts = new ArrayList<>(plan.drafts());
+      TrackAxis axis = TrackAxis.ofPaths(processed);
+      List<WaypointDraft> drafts = new ArrayList<>(plan.draftsFor(axis));
       if (plan.withDocumentWaypoints()) {
         // A <wpt> with no <name> gets an empty one: the column is not null
         drafts.addAll(WaypointDrafts.fromDocument(doc));
       }
-      List<AnchoredWaypoint> waypoints =
-          WaypointAnchoring.anchor(TrackAxis.ofPaths(processed), drafts);
+      List<AnchoredWaypoint> waypoints = WaypointAnchoring.anchor(axis, drafts);
 
       filtered =
           writeToTempFile(
