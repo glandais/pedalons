@@ -17,18 +17,14 @@ import { hydrated } from './support/ui'
 const main = (page: Page) => page.getByRole('main')
 
 async function setGroupSettings(page: Page, teamSlug: string, on: boolean) {
-  await page.goto(`/equipes/${teamSlug}/admin/parametres`)
+  await page.goto(`/equipes/${teamSlug}/admin/parametres/fonctions`)
   const capacity = page.getByTestId('team-enable-group-capacity')
   const leader = page.getByTestId('team-enable-group-leader')
   await hydrated(capacity)
   await expect(capacity).toBeChecked({ checked: !on })
   await capacity.setChecked(on)
   await leader.setChecked(on)
-  await main(page)
-    .locator('form')
-    .filter({ has: page.getByRole('textbox', { name: "Nom de l'équipe" }) })
-    .getByRole('button', { name: 'Enregistrer' })
-    .click()
+  await main(page).locator('form').getByRole('button', { name: 'Enregistrer' }).click()
   await expect(page.getByText('Équipe mise à jour avec succès', { exact: true })).toBeVisible()
 }
 

@@ -44,6 +44,7 @@ describe('pageTitleParts', () => {
     ['team-about', { team }, tp, 'À propos · N Peloton — Pédalons'],
     ['team-directory', { team }, tp, 'Membres · N Peloton — Pédalons'],
     ['team-members', { team }, tp, "Membres · Gestion de l'équipe · N Peloton — Pédalons"],
+    ['team-settings-features', { team }, tp, 'Fonctions · Paramètres · N Peloton — Pédalons'],
     [
       'ride-detail',
       { ride, team },

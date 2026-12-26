@@ -1,10 +1,24 @@
-import { useState } from 'react'
-import type { UseMutationResult, QueryKey } from '@tanstack/react-query'
+import { useEffect, useId, useState } from 'react'
+import type { UseMutationResult, UseQueryResult, QueryKey } from '@tanstack/react-query'
 import { invalidateTeamDashboard } from '@/lib/teamDashboardCache'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { notifications } from '@mantine/notifications'
-import { Alert, Badge, Button, Group, Select, Stack, Switch, Text, TextInput } from '@mantine/core'
+import {
+  Alert,
+  Badge,
+  Box,
+  Button,
+  Center,
+  Group,
+  Loader,
+  Select,
+  Stack,
+  Switch,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core'
 import { IconCheck, IconSend, IconTrash, IconX } from '@tabler/icons-react'
 import {
   useGetTeamWebhook,
@@ -22,7 +36,8 @@ import { NotificationDeliveryStatus, TeamWebhookKind } from '@/api/dto'
 import type { TeamWebhookDto, TeamWebhookRequest, TeamWebhookTestDto } from '@/api/dto'
 import { languageNames, supportedLanguages, type SupportedLanguage } from '@/i18n'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
-import { SettingsSection } from './SettingsSection'
+import { QueryStateBoundary } from '@/components/common/QueryStateBoundary'
+import { LIST_REQUEST, readState } from '@/lib/listQuery'
 import { FormattedDateTime } from '@/components/common/FormattedDate'
 
 /** Mantine palette name per delivery outcome — `success`/`danger` as docs/BRANDING.md uses them. */
@@ -48,6 +63,8 @@ function isSupportedLanguage(value: string | null | undefined): value is Support
 
 interface TeamWebhookSettingsProps {
   teamSlug: string
+  /** True while the form holds something not saved yet. */
+  onDirtyChange?: (dirty: boolean) => void
 }
 
 /**
@@ -59,15 +76,23 @@ interface TeamWebhookSettingsProps {
  * only ever returns it masked, so the input starts empty, shows the masked URL as its placeholder,
  * and an empty input on save keeps the current URL — the request simply omits it.
  */
-export function TeamWebhookSettings({ teamSlug }: TeamWebhookSettingsProps) {
-  const { data } = useGetTeamWebhook(teamSlug)
+export function TeamWebhookSettings({ teamSlug, onDirtyChange }: TeamWebhookSettingsProps) {
+  const query = useGetTeamWebhook(teamSlug, { request: LIST_REQUEST })
   const api: WebhookApi = {
     save: useSaveTeamWebhook(),
     remove: useDeleteTeamWebhook(),
     test: useTestTeamWebhook(),
     queryKey: getGetTeamWebhookQueryKey(teamSlug),
   }
-  return <WebhookSection purpose="announcements" teamSlug={teamSlug} webhook={data} api={api} />
+  return (
+    <WebhookSection
+      purpose="announcements"
+      teamSlug={teamSlug}
+      query={query}
+      api={api}
+      onDirtyChange={onDirtyChange}
+    />
+  )
 }
 
 /**
@@ -75,15 +100,23 @@ export function TeamWebhookSettings({ teamSlug }: TeamWebhookSettingsProps) {
  * (`/api/teams/{teamSlug}/webhook/comments`, ledger NOTIF-23). Same rules as the announcements'
  * one, and the message never names whoever wrote the comment.
  */
-export function TeamCommentWebhookSettings({ teamSlug }: TeamWebhookSettingsProps) {
-  const { data } = useGetTeamCommentWebhook(teamSlug)
+export function TeamCommentWebhookSettings({ teamSlug, onDirtyChange }: TeamWebhookSettingsProps) {
+  const query = useGetTeamCommentWebhook(teamSlug, { request: LIST_REQUEST })
   const api: WebhookApi = {
     save: useSaveTeamCommentWebhook(),
     remove: useDeleteTeamCommentWebhook(),
     test: useTestTeamCommentWebhook(),
     queryKey: getGetTeamCommentWebhookQueryKey(teamSlug),
   }
-  return <WebhookSection purpose="comments" teamSlug={teamSlug} webhook={data} api={api} />
+  return (
+    <WebhookSection
+      purpose="comments"
+      teamSlug={teamSlug}
+      query={query}
+      api={api}
+      onDirtyChange={onDirtyChange}
+    />
+  )
 }
 
 type WebhookPurpose = 'announcements' | 'comments'
@@ -98,55 +131,68 @@ interface WebhookApi {
 interface WebhookSectionProps {
   purpose: WebhookPurpose
   teamSlug: string
-  webhook: TeamWebhookDto | undefined
+  query: Pick<
+    UseQueryResult<TeamWebhookDto, Error>,
+    'data' | 'isPending' | 'isPaused' | 'isError' | 'error' | 'refetch'
+  >
   api: WebhookApi
+  onDirtyChange?: (dirty: boolean) => void
 }
 
-function WebhookSection({ purpose, teamSlug, webhook, api }: WebhookSectionProps) {
+function WebhookSection({ purpose, teamSlug, query, api, onDirtyChange }: WebhookSectionProps) {
   const { t } = useTranslation()
+  const titleId = useId()
   const comments = purpose === 'comments'
+  const webhook = query.data
+  // Only with nothing to show: a failed refresh keeps the form and what is typed in it.
+  const state = readState(query)
 
   return (
     // A named region: both blocks share their field labels, the title tells them apart.
-    <SettingsSection
-      title={
-        comments ? t('teams.settings.commentWebhook.title') : t('teams.settings.webhook.title')
-      }
-      state={webhook && <WebhookState webhook={webhook} />}
-      // Switched off, it sends nothing: its last failure is no longer worth opening for.
-      attention={
-        webhook?.configured &&
-        webhook.enabled &&
-        webhook.lastStatus === NotificationDeliveryStatus.FAILED
-      }
-    >
-      <Text size="sm" c="dimmed">
+    <Box component="section" aria-labelledby={titleId} mt="xl">
+      <Title order={3} size="h4" id={titleId}>
+        {comments ? t('teams.settings.commentWebhook.title') : t('teams.settings.webhook.title')}
+      </Title>
+      <Text size="sm" c="dimmed" mt="xs">
         {comments
           ? t('teams.settings.commentWebhook.description')
           : t('teams.settings.webhook.description')}
       </Text>
 
-      {/* Keyed on the saved state so the form restarts from it after a save or a removal. */}
-      {webhook && (
-        <WebhookForm
-          key={`${webhook.configured}-${webhook.language}-${webhook.enabled}`}
-          purpose={purpose}
-          teamSlug={teamSlug}
-          webhook={webhook}
-          api={api}
-        />
-      )}
-    </SettingsSection>
+      <QueryStateBoundary
+        isLoading={!webhook && state.isLoading}
+        isError={!webhook && state.isError}
+        error={state.error}
+        onRetry={() => void query.refetch?.()}
+        skeleton={
+          <Center py="md">
+            <Loader size="sm" />
+          </Center>
+        }
+      >
+        {/* Keyed on the saved state so the form restarts from it after a save or a removal. */}
+        {webhook && (
+          <WebhookForm
+            key={`${webhook.configured}-${webhook.language}-${webhook.enabled}`}
+            purpose={purpose}
+            teamSlug={teamSlug}
+            webhook={webhook}
+            api={api}
+            onDirtyChange={onDirtyChange}
+          />
+        )}
+      </QueryStateBoundary>
+    </Box>
   )
 }
 
 /**
- * What the folded row says of a webhook: where it posts, whether it is on, how it last went. The
- * spaces are for screen readers, which read the row as one description.
+ * What the settings' index says of a webhook: where it posts, whether it is on, how it last went.
+ * Switched off, it sends nothing: its last failure is no longer said. The spaces are for screen
+ * readers, which read the row as one name.
  */
-function WebhookState({ webhook }: { webhook: TeamWebhookDto }) {
+export function WebhookState({ webhook }: { webhook: TeamWebhookDto }) {
   const { t } = useTranslation()
-  if (!webhook.configured) return t('teams.settings.webhook.state.none')
   return (
     <>
       {webhook.kind && (
@@ -184,11 +230,13 @@ function WebhookForm({
   teamSlug,
   webhook,
   api,
+  onDirtyChange,
 }: {
   purpose: WebhookPurpose
   teamSlug: string
   webhook: TeamWebhookDto
   api: WebhookApi
+  onDirtyChange?: (dirty: boolean) => void
 }) {
   const { t, i18n } = useTranslation()
   const queryClient = useQueryClient()
@@ -196,7 +244,8 @@ function WebhookForm({
   const comments = purpose === 'comments'
 
   const [url, setUrl] = useState('')
-  const [language, setLanguage] = useState<SupportedLanguage>(
+  // What the form started with, to tell what has not been saved yet.
+  const [initialLanguage] = useState<SupportedLanguage>(() =>
     isSupportedLanguage(webhook.language)
       ? webhook.language
       : isSupportedLanguage(i18n.language)
@@ -204,7 +253,14 @@ function WebhookForm({
         : 'fr'
   )
   // A new webhook starts enabled: nobody pastes a URL to leave it off.
-  const [enabled, setEnabled] = useState(webhook.configured ? webhook.enabled : true)
+  const [initialEnabled] = useState(webhook.configured ? webhook.enabled : true)
+  const [language, setLanguage] = useState<SupportedLanguage>(initialLanguage)
+  const [enabled, setEnabled] = useState(initialEnabled)
+  const dirty = url !== '' || language !== initialLanguage || enabled !== initialEnabled
+  useEffect(() => {
+    onDirtyChange?.(dirty)
+    return () => onDirtyChange?.(false)
+  }, [dirty, onDirtyChange])
   const [testResult, setTestResult] = useState<TeamWebhookTestDto | null>(null)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 

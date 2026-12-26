@@ -160,12 +160,12 @@
     "height": 840
   },
   "create-team-settings.site.en": {
-    "width": 696,
-    "height": 443
+    "width": 784,
+    "height": 521
   },
   "create-team-settings.site.fr": {
-    "width": 696,
-    "height": 443
+    "width": 784,
+    "height": 521
   },
   "data-account-delete.app.en": {
     "width": 411,
@@ -1025,11 +1025,11 @@
   },
   "webhook-comments-form.site.en": {
     "width": 688,
-    "height": 530
+    "height": 507
   },
   "webhook-comments-form.site.fr": {
     "width": 688,
-    "height": 550
+    "height": 527
   },
   "webhook-form.app.en": {
     "width": 411,
@@ -1041,11 +1041,11 @@
   },
   "webhook-form.site.en": {
     "width": 688,
-    "height": 542
+    "height": 487
   },
   "webhook-form.site.fr": {
     "width": 688,
-    "height": 594
+    "height": 539
   },
   "webhook-test.app.en": {
     "width": 411,
@@ -1057,11 +1057,11 @@
   },
   "webhook-test.site.en": {
     "width": 688,
-    "height": 614
+    "height": 558
   },
   "webhook-test.site.fr": {
     "width": 688,
-    "height": 666
+    "height": 610
   },
   "write-post-editor.app.en": {
     "width": 411,

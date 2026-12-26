@@ -14,21 +14,29 @@ By default, only its members can see it (**Team only**) and its features are on,
 
 ## Set up the team
 
-Tap **Manage** (the gear on a phone), then **Settings**.
+Tap **Manage** (the gear on a phone), then **Settings**. On the site, **Settings** is an index: each row says where a subject stands and opens its page, with its own **Save** button. In the app, everything is on one screen.
 
-- **Team visibility**: **Team only**, **Unlisted** or **Public**. Making the team private asks for confirmation: all its content becomes **Team only**, and opening it again is done one item at a time.
-- **How to join the team** (the **Let anyone join freely** switch in the app): offered when the team is not private. Choose **Freely** or **On request**; on request, each person asks and the team's administrators accept or decline.
-- The features: **Enable routes**, **Enable rides**, **Enable trips**, **Enable posts** and ads. Without routes, there are no rides or trips.
+**Identity**: the name, the logo, the team's address on the site, the description and the location.
+
+**Departures and time zone**:
+
 - **Time zone**: rides, trips and posts without a start place follow it. A change first shows the events affected, then asks you to confirm.
 - **Default start place** and **Default end place** (**Default places** in the app): offered for every new ride, from the places already created for the team.
 
-![The team's settings: visibility and features](create-team-settings)
+**Visibility and joining**:
 
-Then save.
+- **Team visibility**: **Team only**, **Unlisted** or **Public**. Making the team private asks for confirmation: all its content becomes **Team only**, and opening it again is done one item at a time.
+- **How to join the team** (the **Let anyone join freely** switch in the app): offered when the team is not private. Choose **Freely** or **On request**; on request, each person asks and the team's administrators accept or decline.
+
+**Features**: **Enable routes**, **Enable rides**, **Enable trips**, **Enable posts** and ads, among others. Without routes, there are no rides or trips.
+
+![The team's settings](create-team-settings)
+
+Tap **Save** on each page you change: leaving it before that asks **Leave without saving?**
 
 ## Delete the team
 
-At the bottom of **Settings**, open the **Danger zone**, tap **Delete team**, then confirm. The team and its content then disappear for everyone. The data is kept: [contact us](/support) to restore the team or erase it for good.
+In **Settings**, open **Delete team** (in the app, the **Danger zone** at the bottom of the screen), tap **Delete team**, then confirm. The team and its content then disappear for everyone. The data is kept: [contact us](/support) to restore the team or erase it for good.
 
 ## If you cannot create or set up the team
 
