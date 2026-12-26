@@ -431,7 +431,7 @@ final class Ride extends Module {
   bool get offersGroupChoice =>
       find.byKey(keys.ride.chooseGroup).hitTestable().evaluate().isNotEmpty;
 
-  /// Taps « Choisir un groupe », then waits for it to fade out, the group cards on screen.
+  /// Taps « Choisir un groupe », then waits for it to hide, the group cards on screen.
   ///
   /// [scrolledTo] needs no care for this bar: it stops on a hit-testable target, which a widget
   /// under the bar is not, and the hidden bar lets taps through.

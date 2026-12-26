@@ -239,8 +239,13 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
 
   /// Les cartes de groupe sont à l'écran : « Choisir un groupe » s'efface
   /// (ledger `MOB-309`). Un notifieur, pas un `setState` : ni la page ni la
-  /// carte ne se reconstruisent pendant le défilement.
-  final ValueNotifier<bool> _groupCardsShown = ValueNotifier<bool>(false);
+  /// carte ne se reconstruisent pendant le défilement. Vrai tant que rien n'est
+  /// mesuré : le bouton ne clignote pas sur des cartes déjà à l'écran.
+  final ValueNotifier<bool> _groupCardsShown = ValueNotifier<bool>(true);
+
+  /// La section « Groupes » de « Tous », pour déplier ses cartes.
+  final GlobalKey<RideGroupsSectionState> _groupsSectionKey =
+      GlobalKey<RideGroupsSectionState>();
 
   /// La barre « Choisir un groupe », pour sa hauteur, et le titre « Groupes »,
   /// pour le focus d'accessibilité.
@@ -512,6 +517,8 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
   /// d'accessibilité au titre « Groupes » (ledger `MOB-309`). Ni la vue, ni
   /// l'adresse, ni la sélection de la carte ne changent.
   Future<void> _goToGroups() async {
+    // Le seul groupe ouvert peut être replié sous « Voir les autres groupes ».
+    _groupsSectionKey.currentState?.expandIfNoJoinShown();
     await _revealFar(_groupsAnchor);
     // Le titre doit être dans l'arbre sémantique à sa nouvelle place.
     await WidgetsBinding.instance.endOfFrame;
@@ -660,94 +667,107 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
       });
     }
 
-    // Clavier ouvert, pas de barre : la coquille la remonterait sur le
-    // commentaire en cours de saisie (ledger `MOB-309`).
     final bool offersChoice =
-        multi &&
-        view == null &&
-        rideOffersGroupChoice(ride, now: widget.now) &&
-        MediaQuery.viewInsetsOf(context).bottom == 0;
-    if (offersChoice) _scheduleGroupCardsUpdate();
+        multi && view == null && rideOffersGroupChoice(ride, now: widget.now);
 
-    final Widget page = PdlScreenScaffold(
-      scrollController: _scroll,
-      actionBar: offersChoice
-          ? ChooseGroupBar(
-              key: _chooseBarKey,
-              cardsShown: _groupCardsShown,
-              onPressed: _goToGroups,
-            )
-          : null,
-      onRefresh: _refresh,
-      appBar: PdlAppBar(
-        // Pas de titre : le corps le porte déjà en 22/700, juste dessous,
-        // avec sa ligne d'équipe et ses badges. Le répéter en 17 dans la
-        // barre le dit deux fois sur le même écran.
-        onBack: () => context.pop(),
-        backKey: keys.ride.backButton,
-        backSemanticLabel: 'common.back'.tr(),
-        actions: <Widget>[
-          // « GPS » d'abord, comme l'en-tête du site (`DetailHeader`) :
-          // GPS · Modifier · Partager · ⋯ (docs/LEDGER_*.md MOB-184).
-          if (_gpsTarget(single: !multi, view: view)
-              case final GpsExportTarget gps
-              when gps.offered(watchGpsServices()))
-            GpsAppBarAction(
-              key: view == null ? keys.ride.gps : keys.rideGroup.gps,
-              busy: gpsExporting,
-              onPressed: (BuildContext button) => openGpsSheet(gps, button),
-            ),
-          // L'organisateur modifie d'un geste, et trouve le reste — publier,
-          // annuler, supprimer, signaler — sous `⋯` (ledger `MOB-80`).
-          if (permissions.canEdit && !ride.deleted)
-            PdlAppBarAction(
-              key: keys.rideManage.editButton,
-              icon: PdlIcons.edit,
-              semanticLabel: 'rides.manage.edit'.tr(),
-              onPressed: () =>
-                  context.push(Paths.rideEdit(ride.team.slug, ride.slug)),
-            ),
+    // La barre du haut et les slivers sont construits ici, hors du `Builder` :
+    // le clavier qui monte ne les reconstruit pas, ni la carte avec eux.
+    final PdlAppBar appBar = PdlAppBar(
+      // Pas de titre : le corps le porte déjà en 22/700, juste dessous,
+      // avec sa ligne d'équipe et ses badges. Le répéter en 17 dans la
+      // barre le dit deux fois sur le même écran.
+      onBack: () => context.pop(),
+      backKey: keys.ride.backButton,
+      backSemanticLabel: 'common.back'.tr(),
+      actions: <Widget>[
+        // « GPS » d'abord, comme l'en-tête du site (`DetailHeader`) :
+        // GPS · Modifier · Partager · ⋯ (docs/LEDGER_*.md MOB-184).
+        if (_gpsTarget(single: !multi, view: view)
+            case final GpsExportTarget gps when gps.offered(watchGpsServices()))
+          GpsAppBarAction(
+            key: view == null ? keys.ride.gps : keys.rideGroup.gps,
+            busy: gpsExporting,
+            onPressed: (BuildContext button) => openGpsSheet(gps, button),
+          ),
+        // L'organisateur modifie d'un geste, et trouve le reste — publier,
+        // annuler, supprimer, signaler — sous `⋯` (ledger `MOB-80`).
+        if (permissions.canEdit && !ride.deleted)
           PdlAppBarAction(
-            icon: PdlIcons.share,
-            semanticLabel: view == null
-                ? 'routes.share'.tr()
-                : 'rides.groupPage.share'.tr(),
-            onPressed: () => _share(context, view),
+            key: keys.rideManage.editButton,
+            icon: PdlIcons.edit,
+            semanticLabel: 'rides.manage.edit'.tr(),
+            onPressed: () =>
+                context.push(Paths.rideEdit(ride.team.slug, ride.slug)),
           ),
-          if (rideHasManageActions(ride) || ride.permissions.canReport == true)
-            PdlAppBarAction(
-              key: keys.ride.moreButton,
-              icon: PdlIcons.more,
-              semanticLabel: 'moderation.more'.tr(),
-              onPressed: rideHasManageActions(ride)
-                  ? () => showRideManageMenu(context, ref, ride)
-                  : () => showDetailModerationMenu(
-                      context,
-                      subject: ModerationSubject(
-                        teamSlug: ride.team.slug,
-                        type: ReportTargetType.ride,
-                        id: ride.id,
-                        teamName: ride.team.name,
-                      ),
-                    ),
-            ),
-        ],
-      ),
-      slivers: <Widget>[
-        // Toujours là, vide sans échec : les voisins ne changent pas de rang.
-        SliverToBoxAdapter(
-          key: const ValueKey<String>('rideRefreshFailureSliver'),
-          child: RefreshFailureBanner(
-            detail: rideDetailProvider(rideKey),
-            onRetry: _refresh,
-          ),
+        PdlAppBarAction(
+          icon: PdlIcons.share,
+          semanticLabel: view == null
+              ? 'routes.share'.tr()
+              : 'rides.groupPage.share'.tr(),
+          onPressed: () => _share(context, view),
         ),
-        ...(!multi
-            ? _singleSlivers(solo)
-            : view == null
-            ? _multiGroupSlivers(context)
-            : _groupSlivers(context, view)),
+        if (rideHasManageActions(ride) || ride.permissions.canReport == true)
+          PdlAppBarAction(
+            key: keys.ride.moreButton,
+            icon: PdlIcons.more,
+            semanticLabel: 'moderation.more'.tr(),
+            onPressed: rideHasManageActions(ride)
+                ? () => showRideManageMenu(context, ref, ride)
+                : () => showDetailModerationMenu(
+                    context,
+                    subject: ModerationSubject(
+                      teamSlug: ride.team.slug,
+                      type: ReportTargetType.ride,
+                      id: ride.id,
+                      teamName: ride.team.name,
+                    ),
+                  ),
+          ),
       ],
+    );
+
+    final List<Widget> slivers = <Widget>[
+      // Toujours là, vide sans échec : les voisins ne changent pas de rang.
+      SliverToBoxAdapter(
+        key: const ValueKey<String>('rideRefreshFailureSliver'),
+        child: RefreshFailureBanner(
+          detail: rideDetailProvider(rideKey),
+          onRetry: _refresh,
+        ),
+      ),
+      ...(!multi
+          ? _singleSlivers(solo)
+          : view == null
+          ? _multiGroupSlivers(context)
+          : _groupSlivers(context, view)),
+    ];
+
+    final Widget page = Builder(
+      builder: (BuildContext context) {
+        // Clavier ouvert, pas de barre : la coquille la remonterait sur le
+        // commentaire en cours de saisie (ledger `MOB-309`).
+        final bool barShown =
+            offersChoice && MediaQuery.viewInsetsOf(context).bottom == 0;
+        if (barShown) {
+          _scheduleGroupCardsUpdate();
+        } else if (!offersChoice) {
+          // Revenue, la barre attend sa mesure, comme à l'arrivée.
+          _groupCardsShown.value = true;
+        }
+        return PdlScreenScaffold(
+          scrollController: _scroll,
+          actionBar: barShown
+              ? ChooseGroupBar(
+                  key: _chooseBarKey,
+                  cardsShown: _groupCardsShown,
+                  onPressed: _goToGroups,
+                )
+              : null,
+          onRefresh: _refresh,
+          appBar: appBar,
+          slivers: slivers,
+        );
+      },
     );
 
     // Les hauteurs qui changent sans que la page se reconstruise (profil,
@@ -1244,6 +1264,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent>
         child: KeyedSubtree(
           key: _groupsAnchor,
           child: RideGroupsSection(
+            key: _groupsSectionKey,
             headerKey: _groupsHeaderKey,
             rideKey: rideKey,
             ride: ride,

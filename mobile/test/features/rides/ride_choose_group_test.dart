@@ -15,7 +15,9 @@ import 'package:pedalons/features/comments/data/comment_repository.dart';
 import 'package:pedalons/features/rides/data/ride_repository.dart';
 import 'package:pedalons/features/rides/presentation/pages/ride_detail_page.dart';
 import 'package:pedalons/features/rides/presentation/widgets/choose_group_bar.dart';
+import 'package:pedalons/features/rides/presentation/widgets/ride_departure_block.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_groups_map.dart';
+import 'package:pedalons/features/rides/presentation/widgets/ride_groups_section.dart';
 import 'package:pedalons/features/rides/providers/ride_detail_provider.dart';
 import 'package:pedalons/features/rides/providers/ride_group_selection_provider.dart';
 import 'package:pedalons/features/teams/data/team_repository.dart';
@@ -178,6 +180,7 @@ void main() {
     double bottomInset = 0,
     Brightness brightness = Brightness.light,
     List overrides = const [],
+    bool settled = true,
   }) async {
     tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3;
@@ -235,7 +238,7 @@ void main() {
         ),
       ),
     );
-    await settle(tester);
+    if (settled) await settle(tester);
   }
 
   /// Un parcours de 30 km.
@@ -372,6 +375,95 @@ void main() {
   });
 
   group('où il mène, et quand il s\'efface', () {
+    testWidgets('effacé tant que rien n\'est mesuré : pas de clignotement sur '
+        'des cartes déjà à l\'écran', (WidgetTester tester) async {
+      final List<bool> seen = <bool>[];
+      // Chaque image, dès la première : le bouton ne doit jamais se toucher.
+      await open(tester, ride: rideOf(paragraphs: 0), settled: false);
+      for (int i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 10));
+        seen.add(offered());
+      }
+      expect(find.byType(ChooseGroupBar), findsOneWidget);
+      expect(seen, everyElement(isFalse));
+    });
+
+    testWidgets('le seul groupe ouvert replié sous les autres : le bouton '
+        'déplie la liste', (WidgetTester tester) async {
+      await open(
+        tester,
+        ride: rideOf(
+          groups: <RideGroupDto>[
+            for (int i = 1; i <= 5; i++)
+              fixtureGroup(
+                id: 'g$i',
+                name: 'Groupe $i',
+                sortOrder: i,
+                full: i < 5,
+              ),
+          ],
+        ),
+      );
+      expect(join('g5'), findsNothing);
+
+      await tester.tap(button());
+      await settle(tester);
+
+      expect(join('g5'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('un « Rejoindre » déjà montré : la liste reste repliée', (
+      WidgetTester tester,
+    ) async {
+      await open(
+        tester,
+        ride: rideOf(
+          groups: <RideGroupDto>[
+            for (int i = 1; i <= 5; i++)
+              fixtureGroup(id: 'g$i', name: 'Groupe $i', sortOrder: i),
+          ],
+        ),
+      );
+      await tester.tap(button());
+      await settle(tester);
+      expect(join('g5'), findsNothing);
+    });
+
+    testWidgets('le clavier ne reconstruit ni la page ni ses cartes', (
+      WidgetTester tester,
+    ) async {
+      await open(tester);
+      // La même instance : la page n'en a pas construit une autre. (La
+      // coquille, elle, reparente le corps quand le clavier monte, ce qui
+      // réveille les éléments sans reconstruire la page.)
+      Widget groups() =>
+          tester.widget(find.byType(RideGroupsSection, skipOffstage: false));
+      Widget departure() =>
+          tester.widget(find.byType(RideDepartureBlock, skipOffstage: false));
+      final Widget groupsBefore = groups();
+      final Widget departureBefore = departure();
+
+      int pageBuilds = 0;
+      debugOnRebuildDirtyWidget = (Element element, bool builtOnce) {
+        if (element.widget.runtimeType.toString() == '_RideDetailContent') {
+          pageBuilds++;
+        }
+      };
+      try {
+        for (final double inset in const <double>[100, 200, 300, 150, 0]) {
+          tester.view.viewInsets = FakeViewPadding(bottom: inset * 3);
+          await tester.pump(const Duration(milliseconds: 16));
+          await tester.pump(const Duration(milliseconds: 16));
+          expect(groups(), same(groupsBefore));
+          expect(departure(), same(departureBefore));
+        }
+      } finally {
+        debugOnRebuildDirtyWidget = null;
+      }
+      expect(pageBuilds, 0);
+    });
+
     for (final Size size in const <Size>[Size(360, 740), Size(390, 844)]) {
       testWidgets('à ${size.width.toInt()}×${size.height.toInt()} : présent, '
           'puis le premier « Rejoindre » visible et découvert', (
