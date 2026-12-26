@@ -6,9 +6,9 @@ Index des **132 entrées ouvertes** et des 102 entrées écartées. Chaque entr�
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-74 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+75 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (7) et par surface de [recette](#recettes-à-faire) (54) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (6) et par surface de [recette](#recettes-à-faire) (54) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -77,7 +77,7 @@ Contexte du domaine : [`ledger/WEB/README.md`](ledger/WEB/README.md).
 - [ ] **P3** [`WEB-424`](ledger/WEB/WEB-424.md) Une ligne qui commence par un tiret échappé après un retour à la ligne devient une liste (S)
 - [ ] **P3** [`WEB-423`](ledger/WEB/WEB-423.md) L'éditeur de texte transforme un bloc de code en lignes de code en ligne (S)
 - [ ] **P3** [`WEB-419`](ledger/WEB/WEB-419.md) Feuille de sortie : la dernière sortie d'un modèle renommé n'est plus retrouvée (XS)
-- [ ] **P3** [`WEB-378`](ledger/WEB/WEB-378.md) Gardes de page au SSR : un vrai 302 au lieu d'un 200 vide (`<Navigate>` ne fait rien côté serveur) (S)
+- [ ] **P3** [`WEB-378`](ledger/WEB/WEB-378.md) Gardes de page au SSR : un vrai 302 au lieu d'un 200 vide (`<Navigate>` ne fait rien côté serveur) (S) · *decision*
 
 ### Authentification : socle OIDC, clients déclarés, scopes, domaines d'équipe (plan du 2026-12-12)
 
@@ -405,6 +405,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 ### Attend une décision (`decision`)
 
 - **P3** [`WEB-407`](ledger/WEB/WEB-407.md) Page d'une sortie au téléphone, vue « Tous » : le premier « Rejoindre » est à plus de trois écrans
+- **P3** [`WEB-378`](ledger/WEB/WEB-378.md) Gardes de page au SSR : un vrai 302 au lieu d'un 200 vide (`<Navigate>` ne fait rien côté serveur)
 - **P2** [`API-341`](ledger/API/API-341.md) Demander à rejoindre une équipe, avec validation par son administration
 - **P2** [`API-336`](ledger/API/API-336.md) Catalogue nocturne : une boucle sur deux ne part pas vers le cap annoncé
 - **P2** [`API-323`](ledger/API/API-323.md) Publier un brouillon de publication depuis sa page le date du jour où le brouillon a été ouvert
@@ -422,7 +423,6 @@ pas encore été jugée ; `none` dit qu'aucun e2e n'a de sens pour elle.
 
 ### Web (Playwright, `frontend/e2e/`) : à écrire (`web:todo`)
 
-- **P3** [`WEB-378`](ledger/WEB/WEB-378.md) Gardes de page au SSR : un vrai 302 au lieu d'un 200 vide (`<Navigate>` ne fait rien côté serveur)
 - **P3** [`API-275`](ledger/API/API-275.md) OAuth : reconnexion forcée (prompt=login, max_age, auth_time)
 - **P3** [`ISSUE-4`](ledger/ISSUE/ISSUE-4.md) Boucler avec le membre
 - **P3** [`MIG-8`](ledger/MIG/MIG-8.md) Après l'arrêt de biketeam

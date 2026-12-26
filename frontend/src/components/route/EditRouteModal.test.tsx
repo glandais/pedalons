@@ -27,7 +27,8 @@ const state = vi.hoisted(() => ({
   route: {} as Record<string, unknown>,
   planner: {} as Record<string, unknown>,
 }))
-vi.mock('@/pages/route/routeFormData', () => ({
+vi.mock('@/pages/route/routeFormData', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/pages/route/routeFormData')>()),
   useEditRouteFormData: () => ({ route: state.route, plannerState: state.planner }),
 }))
 

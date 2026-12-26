@@ -25,7 +25,8 @@ const state = vi.hoisted(() => ({
   onAddress: vi.fn(),
 }))
 
-vi.mock('@/pages/ride/rideFormData', () => ({
+vi.mock('@/pages/ride/rideFormData', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/pages/ride/rideFormData')>()),
   RECENT_RIDES_PAGE_SIZE: 5,
   useRideBaseData: () => ({
     templates: { isLoading: false, data: undefined },

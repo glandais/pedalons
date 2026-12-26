@@ -11,7 +11,7 @@ import { routesConfig } from './routes.config'
 describe('the rideMap route', () => {
   const route = () => routesConfig.find((r) => r.id === 'ride-map')
 
-  const cached = (groups: { id: string }[]) => {
+  const cached = (groups: { id: string; routeSlug?: string }[]) => {
     const queryClient = new QueryClient()
     queryClient.setQueryData(getGetRideQueryKey('np', 'sortie'), {
       slug: 'sortie',
@@ -40,7 +40,7 @@ describe('the rideMap route', () => {
   it('stays for a solo ride, sends any other ride to its page, the mode dropped', () => {
     const redirect = route()!.dataRedirect!
     const url = new URL('https://x/equipes/np/sorties/sortie/carte?color=wind')
-    expect(redirect(cached([{ id: 'g1' }]), params, url)).toBeUndefined()
+    expect(redirect(cached([{ id: 'g1', routeSlug: 'boucle' }]), params, url)).toBeUndefined()
     expect(redirect(cached([{ id: 'g1' }, { id: 'g2' }]), params, url)).toBe(
       paths.ride('np', 'sortie')
     )
@@ -65,7 +65,7 @@ describe("a group's map for a ride without a group page (WEB-79, WEB-118)", () =
   const redirect = () => routesConfig.find((r) => r.id === 'ride-group-map')!.dataRedirect!
   const params = { teamSlug: 'np', rideSlug: 'sortie', groupId: 'g1' }
   const url = new URL('https://x/equipes/np/sorties/sortie/groupes/g1/carte?color=wind')
-  const cached = (groups: { id: string }[]) => {
+  const cached = (groups: { id: string; routeSlug?: string }[]) => {
     const queryClient = new QueryClient()
     queryClient.setQueryData(getGetRideQueryKey('np', 'sortie'), {
       slug: 'sortie',
@@ -82,6 +82,8 @@ describe("a group's map for a ride without a group page (WEB-79, WEB-118)", () =
 
   it("sends a ride without groups to its page, keeps a ride with several on the group's map", () => {
     expect(redirect()(cached([]), params, url)).toBe(paths.ride('np', 'sortie'))
-    expect(redirect()(cached([{ id: 'g1' }, { id: 'g2' }]), params, url)).toBeUndefined()
+    expect(
+      redirect()(cached([{ id: 'g1', routeSlug: 'boucle' }, { id: 'g2' }]), params, url)
+    ).toBeUndefined()
   })
 })

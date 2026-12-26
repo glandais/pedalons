@@ -8,9 +8,9 @@ import { TeamAdminLayout } from '../../components/team/TeamAdminLayout'
 import { TeamPageForm } from '../../components/team/TeamPageForm'
 import { defaultMedia } from '@/lib/apiUtils'
 import { Visibility } from '@/api/dto'
+import { teamAdminLeavesTo } from './teamAdminData'
 import { useCreateTeamPageFormData } from './teamPageFormData'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
-import { teamAccess } from '@/lib/teamAccess'
 import { allowedVisibilitiesFor } from '@/components/visibility/visibilityLabels'
 
 export function CreateTeamPagePage() {
@@ -31,9 +31,9 @@ export function CreateTeamPagePage() {
     return <Navigate to={paths.teams()} replace />
   }
 
-  const isAdmin = teamAccess(team, isPlatformAdmin).isAdmin
-  if (!isAdmin) {
-    return <Navigate to={paths.team(team.slug)} replace />
+  const leavesTo = teamAdminLeavesTo(team, isPlatformAdmin)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   // « Équipe » whatever the team, as before: a page is the team's own text, opened on purpose. Only

@@ -21,6 +21,7 @@ import {
   useCentralSignInRequest,
 } from '@/api/endpoints/authentication/authentication'
 import { apiErrorCode, apiErrorStatus } from '@/lib/apiError'
+import { centralLoginLeavesTo } from './centralLoginData'
 import { centralQuery, centralReturnOf, readCentralContext, withoutMode } from '@/lib/centralSignIn'
 
 /**
@@ -107,8 +108,9 @@ export function CentralLoginPage() {
   // form, its context without the mode, so that its « Retour » comes back to the sign-in form
   // (docs/LEDGER_*.md API-291). Not when signed in here, which a reset just did: that form is closed
   // to a member and would lead to this site's home, « Continuer » leads to the team's.
-  if (ctx.mode === 'forgot' && !isLoading && !isAuthenticated) {
-    return <Navigate replace to={`${paths.forgotPassword()}?${centralQuery(withoutMode(ctx))}`} />
+  const leavesTo = centralLoginLeavesTo(ctx)
+  if (leavesTo && !isLoading && !isAuthenticated) {
+    return <Navigate replace to={leavesTo} />
   }
 
   if (request.isPending || isLoading) {

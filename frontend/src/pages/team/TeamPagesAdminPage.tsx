@@ -40,10 +40,10 @@ import { LoadingPage } from '../../components/common/LoadingSpinner'
 import { TeamAdminLayout } from '../../components/team/TeamAdminLayout'
 import { ConfirmDialog } from '../../components/common/ConfirmDialog'
 import { VisibilityBadge } from '../../components/card/common'
+import { teamAdminLeavesTo } from './teamAdminData'
 import { useTeamPagesAdminData } from './teamPagesAdminData'
 import type { TeamPageSummaryDto } from '@/api/dto'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
-import { teamAccess } from '@/lib/teamAccess'
 
 const MAX_ADDITIONAL_PAGES = 3
 
@@ -74,9 +74,9 @@ export function TeamPagesAdminPage() {
     return <Navigate to={paths.teams()} replace />
   }
 
-  const isAdmin = teamAccess(team, isPlatformAdmin).isAdmin
-  if (!isAdmin) {
-    return <Navigate to={paths.team(team.slug)} replace />
+  const leavesTo = teamAdminLeavesTo(team, isPlatformAdmin)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   // The server caps the pages that are not deleted (`countAdditionalPages`): one in the bin

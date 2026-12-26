@@ -51,6 +51,7 @@ import { TeamSortBy, SortDirection } from './api/dto'
 import { buildLlmsTxt } from './lib/llmsTxt'
 import { aliasAuthRedirect } from './lib/centralSignIn'
 import { ssrAuthRedirect } from './lib/ssrAuthRedirect'
+import { siteRedirect } from './lib/ssrRedirect'
 
 // Bridge the SSR per-request store (AsyncLocalStorage) to the client-safe getter used by
 // axiosInstance / appConfig / locale-context. Called once at module load.
@@ -205,6 +206,7 @@ export async function render(
 
       // A team's own domain (an alias) hands signing in, signing up and the pages that only the main
       // site serves over to it (docs/LEDGER_*.md API-269, WEB-317): a redirect, before any route runs.
+      // The one redirect that may leave this host, hence no `siteRedirect`: its origin is the config's.
       const handoff = aliasAuthRedirect({
         pathname,
         search: suffix,
@@ -228,7 +230,7 @@ export async function render(
         loginPath: toBrowserPath(paths.login()),
         homePath: toBrowserPath(paths.home()),
       })
-      if (authRedirect) return { redirect: authRedirect, statusCode: 302 }
+      if (authRedirect) return { redirect: siteRedirect(authRedirect), statusCode: 302 }
 
       const context = await handler.query(
         new Request(`${origin}${routerUrl}`, { headers: new Headers(headers) })
@@ -239,7 +241,7 @@ export async function render(
       if (context instanceof Response) {
         const location = context.headers.get('Location') || '/'
         const mapped = pinned ? mapPathname(location, toBrowser) : location
-        return { redirect: mapped, statusCode: context.status }
+        return { redirect: siteRedirect(mapped), statusCode: context.status }
       }
 
       // Pinned host: the links' hrefs are mapped to browser space by PinnedHrefs, at the root of
@@ -269,7 +271,10 @@ export async function render(
           statusCode = 404
         } else if (teamStatus.kind === 'moved') {
           // Reached through a former slug: the API resolved it, the address moves for good.
-          return { redirect: replaceTeamSlug(url, teamSlug, teamStatus.slug), statusCode: 301 }
+          return {
+            redirect: siteRedirect(replaceTeamSlug(url, teamSlug, teamStatus.slug)),
+            statusCode: 301,
+          }
         }
       }
 

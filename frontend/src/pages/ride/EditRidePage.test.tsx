@@ -38,7 +38,8 @@ const ride = {
   permissions: { canEdit: true, allowedVisibilities: ['PUBLIC'] },
 }
 
-vi.mock('@/pages/ride/rideFormData', () => ({
+vi.mock('@/pages/ride/rideFormData', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/pages/ride/rideFormData')>()),
   useEditRideFormData: () => ({
     team: {
       data: { slug: 'velo-club', name: 'Vélo Club', enableRides: true, enableRoutes: true },

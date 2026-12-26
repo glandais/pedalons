@@ -51,6 +51,7 @@ import { InvitationStatus, TeamRole } from '@/api/dto'
 import { Pagination } from '../../components/common/Pagination'
 import { useDebouncedSearch } from '../../hooks/useDebouncedSearch'
 import { useScrollToListTop } from '../../hooks/useScrollToListTop'
+import { teamAdminLeavesTo } from './teamAdminData'
 import { useTeamMembersData } from './teamMembersData'
 import { useAuthStore, selectIsPlatformAdmin } from '@/store/authStore'
 import { teamAccess } from '@/lib/teamAccess'
@@ -119,8 +120,9 @@ export function TeamMembersPage() {
   }
 
   // Only admins can see member list
-  if (!teamAccess(team, isPlatformAdmin).isAdmin) {
-    return <Navigate to={paths.team(teamSlug!)} replace />
+  const leavesTo = teamAdminLeavesTo(team, isPlatformAdmin)
+  if (leavesTo) {
+    return <Navigate to={leavesTo} replace />
   }
 
   // A platform admin is exempt from the cap (TeamMemberLimit on the backend, docs/LEDGER_*.md

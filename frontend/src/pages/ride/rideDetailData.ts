@@ -29,6 +29,7 @@ import { prefetchMemberComments, prefetchRoutesBulkChunked } from '@/config/pref
 import { useAuthStore } from '@/store/authStore'
 import type { RideDto, RideGroupDto, RouteDetailDto } from '@/api/dto'
 import type { RouteParams } from '@/config/routes.types'
+import { underFormerTeamSlug } from '@/config/guardTeam'
 import { paths } from '@/config/paths'
 
 // The solo-ride predicates (ledger WEB-79), one import for the ride's and the group's pages.
@@ -247,7 +248,8 @@ export async function prefetchRideMap(
 /**
  * The `ride-map` route's `dataRedirect` (WEB-118): only a solo ride has this map — its page draws
  * its one group's route (WEB-79) —, so a ride with no group or several is sent to its page (its
- * groups' maps are on their own pages). Reads only the ride `prefetchRideMap` cached; without it
+ * groups' maps are on their own pages), and so is a solo ride that names no route (WEB-378). A route
+ * named but not read is a failure, not a reason to leave: the page decides. Reads only the ride `prefetchRideMap` cached; without it
  * (a private team rendered anonymously), `undefined`, and `RideFullscreenMapPage` leaves on the
  * client. The query string (`?color=`) means nothing on the ride's page: dropped.
  */
@@ -259,6 +261,7 @@ export function rideMapDataRedirect(
   const ride = queryClient.getQueryData<RideDto>(
     getGetRideQueryKey(params.teamSlug, params.rideSlug)
   )
-  if (!ride || soloGroup(ride)) return undefined
+  if (!ride || soloGroup(ride)?.routeSlug) return undefined
+  if (underFormerTeamSlug(queryClient, params.teamSlug)) return undefined
   return paths.ride(params.teamSlug, ride.slug)
 }

@@ -52,7 +52,8 @@ export async function prefetchAdDetail(
 /**
  * Where an ad leaves to. The team, when it switched the module off. The ad list, for anyone but the
  * team's members and a platform admin, who moderates the ads: the API refuses them the ad, and that
- * refusal is not a load failure to retry — same destination as `CreateAdPage` and `EditAdPage`.
+ * refusal is not a load failure to retry — same destination as `EditAdPage`, and `CreateAdPage` reads this
+ * very rule.
  * Never depends on the ad, so it does not tell whether it exists. One rule for the route's loader
  * and the page's own `<Navigate>` (docs/LEDGER_*.md WEB-378).
  */

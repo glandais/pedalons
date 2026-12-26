@@ -294,14 +294,25 @@ Consequences of `<Navigate>` worth knowing, both benign here:
   whose data is missing (an anonymous render of a private team) answers nothing, and the page
   falls back on `useCanonicalPath` after hydration. The sign-in guard redirects before the loaders
   (`ssrAuthRedirect`, above).
-- **Guards that depend on the page's data** move to a `dataRedirect` case by case (ledger `WEB-378`):
-  done for a team's switched-off sections (agenda, posts, routes and their map, calendar, ads), the
-  members-only calendar and ad, and the GPX edit page. One pure `…LeavesTo` function in the page's
-  data companion says where it goes, read by both the `dataRedirect` and the page's own `<Navigate>`,
-  which stays for what the loader leaves alone. `readGuardTeam` (`config/guardTeam.ts`) reads the team
-  and answers nothing when the redirect must wait: no team read (a 404 stays a 404), an unknown
-  session, nobody signed in on an `authenticated` route (the login first), a former slug (the 301
-  first). The other guards still answer 200 and leave after hydration.
+- **Guards that depend on the page's data** are a `dataRedirect` too (ledger `WEB-378`, which lists the
+  pages): a team's switched-off sections, the create and edit forms, the team's management pages, the
+  fullscreen maps without a route, the GPX edit page and the closed planner, the central sign-in
+  screen with `mode=forgot`. One pure `…LeavesTo` function in the page's data companion says where it
+  goes, read by both the `dataRedirect` and the page's own `<Navigate>`, which stays for what the
+  loader leaves alone. `teamDataRedirect(leavesTo)` builds the one of a page guarded by its team
+  alone, `teamContentDataRedirect(contentKey, leavesTo)` the one of an edit page, which says nothing
+  when the content was not read. Both go through `readGuardTeam` (`config/guardTeam.ts`), which
+  answers nothing when the redirect must wait: no team read (a 404 stays a 404), an unknown session,
+  nobody signed in on an `authenticated` route (the login first), a former slug (the 301 first).
+  A route a single-team site does not have (`hideWhenSingleTeam`) leaves for `/` from its loader.
+  **A companion must not import `lib/centralSignIn` nor `config/pinnedHistory`**: they read the route
+  table, which imports the companions.
+- **Still a 200 that leaves after hydration**: `AdminLayout` and `TeamAdminLayout` (the screens only
+  they guard: ride templates, programme, places, reports, `/plateforme`), and the `/admin` root of a
+  team, which picks its tab in an effect.
+- **No redirect leaves the site**: `entry-server.tsx` passes every target through `siteRedirect`
+  (`lib/ssrRedirect.ts`), which turns one a browser would read as another origin into `/`. The only
+  exception is `aliasAuthRedirect`, whose origin is the config's main site.
 
 Found by the SSR crawler (since retired for `e2e/routes-render.e2e.ts`) on a guard page since
 removed; open SSR defects are ledger entries (`docs/LEDGER_NEXT.md`, `WEB` prefix).
