@@ -3,11 +3,12 @@ package fr.pedalons.service.ride;
 import fr.pedalons.common.Crons;
 import fr.pedalons.repository.ride.RideGroupStoryRepository;
 import fr.pedalons.repository.ride.RideParticipationRepository;
+import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import java.time.Instant;
+import java.util.function.LongSupplier;
 import org.jboss.logging.Logger;
 
 /**
@@ -27,25 +28,30 @@ public class RideDaySweep {
 
   @Scheduled(cron = "0 50 3 * * ?", timeZone = Crons.ZONE)
   void nightly() {
-    try {
-      purge(Instant.now());
-    } catch (Exception e) {
-      LOG.error("Ride day sweep failed", e);
-    }
+    purge(Instant.now());
   }
 
-  /** Public for the tests, which run with the scheduler off. */
-  @Transactional
+  /**
+   * Each cleanup in its own transaction, so that one failing never keeps the other from being done.
+   * Public for the tests, which run with the scheduler off.
+   */
   public void purge(Instant now) {
-    long stories = storyRepository.deleteOfDeletedAuthors();
-    if (stories > 0) {
-      LOG.infof("Ride day sweep: %d text(s) of deleted accounts deleted", stories);
-    }
-    int ticks =
-        participationRepository.erasePresence(
-            now.minus(rollCallService.retention()), rollCallService.opensBefore());
-    if (ticks > 0) {
-      LOG.infof("Ride day sweep: %d roll-call tick(s) erased", ticks);
+    step("%d text(s) of deleted accounts deleted", () -> storyRepository.deleteOfDeletedAuthors());
+    step(
+        "%d roll-call tick(s) erased",
+        () ->
+            participationRepository.erasePresence(
+                now.minus(rollCallService.retention()), rollCallService.opensBefore()));
+  }
+
+  private static void step(String done, LongSupplier cleanup) {
+    try {
+      long count = QuarkusTransaction.requiringNew().call(cleanup::getAsLong);
+      if (count > 0) {
+        LOG.infof("Ride day sweep: " + done, count);
+      }
+    } catch (Exception e) {
+      LOG.error("Ride day sweep failed", e);
     }
   }
 }

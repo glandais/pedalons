@@ -109,10 +109,13 @@ public class RollCallService {
     Instant opensAt = window(group).opensAt();
     Instant now = Instant.now();
     // Someone no longer registered is ignored: the list read again below shows it.
+    // All the named rows at once, before the two updates: taken one batch after the other, two
+    // opposite batches would each hold what the other waits for.
+    participationRepository.lockRegistrations(groupId, marks.keySet());
     participationRepository.markPresent(groupId, ids(marks, true), now, opensAt);
     participationRepository.markAbsent(groupId, ids(marks, false));
-    // Locked after the registrations, the order in which a ride update removes a group, so the two
-    // cannot deadlock. A removal under way is waited for, and the group is then gone.
+    // The group after its registrations, the order in which a ride update removes it, so the two
+    // cannot deadlock. A removal under way has been waited for, and the group is then gone.
     if (!rideGroupRepository.lockForKeyShare(groupId)) {
       throw new NotFoundException(EntityType.RIDE_GROUP, groupId);
     }

@@ -357,6 +357,8 @@ class RollCallResourceTest extends AbstractResourceTest {
           .statusCode(403);
     }
     as(app).when().get(base()).then().statusCode(200).body("groups[0].rollCall", nullValue());
+    // A counter reads no ride detail at all.
+    as(device).when().get(base()).then().statusCode(403);
     assertEquals(0, ticked());
   }
 

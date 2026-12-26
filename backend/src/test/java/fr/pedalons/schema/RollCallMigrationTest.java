@@ -30,6 +30,15 @@ class RollCallMigrationTest extends AbstractBaseTest {
       values (%d, 1, %d, now(), 1, now(), now(), 0)
       """;
 
+  /** A team as the previous release inserts it: {@code enable_roll_call} is not named. */
+  private static final String TEAM =
+      """
+      insert into teams
+        (id, domain_id, name, slug, visibility, deleted, enable_ads, enable_trips, created_by_id,
+         created_at, updated_at, version)
+      values (%d, 1, 'T', 't%d', 'PUBLIC', false, true, true, 1, now(), now(), 0)
+      """;
+
   @Test
   void existingRowsStayUnticked_andThePreviousReleaseStillWrites() throws SQLException {
     try (PostgreSQLContainer postgres =
@@ -42,13 +51,17 @@ class RollCallMigrationTest extends AbstractBaseTest {
               DriverManager.getConnection(
                   postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
           Statement statement = connection.createStatement()) {
-        // Only the registrations: the foreign keys are not checked while inserting.
+        // Only the teams and the registrations: the foreign keys are not checked while inserting.
         statement.execute("set session_replication_role = replica");
         statement.execute(REGISTRATION.formatted(1, 1));
+        statement.execute(TEAM.formatted(1, 1));
 
         migrate(postgres, "157");
 
         statement.execute(REGISTRATION.formatted(2, 2));
+        statement.execute(TEAM.formatted(2, 2));
+        assertEquals(
+            "2", value(statement, "select count(*) from teams where not enable_roll_call"));
         assertEquals(
             "2",
             value(statement, "select count(*) from ride_participations where present_at is null"));

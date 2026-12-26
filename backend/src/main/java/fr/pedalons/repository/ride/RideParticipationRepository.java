@@ -302,6 +302,21 @@ public class RideParticipationRepository implements BaseRepository<RideParticipa
         .getResultList();
   }
 
+  /**
+   * Locks these people's registrations to the end of the transaction, in id order: two writers of
+   * the same names then wait for one another instead of deadlocking.
+   */
+  public void lockRegistrations(Long groupId, Collection<Long> userIds) {
+    getEntityManager()
+        .createNativeQuery(
+            "select id from ride_participations"
+                + " where ride_group_id = :groupId and user_id in (:userIds)"
+                + " order by id for no key update")
+        .setParameter("groupId", groupId)
+        .setParameter("userIds", userIds)
+        .getResultList();
+  }
+
   /** Ticks these people of a group; who is ticked since {@code opensAt} keeps their first time. */
   public void markPresent(Long groupId, Collection<Long> userIds, Instant now, Instant opensAt) {
     if (userIds.isEmpty()) {
