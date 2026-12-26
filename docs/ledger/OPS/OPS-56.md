@@ -6,7 +6,7 @@ group: "Mémoire, disque et temps de réponse des services"
 kind: externe
 priority: P2
 e2e: none
-recette: prod:done
+recette: prod:todo
 verified: 2026-12-26
 ---
 
@@ -62,7 +62,9 @@ propriétaire.
 **448 MiB** au plus, non-heap 292 MiB au plus, working set 1,8 GiB en moyenne et 3,2 GiB au plus, avec un heap utilisé jusqu'à
 2,7 GiB fait surtout de déchets. **Cible : `BACKEND_MEMORY=3G`, sans `JAVA_MAX_MEM_RATIO`**, soit 1,8 GiB de heap (old gen de
 1,2 GiB, occupée à 37 % au plus par le vivant) et 1,2 GiB pour le reste. Plutôt que les 2G envisagés plus haut : les pics
-passagers d'un gros import ne se lisent pas dans un heap de 4 GiB, donc la marge reste. **Reste** : appliquer ces deux réglages
-dans le `.env` de la prod et redéployer, avec l'accord du propriétaire, puis vérifier sur une semaine que
-`ContainerNearMemoryLimit` et `BackendHeapFull` ne sonnent pas pour le backend ; lire ou supprimer le dump du 14 novembre s'il
-est toujours là.
+passagers d'un gros import ne se lisent pas dans un heap de 4 GiB, donc la marge reste.
+
+**Appliqué en production le 26 décembre 2026 à 14:03 UTC**, avec le commit `109bdba5` : limite de 3 GiB, heap max de 1,8 GiB,
+`JAVA_MAX_MEM_RATIO` à 60 dans le conteneur ; 633 MiB occupés neuf minutes après le démarrage, ni redémarrage ni OOM.
+**Reste** : vérifier vers le 2 janvier 2027 que `ContainerNearMemoryLimit` et `BackendHeapFull` n'ont pas sonné pour le backend
+de la prod, puis clore ; lire ou supprimer le dump du 14 novembre s'il est toujours là.
