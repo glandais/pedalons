@@ -101,6 +101,17 @@ class MarkdownExcerptTest {
     }
 
     @Test
+    void hardLineBreakLosesItsBackslash() {
+      assertEquals("un deux", MarkdownExcerpt.of("un\\\ndeux"));
+      assertEquals("un deux", MarkdownExcerpt.of("un\\\r\ndeux"));
+    }
+
+    @Test
+    void escapedBackslashAtTheEndOfALineIsKept() {
+      assertEquals("un\\ deux", MarkdownExcerpt.of("un\\\\\ndeux"));
+    }
+
+    @Test
     void htmlIsDropped() {
       assertEquals(
           "Rendez-vous a 9h", MarkdownExcerpt.of("<div class=\"x\">Rendez-vous</div> a 9h"));

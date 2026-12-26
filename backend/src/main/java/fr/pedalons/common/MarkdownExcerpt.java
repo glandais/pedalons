@@ -57,7 +57,10 @@ public final class MarkdownExcerpt {
   private static final Pattern EMPHASIS_STAR = Pattern.compile("\\*(?=\\S)([^*\\n]+?)(?<=\\S)\\*");
   private static final Pattern EMPHASIS_UNDERSCORE =
       Pattern.compile("(?<![\\w_])_(?=\\S)([^_\\n]+?)(?<=\\S)_(?![\\w_])");
-  private static final Pattern ESCAPED = Pattern.compile("\\\\([\\\\`*_{}\\[\\]()#+\\-.!|>~])");
+
+  /** A backslash escape, or the hard line break the editor writes: a backslash, then a newline. */
+  private static final Pattern ESCAPED = Pattern.compile("\\\\([\\\\`*_{}\\[\\]()#+\\-.!|>~\\n])");
+
   private static final Pattern WHITESPACE = Pattern.compile("\\s+");
   private static final Pattern TRAILING_PUNCTUATION = Pattern.compile("[\\p{Punct}\\s]+$");
 
