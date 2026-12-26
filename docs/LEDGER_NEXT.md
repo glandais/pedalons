@@ -2,13 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **124 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
+Index des **125 entrées ouvertes** et des 102 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-73 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+74 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (5) et par surface de [recette](#recettes-à-faire) (58) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (5) et par surface de [recette](#recettes-à-faire) (59) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -197,6 +197,7 @@ Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 - [ ] **P2** [`OPS-99`](ledger/OPS/OPS-99.md) restore.sh remet le site en ligne et annonce « restore complete » même quand pg_restore a échoué (S)
 - [ ] **P2** [`OPS-95`](ledger/OPS/OPS-95.md) Répéter la rotation des secrets sur staging (S) · *externe*
 - [ ] **P2** [`OPS-89`](ledger/OPS/OPS-89.md) Exercice de restauration jamais mené depuis une autre machine (M) · *externe*
+- [ ] **P3** [`OPS-104`](ledger/OPS/OPS-104.md) Métriques des appels facturés par Open-Meteo (S) · *recette*
 - [ ] **P3** [`OPS-101`](ledger/OPS/OPS-101.md) restore.sh et postgres-upgrade.sh détruisent ou arrêtent avant d'avoir contrôlé tout ce que deploy.sh exigera (S)
 - [ ] **P3** [`OPS-100`](ledger/OPS/OPS-100.md) Chaque nouvelle image du serveur MCP coupe ses appels quelques secondes au déploiement (XS)
 - [ ] **P3** [`OPS-96`](ledger/OPS/OPS-96.md) Petits restes d'exploitation : relais des alertes, style des vignettes, profil iOS (S) · *externe*
@@ -360,6 +361,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`API-311`](ledger/API/API-311.md) Karoo : « Se déconnecter » agit sans confirmation, et deux défauts mineurs de l'appairage
 - **P3** [`API-200`](ledger/API/API-200.md) OAuth des applications externes : l'écran de consentement dans l'app mobile
 - **P3** [`API-151`](ledger/API/API-151.md) Passage à osm-route-details : banc de D+ et crédit web
+- **P3** [`OPS-104`](ledger/OPS/OPS-104.md) Métriques des appels facturés par Open-Meteo
 - **P3** [`OPS-90`](ledger/OPS/OPS-90.md) Points de parcours sur un Garmin Edge par la Courses API, puis le drapeau en production
 - **P3** [`OPS-78`](ledger/OPS/OPS-78.md) Tests backend de parcours trop lents sur optiplex : jusqu'à 18 s par vignette
 - **P3** [`OPS-41`](ledger/OPS/OPS-41.md) Mesure d'audience du site : consigner la recette, puis relire au bout d'un mois
@@ -519,6 +521,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`API-151`](ledger/API/API-151.md) Passage à osm-route-details : banc de D+ et crédit web
 - **P2** [`OPS-89`](ledger/OPS/OPS-89.md) Exercice de restauration jamais mené depuis une autre machine
 - **P2** [`OPS-70`](ledger/OPS/OPS-70.md) Accélérer le match d'une retouche dans osm-route-details (P90 ≈ 2,1 s pour 200 ms visés)
+- **P3** [`OPS-104`](ledger/OPS/OPS-104.md) Métriques des appels facturés par Open-Meteo
 - **P3** [`OPS-78`](ledger/OPS/OPS-78.md) Tests backend de parcours trop lents sur optiplex : jusqu'à 18 s par vignette
 - **P3** [`OPS-41`](ledger/OPS/OPS-41.md) Mesure d'audience du site : consigner la recette, puis relire au bout d'un mois
 - **P3** [`NOTIF-1`](ledger/NOTIF/NOTIF-1.md) Recette du webhook d'équipe

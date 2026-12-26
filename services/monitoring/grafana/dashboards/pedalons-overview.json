@@ -472,6 +472,178 @@
     },
     {
       "type": "row",
+      "title": "Open-Meteo",
+      "id": 18,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 27
+      },
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Appels facturés, en part du budget",
+      "id": 19,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "sum by (env, window) (pedalons_open_meteo_budget_used{env=~\"$stack\"}) / sum by (env, window) (pedalons_open_meteo_budget_limit{env=~\"$stack\"})",
+          "legendFormat": "{{env}} {{window}}"
+        }
+      ],
+      "description": "Budget que chaque backend s'accorde (OPEN_METEO_*_CALL_BUDGET), par fenêtre. À 100 % les rafraîchissements attendent."
+    },
+    {
+      "type": "timeseries",
+      "title": "Appels facturés par heure",
+      "id": 20,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "sum by (env) (increase(pedalons_open_meteo_calls_total[1h]))",
+          "legendFormat": "{{env}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "sum(increase(pedalons_open_meteo_calls_total[1h]))",
+          "legendFormat": "total"
+        }
+      ],
+      "description": "Appels tels qu'Open-Meteo les facture, tous environnements : l'offre gratuite en permet 5 000 par heure et 10 000 par jour pour l'adresse de l'hôte."
+    },
+    {
+      "type": "timeseries",
+      "title": "Requêtes par issue",
+      "id": 21,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "sum by (env, outcome) (increase(pedalons_open_meteo_requests_seconds_count{env=~\"$stack\"}[$__rate_interval]))",
+          "legendFormat": "{{env}} {{outcome}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "max by (env) (pedalons_open_meteo_circuit_open{env=~\"$stack\"})",
+          "legendFormat": "{{env}} disjoncteur"
+        }
+      ],
+      "description": "rate_limited : Open-Meteo a répondu 429. Disjoncteur à 1 : plus aucune requête ne part."
+    },
+    {
+      "type": "row",
       "title": "Hôte",
       "id": 12,
       "collapsed": false,
@@ -479,7 +651,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 27
+        "y": 36
       },
       "panels": []
     },
@@ -495,7 +667,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 28
+        "y": 37
       },
       "fieldConfig": {
         "defaults": {
@@ -544,7 +716,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 28
+        "y": 37
       },
       "fieldConfig": {
         "defaults": {
@@ -609,7 +781,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 28
+        "y": 37
       },
       "fieldConfig": {
         "defaults": {
@@ -670,7 +842,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 36
+        "y": 45
       },
       "panels": []
     },
@@ -686,7 +858,7 @@
         "h": 12,
         "w": 24,
         "x": 0,
-        "y": 37
+        "y": 46
       },
       "options": {
         "showTime": true,

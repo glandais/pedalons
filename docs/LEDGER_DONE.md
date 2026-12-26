@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1196 entrées livrées**, et des 47 entrées encore ouvertes dont une part l'est.
+Index des **1196 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -987,6 +987,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## OPS — Exploitation
 
+- [x] [`OPS-104`](ledger/OPS/OPS-104.md) Métriques des appels facturés par Open-Meteo — en partie, le reste est ouvert
 - [x] [`OPS-103`](ledger/OPS/OPS-103.md) Moteur : la classe de route de chaque segment (API 1.20), puis son déploiement — 2026-12-24
 - [x] [`OPS-98`](ledger/OPS/OPS-98.md) Déployer osm-route-details avec le recalage de trace (API 1.19), staging puis production — 2026-12-23
 - [x] [`OPS-97`](ledger/OPS/OPS-97.md) Journaux de l'hôte et reliquats vérifiés, secret du proxy Strava renouvelé — 2026-12-21

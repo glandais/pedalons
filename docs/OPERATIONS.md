@@ -1038,6 +1038,16 @@ budgets (or `WEATHER_ENABLED=false` when nobody looks at it); the free plan is a
 non-commercial use only — a paid plan is `OPEN_METEO_URL` + `OPEN_METEO_API_KEY` and higher
 budgets, no code change.
 
+What it uses is on `/q/metrics` and in the « Open-Meteo » row of the Grafana overview (ledger `OPS-104`), one
+series per backend task:
+
+| Metric | What it says |
+|---|---|
+| `pedalons_open_meteo_calls_total` | calls as Open-Meteo bills them; `sum(increase(…[1d]))` over every `env` is what the host's address spent |
+| `pedalons_open_meteo_requests_seconds_*{outcome}` | requests and their duration: `success`, `rate_limited` (429), `failed` |
+| `pedalons_open_meteo_budget_used{window}`, `…_budget_limit{window}` | the breaker's counts and budgets, per `day`, `hour`, `minute`; back to 0 with a restart |
+| `pedalons_open_meteo_circuit_open` | 1 while the breaker keeps every request back |
+
 What to look for in the backend logs: `Open-Meteo circuit open for 10 min` (three failures in a
 row, or a `429`: refreshes wait for the next full hour), `daily Open-Meteo call budget spent`
 (paused until 00:00 UTC), `Weather: Open-Meteo request for N cell(s) failed`. In the database,
