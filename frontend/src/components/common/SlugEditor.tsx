@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Group, Text, TextInput, ActionIcon, Stack } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
@@ -10,6 +10,8 @@ interface SlugEditorProps {
   baseUrl: string
   onSlugChange: (newSlug: string) => Promise<void>
   disabled?: boolean
+  /** True while the field is open on a value other than the current slug. */
+  onDirtyChange?: (dirty: boolean) => void
 }
 
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
@@ -19,6 +21,7 @@ export function SlugEditor({
   baseUrl,
   onSlugChange,
   disabled = false,
+  onDirtyChange,
 }: SlugEditorProps) {
   const { t } = useTranslation()
   // 44 px under a finger, as the planner's buttons; the icons keep their size. docs/LEDGER_*.md WEB-368.
@@ -27,6 +30,12 @@ export function SlugEditor({
   const [newSlug, setNewSlug] = useState(currentSlug)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const dirty = isEditing && newSlug !== currentSlug
+  useEffect(() => {
+    onDirtyChange?.(dirty)
+    return () => onDirtyChange?.(false)
+  }, [dirty, onDirtyChange])
 
   const validateSlug = useCallback(
     (slug: string): string | null => {

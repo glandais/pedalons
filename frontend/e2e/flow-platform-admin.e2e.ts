@@ -45,14 +45,16 @@ test.beforeEach(async ({ context }) => signIn(context, await roleSession('admin'
 
 const main = (page: Page) => page.getByRole('main')
 
-/** The team settings form, once hydrated. */
-async function settingsForm(page: Page, slug: string) {
-  await page.goto(`/equipes/${slug}/admin/parametres`)
-  const nameInput = main(page).getByRole('textbox', { name: "Nom de l'équipe" })
-  await hydrated(nameInput)
-  return main(page)
-    .locator('form')
-    .filter({ has: page.getByRole('textbox', { name: "Nom de l'équipe" }) })
+/** The form of a settings page (`offre`, `visibilite`), once its field is hydrated. */
+async function settingsForm(page: Page, slug: string, path: 'offre' | 'visibilite') {
+  await page.goto(`/equipes/${slug}/admin/parametres/${path}`)
+  const form = main(page).locator('form')
+  await hydrated(
+    path === 'offre'
+      ? form.getByTestId('team-tier')
+      : form.getByRole('combobox', { name: "Visibilité de l'équipe" })
+  )
+  return form
 }
 
 const teamHeading = (page: Page, name: string) =>
@@ -264,7 +266,7 @@ test.describe('team governance', () => {
     const { context: ownerContext, page: ownerPage } = await pageAs(browser, owner)
     try {
       // The platform admin's section keeps the tier, and carries none of the removed switches.
-      const form = await settingsForm(page, team.slug)
+      const form = await settingsForm(page, team.slug, 'offre')
       await expect(
         form.getByRole('heading', { level: 3, name: 'Paramètres plateforme' })
       ).toBeVisible()
@@ -282,7 +284,7 @@ test.describe('team governance', () => {
       ).toBeVisible()
 
       // …and choose the visibility: unlisted.
-      const ownerForm = await settingsForm(ownerPage, team.slug)
+      const ownerForm = await settingsForm(ownerPage, team.slug, 'visibilite')
       const visibility = ownerForm.getByRole('combobox', { name: "Visibilité de l'équipe" })
       await expect(visibility).toHaveValue('Équipe uniquement')
       await visibility.click()
@@ -292,7 +294,7 @@ test.describe('team governance', () => {
       await expect(
         ownerPage.getByText('Équipe mise à jour avec succès', { exact: true })
       ).toBeVisible()
-      await expect(teamHeading(ownerPage, team.name)).toBeVisible()
+      await expect(ownerPage).toHaveURL(new RegExp(`/equipes/${team.slug}/admin/parametres$`))
       expect((await getTeam(owner, team.slug)).visibility).toBe('PUBLIC_UNLISTED')
     } finally {
       await ownerContext.close()

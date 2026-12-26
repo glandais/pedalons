@@ -201,7 +201,7 @@ for (const target of [teamTarget, ...entityTargets]) {
         await expect(publish).toBeEnabled()
         await publish.click()
       } else {
-        // The form's own submit — the team settings hold other sections below it.
+        // The form's own submit.
         const save = page
           .getByRole('main')
           .locator('form')
@@ -209,6 +209,11 @@ for (const target of [teamTarget, ...entityTargets]) {
         await hydrated(save)
         await save.click()
         await expect(toasts(page).filter({ hasText: target.savedToast })).toBeVisible()
+      }
+      if (target.savedPath) {
+        // A settings page saves back to the index, not to the team.
+        await expect(page).toHaveURL(target.savedPath(renamed))
+        await page.goto(next.detail)
       }
       await expect(page).toHaveURL(next.detail)
       // The address changes before the detail page's lazy chunk has rendered: seconds on a loaded

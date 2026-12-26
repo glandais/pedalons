@@ -1043,6 +1043,20 @@ const List<(String, String)> webPageParents = <(String, String)>[
 /// to the app, which opens it in the browser (docs/LEDGER_*.md MOB-59). The
 /// AASA excludes the same pages (`NOT …`); the Android manifest cannot.
 const List<String> sitePagePathPatterns = <String>[
+  r'^/teams/[^/]+/admin/settings/identity/?$',
+  r'^/equipes/[^/]+/admin/parametres/identite/?$',
+  r'^/teams/[^/]+/admin/settings/departures/?$',
+  r'^/equipes/[^/]+/admin/parametres/departs/?$',
+  r'^/teams/[^/]+/admin/settings/visibility/?$',
+  r'^/equipes/[^/]+/admin/parametres/visibilite/?$',
+  r'^/teams/[^/]+/admin/settings/features/?$',
+  r'^/equipes/[^/]+/admin/parametres/fonctions/?$',
+  r'^/teams/[^/]+/admin/settings/plan/?$',
+  r'^/equipes/[^/]+/admin/parametres/offre/?$',
+  r'^/teams/[^/]+/admin/settings/webhooks/?$',
+  r'^/equipes/[^/]+/admin/parametres/webhooks/?$',
+  r'^/teams/[^/]+/admin/settings/delete/?$',
+  r'^/equipes/[^/]+/admin/parametres/suppression/?$',
   r'^/teams/[^/]+/admin/ride-program/?$',
   r'^/equipes/[^/]+/admin/programme-sorties/?$',
 ];

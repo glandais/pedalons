@@ -277,10 +277,10 @@ void main() {
     });
 
     test('le programme de sorties est une page du site (WEB-254)', () {
-      // La seule page du site sans écran sous `/equipes/.*` : le motif
-      // généré, pas le motif fictif, la rend au navigateur.
+      // Une page du site sans écran sous `/equipes/.*` : le motif généré, pas
+      // le motif fictif, la rend au navigateur.
       debugSitePagePathPatterns = null;
-      expect(sitePagePathPatterns, hasLength(2));
+      expect(sitePagePathPatterns, hasLength(16));
       for (final String page in <String>[
         '/teams/vc/admin/ride-program',
         '/equipes/vc/admin/programme-sorties',
@@ -291,6 +291,42 @@ void main() {
           isTrue,
           reason: page,
         );
+      }
+    });
+
+    test('les pages des paramètres sont des pages du site (WEB-414)', () {
+      debugSitePagePathPatterns = null;
+      const Map<String, List<String>> pages = <String, List<String>>{
+        '/teams/vc/admin/settings': <String>[
+          'identity',
+          'departures',
+          'visibility',
+          'features',
+          'plan',
+          'webhooks',
+          'delete',
+        ],
+        '/equipes/vc/admin/parametres': <String>[
+          'identite',
+          'departs',
+          'visibilite',
+          'fonctions',
+          'offre',
+          'webhooks',
+          'suppression',
+        ],
+      };
+      for (final MapEntry<String, List<String>> entry in pages.entries) {
+        for (final String subject in entry.value) {
+          final String page = '${entry.key}/$subject';
+          expect(isSitePageLocation(page), isTrue, reason: page);
+          expect(internalLocationFor(page), isNull, reason: page);
+        }
+      }
+      // Le sommaire reste un écran de l'app.
+      for (final String page in PathVariants.teamSettings('vc').values) {
+        expect(isSitePageLocation(page), isFalse, reason: page);
+        expect(internalLocationFor(page), page, reason: page);
       }
     });
 
