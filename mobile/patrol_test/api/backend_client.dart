@@ -201,9 +201,10 @@ final class BackendClient {
     List<Json>? groups,
     String visibility = 'TEAM',
     DateTime? startsAt,
+    String description = '',
   }) => post(by, '/api/teams/$teamSlug/rides', {
     'name': unique(label),
-    'media': markdownMedia(),
+    'media': markdownMedia(description),
     'dateTime': wallTimeOf(
       startsAt ?? DateTime.now().add(const Duration(days: 2)),
     ),

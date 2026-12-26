@@ -88,6 +88,9 @@ class RideDetailKeys {
   final participantsSection = const _RideDetailKey('participantsSection');
   final groupsSection = const _RideDetailKey('groupsSection');
 
+  /// « Choisir un groupe », collé en bas de « Tous » (ledger `MOB-309`).
+  final chooseGroup = const _RideDetailKey('chooseGroup');
+
   /// Le bloc « Météo » de ces détails, attente comprise — la cible du
   /// défilement « météo » (`?tab=weather` d'une page de groupe quittée pour
   /// le détail, ledger `MOB-69`). `weatherSection` est son titre.
