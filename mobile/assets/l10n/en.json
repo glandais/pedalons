@@ -870,6 +870,12 @@
       "declineConfirm": "{name} will be told that the request was not accepted, with no other explanation, and can send another one in 30 days.",
       "report": "Report this request",
       "reportTo": "Only the team's administrators and the Pédalons team will see this report."
+    },
+    "reach": {
+      "title": "{reachable} of {total} members get push notifications",
+      "hint": "The others have not turned push on, or have turned off the team's announcements or cancellations.",
+      "copyHelp": "Copy the help link",
+      "copiedHelp": "Link copied"
     }
   },
   "rides": {
@@ -1397,6 +1403,15 @@
       "report": "Report this text",
       "savedTitle": "Saved text",
       "savedEmptied": "The saved text was emptied in the meantime."
+    },
+    "reach": {
+      "push": "{reachable} of {total} people will get a push notification.",
+      "others": "{others} people will only see it when they open the website or the app.",
+      "hidden": "People who have not turned on push notifications will only see it when they open the website or the app.",
+      "elsewhere": "Tell them elsewhere too",
+      "message": "The ride \"{name}\" ({date}) is cancelled.",
+      "copy": "Copy this message",
+      "copied": "Message copied"
     }
   },
   "posts": {
