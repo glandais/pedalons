@@ -19,7 +19,7 @@ mixin _$RouteUsageDto {
 /// Publication type (RIDE or TRIP)
  String get type;/// Publication URL slug
  String get slug;/// Publication name
- String get name;/// Publication date/time
+ String get name;/// When the publication leaves: for a ride, the first departure of its groups, whatever route they ride (its own time without a group), as its card shows it; for a trip, TripDto.dateTime.
  String get dateTime;/// IANA zone of the publication, as RideDto.timezone / TripDto.timezone: dateTime and endDate are rendezvous in it.
  String get timezone;/// Slug of the team owning the publication
  String get teamSlug;/// Whether the publication references the route directly (not only via a child): always false for a ride, which only uses routes through its groups
@@ -241,7 +241,7 @@ class _RouteUsageDto implements RouteUsageDto {
 @override final  String slug;
 /// Publication name
 @override final  String name;
-/// Publication date/time
+/// When the publication leaves: for a ride, the first departure of its groups, whatever route they ride (its own time without a group), as its card shows it; for a trip, TripDto.dateTime.
 @override final  String dateTime;
 /// IANA zone of the publication, as RideDto.timezone / TripDto.timezone: dateTime and endDate are rendezvous in it.
 @override final  String timezone;

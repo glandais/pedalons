@@ -26,7 +26,7 @@ abstract class TeamTimezoneChangeItemDto with _$TeamTimezoneChangeItemDto {
     /// Event title; a stage's own name
     required String title,
 
-    /// Start, as stored today: read it in the team's current zone for the wall time it keeps
+    /// Start, as stored today: read it in the team's current zone for the wall time it keeps. For a ride, the first departure of its groups
     required String dateTime,
 
     /// For a stage, the title of its trip

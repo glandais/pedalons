@@ -284,4 +284,38 @@ class RouteLastUsedResourceTest extends AbstractResourceTest {
     }
     as(getAccessToken(USER3), teamList()).then().body("routes", not(empty()));
   }
+
+  /** A ride counts at its first departure, whatever route that group rides (API-345). */
+  @Test
+  void lastUsedAt_readsTheRidesFirstDeparture() {
+    // B and D: a ride whose own time is tomorrow, but whose first group, on D, left five days ago.
+    Ride early = dataService.createRide(team1, user1, "Early", "early-ride", days(1));
+    var onB = dataService.createRideGroup(user1, early, "Sur B");
+    dataService.setRideGroupRoute(onB, routeB);
+    var onD = dataService.createRideGroup(user1, early, "Sur D");
+    dataService.setRideGroupRoute(onD, routeD);
+    dataService.setRideGroupStart(onD, days(-5));
+    // A: the latest by its own time, not by its first departure, so J-3 stays the last use.
+    Ride older = dataService.createRide(team1, user1, "Older", "older-ride", days(3));
+    var onA = dataService.createRideGroup(user1, older, "Sur A");
+    dataService.setRideGroupRoute(onA, routeA);
+    dataService.setRideGroupStart(onA, days(-20));
+
+    Response r = as(getAccessToken(USER1), teamList()).then().statusCode(200).extract().response();
+    assertEquals(days(-3), Instant.parse(r.path(row("Route A") + ".lastUsedAt")));
+    assertEquals(days(-5), Instant.parse(r.path(row("Route B") + ".lastUsedAt")));
+    assertEquals(days(-5), Instant.parse(r.path(row("Route D") + ".lastUsedAt")));
+
+    as(getAccessToken(USER1), teamList() + "?sortBy=LAST_USED&sortDir=ASC")
+        .then()
+        .statusCode(200)
+        .body("routes.name", contains("Route B", "Route D", "Route A", "Route C"));
+    as(
+            getAccessToken(USER1),
+            teamList() + "?sortBy=LAST_USED&sortDir=ASC&lastUsedExceptRide=early-ride")
+        .then()
+        .statusCode(200)
+        .body("routes.name", contains("Route A", "Route C", "Route B", "Route D"))
+        .body(row("Route B"), not(hasKey("lastUsedAt")));
+  }
 }

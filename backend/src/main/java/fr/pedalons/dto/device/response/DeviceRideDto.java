@@ -13,7 +13,11 @@ public record DeviceRideDto(
     @Schema(description = "Team slug", required = true) String teamSlug,
     @Schema(description = "Ride slug", required = true) String rideSlug,
     @Schema(description = "Ride name", required = true) String rideName,
-    @Schema(description = "Start date/time") Instant startDateTime,
+    @Schema(
+            description =
+                "When the ride leaves: the first departure of its groups. Each entry carries its"
+                    + " own group's start.")
+        Instant startDateTime,
     @Schema(
             description =
                 "IANA zone of the ride, as RideDto.timezone: the Karoo renders the starts in it,"

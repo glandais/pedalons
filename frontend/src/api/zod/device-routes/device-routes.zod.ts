@@ -36,7 +36,9 @@ export const DeviceListRoutesResponse = zod
             startDateTime: zod.iso
               .datetime({ offset: true })
               .optional()
-              .describe('Start date/time'),
+              .describe(
+                "When the ride leaves: the first departure of its groups. Each entry carries its own group's start."
+              ),
             timezone: zod
               .string()
               .describe(

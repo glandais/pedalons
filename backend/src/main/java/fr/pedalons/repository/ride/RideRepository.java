@@ -38,6 +38,15 @@ public class RideRepository implements TeamEntityRepository<Ride, TeamEntityQuer
   }
 
   /**
+   * The first departure of the ride's groups, for the order and the bounds (docs/LEDGER_*.md
+   * API-345).
+   */
+  @Override
+  public String startKey(TeamEntityQueryBasic query) {
+    return RideFirstStart.jpql("te");
+  }
+
+  /**
    * Locks the ride row ({@code SELECT … FOR UPDATE}) until the end of the transaction, and reloads
    * it. Taken by {@code RideService.joinGroup} before its checks: two joins of the same ride run one
    * after the other, so the second sees the first's participation — the place it took in a capped

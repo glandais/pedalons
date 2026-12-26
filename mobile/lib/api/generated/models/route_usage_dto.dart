@@ -23,7 +23,7 @@ abstract class RouteUsageDto with _$RouteUsageDto {
     /// Publication name
     required String name,
 
-    /// Publication date/time
+    /// When the publication leaves: for a ride, the first departure of its groups, whatever route they ride (its own time without a group), as its card shows it; for a trip, TripDto.dateTime.
     required String dateTime,
 
     /// IANA zone of the publication, as RideDto.timezone / TripDto.timezone: dateTime and endDate are rendezvous in it.
