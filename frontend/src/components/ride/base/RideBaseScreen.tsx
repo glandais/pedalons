@@ -146,7 +146,7 @@ export function RideBaseScreen({
   // nothing of it (WEB-270)
   const templateRides = useListPublications(
     teamSlug,
-    templateLastRideParams(choice.kind === 'template' ? choice.template.name : ''),
+    templateLastRideParams(choice.kind === 'template' ? choice.template.id : ''),
     { query: { enabled: choice.kind === 'template' }, request: LIST_REQUEST }
   )
   const templateRideRows = (templateRides.data?.publications ?? []).filter(

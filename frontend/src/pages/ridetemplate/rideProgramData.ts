@@ -98,7 +98,7 @@ export function useRideProgramData(teamSlug: string | undefined, canRead: boolea
 
   const templateId = template?.id ?? ''
   // Where the first date falls back once nothing is programmed (WEB-408)
-  const lastRides = useListPublications(teamSlug!, templateLastRideParams(template?.name ?? ''), {
+  const lastRides = useListPublications(teamSlug!, templateLastRideParams(templateId), {
     query: { enabled: !!teamSlug && canRead && !!template },
     request: LIST_REQUEST,
   })
@@ -166,7 +166,7 @@ export async function prefetchRideProgram(
     prefetchPageWindow(params, (p) =>
       prefetchListPublicationsQuery(queryClient, teamSlug, p, { request: LIST_REQUEST })
     ),
-    prefetchListPublicationsQuery(queryClient, teamSlug, templateLastRideParams(template.name), {
+    prefetchListPublicationsQuery(queryClient, teamSlug, templateLastRideParams(template.id), {
       request: LIST_REQUEST,
     }),
   ])

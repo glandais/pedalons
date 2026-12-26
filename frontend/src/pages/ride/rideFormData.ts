@@ -136,29 +136,30 @@ export function recentRidesParams(page: number): ListPublicationsParams {
 }
 
 /**
- * The past rides carrying a template's name (« {name} #n »), most recent first: where the screen
- * looks for the ride a template was last used by, whatever page of the recent rides is shown. The
- * API has no filter on the template, so the rows are told apart by `templateId` afterwards.
+ * The past rides made from a template, most recent first: where the screens look for the ride it was
+ * last used by, whatever page of the recent rides is shown. By its id, never its name: a renamed
+ * template keeps its rides, and two of the same name do not share theirs (docs/LEDGER_*.md WEB-419).
+ * An empty id is no filter for the API: callers disable the query without a template.
  */
-export function templateLastRideParams(templateName: string): ListPublicationsParams {
+export function templateLastRideParams(templateId: string): ListPublicationsParams {
   return {
     type: PublicationType.RIDE,
     when: PublicationWhen.PAST,
     view: ListViewMode.COMPACT,
-    search: templateName,
+    template: templateId,
     page: 0,
     size: 20,
   }
 }
 
 /**
- * The past rides a new ride from `templateName` takes its weekday and hour from (docs/LEDGER_*.md
+ * The past rides a new ride from `templateId` takes its weekday and hour from (docs/LEDGER_*.md
  * WEB-408); read only when the address names no date.
  */
-export function useTemplateLastRides(teamSlug: string, templateName: string | undefined) {
-  const query = useListPublications(teamSlug, templateLastRideParams(templateName ?? ''), {
-    // A template renamed while its sheet is open must not send the sheet back to loading
-    query: { ...LIST_QUERY, enabled: templateName !== undefined },
+export function useTemplateLastRides(teamSlug: string, templateId: string | undefined) {
+  const query = useListPublications(teamSlug, templateLastRideParams(templateId ?? ''), {
+    // Without `LIST_QUERY`: another template's rides, kept while its own load, would date the ride
+    query: { enabled: templateId !== undefined },
     request: LIST_REQUEST,
   })
   const rides = (query.data?.publications ?? []).filter(
@@ -185,7 +186,7 @@ async function prefetchTemplateBase(
       geometry: false,
     }),
     !dated &&
-      prefetchListPublicationsQuery(queryClient, teamSlug, templateLastRideParams(template.name), {
+      prefetchListPublicationsQuery(queryClient, teamSlug, templateLastRideParams(template.id), {
         request: LIST_REQUEST,
       }),
   ])
@@ -325,14 +326,9 @@ async function prefetchBaseScreen(queryClient: QueryClient, teamSlug: string, ur
     templates.find((x) => x.slug === slugOfBase('template', base)) ??
     defaultTemplate(templates, recentRides)
   if (!template) return
-  await prefetchListPublicationsQuery(
-    queryClient,
-    teamSlug,
-    templateLastRideParams(template.name),
-    {
-      request: LIST_REQUEST,
-    }
-  )
+  await prefetchListPublicationsQuery(queryClient, teamSlug, templateLastRideParams(template.id), {
+    request: LIST_REQUEST,
+  })
 }
 
 /**

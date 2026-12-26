@@ -24,9 +24,20 @@ vi.mock('@/components/ridetemplate/SaveAsTemplateModal', () => ({
 
 const lookup = vi.hoisted(() => ({ rows: [] as unknown[], params: [] as unknown[] }))
 vi.mock('@/api/endpoints/publications/publications', () => ({
-  useListPublications: (_team: string, params: unknown) => {
+  // Filters as the server does: by the template's id, by a word of the ride's name
+  useListPublications: (
+    _team: string,
+    params: { template?: string; search?: string },
+    options: { query: { enabled: boolean } }
+  ) => {
+    if (!options.query.enabled) return { data: undefined, isLoading: false }
     lookup.params.push(params)
-    return { data: { publications: lookup.rows }, isLoading: false }
+    const publications = (lookup.rows as RideDto[]).filter(
+      (row) =>
+        (!params.template || row.templateId === params.template) &&
+        (!params.search || row.name.includes(params.search))
+    )
+    return { data: { publications }, isLoading: false }
   },
 }))
 
@@ -204,8 +215,48 @@ describe('RideBaseScreen', () => {
     ]
     const { onContinue } = setup()
     fireEvent.click(screen.getByText('rides.base.continue'))
-    expect(lookup.params).toContainEqual(expect.objectContaining({ search: 'Modèle t1' }))
+    expect(lookup.params).toContainEqual(expect.objectContaining({ template: 't1' }))
     expect(onContinue.mock.calls[0][1]).toBe('2026-12-08T18:30:00')
+  })
+
+  describe("the template's last ride is found by its id, not its name (WEB-419)", () => {
+    const past = (name: string, templateId: string, dateTime: string) => ({
+      ...ride(`${templateId}-${dateTime}`),
+      type: 'RIDE',
+      name,
+      templateId,
+      dateTime,
+    })
+    const proposedFor = (index: number, templates: RideTemplateDto[]) => {
+      const { onContinue } = setup({ templates })
+      fireEvent.click(bases()[index])
+      fireEvent.click(screen.getByText('rides.base.continue'))
+      cleanup()
+      expect(onContinue.mock.calls[0][0].template.id).toBe(templates[index].id)
+      return onContinue.mock.calls[0][1]
+    }
+
+    it('keeps the day and hour of a template renamed since', () => {
+      // Tuesday 18:30 in Paris
+      lookup.rows = [past('Ancien nom #3', 't1', '2026-11-24T17:30:00Z')]
+      expect(proposedFor(0, [template('t1')])).toBe('2026-12-08T18:30:00')
+    })
+
+    it('tells apart two templates of the same name', () => {
+      const templates = ['t1', 't2'].map((id) => ({ ...template(id), name: 'Sortie club' }))
+      // Tuesday 18:30, and Thursday 19:00 under the name its template had then
+      lookup.rows = [
+        past('Sortie club #3', 't1', '2026-11-24T17:30:00Z'),
+        past('Sortie du jeudi #8', 't2', '2026-11-26T18:00:00Z'),
+      ]
+      expect(proposedFor(0, templates)).toBe('2026-12-08T18:30:00')
+      expect(proposedFor(1, templates)).toBe('2026-12-03T19:00:00')
+    })
+
+    it("proposes Sunday for a template without a past ride, whatever another's is called", () => {
+      lookup.rows = [past('Modèle t1 #3', 't2', '2026-11-24T17:30:00Z')]
+      expect(proposedFor(0, [template('t1'), template('t2')])).toBe('2026-12-06T09:30:00')
+    })
   })
 
   it('redoes a recent ride on the same weekday and hour', () => {

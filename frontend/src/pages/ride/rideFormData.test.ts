@@ -1,8 +1,9 @@
 import { getGetTemplateQueryKey } from '@/api/endpoints/ride-templates/ride-templates'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createElement, type ReactNode } from 'react'
-import { renderHook } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { getListPublicationsQueryKey } from '@/api/endpoints/publications/publications'
 import type {
   PublicationListResponse,
   RideDto,
@@ -16,6 +17,7 @@ import {
   templateLastRideParams,
   rideStatusRequest,
   useRideBaseData,
+  useTemplateLastRides,
   rideToRequest,
 } from './rideFormData'
 
@@ -68,6 +70,11 @@ vi.mock('@/api/endpoints/publications/publications', async (importOriginal) => {
     },
   }
 })
+// Every read by a hook stays pending: only what the cache was seeded with answers.
+vi.mock('@/lib/axiosInstance', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  axiosMutator: () => new Promise(() => {}),
+}))
 vi.mock('@/api/endpoints/rides/rides', async (importOriginal) => {
   const original = await importOriginal<typeof import('@/api/endpoints/rides/rides')>()
   return {
@@ -104,6 +111,49 @@ const RIDE = {
   groups: [{ id: 'g1', name: 'Groupe A', time: '08:00', leader: null }],
   tags: [{ id: 'tag1' }],
 } as unknown as RideDto
+
+describe('templateLastRideParams (WEB-419)', () => {
+  it('asks for the rides of the template by its id, never by a name', () => {
+    expect(templateLastRideParams('t1')).toMatchObject({
+      template: 't1',
+      type: 'RIDE',
+      when: 'PAST',
+    })
+    expect(templateLastRideParams('t1')).not.toHaveProperty('search')
+  })
+})
+
+describe('useTemplateLastRides (WEB-419)', () => {
+  it('loads anew for another template, without the rides of the previous one', async () => {
+    // No answer comes but the ones seeded
+    const qc = new QueryClient({
+      defaultOptions: { queries: { staleTime: Infinity, retry: false } },
+    })
+    const seed = (id: string, ride: string) =>
+      qc.setQueryData(getListPublicationsQueryKey('velo', templateLastRideParams(id)), {
+        publications: [{ id: ride, type: 'RIDE' }],
+        total: 1,
+      } as unknown as PublicationListResponse)
+    seed('t1', 'r1')
+    const { result, rerender } = renderHook(({ id }) => useTemplateLastRides('velo', id), {
+      initialProps: { id: 't1' as string | undefined },
+      wrapper: ({ children }: { children: ReactNode }) =>
+        createElement(QueryClientProvider, { client: qc }, children),
+    })
+    expect(result.current.rides.map((r) => r.id)).toEqual(['r1'])
+
+    rerender({ id: 't2' })
+    expect(result.current).toEqual({ rides: [], loading: true })
+    act(() => {
+      seed('t2', 'r2')
+    })
+    await waitFor(() => expect(result.current.rides.map((r) => r.id)).toEqual(['r2']))
+
+    // A date is named: nothing to read, nothing to wait for
+    rerender({ id: undefined })
+    expect(result.current).toEqual({ rides: [], loading: false })
+  })
+})
 
 describe('rideToRequest', () => {
   it('reads the dates in the ride’s zone', () => {
@@ -170,16 +220,16 @@ describe('prefetchCreateRideForm', () => {
 
   it('reads the past rides of the template the base screen opens on', async () => {
     await run('')
-    expect(calls.names).toContainEqual(['publications', 'velo', templateLastRideParams('Social')])
+    expect(calls.names).toContainEqual(['publications', 'velo', templateLastRideParams('t1')])
   })
 
   describe('the base named by ?base= (WEB-270)', () => {
-    const last = (name: string) => ['publications', 'velo', templateLastRideParams(name)]
+    const last = (id: string) => ['publications', 'velo', templateLastRideParams(id)]
 
     it('reads the past rides of that template, not of the first', async () => {
       await run('?base=template:gravel')
-      expect(calls.names).toContainEqual(last('Gravel'))
-      expect(calls.names).not.toContainEqual(last('Social'))
+      expect(calls.names).toContainEqual(last('t2'))
+      expect(calls.names).not.toContainEqual(last('t1'))
     })
 
     it('reads nothing more for a blank ride, nor for a ride of the page shown', async () => {
@@ -197,14 +247,14 @@ describe('prefetchCreateRideForm', () => {
       calls.ride = RIDE
       await run('?base=ride:ancienne')
       expect(calls.names).toContainEqual(['ride', 'velo', 'ancienne'])
-      expect(calls.names).not.toContainEqual(last('Social'))
+      expect(calls.names).not.toContainEqual(last('t1'))
     })
 
     it('falls back on the first template when the base is gone, as the screen does', async () => {
       for (const base of ['ride:disparue', 'template:disparu']) {
         calls.names = []
         await run(`?base=${base}`)
-        expect(calls.names).toContainEqual(last('Social'))
+        expect(calls.names).toContainEqual(last('t1'))
       }
     })
   })
@@ -220,12 +270,13 @@ describe('prefetchCreateRideForm', () => {
     const seeded = () => {
       const qc = new QueryClient()
       qc.setQueryData(getGetTemplateQueryKey('velo', 'social'), {
+        id: 't1',
         name: 'Social',
         groups: [] as RideTemplateDto['groups'],
       } as RideTemplateDto)
       return qc
     }
-    const past = ['publications', 'velo', templateLastRideParams('Social')]
+    const past = ['publications', 'velo', templateLastRideParams('t1')]
     const url = 'https://x.test/rides/new?template=social'
     await prefetchCreateRideForm(seeded(), 'velo', new URL(url))
     expect(calls.names).toContainEqual(past)
@@ -240,6 +291,7 @@ describe('prefetchCreateRideForm', () => {
       calls.bulk = []
       const qc = new QueryClient()
       qc.setQueryData(getGetTemplateQueryKey('velo', 'social'), {
+        id: 't1',
         name: 'Social',
         groups: [{ routeSlug: 'monts' }, {}, { routeSlug: 'lac' }],
       } as unknown as RideTemplateDto)

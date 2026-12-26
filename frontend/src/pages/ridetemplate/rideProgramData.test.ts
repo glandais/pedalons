@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom'
 import type { PublicationListResponse, RideTemplateListResponse } from '@/api/dto'
 import { getListPublicationsQueryKey } from '@/api/endpoints/publications/publications'
 import { getListTemplatesQueryKey } from '@/api/endpoints/ride-templates/ride-templates'
+import { templateLastRideParams } from '@/pages/ride/rideFormData'
 import {
   PROGRAM_TEMPLATES_PARAMS,
   programmeRidesParams,
@@ -31,11 +32,11 @@ const list = (id: string) =>
     total: 60,
   }) as unknown as PublicationListResponse
 
-function setup() {
+function setup(templates = TEMPLATES) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   })
-  client.setQueryData(getListTemplatesQueryKey('velo', PROGRAM_TEMPLATES_PARAMS), TEMPLATES)
+  client.setQueryData(getListTemplatesQueryKey('velo', PROGRAM_TEMPLATES_PARAMS), templates)
   const wrapper = ({ children }: { children: ReactNode }) =>
     createElement(
       MemoryRouter,
@@ -72,5 +73,26 @@ describe('useRideProgramData (WEB-408)', () => {
     await waitFor(() => expect(result.current.template?.id).toBe('tB'))
     expect(result.current.rows).toEqual([])
     expect(result.current.rides.isPending).toBe(true)
+  })
+
+  it('reads the last rides by the id, two templates of the same name apart (WEB-419)', async () => {
+    const { client, hook } = setup({
+      ...TEMPLATES,
+      templates: TEMPLATES.templates.map((t) => ({ ...t, name: 'Sortie club' })),
+    })
+    for (const [id, ride] of [
+      ['tA', 'rA'],
+      ['tB', 'rB'],
+    ]) {
+      client.setQueryData(
+        getListPublicationsQueryKey('velo', templateLastRideParams(id)),
+        list(ride)
+      )
+    }
+    const { result } = hook()
+    expect(result.current.lastRides.data?.publications.map((p) => p.id)).toEqual(['rA'])
+    act(() => result.current.setFilters({ template: 'b', page: 0 }))
+    await waitFor(() => expect(result.current.template?.id).toBe('tB'))
+    expect(result.current.lastRides.data?.publications.map((p) => p.id)).toEqual(['rB'])
   })
 })

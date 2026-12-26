@@ -32,6 +32,7 @@ const state = vi.hoisted(() => ({
   copyLosses: undefined as { routes: number; leaders: number } | undefined,
   lastRides: [] as RideDto[],
   lastRidesLoading: false,
+  lastRidesAsked: [] as Array<string | undefined>,
   defaults: {} as { defaultStartPlace?: { id: string }; defaultEndPlace?: { id: string } },
 }))
 
@@ -55,10 +56,13 @@ vi.mock('@/pages/ride/rideFormData', async (importOriginal) => ({
         : undefined,
     },
   }),
-  useTemplateLastRides: (_team: string, name?: string) => ({
-    rides: name === undefined ? [] : state.lastRides,
-    loading: name !== undefined && state.lastRidesLoading,
-  }),
+  useTemplateLastRides: (_team: string, templateId?: string) => {
+    state.lastRidesAsked.push(templateId)
+    return {
+      rides: templateId === undefined ? [] : state.lastRides,
+      loading: templateId !== undefined && state.lastRidesLoading,
+    }
+  },
   useRideCopyKeep: () => ({
     keep: state.copyKeep,
     loading: false,
@@ -348,6 +352,7 @@ describe('CreateRidePage — the day proposed for a template without ?date= (WEB
     state.templateLoading = false
     state.lastRides = []
     state.lastRidesLoading = false
+    state.lastRidesAsked = []
   })
   afterEach(() => {
     cleanup()
@@ -371,6 +376,11 @@ describe('CreateRidePage — the day proposed for a template without ?date= (WEB
     expect(new Date(`${date()}Z`).getUTCDay()).toBe(3)
   })
 
+  it("asks for the past rides by the template's id, not its name (WEB-419)", () => {
+    renderAt(url)
+    expect(new Set(state.lastRidesAsked)).toEqual(new Set(['t1']))
+  })
+
   it('waits for the past rides before the editor is seeded', () => {
     state.lastRidesLoading = true
     renderAt(url)
@@ -381,6 +391,7 @@ describe('CreateRidePage — the day proposed for a template without ?date= (WEB
     state.lastRidesLoading = true
     renderAt(`${url}&date=2026-12-12T09:30`)
     expect(date()).toBe('2026-12-12T09:30:00')
+    expect(new Set(state.lastRidesAsked)).toEqual(new Set([undefined]))
   })
 })
 
