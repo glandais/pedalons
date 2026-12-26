@@ -2686,6 +2686,7 @@
   "rides.notifications.updated": "Sortie mise à jour avec succès",
   "rides.reach.copied": "Message copié",
   "rides.reach.copy": "Copier ce message",
+  "rides.reach.copyFailed": "Copie impossible : sélectionnez le message pour le copier.",
   "rides.reach.elsewhere": "Prévenir aussi ailleurs",
   "rides.reach.hidden": "Les personnes qui n'ont pas activé les notifications push ne le verront qu'en ouvrant le site ou l'app.",
   "rides.reach.message": "La sortie « {{name}} » ({{date}}) est annulée.",

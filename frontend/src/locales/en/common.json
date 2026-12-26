@@ -2602,6 +2602,7 @@
   "rides.notifications.updated": "Ride updated successfully",
   "rides.reach.copied": "Message copied",
   "rides.reach.copy": "Copy this message",
+  "rides.reach.copyFailed": "Could not copy: select the message to copy it.",
   "rides.reach.elsewhere": "Tell them elsewhere too",
   "rides.reach.hidden": "People who have not turned on push notifications will only see it when they open the website or the app.",
   "rides.reach.message": "The ride \"{{name}}\" ({{date}}) is cancelled.",

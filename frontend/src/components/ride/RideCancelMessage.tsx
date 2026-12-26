@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { Box, Button, CopyButton, Group, Paper, Skeleton, Stack, Text } from '@mantine/core'
+import { Box, Button, Group, Paper, Skeleton, Stack, Text } from '@mantine/core'
+import { useClipboard } from '@mantine/hooks'
 import { IconAlertTriangle, IconBell, IconCheck, IconCopy } from '@tabler/icons-react'
 import type { PushReachDto, RideDto } from '@/api/dto'
 import { useGetRideCancellationReach } from '@/api/endpoints/rides/rides'
@@ -7,12 +8,15 @@ import { useRendezvousFormat } from '@/hooks/useRendezvousFormat'
 import { LIST_REQUEST } from '@/lib/listQuery'
 import { nextDeparture } from '@/utils/rideRemoval'
 
+/** A form of the answer that only gives the area its height. */
+const SIZER = { gridArea: '1 / 1', visibility: 'hidden' } as const
+
 interface RideCancelMessageProps {
   /** The plain confirmation of the cancellation. */
   message: string
   teamSlug: string
   ride: RideDto
-  /** `peopleToWarn`: only sizes the placeholder of the figures while they load. */
+  /** `peopleToWarn`: only sizes the area of the figures. */
   registered: number
 }
 
@@ -25,6 +29,7 @@ interface RideCancelMessageProps {
 export function RideCancelMessage({ message, teamSlug, ride, registered }: RideCancelMessageProps) {
   const { t } = useTranslation()
   const { formatDeparture, isGuessedText } = useRendezvousFormat(ride.timezone)
+  const clipboard = useClipboard({ timeout: 1000 })
   const reach = useGetRideCancellationReach(teamSlug, ride.slug, {
     query: { staleTime: 0, gcTime: 0, retry: false },
     request: LIST_REQUEST,
@@ -38,17 +43,24 @@ export function RideCancelMessage({ message, teamSlug, ride, registered }: RideC
   return (
     <Stack gap="sm">
       <span>{message}</span>
-      {reach.isLoading ? (
-        // The figures' own lines, hidden: the placeholder has their height at any width and text
-        // size, so the buttons below do not move under the finger.
-        <Skeleton data-testid="push-reach-loading">
-          <Box style={{ visibility: 'hidden' }} aria-hidden>
-            <ReachFigures reach={{ available: true, total: registered, reachable: registered }} />
-          </Box>
-        </Skeleton>
-      ) : (
-        reach.data?.available && reach.data.total > 0 && <ReachFigures reach={reach.data} />
-      )}
+      {/* One grid cell for the answer and, hidden under it, both of its longest forms: the area has
+          its final height from the start and keeps it until the dialog closes, whatever comes back
+          (figures, the sentence, nothing), so « Annuler la sortie » never moves under the finger. */}
+      <Box style={{ display: 'grid' }}>
+        <Box style={SIZER} aria-hidden>
+          <ReachFigures reach={{ available: true, total: registered, reachable: registered }} />
+        </Box>
+        <Box style={SIZER} aria-hidden>
+          <ReachFigures reach={{ available: true, total: registered }} />
+        </Box>
+        <Box style={{ gridArea: '1 / 1' }} data-testid="push-reach">
+          {reach.isLoading ? (
+            <Skeleton h="100%" data-testid="push-reach-loading" />
+          ) : (
+            reach.data?.available && reach.data.total > 0 && <ReachFigures reach={reach.data} />
+          )}
+        </Box>
+      </Box>
       <Stack gap="xs">
         <Text size="sm" fw={500} c="var(--mantine-color-text)">
           {t('rides.reach.elsewhere')}
@@ -64,20 +76,25 @@ export function RideCancelMessage({ message, teamSlug, ride, registered }: RideC
             {text}
           </Text>
         </Paper>
-        <CopyButton value={text}>
-          {({ copied, copy }) => (
-            <Button
-              variant="light"
-              color={copied ? 'teal' : undefined}
-              onClick={copy}
-              leftSection={
-                copied ? <IconCheck size={16} aria-hidden /> : <IconCopy size={16} aria-hidden />
-              }
-            >
-              {copied ? t('rides.reach.copied') : t('rides.reach.copy')}
-            </Button>
-          )}
-        </CopyButton>
+        <Button
+          variant="light"
+          color={clipboard.copied ? 'teal' : undefined}
+          onClick={() => clipboard.copy(text)}
+          leftSection={
+            clipboard.copied ? (
+              <IconCheck size={16} aria-hidden />
+            ) : (
+              <IconCopy size={16} aria-hidden />
+            )
+          }
+        >
+          {clipboard.copied ? t('rides.reach.copied') : t('rides.reach.copy')}
+        </Button>
+        {clipboard.error && (
+          <Text size="sm" c="var(--mantine-color-text)" role="alert">
+            {t('rides.reach.copyFailed')}
+          </Text>
+        )}
       </Stack>
     </Stack>
   )

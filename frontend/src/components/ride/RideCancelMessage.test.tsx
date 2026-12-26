@@ -82,6 +82,9 @@ async function open(publication: ManagedPublication) {
   return screen.findByRole('dialog')
 }
 
+/** The visible answer: the hidden forms that size the area are not part of it. */
+const figures = (dialog: HTMLElement) => within(dialog).getByTestId('push-reach')
+
 const confirmButton = (dialog: HTMLElement, name = 'Annuler la sortie') =>
   within(dialog).getByRole('button', { name })
 
@@ -105,11 +108,13 @@ describe('RideCancelMessage (NOTIF-34)', () => {
     answer(() => Promise.resolve({ available: true, total: 38, reachable: 30 }))
     const dialog = await open(ride())
     expect(
-      await within(dialog).findByText(
+      await within(figures(dialog)).findByText(
         'Au moins 30 personnes sur 38 devraient recevoir une notification push.'
       )
     ).toBeInTheDocument()
-    expect(dialog).toHaveTextContent("Les autres ne le verront qu'en ouvrant le site ou l'app.")
+    expect(figures(dialog)).toHaveTextContent(
+      "Les autres ne le verront qu'en ouvrant le site ou l'app."
+    )
     expect(dialog).not.toHaveTextContent('8 personnes')
     expect(dialog).toHaveTextContent('Voulez-vous vraiment annuler cette sortie ?')
     expect(confirmButton(dialog)).not.toBeDisabled()
@@ -120,7 +125,9 @@ describe('RideCancelMessage (NOTIF-34)', () => {
     answer(() => Promise.resolve({ available: true, total: 6 }))
     const dialog = await open(ride())
     expect(
-      await within(dialog).findByText(/^Les personnes qui n'ont pas activé les notifications push/)
+      await within(figures(dialog)).findByText(
+        /^Les personnes qui n'ont pas activé les notifications push/
+      )
     ).toBeInTheDocument()
     expect(dialog).not.toHaveTextContent('sur 6')
     expect(confirmButton(dialog)).not.toBeDisabled()
@@ -134,7 +141,7 @@ describe('RideCancelMessage (NOTIF-34)', () => {
     answer(reach)
     const dialog = await open(ride())
     await vi.waitFor(() => expect(within(dialog).queryByTestId('push-reach-loading')).toBeNull())
-    expect(dialog).not.toHaveTextContent('push')
+    expect(figures(dialog)).toBeEmptyDOMElement()
     expect(within(dialog).getByRole('button', { name: 'Copier ce message' })).toBeInTheDocument()
     expect(confirmButton(dialog)).not.toBeDisabled()
   })
@@ -160,6 +167,46 @@ describe('RideCancelMessage (NOTIF-34)', () => {
     expect(within(dialog).getByTestId('ride-cancel-text')).toHaveTextContent(text)
     expect(writeText).toHaveBeenCalledWith(text)
     expect(within(dialog).getByRole('button', { name: 'Message copié' })).toBeInTheDocument()
+  })
+
+  it('says the copy failed when the browser refuses it', async () => {
+    answer(() => Promise.resolve({ available: true, total: 38, reachable: 30 }))
+    writeText.mockRejectedValue(new Error('NotAllowedError'))
+    const dialog = await open(ride())
+    expect(within(dialog).queryByRole('alert')).toBeNull()
+    await act(async () => {
+      within(dialog).getByRole('button', { name: 'Copier ce message' }).click()
+    })
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(
+      'Copie impossible : sélectionnez le message pour le copier.'
+    )
+    expect(within(dialog).queryByRole('button', { name: 'Message copié' })).toBeNull()
+    expect(confirmButton(dialog)).not.toBeDisabled()
+  })
+
+  it('reads the number again at a second opening', async () => {
+    answer(() => Promise.resolve({ available: true, total: 38, reachable: 30 }))
+    const publication = ride()
+    const { result } = renderHook(
+      () => usePublicationStatusActions('copains', 'ride', publication),
+      { wrapper }
+    )
+    const view = render(<>{result.current.dialogs}</>, { wrapper })
+    const show = (open: () => void) => {
+      act(open)
+      view.rerender(<>{result.current.dialogs}</>)
+    }
+    show(() => result.current.confirm('cancel'))
+    const dialog = await screen.findByRole('dialog')
+    await within(figures(dialog)).findByText(/^Au moins 30 personnes/)
+
+    show(() => within(dialog).getByRole('button', { name: 'Garder la sortie' }).click())
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    answer(() => Promise.resolve({ available: true, total: 38, reachable: 20 }))
+    show(() => result.current.confirm('cancel'))
+    const again = await screen.findByRole('dialog')
+    expect(await within(figures(again)).findByText(/^Au moins 20 personnes/)).toBeInTheDocument()
+    expect(reachCalls()).toHaveLength(2)
   })
 
   it('asks for nothing with nobody to warn', async () => {

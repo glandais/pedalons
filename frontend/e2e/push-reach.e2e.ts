@@ -49,21 +49,59 @@ test('the cancellation says how many people a push reaches, and copies the messa
   await stubReach(page, RIDE_REACH, { available: true, total: 38, reachable: 30 })
 
   const dialog = await openCancellation(page, ridePath(team.slug, ride.slug))
+  const figures = dialog.getByTestId('push-reach')
   await expect(
-    dialog.getByText('Au moins 30 personnes sur 38 devraient recevoir une notification push.')
+    figures.getByText('Au moins 30 personnes sur 38 devraient recevoir une notification push.')
   ).toBeVisible()
   await expect(
-    dialog.getByText("Les autres ne le verront qu'en ouvrant le site ou l'app.")
+    figures.getByText("Les autres ne le verront qu'en ouvrant le site ou l'app.")
   ).toBeVisible()
   await dialog.getByRole('button', { name: 'Copier ce message' }).click()
   await expect(dialog.getByRole('button', { name: 'Message copié' })).toBeVisible()
   const copied = await page.evaluate(() => navigator.clipboard.readText())
   expect(copied).toContain(`La sortie « ${ride.name} » (`)
   expect(copied).toContain(') est annulée.')
-  // Nothing overflows the phone's width
-  const box = await dialog.boundingBox()
-  expect(box!.x + box!.width).toBeLessThanOrEqual(390)
+  // Nothing overflows the phone's width, the dialog nor the page under it
+  for (const scroller of [dialog, page.locator('html')]) {
+    const overflow = await scroller.evaluate((el) => el.scrollWidth - el.clientWidth)
+    expect(overflow).toBeLessThanOrEqual(0)
+  }
+  // A second opening reads the number again
+  await dialog.getByRole('button', { name: 'Garder la sortie' }).click()
+  await expect(dialog).toBeHidden()
+  await stubReach(page, RIDE_REACH, { available: true, total: 38, reachable: 20 })
+  const menu = await openActionsMenu(page)
+  await menu.getByRole('menuitem', { name: 'Annuler la sortie' }).click()
+  await expect(dialog.getByTestId('push-reach')).toContainText('Au moins 20 personnes')
 })
+
+for (const [answer, response] of [
+  ['failed', { status: 500, json: {} }],
+  ['withheld', { json: { available: true, total: 6 } satisfies PushReachDto }],
+] as const) {
+  test(`the confirm button does not move when a ${answer} count arrives late`, async ({
+    page,
+    context,
+  }) => {
+    const { team, organizer, ride } = await teamWithRide()
+    await signIn(context, organizer)
+    const gate = Promise.withResolvers<void>()
+    await page.route(RIDE_REACH, async (route) => {
+      await gate.promise
+      await route.fulfill(response)
+    })
+
+    const dialog = await openCancellation(page, ridePath(team.slug, ride.slug))
+    const confirm = dialog.getByRole('button', { name: 'Annuler la sortie' })
+    await expect(dialog.getByTestId('push-reach-loading')).toBeVisible()
+    // Waits for the opening transition to be over, without clicking
+    await confirm.click({ trial: true })
+    const before = await confirm.boundingBox()
+    gate.resolve()
+    await expect(dialog.getByTestId('push-reach-loading')).toHaveCount(0)
+    expect(await confirm.boundingBox()).toEqual(before)
+  })
+}
 
 test('a failed count never holds the cancellation back', async ({ page, context }) => {
   const { team, organizer, ride } = await teamWithRide()
@@ -72,7 +110,7 @@ test('a failed count never holds the cancellation back', async ({ page, context 
 
   const dialog = await openCancellation(page, ridePath(team.slug, ride.slug))
   await expect(dialog.getByRole('button', { name: 'Copier ce message' })).toBeVisible()
-  await expect(dialog.getByText('notification push')).toHaveCount(0)
+  await expect(dialog.getByTestId('push-reach')).toBeEmpty()
   await dialog.getByRole('button', { name: 'Annuler la sortie' }).click()
   await expect(dialog).toBeHidden()
   await expect
