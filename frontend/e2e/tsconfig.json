@@ -8,6 +8,7 @@
     ".",
     "../playwright.config.ts",
     "../playwright.recette.config.ts",
-    "../playwright.help.config.ts"
+    "../playwright.help.config.ts",
+    "../playwright.csp.config.ts"
   ]
 }

@@ -89,6 +89,29 @@ field, give the dataset that field.
   calendars' month windows) can be covered on the 4th and have a gap on the 27th; that is a unit
   test's job (`useCalendarDateRange.test.ts`), not this one's.
 
+## The CSP check: `pnpm e2e:csp`
+
+Not part of the suite, and no stack to start: `pnpm e2e:csp`, from `frontend/`, builds the site, serves it
+with the real `server.js` under `CSP_MODE=enforce` and opens the main pages in Chromium (home, teams, a
+ride and its map, the blank map, the rich text editor, the service worker and the manifest). It fails on
+the first violation of the policy (docs/LEDGER_*.md SEC-40). Its own config (`playwright.csp.config.ts`)
+and suffix (`csp/*.csp.ts`), on ports 8197 and 8198. It is in no CI job: run it after touching
+`server/csp.js`, the chunks of `vite.config.ts`, a dependency that builds code or starts a worker, or
+anything a page loads from another host.
+
+- **The API is fake** (`csp/fake-api.ts`, its answers in `csp/data.ts`, typed by the generated DTOs). A
+  page that calls something it does not know fails the test, which names the call: add the answer.
+- **The external hosts are answered by Playwright** (`csp/fixtures.ts`). The browser checks the policy
+  first, so a host the policy refuses is still a violation.
+- **Violations are read from the `securitypolicyviolation` event, not the console**: Chromium logs
+  nothing for an `eval` the code catches. A witness test provokes one and requires it to be seen.
+- **No exception list.** Fix the site; widen the policy only for a host it needs, never with
+  `'unsafe-eval'` nor a `blob:` worker.
+
+It does not see: what the map providers' real styles ask for (theirs are simulated), requests made
+**inside** the map worker (the page's policy does not apply there), Safari and Firefox, nor the passkey,
+Strava, web push, the PDF viewer and the planner.
+
 ## Manual recette: `scripts/recette.sh`
 
 The same stack, for a person or an agent testing by hand, in desktop Chrome, in Chrome on a real
