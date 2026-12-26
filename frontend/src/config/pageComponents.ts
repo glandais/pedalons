@@ -101,6 +101,34 @@ export const pages = {
   TeamDirectoryPage: lazyPage('TeamDirectoryPage', () => import('../pages/team/TeamDirectoryPage')),
   TeamReportsPage: lazyPage('TeamReportsPage', () => import('../pages/team/TeamReportsPage')),
   TeamSettingsPage: lazyPage('TeamSettingsPage', () => import('../pages/team/TeamSettingsPage')),
+  TeamSettingsIdentityPage: lazyPage(
+    'TeamSettingsIdentityPage',
+    () => import('../pages/team/TeamSettingsIdentityPage')
+  ),
+  TeamSettingsDeparturesPage: lazyPage(
+    'TeamSettingsDeparturesPage',
+    () => import('../pages/team/TeamSettingsDeparturesPage')
+  ),
+  TeamSettingsVisibilityPage: lazyPage(
+    'TeamSettingsVisibilityPage',
+    () => import('../pages/team/TeamSettingsVisibilityPage')
+  ),
+  TeamSettingsFeaturesPage: lazyPage(
+    'TeamSettingsFeaturesPage',
+    () => import('../pages/team/TeamSettingsFeaturesPage')
+  ),
+  TeamSettingsPlanPage: lazyPage(
+    'TeamSettingsPlanPage',
+    () => import('../pages/team/TeamSettingsPlanPage')
+  ),
+  TeamSettingsWebhooksPage: lazyPage(
+    'TeamSettingsWebhooksPage',
+    () => import('../pages/team/TeamSettingsWebhooksPage')
+  ),
+  TeamSettingsDeletePage: lazyPage(
+    'TeamSettingsDeletePage',
+    () => import('../pages/team/TeamSettingsDeletePage')
+  ),
   TeamAdminPage: lazyPage('TeamAdminPage', () => import('../pages/team/TeamAdminPage')),
   TeamPlacesPage: lazyPage('TeamPlacesPage', () => import('../pages/team/TeamPlacesPage')),
   TeamTagsPage: lazyPage('TeamTagsPage', () => import('../pages/team/TeamTagsPage')),

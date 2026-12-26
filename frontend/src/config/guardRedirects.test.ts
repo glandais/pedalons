@@ -241,6 +241,13 @@ const FORMS: [id: string, why: string, cache: Cache, to: string][] = [
   ['team-admin-places', 'a member', { team: {} }, TO_TEAM],
   ['team-admin-reports', 'a member', { team: {} }, TO_TEAM],
   ['team-settings', 'an organizer', { team: { role: 'ORGANIZER' } }, TO_TEAM],
+  ['team-settings-identity', 'an organizer', { team: { role: 'ORGANIZER' } }, TO_TEAM],
+  ['team-settings-departures', 'an organizer', { team: { role: 'ORGANIZER' } }, TO_TEAM],
+  ['team-settings-visibility', 'an organizer', { team: { role: 'ORGANIZER' } }, TO_TEAM],
+  ['team-settings-features', 'an organizer', { team: { role: 'ORGANIZER' } }, TO_TEAM],
+  ['team-settings-plan', 'an organizer', { team: { role: 'ORGANIZER' } }, TO_TEAM],
+  ['team-settings-webhooks', 'an organizer', { team: { role: 'ORGANIZER' } }, TO_TEAM],
+  ['team-settings-delete', 'an organizer', { team: { role: 'ORGANIZER' } }, TO_TEAM],
   ['team-members', 'an organizer', { team: { role: 'ORGANIZER' } }, TO_TEAM],
   ['team-admin-tags', 'an organizer', { team: { role: 'ORGANIZER' } }, TO_TEAM],
   ['team-admin-pages', 'an organizer', { team: { role: 'ORGANIZER' } }, TO_TEAM],
@@ -495,13 +502,14 @@ describe('the pages a single-team site does not have (WEB-378)', () => {
   const loaderOf = (path: string) =>
     buildRoutes(new QueryClient())
       .flatMap((route) => [route, ...(route.children ?? [])])
-      .find((route) => route.path === path)?.loader as (() => unknown) | undefined
+      .find((route) => route.path === path)?.loader as
+      ((args: { request: Request }) => unknown) | undefined
 
   it.each([paths.teams(), paths.teamsNew()])('%s leaves for the home page', (path) => {
     seedAppConfig({ singleTeam: true } as ConfigDto)
     let thrown: unknown
     try {
-      loaderOf(path)!()
+      loaderOf(path)!({ request: new Request(`https://pedalons.fr${path}`) })
     } catch (e) {
       thrown = e
     }

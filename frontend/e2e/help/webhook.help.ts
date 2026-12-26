@@ -1,16 +1,14 @@
-import { openSettingsSection } from '../support/ui'
 import { test } from './capture'
 
 /** The captures of « Annoncer dans Slack, Discord ou Mattermost » (content/webhook.*.md): the hook is answers.ts'. */
 test('webhook', async ({ page, label, signInAs, shot, openInTeam }) => {
   await signInAs('julien')
-  await openInTeam('/admin/parametres')
+  await openInTeam('/admin/parametres/webhooks')
   const main = page.getByRole('main')
   const section = main.getByRole('region', {
     name: label('teams.settings.webhook.title'),
     exact: true,
   })
-  await openSettingsSection(section)
   const save = section.getByRole('button', {
     name: label('teams.settings.webhook.save'),
     exact: true,
@@ -32,7 +30,6 @@ test('webhook', async ({ page, label, signInAs, shot, openInTeam }) => {
 
   // The optional second hook, for the comments (NOTIF-23).
   const comments = main.getByRole('region', { name: label('teams.settings.commentWebhook.title') })
-  await openSettingsSection(comments)
   const masked = comments.getByText('https://mattermost.example.com/…k3fd')
   await masked.waitFor()
   await shot('webhook-comments-form', {

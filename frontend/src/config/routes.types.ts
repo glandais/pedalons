@@ -174,7 +174,7 @@ export interface RouteConfig {
 
   /**
    * Optional redirect that depends on the route's data, checked by the loader **after** `prefetch`:
-   * a non-empty return is where the page now lives, thrown as React Router's `replace()` like
+   * a non-empty return is where the page now lives, thrown through `loaderRedirect` like
    * {@link redirect} — a 302 from the server, a replaced history entry on the client, never a
    * permanent redirect. It only READS the cache the prefetch filled, returns `undefined` when the
    * data it needs is missing (a failed or unauthorised prefetch: the page then falls back on its

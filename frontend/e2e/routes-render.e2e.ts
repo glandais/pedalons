@@ -510,6 +510,48 @@ const screens: Record<string, Screen> = {
     denied: denies(BELOW_ADMIN, teamHome(NOT_ADMIN)),
     guards: (page) => teamAdminNav(page).or(titled('Paramètres')(page)),
   },
+  teamSettingsIdentity: {
+    roles: ADMINS,
+    sees: heading('Identité'),
+    denied: denies(BELOW_ADMIN, teamHome(NOT_ADMIN)),
+    guards: (page) => teamAdminNav(page).or(titled('Identité')(page)),
+  },
+  teamSettingsDepartures: {
+    roles: ADMINS,
+    sees: heading('Départs et horaires'),
+    denied: denies(BELOW_ADMIN, teamHome(NOT_ADMIN)),
+    guards: (page) => teamAdminNav(page).or(titled('Départs et horaires')(page)),
+  },
+  teamSettingsVisibility: {
+    roles: ADMINS,
+    sees: heading('Visibilité et adhésion'),
+    denied: denies(BELOW_ADMIN, teamHome(NOT_ADMIN)),
+    guards: (page) => teamAdminNav(page).or(titled('Visibilité et adhésion')(page)),
+  },
+  teamSettingsFeatures: {
+    roles: ADMINS,
+    sees: heading('Fonctions'),
+    denied: denies(BELOW_ADMIN, teamHome(NOT_ADMIN)),
+    guards: (page) => teamAdminNav(page).or(titled('Fonctions')(page)),
+  },
+  teamSettingsPlan: {
+    roles: ADMINS,
+    sees: heading('Offre'),
+    denied: denies(BELOW_ADMIN, teamHome(NOT_ADMIN)),
+    guards: (page) => teamAdminNav(page).or(titled('Offre')(page)),
+  },
+  teamSettingsWebhooks: {
+    roles: ADMINS,
+    sees: heading('Webhooks'),
+    denied: denies(BELOW_ADMIN, teamHome(NOT_ADMIN)),
+    guards: (page) => teamAdminNav(page).or(titled('Webhooks')(page)),
+  },
+  teamSettingsDelete: {
+    roles: ADMINS,
+    sees: heading("Supprimer l'équipe"),
+    denied: denies(BELOW_ADMIN, teamHome(NOT_ADMIN)),
+    guards: (page) => teamAdminNav(page).or(titled("Supprimer l'équipe")(page)),
+  },
   rideNew: {
     roles: ORGANIZERS,
     sees: heading('Créer une sortie'),
@@ -1049,6 +1091,7 @@ test.describe('English paths', () => {
     { id: 'stage', role: 'anonymous' },
     { id: 'ads', role: 'member' },
     { id: 'teamSettings', role: 'teamAdmin' },
+    { id: 'teamSettingsFeatures', role: 'teamAdmin' },
   ]
   for (const { id, role } of teamScoped)
     test(`${id} under its English path, in a French interface, as ${role}: 200, then its French path`, async ({

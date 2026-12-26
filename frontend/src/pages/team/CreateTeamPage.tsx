@@ -52,7 +52,7 @@ export function CreateTeamPage() {
         <Text c="dimmed">{t('teams.create.subtitle')}</Text>
       </Stack>
 
-      <TeamForm onSuccess={handleSuccess} create={true} initialValues={initialValues} />
+      <TeamForm onSuccess={handleSuccess} initialValues={initialValues} />
     </Box>
   )
 }

@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1201 entrées livrées**, et des 51 entrées encore ouvertes dont une part l'est.
+Index des **1203 entrées livrées**, et des 50 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -299,6 +299,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-427`](ledger/WEB/WEB-427.md) Une redirection de loader au fil d'une navigation ne fait plus sauter la page quittée au retour — 2026-12-26
 - [x] [`WEB-426`](ledger/WEB/WEB-426.md) Domaines d'équipe : le footer mène au domaine principal — 2026-12-26
 - [x] [`WEB-425`](ledger/WEB/WEB-425.md) Icône de l'onglet : le logo de l'équipe remplace toutes celles du site — 2026-12-26
 - [x] [`WEB-422`](ledger/WEB/WEB-422.md) Administration : une application supprimée pendant une recherche reste affichée — 2026-12-24
@@ -309,7 +310,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-417`](ledger/WEB/WEB-417.md) Page d'une sortie ou d'un voyage : « Terminée » dès le départ, alors que la carte dit « En cours » — 2026-12-24
 - [x] [`WEB-416`](ledger/WEB/WEB-416.md) Texte écrit hors de l'éditeur : la première modification réunit deux lignes qui se suivent — 2026-12-26
 - [x] [`WEB-415`](ledger/WEB/WEB-415.md) Notifications du profil : l'introduction parle d'e-mails et de push même quand le site n'envoie ni l'un ni l'autre — 2026-12-24
-- [x] [`WEB-414`](ledger/WEB/WEB-414.md) Paramètres d'équipe : un sommaire et une page par sujet — en partie, le reste est ouvert
+- [x] [`WEB-414`](ledger/WEB/WEB-414.md) Paramètres d'équipe : un sommaire et une page par sujet — 2026-12-26
 - [x] [`WEB-413`](ledger/WEB/WEB-413.md) Visibilité d'une équipe : « tout le monde peut la rejoindre », même quand l'adhésion libre est coupée — 2026-12-24
 - [x] [`WEB-412`](ledger/WEB/WEB-412.md) Supprimer une équipe : « irréversible » et « toutes les données supprimées » ne sont pas ce que fait le serveur — 2026-12-24
 - [x] [`WEB-411`](ledger/WEB/WEB-411.md) Page Programme : deux modèles du même nom ne se distinguent que par leur numéro — 2026-12-24

@@ -618,6 +618,58 @@ routes:
     web: true
     mobile: true
     deeplink: true
+  # One page per subject of the team's settings (docs/LEDGER_*.md WEB-414). Site only: the app has them all on
+  # its `teamSettings` screen. No `appParent`: installed apps would not know these paths and show « page
+  # introuvable »; left out, iOS opens them in the browser (NOT … in the AASA), and so does the app itself.
+  - id: teamSettingsIdentity
+    path:
+      en: /teams/{teamSlug}/admin/settings/identity
+      fr: /equipes/{teamSlug}/admin/parametres/identite
+    params:
+      - teamSlug
+    web: true
+  - id: teamSettingsDepartures
+    path:
+      en: /teams/{teamSlug}/admin/settings/departures
+      fr: /equipes/{teamSlug}/admin/parametres/departs
+    params:
+      - teamSlug
+    web: true
+  - id: teamSettingsVisibility
+    path:
+      en: /teams/{teamSlug}/admin/settings/visibility
+      fr: /equipes/{teamSlug}/admin/parametres/visibilite
+    params:
+      - teamSlug
+    web: true
+  - id: teamSettingsFeatures
+    path:
+      en: /teams/{teamSlug}/admin/settings/features
+      fr: /equipes/{teamSlug}/admin/parametres/fonctions
+    params:
+      - teamSlug
+    web: true
+  - id: teamSettingsPlan
+    path:
+      en: /teams/{teamSlug}/admin/settings/plan
+      fr: /equipes/{teamSlug}/admin/parametres/offre
+    params:
+      - teamSlug
+    web: true
+  - id: teamSettingsWebhooks
+    path:
+      en: /teams/{teamSlug}/admin/settings/webhooks
+      fr: /equipes/{teamSlug}/admin/parametres/webhooks
+    params:
+      - teamSlug
+    web: true
+  - id: teamSettingsDelete
+    path:
+      en: /teams/{teamSlug}/admin/settings/delete
+      fr: /equipes/{teamSlug}/admin/parametres/suppression
+    params:
+      - teamSlug
+    web: true
 
   # --- Rides ---
   # `rideNew` and `rideEdit` are app screens since MOB-80 (the ride editor); the ride

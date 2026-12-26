@@ -26,6 +26,8 @@ export interface SlugTarget {
   apiPath: (teamSlug: string, slug: string) => string
   /** The edit page's title. */
   editTitle: string
+  /** Where « Enregistrer » leads, when it is not the detail page. */
+  savedPath?: (slug: string) => string
   /** The detail page's heading, which names the entity. */
   detailHeading: (page: Page, name: string) => Locator
   /** The toast the edit form's own « Enregistrer » shows. */
@@ -37,10 +39,11 @@ const heading = (level: number) => (page: Page, name: string) =>
 
 export const teamTarget: SlugTarget = {
   kind: 'team',
-  editPath: (teamSlug) => `/equipes/${teamSlug}/admin/parametres`,
+  editPath: (teamSlug) => `/equipes/${teamSlug}/admin/parametres/identite`,
   detailPath: (teamSlug) => `/equipes/${teamSlug}`,
   apiPath: (teamSlug) => `/api/teams/${teamSlug}`,
-  editTitle: 'Paramètres',
+  editTitle: 'Identité',
+  savedPath: (slug) => `/equipes/${slug}/admin/parametres`,
   detailHeading: heading(1),
   savedToast: 'Équipe mise à jour avec succès',
 }

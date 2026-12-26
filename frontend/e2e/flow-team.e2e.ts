@@ -1,5 +1,5 @@
 import type { Browser, Locator, Page } from '@playwright/test'
-import type { AddMemberRequest } from '../src/api/dto'
+import type { AddMemberRequest, PlaceDetailDto, PlaceRequest } from '../src/api/dto'
 import { apiGetOrNull, apiPost, ApiError, type AuthResponse } from './support/api'
 import {
   addMember,
@@ -25,14 +25,7 @@ import {
 } from './support/flow-team'
 import { findRide, groupCard, newRide, openRide, readRide, ridePath } from './support/rides'
 import { rawDocument, reactQueryState, sessionCookie } from './support/ssr'
-import {
-  entityCard,
-  hydrated,
-  openSettingsSection,
-  pageAs,
-  pageHydrated,
-  watchToasts,
-} from './support/ui'
+import { entityCard, hydrated, pageAs, pageHydrated, watchToasts } from './support/ui'
 
 /**
  * The team journey, through the UI only — the minimum nominal path: a user creates a team with the
@@ -49,6 +42,9 @@ const main = (page: Page) => page.getByRole('main')
 const teamNav = (page: Page) => page.getByRole('navigation', { name: "Navigation de l'équipe" })
 const adminNav = (page: Page) =>
   page.getByRole('navigation', { name: "Navigation de la gestion de l'équipe" })
+
+/** The settings' index; each subject's page is under it. */
+const settingsPath = (slug: string) => `/equipes/${slug}/admin/parametres`
 
 /** The team page's heading: the team really is the one shown. */
 const teamHeading = (page: Page, name: string) =>
@@ -219,15 +215,25 @@ test.describe('team settings', () => {
       page.getByRole('heading', { level: 2, name: 'Paramètres', exact: true })
     ).toBeVisible()
 
-    const nameInput = main(page).getByRole('textbox', { name: "Nom de l'équipe" })
-    const form = main(page)
-      .locator('form')
-      .filter({ has: page.getByRole('textbox', { name: "Nom de l'équipe" }) })
+    // The index opens each subject's page, with its own « Enregistrer ».
+    const identity = main(page).getByRole('link', { name: /^Identité/ })
+    await hydrated(identity)
+    await identity.click()
+    await expect(page).toHaveURL(new RegExp(`${settingsPath(team.slug)}/identite$`))
+    const form = main(page).locator('form')
+    const nameInput = form.getByRole('textbox', { name: "Nom de l'équipe" })
     await expect(nameInput).toHaveValue(team.name)
     await expect(richText(form, EDITOR_LABEL.team)).toHaveText('Ancienne description')
     await nameInput.fill(renamed)
     await writeRichText(form, EDITOR_LABEL.team, about, 2000)
+    await form.getByRole('button', { name: 'Enregistrer' }).click()
+    await expect(page.getByText('Équipe mise à jour avec succès', { exact: true })).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(`${settingsPath(team.slug)}$`))
 
+    await main(page)
+      .getByRole('link', { name: /^Fonctions/ })
+      .click()
+    await expect(page).toHaveURL(new RegExp(`${settingsPath(team.slug)}/fonctions$`))
     // Routes off takes rides and trips down with it.
     const routes = form.getByRole('checkbox', { name: 'Activer les parcours' })
     const rides = form.getByRole('checkbox', { name: 'Activer les sorties' })
@@ -241,8 +247,12 @@ test.describe('team settings', () => {
     await form.getByRole('checkbox', { name: 'Ouvrir le trombinoscope aux membres' }).check()
     await form.getByRole('button', { name: 'Enregistrer' }).click()
 
-    await expect(page.getByText('Équipe mise à jour avec succès', { exact: true })).toBeVisible()
-    await expect(page).toHaveURL(new RegExp(`/equipes/${team.slug}$`))
+    // The first save's toast may still be up.
+    await expect(
+      page.getByText('Équipe mise à jour avec succès', { exact: true }).last()
+    ).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(`${settingsPath(team.slug)}$`))
+    await page.goto(`/equipes/${team.slug}`)
     await expect(teamHeading(page, renamed)).toBeVisible()
     await expect(
       teamNav(page).getByRole('link', { name: 'À propos' }),
@@ -381,10 +391,8 @@ test.describe('members', () => {
     expect(team.joinable, 'precondition: closed to free joining').toBe(false)
 
     await signIn(context, owner)
-    await page.goto(`/equipes/${team.slug}/admin/parametres`)
-    const form = main(page)
-      .locator('form')
-      .filter({ has: page.getByRole('textbox', { name: "Nom de l'équipe" }) })
+    await page.goto(`${settingsPath(team.slug)}/visibilite`)
+    const form = main(page).locator('form')
     // « Libre » / « Sur demande » (docs/LEDGER_*.md API-341).
     const free = form.getByRole('radio', { name: 'Libre', exact: true })
     const onRequest = form.getByRole('radio', { name: 'Sur demande', exact: true })
@@ -397,7 +405,7 @@ test.describe('members', () => {
     await expect.poll(async () => (await teamAs(owner, team.slug)).joinable).toBe(true)
 
     // Going private hides the choice and shows the line about publishing by link.
-    await page.goto(`/equipes/${team.slug}/admin/parametres`)
+    await page.goto(`${settingsPath(team.slug)}/visibilite`)
     const visibility = form.getByRole('combobox', { name: "Visibilité de l'équipe" })
     await hydrated(visibility)
     await visibility.click()
@@ -571,20 +579,17 @@ test.describe('the team list', () => {
 
     // Its admins choose its visibility (API-227): the owner makes it public in the settings.
     await signIn(context, owner)
-    await page.goto(`/equipes/${team.slug}/admin/parametres`)
-    const nameInput = main(page).getByRole('textbox', { name: "Nom de l'équipe" })
-    const form = main(page)
-      .locator('form')
-      .filter({ has: page.getByRole('textbox', { name: "Nom de l'équipe" }) })
-    await hydrated(nameInput)
+    await page.goto(`${settingsPath(team.slug)}/visibilite`)
+    const form = main(page).locator('form')
     const visibility = form.getByRole('combobox', { name: "Visibilité de l'équipe" })
+    await hydrated(visibility)
     await expect(visibility).toHaveValue('Équipe uniquement')
     await visibility.click()
     await page.getByRole('option', { name: 'Public', exact: true }).click()
     await expect(visibility).toHaveValue('Public')
     await form.getByRole('button', { name: 'Enregistrer' }).click()
     await expect(page.getByText('Équipe mise à jour avec succès', { exact: true })).toBeVisible()
-    await expect(teamHeading(page, team.name)).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(`${settingsPath(team.slug)}$`))
     expect((await teamAs(owner, team.slug)).visibility).toBe('PUBLIC')
 
     await expectListed(browser, outsider, team.name, true)
@@ -821,20 +826,16 @@ test.describe('deleting a team', () => {
     expect((await teamAs(owner, team.slug)).role).toBe('ADMIN')
     await expectListed(browser, member, team.name, true)
 
-    await page.goto(`/equipes/${team.slug}/admin/parametres`)
+    await page.goto(`${settingsPath(team.slug)}/suppression`)
     await expect(
-      page.getByRole('heading', { level: 2, name: 'Paramètres', exact: true })
+      page.getByRole('heading', { level: 2, name: "Supprimer l'équipe", exact: true })
     ).toBeVisible()
-    await expect(
-      main(page).getByRole('heading', { level: 3, name: 'Zone de danger' })
-    ).toBeVisible()
-    await openSettingsSection(main(page).getByRole('region', { name: 'Zone de danger' }))
     const remove = main(page).getByRole('button', { name: "Supprimer l'équipe" })
     await hydrated(remove)
 
     // Cancelling keeps it.
     await remove.click()
-    const dialog = page.getByRole('dialog', { name: 'Zone de danger' })
+    const dialog = page.getByRole('dialog', { name: "Supprimer l'équipe" })
     await expect(dialog.getByText(team.name, { exact: false })).toBeVisible()
     await dialog.getByRole('button', { name: 'Annuler' }).click()
     await expect(dialog).toBeHidden()
@@ -928,12 +929,11 @@ test.describe('regressions', () => {
     const owner = await newUser('Flow team delete markup')
     const team = await newTeam(owner, unique('Balises'))
     await signIn(context, owner)
-    await page.goto(`/equipes/${team.slug}/admin/parametres`)
-    await openSettingsSection(main(page).getByRole('region', { name: 'Zone de danger' }))
+    await page.goto(`${settingsPath(team.slug)}/suppression`)
     const remove = main(page).getByRole('button', { name: "Supprimer l'équipe" })
     await hydrated(remove)
     await remove.click()
-    const dialog = page.getByRole('dialog', { name: 'Zone de danger' })
+    const dialog = page.getByRole('dialog', { name: "Supprimer l'équipe" })
     await expect(dialog.locator('strong').filter({ hasText: team.name })).toHaveText(team.name)
     await expect(dialog.getByText('<strong>', { exact: false })).toHaveCount(0)
     await expect(
@@ -962,6 +962,118 @@ test.describe('regressions', () => {
   })
 })
 
+test.describe('team settings, one page per subject', () => {
+  test('two tabs: saving one subject keeps what the other tab saved meanwhile', async ({
+    context,
+    page,
+  }) => {
+    const owner = await newUser('Flow team two tabs owner')
+    const team = await newTeam(owner, unique('Deux onglets'))
+    const start = await apiPost<PlaceDetailDto>(owner, `/api/teams/${team.slug}/places`, {
+      name: unique('Parvis'),
+      startPlace: true,
+      endPlace: true,
+    } satisfies PlaceRequest)
+    await signIn(context, owner)
+
+    const other = await context.newPage()
+    await page.goto(`${settingsPath(team.slug)}/departs`)
+    await other.goto(`${settingsPath(team.slug)}/fonctions`)
+    const ads = other.getByRole('main').getByRole('checkbox', { name: 'Activer les annonces' })
+    await hydrated(ads)
+
+    // Tab A saves a default start place…
+    const field = main(page)
+      .locator('.mantine-Stack-root')
+      .filter({ has: page.getByText('Lieu de départ par défaut', { exact: true }) })
+      .last()
+    const choose = field.getByRole('button').first()
+    await hydrated(choose)
+    await choose.click()
+    await page.getByRole('option').filter({ hasText: start.name }).click()
+    await main(page).locator('form').getByRole('button', { name: 'Enregistrer' }).click()
+    await expect(page.getByText('Équipe mise à jour avec succès', { exact: true })).toBeVisible()
+
+    // …then tab B, opened before, saves a feature.
+    await ads.uncheck()
+    await other
+      .getByRole('main')
+      .locator('form')
+      .getByRole('button', { name: 'Enregistrer' })
+      .click()
+    await expect(other.getByText('Équipe mise à jour avec succès', { exact: true })).toBeVisible()
+
+    const saved = await teamAs(owner, team.slug)
+    expect(saved.enableAds).toBe(false)
+    expect(saved.defaultStartPlace?.id).toBe(start.id)
+    await other.close()
+  })
+
+  test('leaving with a change asks first', async ({ context, page }) => {
+    const owner = await newUser('Flow team unsaved owner')
+    const team = await newTeam(owner, unique('Non enregistré'))
+    await signIn(context, owner)
+
+    await page.goto(`${settingsPath(team.slug)}/identite`)
+    const name = main(page).getByRole('textbox', { name: "Nom de l'équipe" })
+    await hydrated(name)
+    await name.fill(`${team.name} bis`)
+    const back = page.getByTestId('team-settings-back')
+    await back.click()
+    const dialog = page.getByRole('dialog', { name: 'Quitter sans enregistrer ?' })
+    await dialog.getByRole('button', { name: 'Rester' }).click()
+    await expect(name).toHaveValue(`${team.name} bis`)
+
+    await back.click()
+    await dialog.getByRole('button', { name: 'Quitter' }).click()
+    await expect(page).toHaveURL(new RegExp(`${settingsPath(team.slug)}$`))
+    expect((await teamAs(owner, team.slug)).name).toBe(team.name)
+  })
+
+  test('on a phone, the index and a page fit the width, and the back link leads back', async ({
+    context,
+    page,
+  }) => {
+    const owner = await newUser('Flow team phone owner')
+    const team = await newTeam(owner, unique('Téléphone'))
+    await signIn(context, owner)
+    await page.setViewportSize({ width: 390, height: 844 })
+
+    const overflow = () =>
+      page.evaluate(() => window.document.documentElement.scrollWidth - window.innerWidth)
+    await page.goto(settingsPath(team.slug))
+    await expect(main(page).getByRole('link', { name: /^Fonctions/ })).toBeVisible()
+    expect(await overflow()).toBeLessThanOrEqual(0)
+
+    await page.goto(`${settingsPath(team.slug)}/fonctions`)
+    const back = page.getByTestId('team-settings-back')
+    await expect(back).toBeVisible()
+    expect(await overflow()).toBeLessThanOrEqual(0)
+    await hydrated(back)
+    await back.click()
+    await expect(page).toHaveURL(new RegExp(`${settingsPath(team.slug)}$`))
+  })
+
+  test('a saved webhook shows on the index', async ({ context, page }) => {
+    const owner = await newUser('Flow team webhook index owner')
+    const team = await newTeam(owner, unique('Webhook sommaire'))
+    await signIn(context, owner)
+
+    await page.goto(`${settingsPath(team.slug)}/webhooks`)
+    const section = main(page).getByRole('region', { name: 'Webhook', exact: true })
+    const url = section.getByRole('textbox', { name: 'URL du webhook' })
+    await hydrated(url)
+    await url.fill(discordWebhook().url)
+    await section.getByRole('button', { name: 'Enregistrer le webhook' }).click()
+    await expect(page.getByText('Webhook enregistré', { exact: true })).toBeVisible()
+
+    await page.getByTestId('team-settings-back').click()
+    await expect(main(page).getByRole('link', { name: /^Webhooks/ })).toContainText(
+      /Annonces : *Discord *Actif/
+    )
+  })
+})
+
 /**
  * The team's outgoing webhook, in the settings (TeamWebhookSettings.tsx): its URL is a secret — a
  * Discord or Slack webhook URL is enough to post to the channel — so the API only ever returns it
@@ -983,10 +1095,9 @@ test.describe('the team webhook', () => {
     const masked = `https://discord.com/…${secret.token.slice(-4)}`
     await signIn(context, owner)
 
-    await page.goto(`/equipes/${team.slug}/admin/parametres`)
-    // The webhook's own block, below the team form — which has an « Enregistrer » of its own.
+    await page.goto(`${settingsPath(team.slug)}/webhooks`)
+    // The webhook's own block: the page has two, each with its own button.
     const section = main(page).getByRole('region', { name: 'Webhook', exact: true })
-    await openSettingsSection(section)
     const url = section.getByRole('textbox', { name: 'URL du webhook' })
     const save = section.getByRole('button', { name: 'Enregistrer le webhook' })
     await hydrated(url)
@@ -1041,17 +1152,17 @@ test.describe('the team webhook', () => {
     })
     // A fresh load reads it back from the server.
     await page.reload()
-    await openSettingsSection(section)
     await expect(section.getByText(masked, { exact: true })).toBeVisible()
     await expect(section.getByRole('combobox', { name: 'Langue' })).toHaveValue('English')
 
-    // 3. Neither the server-rendered document nor its dehydrated query cache holds the secret.
-    const document = await rawDocument(`/equipes/${team.slug}/admin/parametres`, {
-      cookie: sessionCookie(owner),
-    })
-    expect(document.status).toBe(200)
-    expect(document.html).not.toContain(secret.token)
-    expect(JSON.stringify(reactQueryState(document.html))).not.toContain(secret.token)
+    // 3. Neither the server-rendered documents nor their dehydrated query caches hold the secret:
+    // the webhooks' page, and the index, which reads them too.
+    for (const path of [`${settingsPath(team.slug)}/webhooks`, settingsPath(team.slug)]) {
+      const document = await rawDocument(path, { cookie: sessionCookie(owner) })
+      expect(document.status).toBe(200)
+      expect(document.html).not.toContain(secret.token)
+      expect(JSON.stringify(reactQueryState(document.html))).not.toContain(secret.token)
+    }
     expect(
       await page.evaluate(
         () => window.document.getElementById('ssr-query-state')?.textContent ?? '{}'
@@ -1109,12 +1220,11 @@ test.describe('the team webhook', () => {
     const commentsPath = `/api/teams/${team.slug}/webhook/comments`
     await signIn(context, owner)
 
-    await page.goto(`/equipes/${team.slug}/admin/parametres`)
+    await page.goto(`${settingsPath(team.slug)}/webhooks`)
     const section = main(page).getByRole('region', {
       name: 'Webhook des commentaires',
       exact: true,
     })
-    await openSettingsSection(section)
     const url = section.getByRole('textbox', { name: 'URL du webhook' })
     const save = section.getByRole('button', { name: 'Enregistrer le webhook' })
     await hydrated(url)
@@ -1147,13 +1257,13 @@ test.describe('the team webhook', () => {
     expect(keptResponse.ok()).toBe(true)
     expect(keptResponse.request().postDataJSON()).toEqual({ language: 'en', enabled: true })
 
-    // 3. The server-rendered document never holds the secret.
-    const document = await rawDocument(`/equipes/${team.slug}/admin/parametres`, {
-      cookie: sessionCookie(owner),
-    })
-    expect(document.status).toBe(200)
-    expect(document.html).not.toContain(secret.token)
-    expect(JSON.stringify(reactQueryState(document.html))).not.toContain(secret.token)
+    // 3. The server-rendered documents never hold the secret, the index's included.
+    for (const path of [`${settingsPath(team.slug)}/webhooks`, settingsPath(team.slug)]) {
+      const document = await rawDocument(path, { cookie: sessionCookie(owner) })
+      expect(document.status).toBe(200)
+      expect(document.html).not.toContain(secret.token)
+      expect(JSON.stringify(reactQueryState(document.html))).not.toContain(secret.token)
+    }
 
     // 4. A private address is refused.
     await url.fill('http://127.0.0.1/hook')

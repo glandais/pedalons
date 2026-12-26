@@ -27,6 +27,7 @@ interface PlaceSelectProps {
   filterEnd?: boolean
   /** The search field's hint, inside the dropdown. */
   placeholder?: string
+  disabled?: boolean
 }
 
 function PlaceLine({ place }: { place: PlaceDetailDto }) {
@@ -61,6 +62,7 @@ export function PlaceSelect({
   filterStart,
   filterEnd,
   placeholder,
+  disabled,
 }: PlaceSelectProps) {
   const { t } = useTranslation()
   const [search, setSearch] = useState('')
@@ -109,8 +111,9 @@ export function PlaceSelect({
                 type="button"
                 pointer
                 leftSection={<IconMapPin size={16} />}
+                disabled={disabled}
                 rightSection={
-                  value ? (
+                  value && !disabled ? (
                     <Combobox.ClearButton
                       onClear={() => onChange(undefined)}
                       // Mantine hides it from the keyboard and assistive tech (a select clears by
@@ -123,7 +126,7 @@ export function PlaceSelect({
                     <Combobox.Chevron />
                   )
                 }
-                rightSectionPointerEvents={value ? 'all' : 'none'}
+                rightSectionPointerEvents={value && !disabled ? 'all' : 'none'}
                 onClick={() => combobox.toggleDropdown()}
                 multiline
               >

@@ -329,6 +329,48 @@ export const paths = {
       default: return `/teams/${teamSlug}/admin/settings`
     }
   },
+  teamSettingsIdentity: (teamSlug: string) => {
+    switch (getCurrentLocale()) {
+      case 'fr': return `/equipes/${teamSlug}/admin/parametres/identite`
+      default: return `/teams/${teamSlug}/admin/settings/identity`
+    }
+  },
+  teamSettingsDepartures: (teamSlug: string) => {
+    switch (getCurrentLocale()) {
+      case 'fr': return `/equipes/${teamSlug}/admin/parametres/departs`
+      default: return `/teams/${teamSlug}/admin/settings/departures`
+    }
+  },
+  teamSettingsVisibility: (teamSlug: string) => {
+    switch (getCurrentLocale()) {
+      case 'fr': return `/equipes/${teamSlug}/admin/parametres/visibilite`
+      default: return `/teams/${teamSlug}/admin/settings/visibility`
+    }
+  },
+  teamSettingsFeatures: (teamSlug: string) => {
+    switch (getCurrentLocale()) {
+      case 'fr': return `/equipes/${teamSlug}/admin/parametres/fonctions`
+      default: return `/teams/${teamSlug}/admin/settings/features`
+    }
+  },
+  teamSettingsPlan: (teamSlug: string) => {
+    switch (getCurrentLocale()) {
+      case 'fr': return `/equipes/${teamSlug}/admin/parametres/offre`
+      default: return `/teams/${teamSlug}/admin/settings/plan`
+    }
+  },
+  teamSettingsWebhooks: (teamSlug: string) => {
+    switch (getCurrentLocale()) {
+      case 'fr': return `/equipes/${teamSlug}/admin/parametres/webhooks`
+      default: return `/teams/${teamSlug}/admin/settings/webhooks`
+    }
+  },
+  teamSettingsDelete: (teamSlug: string) => {
+    switch (getCurrentLocale()) {
+      case 'fr': return `/equipes/${teamSlug}/admin/parametres/suppression`
+      default: return `/teams/${teamSlug}/admin/settings/delete`
+    }
+  },
   rideNew: (teamSlug: string) => {
     switch (getCurrentLocale()) {
       case 'fr': return `/equipes/${teamSlug}/sorties/nouvelle`
@@ -628,6 +670,13 @@ export const pathVariants = {
   teamAdminMembers: (teamSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/admin/members`, fr: `/equipes/${teamSlug}/admin/membres` }),
   teamAdminReports: (teamSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/admin/reports`, fr: `/equipes/${teamSlug}/admin/signalements` }),
   teamSettings: (teamSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/admin/settings`, fr: `/equipes/${teamSlug}/admin/parametres` }),
+  teamSettingsIdentity: (teamSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/admin/settings/identity`, fr: `/equipes/${teamSlug}/admin/parametres/identite` }),
+  teamSettingsDepartures: (teamSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/admin/settings/departures`, fr: `/equipes/${teamSlug}/admin/parametres/departs` }),
+  teamSettingsVisibility: (teamSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/admin/settings/visibility`, fr: `/equipes/${teamSlug}/admin/parametres/visibilite` }),
+  teamSettingsFeatures: (teamSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/admin/settings/features`, fr: `/equipes/${teamSlug}/admin/parametres/fonctions` }),
+  teamSettingsPlan: (teamSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/admin/settings/plan`, fr: `/equipes/${teamSlug}/admin/parametres/offre` }),
+  teamSettingsWebhooks: (teamSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/admin/settings/webhooks`, fr: `/equipes/${teamSlug}/admin/parametres/webhooks` }),
+  teamSettingsDelete: (teamSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/admin/settings/delete`, fr: `/equipes/${teamSlug}/admin/parametres/suppression` }),
   rideNew: (teamSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/rides/new`, fr: `/equipes/${teamSlug}/sorties/nouvelle` }),
   ride: (teamSlug: string, rideSlug: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/rides/${rideSlug}`, fr: `/equipes/${teamSlug}/sorties/${rideSlug}` }),
   rideGroup: (teamSlug: string, rideSlug: string, groupId: string): Record<Locale, string> => ({ en: `/teams/${teamSlug}/rides/${rideSlug}/groups/${groupId}`, fr: `/equipes/${teamSlug}/sorties/${rideSlug}/groupes/${groupId}` }),

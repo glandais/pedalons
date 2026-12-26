@@ -1,7 +1,8 @@
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
-import { Navigate, redirect, replace, type RouteObject } from 'react-router-dom'
+import { Navigate, type RouteObject } from 'react-router-dom'
 import type { QueryClient } from '@tanstack/react-query'
 import { routesConfig } from './routes.config'
+import { loaderRedirect } from './loaderRedirect'
 import { runRoutePrefetch } from './runRoutePrefetch'
 import type { RouteConfig, RouteParams, AuthRequirement } from './routes.types'
 import { MainSiteHandoff } from '../components/auth/MainSiteHandoff'
@@ -33,7 +34,7 @@ function wrapWithAuth(element: React.ReactNode, auth: AuthRequirement): React.Re
  * `runRoutePrefetch`, shared with the hover path (`lib/prefetch.ts`) so a link and the navigation it
  * leads to fetch exactly the same thing. The loader resolves to null — a failed prefetch never
  * blocks the render — unless `redirect` (before the prefetch) or `dataRedirect` (after it) names
- * another address, which it throws as a `replace()`.
+ * another address, which it throws as a redirect (`loaderRedirect`: push or replace).
  */
 export function makeLoader(config: RouteConfig, queryClient: QueryClient) {
   return async ({
@@ -43,14 +44,15 @@ export function makeLoader(config: RouteConfig, queryClient: QueryClient) {
     request: Request
     params: Record<string, string | undefined>
   }) => {
+    const leave = loaderRedirect(request)
     const url = new URL(request.url)
     // A former address: leave it before fetching anything for a page that will not render.
     const target = config.redirect?.(params as RouteParams, url)
-    if (target) throw replace(target)
+    if (target) throw leave(target)
     await runRoutePrefetch(config, queryClient, params, url, 'loader')
     // A page its data sends elsewhere (a solo ride's group, WEB-79): read from the cache just filled.
     const moved = config.dataRedirect?.(queryClient, params as RouteParams, url)
-    if (moved) throw replace(moved)
+    if (moved) throw leave(moved)
     return null
   }
 }
@@ -83,8 +85,8 @@ function buildRoutesForConfig(config: RouteConfig, queryClient: QueryClient): Ro
   // A gated route never renders its component, so it prefetches nothing: its loader only leaves, for
   // the server to answer a real 302 (docs/LEDGER_*.md WEB-378).
   const loader = gated
-    ? () => {
-        throw replace(paths.home())
+    ? ({ request }: { request: Request }) => {
+        throw loaderRedirect(request)(paths.home())
       }
     : config.prefetch || config.redirect || config.dataRedirect
       ? makeLoader(config, queryClient)
@@ -119,8 +121,16 @@ export function appOnlyFallbackRoutes(): RouteObject[] {
     patterns.map((path) => ({
       path,
       // The fallback's params are a subset of the link's (checked by the generator): teamSlug at most.
-      loader: ({ params }: { params: Record<string, string | undefined> }) =>
-        redirect((paths[fallback] as (teamSlug?: string) => string)(params.teamSlug)),
+      loader: ({
+        request,
+        params,
+      }: {
+        request: Request
+        params: Record<string, string | undefined>
+      }) =>
+        loaderRedirect(request)(
+          (paths[fallback] as (teamSlug?: string) => string)(params.teamSlug)
+        ),
       element: null,
     }))
   )
