@@ -299,6 +299,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-426`](ledger/WEB/WEB-426.md) Domaines d'équipe : le footer mène au domaine principal — 2026-12-26
 - [x] [`WEB-425`](ledger/WEB/WEB-425.md) Icône de l'onglet : le logo de l'équipe remplace toutes celles du site — 2026-12-26
 - [x] [`WEB-422`](ledger/WEB/WEB-422.md) Administration : une application supprimée pendant une recherche reste affichée — 2026-12-24
 - [x] [`WEB-421`](ledger/WEB/WEB-421.md) Lien d'invitation d'une équipe : e2e à lancer, capture de l'aide à prendre — 2026-12-24
