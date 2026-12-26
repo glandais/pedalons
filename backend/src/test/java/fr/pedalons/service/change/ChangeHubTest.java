@@ -22,6 +22,7 @@ import tools.jackson.databind.json.JsonMapper;
 class ChangeHubTest {
 
   private static final long DOMAIN = 1;
+  private static final long SESSION = 100;
   private static final Instant LATER = Instant.now().plusSeconds(600);
 
   private ChangeHub hub;
@@ -63,7 +64,13 @@ class ChangeHubTest {
 
   private FakeChannel subscribe(long userId, long domainId, boolean admin, Set<Long> teams) {
     FakeChannel channel = new FakeChannel();
-    hub.subscribe(userId, domainId, admin, members(teams), channel, LATER);
+    hub.subscribe(userId, SESSION, domainId, admin, members(teams), channel, LATER);
+    return channel;
+  }
+
+  private FakeChannel subscribeSession(long userId, long sessionId) {
+    FakeChannel channel = new FakeChannel();
+    hub.subscribe(userId, sessionId, DOMAIN, false, members(Set.of(10L)), channel, LATER);
     return channel;
   }
 
@@ -241,7 +248,7 @@ class ChangeHubTest {
             return CompletableFuture.failedFuture(new IllegalStateException("gone"));
           }
         };
-    hub.subscribe(1, DOMAIN, false, members(Set.of(10L)), failing, LATER);
+    hub.subscribe(1, SESSION, DOMAIN, false, members(Set.of(10L)), failing, LATER);
 
     hub.dispatch(ride(DOMAIN, 10));
 
@@ -252,7 +259,7 @@ class ChangeHubTest {
   @Test
   void heartbeat_closesExpiredStreamsAndPingsTheOthers() {
     FakeChannel expired = new FakeChannel();
-    hub.subscribe(1, DOMAIN, false, Map.of(), expired, Instant.now().minusSeconds(1));
+    hub.subscribe(1, SESSION, DOMAIN, false, Map.of(), expired, Instant.now().minusSeconds(1));
     FakeChannel live = subscribe(2, DOMAIN, false, Set.of());
 
     hub.heartbeat();
@@ -260,6 +267,67 @@ class ChangeHubTest {
     assertTrue(expired.closed);
     assertEquals(List.of("ok", "ping"), live.comments);
     assertEquals(1, hub.streamCount());
+  }
+
+  @Test
+  void anEndedSession_closesItsStreamsOnly() {
+    FakeChannel ended = subscribeSession(1, 101);
+    FakeChannel endedToo = subscribeSession(1, 101);
+    FakeChannel otherSession = subscribeSession(1, 102);
+    FakeChannel someoneElse = subscribeSession(2, 201);
+    List<Set<Long>> asked = new ArrayList<>();
+
+    hub.closeEndedSessions(ids -> {
+      asked.add(Set.copyOf(ids));
+      return Set.of(102L, 201L);
+    });
+
+    // One reading for all the streams, each session once
+    assertEquals(List.of(Set.of(101L, 102L, 201L)), asked);
+    assertTrue(ended.closed);
+    assertTrue(endedToo.closed);
+    assertFalse(otherSession.closed);
+    assertFalse(someoneElse.closed);
+    assertEquals(2, hub.streamCount());
+
+    hub.dispatch(ride(DOMAIN, 10));
+    assertTrue(ended.events.isEmpty());
+    assertEquals(1, otherSession.events.size());
+    assertEquals(1, someoneElse.events.size());
+  }
+
+  @Test
+  void aStreamOpenedWhileTheSessionsAreRead_isNotClosed() {
+    subscribeSession(1, 101);
+    List<FakeChannel> late = new ArrayList<>();
+
+    hub.closeEndedSessions(ids -> {
+      late.add(subscribeSession(2, 201));
+      return Set.of();
+    });
+
+    assertFalse(late.get(0).closed);
+    assertEquals(1, hub.streamCount());
+  }
+
+  @Test
+  void sessionsThatCannotBeRead_closeNothing() {
+    FakeChannel channel = subscribeSession(1, 101);
+
+    hub.closeEndedSessions(ids -> {
+      throw new IllegalStateException("database down");
+    });
+
+    assertFalse(channel.closed);
+    assertEquals(1, hub.streamCount());
+  }
+
+  @Test
+  void withoutAStream_noSessionIsRead() {
+    hub.closeEndedSessions(ids -> {
+      throw new AssertionError("read for nothing");
+    });
+    assertEquals(0, hub.streamCount());
   }
 
   @Test
@@ -285,8 +353,8 @@ class ChangeHubTest {
   void draft_isHiddenFromMembers_shownToOrganisers() {
     FakeChannel member = new FakeChannel();
     FakeChannel organizer = new FakeChannel();
-    hub.subscribe(1, DOMAIN, false, Map.of(10L, TeamRole.MEMBER), member, LATER);
-    hub.subscribe(2, DOMAIN, false, Map.of(10L, TeamRole.ORGANIZER), organizer, LATER);
+    hub.subscribe(1, SESSION, DOMAIN, false, Map.of(10L, TeamRole.MEMBER), member, LATER);
+    hub.subscribe(2, SESSION, DOMAIN, false, Map.of(10L, TeamRole.ORGANIZER), organizer, LATER);
 
     hub.dispatch(draft(DOMAIN, 10, ChangeNature.EDITED));
     assertTrue(member.events.isEmpty());
@@ -304,7 +372,7 @@ class ChangeHubTest {
     assertTrue(before.closed);
 
     FakeChannel after = new FakeChannel();
-    assertFalse(hub.subscribe(1, DOMAIN, false, Map.of(), after, LATER));
+    assertFalse(hub.subscribe(1, SESSION, DOMAIN, false, Map.of(), after, LATER));
     assertTrue(after.closed);
     assertEquals(0, hub.streamCount());
   }
@@ -317,7 +385,7 @@ class ChangeHubTest {
 
     assertFalse(hub.canAccept(3));
     FakeChannel refused = new FakeChannel();
-    assertFalse(hub.subscribe(3, DOMAIN, false, Map.of(), refused, LATER));
+    assertFalse(hub.subscribe(3, SESSION, DOMAIN, false, Map.of(), refused, LATER));
     assertTrue(refused.closed);
 
     assertTrue(hub.canAccept(1));

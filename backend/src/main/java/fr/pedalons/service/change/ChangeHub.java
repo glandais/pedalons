@@ -2,6 +2,7 @@ package fr.pedalons.service.change;
 
 import fr.pedalons.dto.changes.response.ChangeEventDto;
 import fr.pedalons.enums.TeamRole;
+import fr.pedalons.repository.auth.AuthSessionRepository;
 import fr.pedalons.repository.team.UserTeamRepository;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.runtime.ShutdownDelayInitiatedEvent;
@@ -21,6 +22,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Function;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 import tools.jackson.databind.ObjectMapper;
@@ -38,6 +40,11 @@ import tools.jackson.databind.ObjectMapper;
  * by {@link #reloadTeams()}, in one grouped query for all streams. A member removed from a team
  * can therefore still receive that team's signals (type, slug, natures; never content) for up to
  * 60 s, and a new member starts receiving after at most 60 s (or at their next connection).
+ *
+ * <p><b>A stream ends with its session.</b> The session is checked when the stream opens, like that
+ * of any request, then every 10 s by {@link #closeEndedSessions()}, in one grouped query for all
+ * streams: a stream whose session is revoked, expired or deleted is closed within about 10 s, and
+ * the other sessions of the same person keep theirs (docs/LEDGER_*.md API-274).
  *
  * <p><b>Drafts.</b> A draft (status {@code DRAFT}) is hidden from plain members by the REST API, so
  * its signals go to organisers, administrators of the team and platform administrators only; the
@@ -65,6 +72,7 @@ public class ChangeHub {
 
   @Inject ObjectMapper objectMapper;
   @Inject UserTeamRepository userTeamRepository;
+  @Inject AuthSessionRepository authSessionRepository;
 
   @ConfigProperty(name = "pedalons.changes.max-streams", defaultValue = "5000")
   int maxStreams = 5000;
@@ -81,6 +89,7 @@ public class ChangeHub {
   static final class Subscription {
     final long seq;
     final long userId;
+    final long sessionId;
     final long domainId;
     final boolean platformAdmin;
     final Instant expiresAt;
@@ -93,6 +102,7 @@ public class ChangeHub {
     Subscription(
         long seq,
         long userId,
+        long sessionId,
         long domainId,
         boolean platformAdmin,
         Map<Long, TeamRole> roles,
@@ -100,6 +110,7 @@ public class ChangeHub {
         Instant expiresAt) {
       this.seq = seq;
       this.userId = userId;
+      this.sessionId = sessionId;
       this.domainId = domainId;
       this.platformAdmin = platformAdmin;
       this.roles = Map.copyOf(roles);
@@ -127,11 +138,13 @@ public class ChangeHub {
    * the oldest one is closed. The stream is refused (closed, {@code false}) while the backend is
    * shutting down, or when it is full and this person has no stream to replace.
    *
+   * @param sessionId the session the access token names: the stream is closed once it has ended
    * @param expiresAt the access token's expiry: the stream is closed then, and the client comes
    *     back with a fresh token
    */
   public boolean subscribe(
       long userId,
+      long sessionId,
       long domainId,
       boolean platformAdmin,
       Map<Long, TeamRole> roles,
@@ -139,7 +152,14 @@ public class ChangeHub {
       Instant expiresAt) {
     Subscription added =
         new Subscription(
-            sequence.incrementAndGet(), userId, domainId, platformAdmin, roles, channel, expiresAt);
+            sequence.incrementAndGet(),
+            userId,
+            sessionId,
+            domainId,
+            platformAdmin,
+            roles,
+            channel,
+            expiresAt);
     List<Subscription> evicted = new ArrayList<>();
     synchronized (this) {
       Deque<Subscription> mine = byUser.computeIfAbsent(userId, k -> new ArrayDeque<>());
@@ -301,6 +321,47 @@ public class ChangeHub {
         drop(s);
       } else {
         sendComment(s, "ping");
+      }
+    }
+  }
+
+  /**
+   * Closes the streams whose session has ended, however it did: a sign-out, a bulk revocation, a
+   * deletion, or an expiry, which writes nothing.
+   */
+  @Scheduled(
+      every = "10s",
+      identity = "change-stream-sessions",
+      concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
+  void closeEndedSessions() {
+    closeEndedSessions(ids ->
+        QuarkusTransaction.requiringNew().call(() -> authSessionRepository.findLiveIds(ids)));
+  }
+
+  /** The same, with the reading of the live sessions among those asked about. */
+  void closeEndedSessions(Function<Set<Long>, Set<Long>> findLiveIds) {
+    // One snapshot, as in reloadTeams(): a stream opened while the query runs is not judged on an
+    // answer that did not ask about its session.
+    List<Subscription> snapshot = new ArrayList<>(subscriptions.values());
+    Set<Long> sessionIds = new HashSet<>();
+    for (Subscription s : snapshot) {
+      sessionIds.add(s.sessionId);
+    }
+    if (sessionIds.isEmpty()) {
+      return;
+    }
+    Set<Long> live;
+    try {
+      live = findLiveIds.apply(sessionIds);
+    } catch (RuntimeException e) {
+      // Closing them all would bring every client back at once on a database already in trouble;
+      // the token's expiry still ends each stream.
+      LOG.warn("Reading the sessions of the change streams failed; keeping the streams open", e);
+      return;
+    }
+    for (Subscription s : snapshot) {
+      if (!live.contains(s.sessionId)) {
+        drop(s);
       }
     }
   }
