@@ -982,6 +982,86 @@ class GpxPreviewResourceTest extends AbstractResourceTest {
         .body("waypoints[0].origin", equalTo("AUTHOR"));
   }
 
+  /** On a road due north, {@code km} from its south end, west of Nantes. */
+  private static fr.pedalons.common.GeoPoint onRoad(double km) {
+    return new fr.pedalons.common.GeoPoint(-1.5, 47.1 + km / 111.195);
+  }
+
+  /** A drawn preview with one « Eau » at {@code km} of the road, {@code distance} along the track. */
+  private String drawWithWater(
+      java.util.List<fr.pedalons.common.GeoPoint> points, double km, Double distance) {
+    return given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(
+            new fr.pedalons.dto.gpx.request.GpxPreviewFromPointsRequest(
+                "Drawn with water",
+                points,
+                null,
+                java.util.List.of(
+                    new fr.pedalons.dto.routes.request.WaypointRequest(
+                        null,
+                        onRoad(km),
+                        fr.pedalons.enums.WaypointType.WATER,
+                        "Eau",
+                        null,
+                        distance,
+                        null))))
+        .when()
+        .post("/api/gpx-previews/from-points")
+        .then()
+        .statusCode(201)
+        .extract()
+        .path("id");
+  }
+
+  private void redrawWithoutList(
+      String previewId, java.util.List<fr.pedalons.common.GeoPoint> points) {
+    given()
+        .auth()
+        .oauth2(getAccessToken(USER1))
+        .multiPart(
+            "preview",
+            new fr.pedalons.dto.gpx.request.GpxPreviewUpdateRequest("Redrawn", points),
+            MediaType.APPLICATION_JSON)
+        .when()
+        .put("/api/gpx-previews/" + previewId)
+        .then()
+        .statusCode(200);
+  }
+
+  private double onlyWaypointDistance(String previewId) {
+    java.util.List<java.util.Map<String, Object>> waypoints = previewWaypoints(previewId);
+    assertEquals(1, waypoints.size());
+    return ((Number) waypoints.getFirst().get("distance")).doubleValue();
+  }
+
+  /** Docs/LEDGER_*.md API-334: scaled with the length, the point went to km 12, on the way back. */
+  @Test
+  void updatePreview_redrawExtendsTheEnd_withoutList_keepsTheDistance() {
+    dataService.setDomainEnableGpxPlanner(domain, true);
+    String previewId = drawWithWater(java.util.List.of(onRoad(0), onRoad(10)), 8, null);
+    assertEquals(8000, onlyWaypointDistance(previewId), 100);
+
+    redrawWithoutList(previewId, java.util.List.of(onRoad(0), onRoad(10), onRoad(0)));
+
+    assertEquals(8000, onlyWaypointDistance(previewId), 100);
+  }
+
+  /** Not an extension of the end: km 6 of 10, on the way back, is still km 11 of 20. */
+  @Test
+  void updatePreview_redrawMovesTheStart_withoutList_scalesTheDistance() {
+    dataService.setDomainEnableGpxPlanner(domain, true);
+    String previewId =
+        drawWithWater(java.util.List.of(onRoad(5), onRoad(10), onRoad(5)), 9, 6000.0);
+    assertEquals(6000, onlyWaypointDistance(previewId), 100);
+
+    redrawWithoutList(previewId, java.util.List.of(onRoad(0), onRoad(10), onRoad(0)));
+
+    assertEquals(11_000, onlyWaypointDistance(previewId), 100);
+  }
+
   // ==================== Thumbnail ====================
 
   /** docs/LEDGER_*.md WEB-382: the link preview's card, cut out of a real render. */
