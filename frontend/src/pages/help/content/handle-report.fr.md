@@ -14,6 +14,7 @@ Le signalement d'une demande pour rejoindre l'équipe n'est montré qu'au rôle 
 
 1. Ouvrez **Signalements**. L'onglet **À traiter** liste, une carte par contenu, tout ce qui attend une décision.
 2. Lisez la carte : le type de contenu, le nombre de signalements, le motif, les précisions des signalements et un extrait. Touchez le titre pour ouvrir le contenu en entier. Pour un membre signalé à cause d'un message aux personnes inscrites à une sortie, l'extrait reprend ce message.
+   Pour un message de la discussion d'une sortie, la carte montre aussi jusqu'à cinq messages qui le précèdent, tels qu'ils étaient au moment du signalement.
 3. Décidez :
    - **Supprimer le contenu** : il disparaît pour tout le monde et ses signalements sont clos. Personne dans l'équipe ne peut ensuite le restaurer. Confirmez avec **Supprimer le contenu**.
    - **Rejeter le signalement** : le contenu reste visible, ou le redevient s'il était masqué.

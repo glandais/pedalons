@@ -27,6 +27,8 @@ Someone organising a ride can also write to the people registered in it. The mes
 
 People who organise see how many people will get a cancellation as a push notification, and the Administrator role how many members get push notifications: a rounded number, never who.
 
+Messages in discussions do not reach the inbox: their push is set in each [discussion](/help/discuss-a-ride).
+
 ## Turn on push on this device
 
 - In the app, tap **Turn on** in the box **Notifications on this device**, at the top of the inbox, then accept the phone's request.

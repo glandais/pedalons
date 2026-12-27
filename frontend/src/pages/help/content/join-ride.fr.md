@@ -14,6 +14,8 @@ Le badge **J'y vais** apparaît sur votre groupe.
 
 Si l'équipe l'a activé, l'organisation ou la personne capitaine peut [cocher votre présence](/aide/modifier-ou-annuler-une-sortie) au départ ; vous ne voyez pas ce pointage, effacé 30 jours après.
 
+Pour poser une question à l'équipe ou à votre groupe, voyez [discuter d'une sortie](/aide/discuter-d-une-sortie).
+
 ## Comparer les cols et montées
 
 Sur le site, sous **Tous**, quand au moins un parcours de la sortie a une montée, la section **Cols et montées** suit les groupes : une colonne par parcours, dans l'ordre de la barre. En tête, la couleur de son tracé, le ou les groupes qui le roulent, le nom du parcours (un lien vers sa page), sa distance, son dénivelé et son nombre de montées. Dessous, ses montées dans l'ordre du parcours : catégorie (quand elle en a une), nom, puis « au 12,4 km · 13,6 km · 760 m · 5,6 % », c'est-à-dire où elle commence, sa longueur, son dénivelé et sa pente moyenne. Un col que deux parcours empruntent figure dans chacune de leurs colonnes. Un groupe sans parcours affiche **Pas de parcours**, un parcours sans montée **Aucune montée**. Sur téléphone, les colonnes s'affichent l'une sous l'autre.
