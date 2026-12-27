@@ -14,6 +14,7 @@ import '../../../auth/domain/auth_state.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../feed/presentation/widgets/publication_feed_view.dart';
 import '../../../feed/providers/feed_type_options.dart';
+import '../../../messaging/presentation/widgets/messages_button.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
 import '../../../teams/presentation/widgets/pending_invitations_card.dart';
 import '../../../teams/providers/team_providers.dart';
@@ -123,6 +124,7 @@ class _HomeAppBar extends ConsumerWidget {
       titleSpacing: PdlSpacing.section,
       title: Text('app.name'.tr(), style: t.wordmark),
       actions: <Widget>[
+        if (user != null) const MessagesButton(),
         if (user != null) const NotificationBell(),
         if (user != null)
           Padding(

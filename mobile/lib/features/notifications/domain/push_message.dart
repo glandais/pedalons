@@ -22,6 +22,10 @@ class PushMessage {
   /// La route à ouvrir au tap, telle que le serveur l'a calculée.
   String? get path => _nonEmpty('path');
 
+  /// La conversation d'un push de messagerie (ledger `MSG-2`). Son [path] mène
+  /// à la sortie : c'est ce qu'une version sans messagerie sait ouvrir.
+  String? get conversationId => _nonEmpty('conversationId');
+
   String? _nonEmpty(String key) {
     final String? value = data[key];
     return (value == null || value.isEmpty) ? null : value;

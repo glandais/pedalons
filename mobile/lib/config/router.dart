@@ -29,6 +29,8 @@ import '../features/legal/presentation/pages/legal_page.dart';
 import '../features/moderation/presentation/pages/blocked_users_page.dart';
 import '../features/moderation/presentation/pages/team_reports_page.dart';
 import '../features/navigation/presentation/shell/main_shell.dart';
+import '../features/messaging/presentation/pages/conversation_page.dart';
+import '../features/messaging/presentation/pages/messages_page.dart';
 import '../features/notifications/presentation/pages/notification_settings_page.dart';
 import '../features/notifications/presentation/pages/notifications_page.dart';
 import '../features/oauth/domain/oauth_consent_request.dart';
@@ -152,6 +154,8 @@ String _routeAncestor(Map<String, String> p, String locale) =>
     PathVariants.route(p['teamSlug']!, p['routeSlug']!)[locale]!;
 String _allRoutesMapAncestor(Map<String, String> p, String locale) =>
     PathVariants.allRoutesMap()[locale]!;
+String _messagesAncestor(Map<String, String> p, String locale) =>
+    PathVariants.messages()[locale]!;
 String _gpxToolsAncestor(Map<String, String> p, String locale) =>
     PathVariants.gpxTools()[locale]!;
 String _gpxToolsViewAncestor(Map<String, String> p, String locale) =>
@@ -216,6 +220,17 @@ final List<_DeepLinkHierarchy> _deepLinkHierarchies = [
   _DeepLinkHierarchy(
     patterns: PathVariants.notifications(),
     ancestors: [_homeAncestor],
+  ),
+
+  // La messagerie de même (docs/LEDGER_*.md MSG-2) : un push ouvre une
+  // conversation, et le retour mène à la liste, puis à l'accueil.
+  _DeepLinkHierarchy(
+    patterns: PathVariants.messages(),
+    ancestors: [_homeAncestor],
+  ),
+  _DeepLinkHierarchy(
+    patterns: PathVariants.conversation(':conversationId'),
+    ancestors: [_homeAncestor, _messagesAncestor],
   ),
 
   // Les sous-pages du profil vivent sous sa vue d'ensemble : ouvertes par un
@@ -1855,6 +1870,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 PathVariants.notifications(),
                 (ctx, st) => const NotificationsPage(),
               ),
+              ..._perLocale(
+                PathVariants.messages(),
+                (ctx, st) => const MessagesPage(),
+              ),
             ],
           ),
           // 1 · Teams, and the whole team tree under it — same URLs as before,
@@ -1949,6 +1968,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+
+      // Une conversation : plein écran, son champ d'écriture en bas à la place
+      // de la barre d'onglets (docs/LEDGER_*.md MSG-2).
+      ..._perLocale(
+        PathVariants.conversation(':conversationId'),
+        (ctx, st) => ConversationPage(
+          key: ValueKey<String>(st.pathParameters['conversationId']!),
+          conversationId: st.pathParameters['conversationId']!,
+        ),
       ),
 
       // Companion apps page (outside shell, accessible without auth)

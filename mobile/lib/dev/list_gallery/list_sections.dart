@@ -218,6 +218,18 @@ List<GalleryRoute> _common(
       '/api/notifications/unread-count',
       (_) => const GalleryJson(UnreadCountDto(count: 2)),
     ),
+    // Aucune de ses équipes n'a la messagerie : pas d'icône.
+    GalleryRoute.get(
+      '/api/me/conversations',
+      (_) => const GalleryJson(
+        ConversationListResponse(
+          available: false,
+          unread: 0,
+          otherUnread: false,
+          items: <ConversationDto>[],
+        ),
+      ),
+    ),
     GalleryRoute.get(
       '/api/notifications/preferences',
       (_) => const GalleryJson(

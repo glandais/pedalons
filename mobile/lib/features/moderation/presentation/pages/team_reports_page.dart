@@ -475,9 +475,15 @@ class _ReportCard extends StatelessWidget {
         ? 'moderation.queue.commentOn'.tr(
             namedArgs: <String, String>{'name': contentName},
           )
+        : type == ReportTargetType.message
+        ? 'moderation.queue.messageIn'.tr(
+            namedArgs: <String, String>{'name': contentName},
+          )
         : contentName;
     final String? path = moderationContentPath(item);
     final String? excerpt = item.excerpt;
+    final List<ModerationQuoteDto> quote =
+        item.quote ?? const <ModerationQuoteDto>[];
     final Map<String, String> named = <String, String>{
       'name': item.targetUser.displayName,
     };
@@ -591,8 +597,12 @@ class _ReportCard extends StatelessWidget {
             ],
           ),
 
-          // ── L'extrait ── Le texte tel qu'il était au premier signalement.
-          if (excerpt != null && excerpt.isNotEmpty) ...<Widget>[
+          // ── L'extrait ── Le texte tel qu'il était au premier signalement ;
+          // pour un message, les quelques-uns d'avant avec lui (`MSG-2`).
+          if (quote.isNotEmpty) ...<Widget>[
+            const SizedBox(height: PdlSpacing.chipGap),
+            _MessageQuote(key: keys.teamReports.cardQuote(id), quote: quote),
+          ] else if (excerpt != null && excerpt.isNotEmpty) ...<Widget>[
             const SizedBox(height: PdlSpacing.chipGap),
             DecoratedBox(
               decoration: BoxDecoration(
@@ -725,6 +735,68 @@ class _ContentLink extends StatelessWidget {
             child: Text(label, style: t.bodyStrong.copyWith(color: c.primary)),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Le message signalé, après les quelques-uns qui le précèdent : ce qu'un
+/// signalement joint d'une conversation que la modération ne lit pas.
+class _MessageQuote extends StatelessWidget {
+  const _MessageQuote({super.key, required this.quote});
+
+  final List<ModerationQuoteDto> quote;
+
+  @override
+  Widget build(BuildContext context) {
+    final PdlColors c = context.pdl;
+    final PdlTypography t = context.pdlText;
+    return Container(
+      padding: const EdgeInsets.all(PdlSpacing.cardTight),
+      decoration: BoxDecoration(
+        color: c.surfaceAlt,
+        borderRadius: PdlRadii.smAll,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: PdlSpacing.chipGap,
+        children: <Widget>[
+          for (final ModerationQuoteDto message in quote)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text.rich(
+                  TextSpan(
+                    text: <String>[
+                      message.authorName,
+                      if (DateTime.tryParse(message.sentAt)
+                          case final DateTime at)
+                        AppFormatters.formatLongDateTime(at),
+                    ].join(' · '),
+                    children: <InlineSpan>[
+                      if (message.reported)
+                        TextSpan(
+                          text: ' · ${'moderation.queue.reportedMessage'.tr()}',
+                          style: t.xs.copyWith(
+                            color: c.dangerOnSoft,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                    ],
+                  ),
+                  style: t.xs,
+                ),
+                Text(
+                  message.text ?? 'moderation.queue.messageUnseen'.tr(),
+                  style: message.reported
+                      ? t.bodyStrong
+                      : message.text == null
+                      ? t.sub.copyWith(color: c.textDimmed)
+                      : t.sub,
+                ),
+              ],
+            ),
+        ],
       ),
     );
   }

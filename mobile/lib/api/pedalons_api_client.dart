@@ -114,6 +114,10 @@ final weatherClientProvider = Provider<WeatherClient>((ref) {
   return ref.watch(apiClientProvider).weather;
 });
 
+final messagingClientProvider = Provider<MessagingClient>((ref) {
+  return ref.watch(apiClientProvider).messaging;
+});
+
 final ridesClientProvider = Provider<RidesClient>((ref) {
   return ref.watch(apiClientProvider).rides;
 });

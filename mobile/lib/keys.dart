@@ -12,6 +12,7 @@ import 'features/feedback/keys.dart';
 import 'features/gpxtools/keys.dart';
 import 'features/home/keys.dart';
 import 'features/legal/keys.dart';
+import 'features/messaging/keys.dart';
 import 'features/moderation/keys.dart';
 import 'features/notifications/keys.dart';
 import 'features/oauth/keys.dart';
@@ -80,6 +81,7 @@ class Keys {
   final moderation = ModerationKeys();
   final teamReports = TeamReportsKeys();
   final notifications = NotificationsKeys();
+  final messages = MessagesKeys();
   final device = DeviceVerifyKeys();
   final oauth = OAuthConsentKeys();
   final home = HomeKeys();

@@ -6,8 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 import '../../../api/generated/export.dart';
+import '../../../config/paths.dart';
 import '../../auth/domain/auth_state.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../messaging/providers/messaging_signals.dart';
+import '../../messaging/providers/thread_provider.dart';
 import '../../teams/providers/team_join_requests_provider.dart';
 import '../../teams/providers/team_providers.dart';
 import '../data/notifications_repository.dart';
@@ -270,6 +273,13 @@ class PushController extends StateNotifier<PushAuthorization> {
   /// tout seul) et la pastille, qui doit bouger même si le membre ne touche à
   /// rien.
   void _handleForeground(PushMessage message) {
+    if (message.conversationId case final String conversation) {
+      signalMessages(_ref);
+      // Sous les yeux, le message s'affiche déjà : pas de bannière en plus.
+      if (_ref.read(threadProvider(conversation).exists)) return;
+      unawaited(_gateway.showForeground(message));
+      return;
+    }
     unawaited(_gateway.showForeground(message));
     _invalidateTeamOf(message);
     unawaited(_ref.read(unreadNotificationCountProvider.notifier).refresh());
@@ -290,6 +300,12 @@ class PushController extends StateNotifier<PushAuthorization> {
     }
     _invalidateTeamOf(message);
 
+    if (message.conversationId case final String conversation) {
+      _ref.read(pendingPushRouteProvider.notifier).state = Paths.conversation(
+        conversation,
+      );
+      return;
+    }
     final String? path = message.path;
     if (path != null) _ref.read(pendingPushRouteProvider.notifier).state = path;
   }

@@ -3050,7 +3050,9 @@
       "RIDE_MESSAGE_RATE_LIMITED": "Trop de messages envoyés pour le moment. Réessayez plus tard.",
       "ROLL_CALL_CLOSED": "Le pointage est fermé pour ce groupe.",
       "RIDE_STORY_CLOSED": "On ne peut pas raconter cette sortie : elle n'est pas partie, elle est annulée, ou l'équipe a coupé cette fonction.",
-      "RIDE_STORY_CONFLICT": "Une autre personne a enregistré un texte entre-temps. Votre saisie est conservée ici."
+      "RIDE_STORY_CONFLICT": "Une autre personne a enregistré un texte entre-temps. Votre saisie est conservée ici.",
+      "MESSAGE_RATE_LIMITED": "Beaucoup de messages en peu de temps. Réessayez dans une minute.",
+      "MESSAGING_NOT_CONFIGURED": "La messagerie n'est pas encore configurée sur ce serveur."
     },
     "outdated": {
       "title": "Mise à jour requise",
@@ -3411,6 +3413,9 @@
       "hidden": "Masqué aux membres",
       "lastReported": "Dernier signalement : {date}",
       "commentOn": "Commentaire sur « {name} »",
+      "messageIn": "Message dans la discussion de « {name} »",
+      "reportedMessage": "message signalé",
+      "messageUnseen": "Message effacé ou masqué au moment du signalement",
       "contentGone": "Le contenu n'existe plus.",
       "author": "Par {name}",
       "member": "Membre signalé : {name}",
@@ -3727,5 +3732,124 @@
     },
     "editSettings": "Modifier les réglages",
     "mapLabel": "Carte de la retouche"
+  },
+  "messages": {
+    "actions": {
+      "ariaLabel": "Actions sur le message de {name}",
+      "ariaLabelOwn": "Actions sur votre message",
+      "edit": "Modifier",
+      "reply": "Répondre"
+    },
+    "closed": {
+      "byOrganizers": "L'organisation a fermé cette discussion. Elle reste lisible.",
+      "over": "La sortie est passée depuis plus de 30 jours : la discussion reste lisible, sans nouveau message."
+    },
+    "confirmDelete": {
+      "message": "Son texte sera effacé pour tout le monde. La conversation gardera la mention « Message supprimé ».",
+      "title": "Supprimer ce message ?"
+    },
+    "edit": {
+      "label": "Modifier le message",
+      "save": "Enregistrer",
+      "cancel": "Annuler la modification",
+      "title": "Modification de votre message"
+    },
+    "edited": "(modifié)",
+    "empty": {
+      "description": "Les discussions des sorties de vos équipes apparaîtront ici.",
+      "group": "Aucun message pour l'instant dans {group}. Lancez la discussion.",
+      "ride": "Aucun message pour l'instant. Une question sur la sortie ? Écrivez à l'équipe.",
+      "thread": "Aucun message pour l'instant.",
+      "title": "Aucune conversation"
+    },
+    "form": {
+      "submit": "Envoyer",
+      "toGroup": "Écrire dans {group}",
+      "tooLong": "{max} caractères au maximum.",
+      "toRide": "Écrire à toute l'équipe"
+    },
+    "header": {
+      "otherUnread": "Messages, de nouveaux messages dans vos équipes",
+      "unread": {
+        "one": "Messages, {} non lu",
+        "other": "Messages, {} non lus"
+      }
+    },
+    "level": {
+      "ALL": "De chaque message",
+      "MENTIONS": "Des réponses à mes messages",
+      "NONE": "Jamais"
+    },
+    "list": {
+      "mine": "Mes sorties",
+      "seeRide": "Voir la sortie"
+    },
+    "loadOlder": "Messages précédents",
+    "mask": {
+      "BLOCKED": "Message d'une personne que vous bloquez",
+      "DELETED": "Message supprimé",
+      "HIDDEN": "Message masqué",
+      "REPORTED": "Message que vous avez signalé"
+    },
+    "menu": {
+      "ariaLabel": "Options de la conversation",
+      "close": "Fermer la discussion",
+      "notifications": "Me prévenir",
+      "reopen": "Rouvrir la discussion"
+    },
+    "noAccess": "Cette conversation n'est plus accessible.",
+    "notFound": {
+      "title": "Conversation inaccessible"
+    },
+    "pending": {
+      "discard": "Abandonner",
+      "failed": "Le message n'est pas parti.",
+      "retry": "Réessayer",
+      "sending": "Envoi en cours…",
+      "waiting": "Hors réseau : le message partira au retour de la connexion.",
+      "expired": "Le message attend depuis plus de 24 heures. À vous de voir s'il est encore utile."
+    },
+    "readers": {
+      "group": "Lisible par {group} et l'organisation",
+      "groupCount": {
+        "one": "Lisible par {group} et l'organisation ({} personne)",
+        "other": "Lisible par {group} et l'organisation ({} personnes)"
+      },
+      "team": "Lisible par toute l'équipe",
+      "teamCount": {
+        "one": "Lisible par toute l'équipe ({} personne)",
+        "other": "Lisible par toute l'équipe ({} personnes)"
+      }
+    },
+    "reply": {
+      "cancel": "Annuler la réponse",
+      "older": "En réponse à un message plus ancien",
+      "to": "Réponse à {name}"
+    },
+    "ride": {
+      "deletedGroup": "Groupe supprimé",
+      "groupNotOpened": "La discussion de ce groupe n'est pas encore ouverte. Son capitaine ou l'organisation peut l'ouvrir.",
+      "groupTitle": "Discussion : {group}",
+      "nothing": "Aucun message.",
+      "reserved": {
+        "description": "Seules les personnes du groupe et l'organisation lisent cette discussion.",
+        "join": "Rejoignez le groupe pour lire sa discussion et y écrire.",
+        "title": "Réservé : {group}"
+      },
+      "title": "Discussion de la sortie",
+      "wholeTeam": "Toute l'équipe",
+      "open": "Ouvrir la discussion",
+      "start": "Écrire le premier message"
+    },
+    "title": "Messages",
+    "today": "Aujourd'hui",
+    "unreadCount": {
+      "one": "{} message non lu",
+      "other": "{} messages non lus"
+    },
+    "unreadFromHere": "Nouveaux messages",
+    "settings": {
+      "title": "Réglages de la discussion"
+    }
   }
 }

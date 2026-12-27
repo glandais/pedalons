@@ -67,6 +67,13 @@ final List<_LinkCase> _cases = [
   _LinkCase('notifications', PathVariants.notifications(), [
     PathVariants.home(),
   ]),
+  // La messagerie de même ; d'une conversation, on revient à la liste
+  // (ledger `MSG-2`).
+  _LinkCase('messages', PathVariants.messages(), [PathVariants.home()]),
+  _LinkCase('conversation', PathVariants.conversation('0rj5xk2'), [
+    PathVariants.home(),
+    PathVariants.messages(),
+  ]),
 
   // Les sous-pages du profil vivent sous sa vue d'ensemble.
   _LinkCase('profilePreferences', PathVariants.profilePreferences(), [

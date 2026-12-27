@@ -103,6 +103,8 @@
                 <data android:path="/profile" />
                 <data android:path="/profil" />
                 <data android:path="/notifications" />
+                <data android:path="/messages" />
+                <data android:pathPattern="/messages/.*" />
                 <data android:path="/profile/preferences" />
                 <data android:path="/profil/preferences" />
                 <data android:path="/profile/notifications" />

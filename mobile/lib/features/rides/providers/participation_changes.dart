@@ -7,6 +7,7 @@ import '../../auth/providers/auth_provider.dart';
 import '../../calendar/providers/calendar_month_provider.dart';
 import '../../home/providers/next_ride_provider.dart';
 import '../../home/providers/week_events_provider.dart';
+import '../../messaging/providers/conversation_providers.dart';
 import '../../participants/providers/participant_list_provider.dart';
 import '../../teams/providers/team_dashboard_provider.dart';
 
@@ -81,6 +82,11 @@ void notifyParticipationChanged(
   // ou disparaître sans attendre (ledger `MOB-67`). Toute la famille : une
   // liste par source et par recherche, seules les montées rechargent.
   ref.invalidate(participantListProvider);
+
+  // Messagerie : être du groupe ouvre sa discussion, le quitter la referme
+  // (ledger `MSG-2`).
+  ref.invalidate(rideConversationsProvider);
+  ref.invalidate(conversationListProvider);
 }
 
 /// Ce que l'app sait de mes inscriptions **depuis** le chargement des listes,

@@ -12,6 +12,7 @@ import 'package:pedalons/features/auth/providers/auth_provider.dart';
 import 'package:pedalons/features/changes/change_signals.dart';
 import 'package:pedalons/features/changes/change_stream_provider.dart';
 import 'package:pedalons/features/changes/sse_parser.dart';
+import 'package:pedalons/features/messaging/providers/messaging_signals.dart';
 import 'package:pedalons/features/notifications/data/notifications_repository.dart';
 import 'package:pedalons/features/notifications/providers/notifications_provider.dart';
 import 'package:pedalons/features/rides/data/ride_repository.dart';
@@ -225,6 +226,45 @@ void main() {
     );
     await settle();
     expect(rides.detailCalls, before);
+  });
+
+  // Les conversations (ledger `MSG-2`) : lesquelles, et jusqu'où.
+  test(
+    'les messages d\'une rafale font un seul signal, au plus loin',
+    () async {
+      await boot(batch: const Duration(milliseconds: 20));
+      expect(container.read(changeStreamLiveProvider), isTrue);
+      final int before = container.read(messageSignalProvider).n;
+      for (final String data in <String>[
+        '{"conversationId":"c1","rev":4}',
+        '{"conversationId":"c1","rev":3}',
+        '{"conversationId":"c2"}',
+      ]) {
+        streams.single.add(SseEvent(event: 'message', data: data));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(container.read(messageSignalProvider).n, before + 1);
+      expect(container.read(messageSignalProvider).revs, <String, int>{
+        'c1': 4,
+        'c2': 0,
+      });
+      expect(rides.detailCalls, 1, reason: 'rien d\'autre ne se relit');
+    },
+  );
+
+  test('coupé puis rouvert, ou illisible : toutes les conversations se '
+      'relisent', () async {
+    await boot();
+    streams.single.add(const SseEvent(event: 'message', data: 'pas du json'));
+    await settle();
+    expect(container.read(messageSignalProvider).revs, isNull);
+    final int before = container.read(messageSignalProvider).n;
+    streams.single.addError(StateError('coupé'));
+    await settle();
+    expect(container.read(changeStreamLiveProvider), isFalse);
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    expect(container.read(changeStreamLiveProvider), isTrue);
+    expect(container.read(messageSignalProvider).n, before + 1);
   });
 
   test('un resync relit tout', () async {
