@@ -1642,8 +1642,8 @@ provider is called.
 | `generate-timeout` | `PT35S` | One generation: the engine's budget (30 s since osm-route-details 1.14.0, 8 s before; queue included) plus 5 s; past it `ROUTE_GENERATOR_BUSY`. Raise it with `ORD_GENERATOR__BUDGET_MS` |
 | `ascent-budget` | `PT2.5S` | The three `fast` elevation calls of the proposals together; late ones leave the ascent absent |
 | `overlay.enabled` (`ROUTE_GENERATOR_OVERLAY_ENABLED`) | `true` | The nightly deposit |
-| `overlay.cron` | `0 10 2 * * ?` | 02:10 UTC, before the 03:00 to 04:50 jobs |
-| `overlay.deposit-timeout` | `PT16M` | One deposit (the engine's hard budget is 900 s; the largest team measured 45 s) |
+| `overlay.cron` (its hour: `ROUTE_GENERATOR_OVERLAY_HOUR`) | `0 10 2 * * ?` | 02:10 UTC, before the 03:00 to 04:50 jobs. **One hour per environment**: they share an engine that takes one deposit at a time. Production keeps 2, staging sets `ROUTE_GENERATOR_OVERLAY_HOUR=1` (ledger `OPS-106`) |
+| `overlay.deposit-timeout` | `PT16M` | One deposit (the engine's hard budget is 900 s; the largest team measured 45 s in November 2026, one took 883 to 891 s in December, ledger `API-351`) |
 | `overlay.refresh-before-expiry` | `P7D` | An overlay expires after 14 days at the engine; it is deposited again when it expires within this |
 | `catalog.enabled` (`ROUTE_GENERATOR_CATALOG_ENABLED`) | `false` | The nightly catalog (ledger `API-207`, lot 7), see below; on in production since 2026-12-22, off on staging |
 | `catalog.cron` | `0 10 5 * * ?` | 05:10 UTC, after the deposit and the 03:00 to 04:50 jobs |
@@ -1785,7 +1785,7 @@ but the page cache must be able to hold the tiles in use, so keep the files on a
    reads the capabilities afresh, so it sees the new graph at once).
 4. After 48 hours the engine purges the overlays of the old graph; delete the old files by hand.
 
-**The nightly pass** (`RouteGeneratorOverlayJob`, 02:10 UTC). For each team of every domain, one at
+**The nightly pass** (`RouteGeneratorOverlayJob`, 02:10 UTC in production, one hour per environment). For each team of every domain, one at
 a time: compares the digest of its tracks (one statement) with the `source_digest` of its overlay
 at the engine and deposits it again when the overlay is absent, stale, different, or expires within
 seven days; deletes the overlay of a deleted team, a team whose route planner is off or whose
@@ -1803,6 +1803,7 @@ died » and the pass stops before its next team. A failed unlock is a warning, n
 | Failure at the engine | Effect |
 |---|---|
 | 503 `overloaded` | wait `Retry-After` (at most 120 s), three tries, then the next team |
+| the connection cut while the deposit is sent (how the client sees a 503 or 504 given after the start of the body, ledger `OPS-106`) | cut within 5 minutes: wait 30 s, three tries; later, or after them: the next team |
 | 409 `deposit_in_progress`, 504 | the next team |
 | 413, 400, an unknown answer | the next team, logged as `ERROR` (a drift between the two repositories) |
 | 507, 503 `data_unavailable`, unreachable, the database failing | the pass ends (`ERROR` for 507) |

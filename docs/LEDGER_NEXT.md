@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **133 entrées ouvertes** et des 101 entrées écartées. Chaque entrée a son fichier
+Index des **134 entrées ouvertes** et des 101 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -19,6 +19,7 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 (XS, S, M, L, sans taille en dernier). Les mêmes entrées sont aussi dans leur domaine plus bas.
 
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play (S) · *externe*
+- **P1** [`API-351`](ledger/API/API-351.md) Dépôt nocturne : une équipe de prod atteint les 900 s du moteur (S)
 - **P1** [`API-320`](ledger/API/API-320.md) Garmin : rouvrir l'app après dix minutes redemande l'appairage, et une session finie laisse « erreur de connexion » (S) · *recette*
 
 ## MOB — Application mobile
@@ -179,6 +180,7 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 ### Parcours : générateur, itinéraire, retouche et traces
 
+- [ ] **P1** [`API-351`](ledger/API/API-351.md) Dépôt nocturne : une équipe de prod atteint les 900 s du moteur (S)
 - [ ] **P2** [`API-336`](ledger/API/API-336.md) Catalogue nocturne : une boucle sur deux ne part pas vers le cap annoncé (S) · *decision*
 - [ ] **P2** [`API-231`](ledger/API/API-231.md) Retouche par l'itinéraire du moteur : raccourcir sans la borne de 1,05 et déplacer l'arrivée au cap imposé (lot 7) (M)
 - [ ] **P3** [`API-349`](ledger/API/API-349.md) Trafic à attendre : comparer les quatre niveaux à des comptages français (S) · *externe*

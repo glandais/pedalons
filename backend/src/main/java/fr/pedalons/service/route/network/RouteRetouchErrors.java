@@ -107,6 +107,7 @@ final class RouteRetouchErrors {
       case DATA_UNAVAILABLE,
           OVERLAY_REQUIRED,
           NO_ANSWER,
+          DEPOSIT_CUT,
           NOT_CONFIGURED,
           DEPOSIT_IN_PROGRESS,
           INSUFFICIENT_STORAGE,

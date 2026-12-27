@@ -228,7 +228,7 @@ public class RouterService {
           };
       case OVERLOADED -> "overloaded";
       case TIMEOUT, READ_TIMEOUT -> "timeout";
-      case DATA_UNAVAILABLE, NO_ANSWER, INSUFFICIENT_STORAGE -> "unavailable";
+      case DATA_UNAVAILABLE, NO_ANSWER, DEPOSIT_CUT, INSUFFICIENT_STORAGE -> "unavailable";
       case NOT_CONFIGURED -> "disabled";
       case OVERLAY_REQUIRED, DEPOSIT_IN_PROGRESS, UNEXPECTED -> "unexpected";
     };

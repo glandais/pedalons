@@ -73,6 +73,7 @@ final class RouteGeneratorErrors {
           new ServiceUnavailableException(ErrorCode.ROUTE_GENERATOR_BUSY);
       case DATA_UNAVAILABLE,
           NO_ANSWER,
+          DEPOSIT_CUT,
           NOT_CONFIGURED,
           DEPOSIT_IN_PROGRESS,
           INSUFFICIENT_STORAGE,

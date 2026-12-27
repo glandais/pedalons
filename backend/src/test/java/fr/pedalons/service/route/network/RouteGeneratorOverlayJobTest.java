@@ -297,6 +297,38 @@ class RouteGeneratorOverlayJobTest extends AbstractResourceTest {
     assertNull(FakeRouteGeneratorGateway.overlayOf(ref1));
   }
 
+  /** Another environment holds the engine (docs/LEDGER_*.md OPS-106): the pass goes on. */
+  @Test
+  void aCutDepositIsTriedAgainAndNeverEndsThePass() {
+    seeder.seedGrid(team2, user1, 2);
+    FakeRouteGeneratorGateway.DEPOSIT_PROBLEMS.add(Problem.cut());
+    Report report = pass();
+    assertEquals(List.of(RouteGeneratorOverlayJob.CUT_RETRY_AFTER), slept);
+    assertEquals(2, report.counts().deposited());
+    assertEquals(0, report.counts().failed());
+  }
+
+  @Test
+  void aDepositCutThreeTimesSkipsTheTeamAlone() {
+    seeder.seedGrid(team2, user1, 2);
+    for (int i = 0; i < 3; i++) {
+      FakeRouteGeneratorGateway.DEPOSIT_PROBLEMS.add(Problem.cut());
+    }
+    Report report = pass();
+    assertEquals(2, slept.size());
+    assertEquals(1, report.counts().failed());
+    assertEquals(1, report.counts().deposited());
+    assertNull(FakeRouteGeneratorGateway.overlayOf(ref1));
+    assertNotNull(FakeRouteGeneratorGateway.overlayOf(TsidUtils.toString(team2.getId())));
+  }
+
+  @Test
+  void aDepositCutByItsBudgetIsNotTriedAgain() {
+    assertTrue(RouteGeneratorOverlayJob.retriesCut(1, Duration.ofSeconds(120)));
+    assertFalse(RouteGeneratorOverlayJob.retriesCut(1, Duration.ofSeconds(900)));
+    assertFalse(RouteGeneratorOverlayJob.retriesCut(3, Duration.ofSeconds(120)));
+  }
+
   @Test
   void aDepositInProgressOrATimeoutMovesOnToTheNextTeam() {
     seeder.seedGrid(team2, user1, 2);

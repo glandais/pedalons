@@ -58,6 +58,15 @@ public class RouteGeneratorOverlayJob {
   static final int MAX_DEPOSIT_ATTEMPTS = 3;
   static final Duration DEFAULT_RETRY_AFTER = Duration.ofSeconds(10);
 
+  /** The wait after a cut deposit: the engine's own {@code Retry-After}, lost with its answer. */
+  static final Duration CUT_RETRY_AFTER = Duration.ofSeconds(30);
+
+  /**
+   * A deposit cut later than this is not tried again: the engine's queue refuses after 120 s, so it
+   * was the deposit's own budget (900 s) and a second try would spend it again.
+   */
+  static final Duration CUT_RETRY_WITHIN = Duration.ofMinutes(5);
+
   @ConfigProperty(name = "pedalons.route-generator.overlay.enabled", defaultValue = "true")
   boolean enabled;
 
@@ -464,6 +473,19 @@ public class RouteGeneratorOverlayJob {
             Duration wait = e.retryAfter() == null ? DEFAULT_RETRY_AFTER : e.retryAfter();
             sleeper.accept(wait);
           }
+          case DEPOSIT_CUT -> {
+            // An engine that is really down is seen by the next call, which ends the pass
+            Duration took = Duration.ofNanos(System.nanoTime() - started);
+            if (!retriesCut(attempt, took)) {
+              metrics.deposit("deposit_cut");
+              LOG.warnf(
+                  "Route generator overlays: team %s skipped, the engine cut the deposit after"
+                      + " %d s (attempt %d)",
+                  ref, took.toSeconds(), attempt);
+              throw new TeamFailed();
+            }
+            sleeper.accept(CUT_RETRY_AFTER);
+          }
           case DEPOSIT_IN_PROGRESS, TIMEOUT, READ_TIMEOUT -> {
             metrics.deposit(e.kind().name().toLowerCase());
             LOG.warnf("Route generator overlays: team %s skipped (%s)", ref, e.kind());
@@ -492,6 +514,11 @@ public class RouteGeneratorOverlayJob {
         throw new PassEnded("reading the tracks failed: " + e.getClass().getSimpleName());
       }
     }
+  }
+
+  /** Whether a cut deposit is tried again: a full queue empties, a spent budget does not. */
+  static boolean retriesCut(int attempt, Duration took) {
+    return attempt < MAX_DEPOSIT_ATTEMPTS && took.compareTo(CUT_RETRY_WITHIN) <= 0;
   }
 
   /** The default pause between two attempts; replaced in the tests. */

@@ -443,7 +443,7 @@ public class RouteGeneratorGateway {
         cause = c.getCause();
       }
       throw cause instanceof IOException io
-          ? noAnswer(io)
+          ? depositFailure(io)
           : RouteGeneratorException.of(Kind.NO_ANSWER, cause);
     } catch (TimeoutException e) {
       throw RouteGeneratorException.of(Kind.READ_TIMEOUT, e);
@@ -468,6 +468,15 @@ public class RouteGeneratorGateway {
       return RouteGeneratorException.of(Kind.READ_TIMEOUT, e);
     }
     return RouteGeneratorException.of(Kind.NO_ANSWER, e);
+  }
+
+  /** Same as {@link #noAnswer}, except that a connection lost after it opened is a cut deposit. */
+  private static RouteGeneratorException depositFailure(IOException e) {
+    RouteGeneratorException failure = noAnswer(e);
+    boolean connect = e instanceof ConnectException || e instanceof HttpConnectTimeoutException;
+    return failure.kind() == Kind.NO_ANSWER && !connect
+        ? RouteGeneratorException.of(Kind.DEPOSIT_CUT, e)
+        : failure;
   }
 
   private HttpClient client() {
