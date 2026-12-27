@@ -1,6 +1,6 @@
 # Terms of Service
 
-**Last updated: December 24, 2026**
+**Last updated: December 27, 2026**
 
 ## 1. Acceptance of Terms
 
@@ -16,6 +16,7 @@ Pedalons is a cycling team management platform that allows you to:
 - Plan and share bike rides and multi-day trips
 - Import, draw, analyse and share GPS routes, and export them as GPX or FIT files
 - Publish content (posts, comments)
+- Exchange messages with the members of your team about a ride, when messaging is on in your team. Messages are not end-to-end encrypted and are kept for 24 months (see the privacy policy)
 - Post classified listings within your team (items for sale, for rent, or wanted), when enabled for your team. Pedalons only hosts the listing: it is not a party to any sale or rental, does not process payments, and does not verify listings or items
 - Subscribe to your rides and trips from an external calendar application, using a personal link. Anyone who holds this link can read these events without logging in: do not share it, and regenerate it if it has circulated
 - Connect GPS devices and services (Hammerhead Karoo, Garmin, Wahoo) and send your routes to them
@@ -34,7 +35,7 @@ A file analysed with the GPX tool is reachable by anyone who has its link, even 
 
 ## 4. Acceptable Use
 
-Pedalons has **zero tolerance** for objectionable content and abusive behaviour. You may not publish, in any form (text, image, name, comment, ad), content that is:
+Pedalons has **zero tolerance** for objectionable content and abusive behaviour. You may not publish, in any form (text, image, name, comment, message, ad), content that is:
 
 - hateful, discriminatory, or inciting violence against a person or a group;
 - harassing, insulting, threatening, or intimidating;
@@ -60,10 +61,10 @@ If you declare an application that connects to Pedalons, you answer for what it 
 
 ## 6. Moderation: Reporting and Blocking
 
-- **Reporting**: you can report any content (ride, trip, route, post, ad, comment) or a member, with a reason and an optional message. Content you report disappears from your lists at once.
+- **Reporting**: you can report any content (ride, trip, route, post, ad, comment, discussion message) or a member, with a reason and an optional message. Content you report disappears from your lists at once. Reporting a discussion message also sends up to five messages before it.
 - **Handling**: reports are sent to the organizers of the team concerned and to the Pedalons team, who handle them **within 24 hours**. Content that breaches these terms is removed, and its author may be excluded from the team or from the platform. Content reported by at least three members is hidden until a decision is made.
 - **Confidentiality**: your identity is known to the Pedalons team only. Neither the team's organizers nor the author of the content know who reported it.
-- **Blocking**: you can block another user. You no longer see their comments, posts, or ads, and you no longer receive notifications about their comments or their messages to the people registered in a ride. The blocked user is not told. You can unblock them at any time under **Profile → Privacy → Blocked users**.
+- **Blocking**: you can block another user. You no longer see their comments, posts, or ads, their messages in discussions are hidden, and you no longer receive notifications about their comments or their messages to the people registered in a ride. The blocked user is not told. You can unblock them at any time under **Profile → Privacy → Blocked users**.
 - **Filtering**: a filter refuses, at publication time, text containing certain abusive or hateful terms.
 
 ## 7. Intellectual Property

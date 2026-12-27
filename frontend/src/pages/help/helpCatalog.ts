@@ -28,6 +28,12 @@ export const HELP_PAGES = [
   },
   { id: 'gpx-tools', section: 'start', slugs: { fr: 'outils-gpx', en: 'gpx-tools' } },
   { id: 'join-ride', section: 'join', slugs: { fr: 'participer-a-une-sortie', en: 'join-a-ride' } },
+  {
+    // On a team that has messaging (docs/LEDGER_*.md MSG-2).
+    id: 'discuss-ride',
+    section: 'join',
+    slugs: { fr: 'discuter-d-une-sortie', en: 'discuss-a-ride' },
+  },
   { id: 'join-trip', section: 'join', slugs: { fr: 'participer-a-un-voyage', en: 'join-a-trip' } },
   {
     id: 'ride-weather',

@@ -28,6 +28,7 @@ La ligne **Dernier envoi** indique l'état du dernier message envoyé par ce web
 Un second webhook, facultatif, publie les commentaires dans un salon à part. Il se règle comme le premier : sur le site, la section **Webhook des commentaires** suit la section **Webhook** ; dans l'application, c'est la ligne **Webhook des commentaires**. Les réglages sont les mêmes : **URL du webhook**, **Langue**, **Envoyer les commentaires**, **Enregistrer le webhook** (**Enregistrer** dans l'application) et **Envoyer un message de test**.
 
 - Sont relayés les commentaires des sorties, des voyages et de leurs étapes, réponses comprises. Les publications, les parcours et les brouillons ne le sont pas.
+- Si la messagerie est active dans l'équipe, les [discussions des sorties](/aide/discuter-d-une-sortie) ne sont pas relayées ; les commentaires des voyages le restent.
 - Chaque message donne la sortie ou le voyage (avec sa date), le texte du commentaire et un lien pour y répondre. Le nom de la personne qui a écrit n'est jamais envoyé : le salon peut être lu hors de l'équipe.
 - Le texte part tel quel, même pour une équipe privée, coupé à 1 500 caractères au plus ; au format JSON, il part en entier.
 - Le message part environ deux minutes après l'écriture : un commentaire supprimé avant ne part pas. Une fois parti, il reste dans le salon, même supprimé ou masqué ensuite par la modération.

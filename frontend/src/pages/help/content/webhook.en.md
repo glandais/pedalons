@@ -28,6 +28,7 @@ The **Last delivery** line tells you how the last message sent by this webhook w
 A second, optional webhook posts the comments to a separate channel. It is set up like the first: on the site, the **Comments webhook** section follows the **Webhook** section; in the app, it is the **Comments webhook** row. The settings are the same: **Webhook URL**, **Language**, **Send comments**, **Save the webhook** (**Save** in the app) and **Send a test message**.
 
 - Comments on rides, trips and their stages are relayed, replies included. Posts, routes and drafts are not.
+- If messaging is on in the team, [ride discussions](/help/discuss-a-ride) are not relayed; comments on trips still are.
 - Each message gives the ride or trip (with its date), the comment's text and a link to reply. The name of whoever wrote it is never sent: the channel may be read outside the team.
 - The text is sent as is, even for a private team, cut at 1,500 characters at most; in the JSON format, it is sent in full.
 - The message goes out about two minutes after it is written: a comment deleted before then is not sent. Once sent, it stays in the channel, even if it is deleted or hidden by moderation afterwards.

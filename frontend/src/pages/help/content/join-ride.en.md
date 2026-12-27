@@ -14,6 +14,8 @@ The **Joined** badge (**Registered** in the app) appears on your group.
 
 If the team turned it on, the organizers or the captain can [tick that you are there](/help/edit-or-cancel-a-ride) at the start; you do not see this roll, erased 30 days later.
 
+To ask the team or your group a question, see [discuss a ride](/help/discuss-a-ride).
+
 ## Compare the climbs
 
 On the website, under **All**, when at least one of the ride's routes has a climb, the **Climbs** section follows the groups: one column per route, in the bar's order. At its head, the colour of its trace, the group or groups that ride it, the route's name (a link to its page), its distance, its elevation gain and its number of climbs. Below, its climbs in route order: category (when it has one), name, then "at 12.4 km · 13.6 km · 760 m · 5.6%", that is where it starts, its length, its elevation gain and its average gradient. A pass that two routes take appears in each of their columns. A group without a route shows **No route**, a route without a climb **No climbs**. On a phone, the columns show one under the other.

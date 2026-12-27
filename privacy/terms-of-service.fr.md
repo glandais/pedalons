@@ -1,6 +1,6 @@
 # Conditions d'utilisation
 
-**Dernière mise à jour : 24 décembre 2026**
+**Dernière mise à jour : 27 décembre 2026**
 
 ## 1. Acceptation des conditions
 
@@ -16,6 +16,7 @@ Pedalons est une plateforme de gestion d'équipes cyclistes permettant de :
 - Planifier et partager des sorties vélo et des voyages sur plusieurs jours
 - Importer, dessiner, analyser et partager des itinéraires GPS, et les exporter en GPX ou FIT
 - Publier du contenu (posts, commentaires)
+- Échanger des messages avec les membres de votre équipe au sujet d'une sortie, lorsque la messagerie est active dans votre équipe. Les messages ne sont pas chiffrés de bout en bout et sont conservés 24 mois (voir la politique de confidentialité)
 - Publier des petites annonces au sein de votre équipe (objets à vendre, à louer ou recherchés), lorsque cette fonction est activée pour votre équipe. Pedalons ne fait qu'héberger l'annonce : il n'est partie à aucune vente ou location, ne traite aucun paiement et ne vérifie ni les annonces ni les objets
 - Vous abonner à vos sorties et voyages depuis une application de calendrier externe, via un lien personnel. Quiconque détient ce lien peut lire ces événements sans se connecter : ne le partagez pas, et régénérez-le s'il a circulé
 - Connecter des appareils et services GPS (Hammerhead Karoo, Garmin, Wahoo) et y envoyer vos itinéraires
@@ -34,7 +35,7 @@ Un fichier analysé avec l'outil GPX est accessible à quiconque possède son li
 
 ## 4. Utilisation acceptable
 
-Pedalons applique une **tolérance zéro** envers les contenus répréhensibles et les comportements abusifs. Il est interdit de publier, sous quelque forme que ce soit (texte, image, nom, commentaire, annonce), du contenu :
+Pedalons applique une **tolérance zéro** envers les contenus répréhensibles et les comportements abusifs. Il est interdit de publier, sous quelque forme que ce soit (texte, image, nom, commentaire, message, annonce), du contenu :
 
 - haineux, discriminatoire ou incitant à la violence contre une personne ou un groupe ;
 - harcelant, insultant, menaçant ou intimidant ;
@@ -60,10 +61,10 @@ Si vous déclarez une application qui se connecte à Pedalons, vous répondez de
 
 ## 6. Modération : signalement et blocage
 
-- **Signaler** : vous pouvez signaler tout contenu (sortie, voyage, parcours, publication, petite annonce, commentaire) ou un membre, avec un motif et un message facultatif. Le contenu que vous signalez disparaît aussitôt de vos listes.
+- **Signaler** : vous pouvez signaler tout contenu (sortie, voyage, parcours, publication, petite annonce, commentaire, message d'une discussion) ou un membre, avec un motif et un message facultatif. Le contenu que vous signalez disparaît aussitôt de vos listes. Signaler un message d'une discussion transmet aussi jusqu'à cinq messages qui le précèdent.
 - **Traitement** : les signalements sont transmis aux personnes qui organisent l'équipe concernée et à l'équipe Pedalons, qui les traitent **dans un délai de 24 heures**. Un contenu contraire aux présentes conditions est supprimé, et la personne qui l'a publié peut être exclue de l'équipe ou de la plateforme. Un contenu signalé par au moins trois membres est masqué en attendant la décision.
 - **Confidentialité** : votre identité n'est connue que de l'équipe Pedalons. Ni les personnes qui organisent l'équipe ni celle qui a publié le contenu ne savent qui l'a signalé.
-- **Bloquer** : vous pouvez bloquer une autre personne. Vous ne voyez plus ses commentaires, ses publications ni ses annonces, et vous ne recevez plus de notification pour ses commentaires ni ses messages aux personnes inscrites à une sortie. La personne bloquée n'en est pas informée. Vous pouvez la débloquer à tout moment depuis **Profil → Confidentialité → Personnes bloquées**.
+- **Bloquer** : vous pouvez bloquer une autre personne. Vous ne voyez plus ses commentaires, ses publications ni ses annonces, ses messages dans les discussions sont masqués, et vous ne recevez plus de notification pour ses commentaires ni ses messages aux personnes inscrites à une sortie. La personne bloquée n'en est pas informée. Vous pouvez la débloquer à tout moment depuis **Profil → Confidentialité → Personnes bloquées**.
 - **Filtrage** : un filtre refuse, au moment de la publication, les textes contenant certains termes injurieux ou haineux.
 
 ## 7. Propriété intellectuelle

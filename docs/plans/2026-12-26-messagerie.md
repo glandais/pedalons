@@ -1,6 +1,6 @@
 # Messagerie interne (`MSG`)
 
-> **État au 2026-12-26** : conception validée par le propriétaire, neuf décisions sur neuf (§1). Lot 0 en production (`MSG-1`). Lot 1 (`MSG-2`) : serveur, site et app codés, aucune équipe activée. Un lot, une entrée du
+> **État au 2026-12-26** : conception validée par le propriétaire, neuf décisions sur neuf (§1). Lot 0 en production (`MSG-1`). Lot 1 (`MSG-2`) : en production, activé dans la seule équipe de recette. Un lot, une entrée du
 > ledger : `MSG-1` à `MSG-8`, et `LEGAL-36` pour les textes légaux.
 
 Écrit le 26 décembre 2026 depuis le [document de conception](https://claude.ai/artifact/LKiN2sxjm4D97ppA8rxdKq), qui garde les deux

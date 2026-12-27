@@ -27,6 +27,8 @@ Une personne qui organise peut aussi écrire aux personnes inscrites à une sort
 
 Les personnes qui organisent voient combien de personnes recevront une annulation en push, et le rôle Administrateur combien de membres reçoivent les push : un nombre arrondi, jamais lesquelles.
 
+Les messages des discussions n'arrivent pas dans la boîte de réception : leur push se règle dans chaque [discussion](/aide/discuter-d-une-sortie).
+
 ## Activer le push sur cet appareil
 
 - Dans l'application, touchez **Activer** dans l'encadré **Notifications sur cet appareil**, en haut de la boîte, puis acceptez la demande du téléphone.

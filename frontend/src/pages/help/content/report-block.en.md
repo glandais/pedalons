@@ -10,6 +10,8 @@ You need an account. Reporting passes content on to the moderators; blocking onl
 
 The report goes to the people who organize the team and to the Pédalons team. Your identity is not disclosed to the team. The reported content disappears from your view at once.
 
+For a message in a [discussion](/help/discuss-a-ride), tap "⋯" on the message. The report passes on its text and up to five messages before it.
+
 For a text written after a ride, tap "⋯" on the group's card, under **After the ride**, then **Report**. The report is about the last person who wrote it and keeps a copy of the text. Unlike other content, the text stays on screen. If you have already reported that person and the report is still waiting, a second one adds nothing.
 
 ## Block a person
@@ -19,7 +21,7 @@ For a text written after a ride, tap "⋯" on the group's card, under **After th
 
 ![The menu of a comment, with Report and Block](report-block-menu)
 
-You no longer see their comments, posts or ads, nor the after-ride texts they were the last to write, unless you can edit them. They are not told. Their messages to the people registered in a ride no longer reach you; they cannot tell.
+In discussions, their messages are replaced by **Message from someone you blocked**. You no longer see their comments, posts or ads, nor the after-ride texts they were the last to write, unless you can edit them. They are not told. Their messages to the people registered in a ride no longer reach you; they cannot tell.
 
 ## Unblock a person
 
