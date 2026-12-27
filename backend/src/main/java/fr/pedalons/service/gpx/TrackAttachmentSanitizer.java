@@ -19,8 +19,6 @@ import io.github.glandais.engine.gpx.GpxTrackPoint;
 import io.github.glandais.engine.gpx.GpxWaypoint;
 import io.github.glandais.engine.gpx.GpxWriterJvm;
 import jakarta.enterprise.context.ApplicationScoped;
-import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -99,16 +97,9 @@ public class TrackAttachmentSanitizer {
     return Arrays.equals(raw, sanitize(raw, contentType));
   }
 
-  /** UTF-8 first, ISO-8859-1 as a fallback, as for an imported route's GPX. */
   private static GpxDocument readGpx(byte[] raw) {
-    String text;
     try {
-      text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(raw)).toString();
-    } catch (CharacterCodingException e) {
-      text = new String(raw, StandardCharsets.ISO_8859_1);
-    }
-    try {
-      return GpxXml.parse(text);
+      return GpxXml.parse(raw);
     } catch (Exception e) {
       throw new BusinessException(ErrorCode.GPX_FAILURE, e);
     }

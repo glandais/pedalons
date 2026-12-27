@@ -486,6 +486,28 @@ class GpxPipelineTest extends AbstractBaseTest {
     return PathJvm.fromCoordinates(coordinates);
   }
 
+  /** docs/LEDGER_*.md API-352: what lets the stored climbs be detected again without the GPX. */
+  @Test
+  void climbsOf_theStoredPoints_areTheClimbsOfThePath() {
+    List<CoordinatesElevation> coordinates = new ArrayList<>();
+    for (int i = 0; i <= 300; i++) {
+      double ele = 300 + 90 * Math.sin(i / 25.0) + 2 * Math.sin(i * 1.7);
+      coordinates.add(new LatLonElevation(45.1 + i * 0.0007, 6.2 + i * 0.0003, ele));
+    }
+    Path path = PathJvm.fromCoordinates(coordinates);
+    List<GpxTrack.TrackPoint> stored = new ArrayList<>();
+    for (int i = 0; i < path.getSize(); i++) {
+      stored.add(
+          new GpxTrack.TrackPoint(
+              path.latitudeDeg(i), path.longitudeDeg(i), path.elevation(i), path.distance(i)));
+    }
+
+    List<ClimbData> climbs = gpxPipeline.climbs(path);
+
+    assertTrue(climbs.size() > 1, "climbs: " + climbs.size());
+    assertEquals(climbs, gpxPipeline.climbsOf(stored));
+  }
+
   // ------------------------------------------------------------------ the street edges (API-198)
 
   @Test

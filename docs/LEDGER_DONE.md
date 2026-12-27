@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1209 entrées livrées**, et des 50 entrées encore ouvertes dont une part l'est.
+Index des **1210 entrées livrées**, et des 50 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -703,6 +703,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## API — Contrat d'API et backend
 
+- [x] [`API-352`](ledger/API/API-352.md) vcyclist 6.17 : montées oubliées retrouvées, imports GPX plus tolérants — 2026-12-27
 - [x] [`API-350`](ledger/API/API-350.md) Logo d'une équipe publique refusé aux visiteurs — 2026-12-26
 - [x] [`API-348`](ledger/API/API-348.md) Pointage au départ, activé par l'administration de l'équipe — 2026-12-26
 - [x] [`API-347`](ledger/API/API-347.md) Après la sortie : un texte libre et le nombre de personnes présentes, par groupe — 2026-12-26

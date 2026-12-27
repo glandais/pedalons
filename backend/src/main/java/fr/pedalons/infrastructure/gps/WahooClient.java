@@ -20,9 +20,6 @@ import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
-import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -324,29 +321,10 @@ public class WahooClient implements GpsServiceClient {
    */
   static List<Path> parsePaths(byte[] gpxContent) throws IOException {
     try {
-      GpxDocument doc = GpxXml.parse(decodeGpx(gpxContent));
+      GpxDocument doc = GpxXml.parse(gpxContent);
       return GpxToPathJvm.tracksAsPaths(doc);
     } catch (RuntimeException e) {
       throw new IOException("Failed to parse GPX", e);
-    }
-  }
-
-  /**
-   * vcyclist's parser takes a {@code String}, so the encoding has to be decided here — UTF-8 first,
-   * ISO-8859-1 as a fallback, exactly as route import does. Routes inherited from biketeam are
-   * frequently latin-1, and a route that imported fine must stay uploadable.
-   */
-  private static String decodeGpx(byte[] gpxContent) {
-    try {
-      return StandardCharsets.UTF_8
-          .newDecoder()
-          .onMalformedInput(CodingErrorAction.REPORT)
-          .onUnmappableCharacter(CodingErrorAction.REPORT)
-          .decode(ByteBuffer.wrap(gpxContent))
-          .toString();
-    } catch (CharacterCodingException e) {
-      LOG.debug("GPX is not valid UTF-8, retrying as ISO-8859-1");
-      return new String(gpxContent, StandardCharsets.ISO_8859_1);
     }
   }
 

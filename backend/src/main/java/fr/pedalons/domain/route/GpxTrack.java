@@ -7,6 +7,7 @@ import fr.pedalons.domain.user.User;
 import jakarta.persistence.*;
 import java.io.Serializable;
 import java.util.List;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -30,6 +31,14 @@ import org.jspecify.annotations.Nullable;
 @NoArgsConstructor
 public class GpxTrack extends BaseEntity {
 
+  /**
+   * The climb detector behind {@link #climbs}: bumped when a new one finds other climbs on the same
+   * points, so that {@code ClimbsBackfill} detects those of the stored tracks again
+   * (docs/LEDGER_*.md API-352). 1: vcyclist 6.17, which no longer drops a climb ridden ahead of a
+   * stronger one. The partial index of {@code gpx_tracks} inlines it (V159).
+   */
+  public static final short CLIMBS_VERSION = 1;
+
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "route_id", nullable = false)
   private Route route;
@@ -47,6 +56,14 @@ public class GpxTrack extends BaseEntity {
   @JdbcTypeCode(SqlTypes.JSON)
   @Column(name = "climbs", columnDefinition = "jsonb", nullable = false)
   private List<ClimbData> climbs;
+
+  /**
+   * The {@link #CLIMBS_VERSION} that detected {@link #climbs}, set with them; null for a detector
+   * older than the column.
+   */
+  @Setter(AccessLevel.NONE)
+  @Column(name = "climbs_version")
+  private @Nullable Short climbsVersion;
 
   @Column(name = "distance", nullable = false)
   @NotNullableDbValue
@@ -129,9 +146,16 @@ public class GpxTrack extends BaseEntity {
     this.geometry = geometry;
     this.trackPoints = trackPoints;
     this.climbs = climbs;
+    this.climbsVersion = CLIMBS_VERSION;
     this.distance = distance;
     this.elevationGain = elevationGain;
     this.elevationLoss = elevationLoss;
+  }
+
+  /** Sets climbs just detected, hence by the current detector. */
+  public void setClimbs(List<ClimbData> climbs) {
+    this.climbs = climbs;
+    this.climbsVersion = CLIMBS_VERSION;
   }
 
   /**

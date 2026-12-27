@@ -12,10 +12,13 @@ import fr.pedalons.infrastructure.routedetails.RouteDetailsResponse;
 import fr.pedalons.infrastructure.routedetails.RouteDetailsSection;
 import fr.pedalons.service.route.edges.NetworkEdgesAnswer;
 import fr.pedalons.service.surface.RouteSurfaceAnswer;
+import io.github.glandais.elevation.CoordinatesElevation;
+import io.github.glandais.elevation.LatLonElevation;
 import io.github.glandais.engine.climb.ClimbDetectorJvm;
 import io.github.glandais.engine.path.ElevationGainJvm;
 import io.github.glandais.engine.path.ElevationStepJvm;
 import io.github.glandais.engine.path.Path;
+import io.github.glandais.engine.path.PathJvm;
 import io.github.glandais.engine.path.PathSimplifier;
 import io.github.glandais.engine.path.PathSimplifierJvm;
 import io.github.glandais.engine.path.PointPerDistance;
@@ -99,6 +102,11 @@ public class GpxPipeline {
    * <p>{@link ElevationQuality#FAST} and {@link ElevationQuality#HD} do <b>not</b> change this
    * number: a track first computed FAST is later recomputed HD, and that final result is the one
    * this version describes.
+   *
+   * <p>vcyclist 6.17 finds climbs the earlier detector dropped and did <b>not</b> bump it: the
+   * climbs are detected again from the stored points of every track by {@link ClimbsBackfill}
+   * (docs/LEDGER_*.md API-352), which costs no call and no rebuild. A later change of the climbs
+   * alone goes the same way ({@link GpxTrack#CLIMBS_VERSION}).
    *
    * <p>The named passes, saddles and peaks along the track are <b>not</b> part of it: they have a
    * version of their own ({@link NamedFeaturesDocument#VERSION}) and a backfill that rewrites no
@@ -686,6 +694,23 @@ public class GpxPipeline {
   /** Detects the climbs of an already-processed path, in the frozen JSONB shape. */
   public List<ClimbData> climbs(Path path) {
     return ClimbDetectorJvm.detect(path).stream().map(ClimbData::from).toList();
+  }
+
+  /**
+   * The climbs of a stored track, detected on its points as {@link #climbs(Path)} did on the path
+   * they come from. Their distances are the stored ones, which the climbs are matched to the points
+   * by.
+   */
+  public List<ClimbData> climbsOf(List<GpxTrack.TrackPoint> points) {
+    List<CoordinatesElevation> coordinates = new ArrayList<>(points.size());
+    for (GpxTrack.TrackPoint p : points) {
+      coordinates.add(new LatLonElevation(p.lat(), p.lng(), p.ele()));
+    }
+    Path path = PathJvm.fromCoordinates(coordinates);
+    for (int i = 0; i < points.size(); i++) {
+      path.setDistance(i, points.get(i).dist());
+    }
+    return climbs(path);
   }
 
   /**

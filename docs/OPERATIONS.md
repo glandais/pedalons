@@ -1877,6 +1877,20 @@ select last_error, count(*) from elevation_refresh
  where backfill and attempts >= 5 group by 1 order by 2 desc;
 ```
 
+#### The catch-up of climbs
+
+The climbs of a track are stored with it. `ClimbsBackfill` (ledger `API-352`, every 5 min) detects
+again, on the stored points, those of `CLIMBS_BACKFILL_BATCH` tracks (default 200, most recent
+first) whose `gpx_tracks.climbs_version` is behind the detector of the release. No call to another
+service, no file read or rewritten, nothing pushed to the GPS services, one backend at a time (an
+advisory lock). A track whose climbs changed keeps the names it has, and its named features are
+marked to be asked again: the names of its **new** climbs come with `NamedFeaturesBackfill`, when
+that one is on (`NAMED_FEATURES_BACKFILL_ENABLED`), or with the next save.
+
+- **Stop it**: `CLIMBS_BACKFILL_ENABLED=false`.
+- **Follow it**: `Climbs catch-up: N track(s) read again, N with other climbs`, then `Climbs catch-up
+  done`. What is left: `select count(*) from gpx_tracks where climbs_version is null;`.
+
 #### The catch-up of raw lines
 
 The **catch-up of raw lines** (ledger `API-149`, phase D; the tracks saved before
