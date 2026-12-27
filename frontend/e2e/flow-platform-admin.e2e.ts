@@ -531,8 +531,13 @@ test('the row actions of the domain list have an accessible name', async ({ page
   await otherDomain()
   await page.goto(await adminDomainsPathOf(OTHER_HOST))
   const row = rowWithCell(page.getByRole('main'), OTHER_HOST)
-  await expect(row.getByRole('button'), 'precondition: the row has its two buttons').toHaveCount(2)
+  await expect(row.getByRole('button'), 'precondition: the row has its three buttons').toHaveCount(
+    3
+  )
   await expect.soft(row.getByRole('button', { name: 'Modifier' })).toBeVisible({ timeout: 2_000 })
+  await expect
+    .soft(row.getByRole('button', { name: 'Suspendre la messagerie' }))
+    .toBeVisible({ timeout: 2_000 })
   await expect(row.getByRole('button', { name: 'Désactiver le domaine' })).toBeVisible({
     timeout: 2_000,
   })

@@ -278,10 +278,11 @@ test.describe('concurrent server renders', () => {
       // An alias names its main site, where signing in happens; the other sites have none.
       expect(config.mainSite ?? undefined, label).toEqual(site.mainSite)
 
-      // The markup: the header and footer name this site, never another.
+      // The markup: the header and footer name this site, never another…
       const markup = ssrOutlet(document.html)
       expect(markup, label).toContain(`>${site.name}<`)
-      for (const name of names.filter((name) => name !== site.name))
+      // …but for the main site of an alias, which the footer links to (docs/LEDGER_*.md WEB-426).
+      for (const name of names.filter((n) => n !== site.name && n !== site.mainSite?.name))
         expect(markup, `${label} names ${name}`).not.toContain(name)
 
       // The session the page was rendered for: this host's account, or nobody.

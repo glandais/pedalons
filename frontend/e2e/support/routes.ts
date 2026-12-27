@@ -298,15 +298,15 @@ export async function showMap(page: Page) {
 
 /**
  * How many pixels of the map canvas are drawn in a saturated colour — i.e. belong to a trace, on a
- * stubbed basemap. Every DOM overlay (markers, controls, the elevation chart's own canvas) is hidden
- * for the capture, so what is counted is what MapLibre itself drew from the route source.
+ * stubbed basemap. Every DOM overlay (markers, controls, the elevation chart's own canvas, a phone's
+ * « Choisir un groupe » stuck over the map) is hidden for the capture, so what is counted is what MapLibre itself drew from the route source.
  */
 export async function traceMapPixels(page: Page, canvas: Locator): Promise<number> {
   const png = (
     await canvas.screenshot({
       animations: 'disabled',
       style:
-        '.maplibregl-marker, .maplibregl-control-container, canvas:not(.maplibregl-canvas) { visibility: hidden !important; }',
+        '.maplibregl-marker, .maplibregl-control-container, canvas:not(.maplibregl-canvas), .group-join-bar { visibility: hidden !important; }',
     })
   ).toString('base64')
   return page.evaluate(async (png) => {
