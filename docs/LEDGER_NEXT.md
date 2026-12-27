@@ -506,7 +506,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`MOB-312`](ledger/MOB/MOB-312.md) Joignabilité (NOTIF-34) : captures d'aide de l'app et constat en production et sur appareil
 - **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie et pointage au départ : captures d'aide et constat sur appareil
 - **P2** [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : captures d'aide, Patrol à lancer et constat sur appareil
-- **P2** [`MOB-298`](ledger/MOB/MOB-298.md) App : un rafraîchissement raté garde la fiche d'un voyage, et un bandeau dit l'échec sur les fiches sortie, voyage et équipe
 - **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive
 - **P2** [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander
 - **P2** [`MOB-290`](ledger/MOB/MOB-290.md) Lots livrés jamais vus sur un appareil : flux des parcours, QR d'appairage Karoo et Garmin

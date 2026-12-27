@@ -16,6 +16,7 @@ import '../../../../keys.dart';
 import '../../../ads/presentation/pages/ads_page.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/providers/auth_provider.dart';
+import '../../../calendar/providers/calendar_month_provider.dart';
 import '../../../feed/presentation/widgets/publication_feed_view.dart';
 import '../../../feedback/presentation/report_problem_button.dart';
 import '../../../posts/providers/post_providers.dart';
@@ -264,9 +265,12 @@ class _TeamSectionScaffold extends ConsumerWidget {
     // Sous l'en-tête, dans ses deux formes (docs/LEDGER_*.md MOB-298).
     final Widget refreshBanner = RefreshFailureBanner(
       detail: teamDetailProvider(team.slug),
-      // Le tableau de bord aussi : il garde ses données sans dire son échec.
+      // Le tableau de bord aussi : il garde ses données sans dire son échec. Et
+      // le mois de l'Agenda, dont le bandeau s'efface devant celui-ci.
       onRetry: () {
-        ref.invalidate(teamDashboardProvider(team.slug));
+        ref
+          ..invalidate(teamDashboardProvider(team.slug))
+          ..invalidate(calendarMonthProvider, asReload: true);
         return rereadTeam(ref, team.slug);
       },
     );

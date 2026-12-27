@@ -9,10 +9,14 @@ import '../../../../core/pdl/pdl.dart';
 import '../../../../core/theme/pdl_colors.dart';
 import '../../../../core/theme/pdl_icons.dart';
 import '../../../../core/theme/pdl_tokens.dart';
+import '../../../../core/utils/api_error_handler.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/refresh_failure.dart';
 import '../../../../keys.dart';
 import '../../../../screenshots/screenshot_mode.dart';
+import '../../../teams/providers/team_access_probe.dart';
 import '../../../teams/providers/team_change.dart';
+import '../../../teams/providers/team_providers.dart';
 import '../../providers/calendar_month_provider.dart';
 import '../widgets/agenda_card.dart';
 import '../widgets/calendar_subscription_card.dart';
@@ -105,6 +109,23 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     final AsyncValue<CalendarMonth> month = ref.watch(
       calendarMonthProvider(monthKey),
     );
+    // Un rafraîchissement raté garde le mois déjà lu, et le dit ; un refus le
+    // remplace (docs/LEDGER_*.md MOB-298).
+    final Object? failure = month.error;
+    final CalendarMonth? shown = failure != null && isTeamAccessRefusal(failure)
+        ? null
+        : month.value;
+    // Suivi même quand il ne se montre pas : l'échec du mois paraît si celui de
+    // l'équipe, dont la page a déjà son bandeau, s'efface le premier.
+    final ApiError? monthFailure = ref.watch(
+      refreshFailureProvider(calendarMonthProvider(monthKey)),
+    );
+    final ApiError? teamFailure = switch (widget.teamSlug) {
+      final String slug => ref.watch(
+        refreshFailureProvider(teamDetailProvider(slug)),
+      ),
+      null => null,
+    };
 
     final Widget body = Column(
       children: <Widget>[
@@ -128,29 +149,36 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
           ),
         ),
         Divider(height: 1, color: context.pdl.borderSubtle),
-        Expanded(
-          child: month.when(
-            data: (CalendarMonth loaded) => _content(
-              monthKey,
-              loaded.filtered(
-                typeFilter,
-                registeredOnly: widget.registeredOnly,
-              ),
-              typeFilter,
-              monthHasEvents: !loaded.isEmpty,
-            ),
-            loading: _skeletons,
-            error: (Object error, StackTrace stack) => Center(
-              child: SingleChildScrollView(
-                child: ListLoadError(
-                  error: error,
-                  stackTrace: stack,
-                  onRetry: () =>
-                      ref.invalidate(calendarMonthProvider(monthKey)),
-                ),
-              ),
-            ),
+        if (monthFailure != null && teamFailure == null)
+          RefreshFailureBanner(
+            detail: calendarMonthProvider(monthKey),
+            onRetry: () => _refresh(monthKey),
           ),
+        Expanded(
+          child: shown != null
+              ? _content(
+                  monthKey,
+                  shown.filtered(
+                    typeFilter,
+                    registeredOnly: widget.registeredOnly,
+                  ),
+                  typeFilter,
+                  monthHasEvents: !shown.isEmpty,
+                )
+              : month.when(
+                  data: (_) => const SizedBox.shrink(),
+                  loading: _skeletons,
+                  error: (Object error, StackTrace stack) => Center(
+                    child: SingleChildScrollView(
+                      child: ListLoadError(
+                        error: error,
+                        stackTrace: stack,
+                        onRetry: () =>
+                            ref.invalidate(calendarMonthProvider(monthKey)),
+                      ),
+                    ),
+                  ),
+                ),
         ),
       ],
     );
@@ -251,20 +279,18 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     );
   }
 
-  /// Relit le mois affiché. Le mois reste à l'écran pendant l'aller-retour :
-  /// un rechargement garde la valeur précédente.
-  Future<void> _refresh(CalendarMonthKey monthKey) async {
-    ref.invalidate(calendarMonthProvider(monthKey));
-    try {
-      await Future.wait<void>(<Future<void>>[
-        ref.read(calendarMonthProvider(monthKey).future),
+  /// Relit le mois affiché, qui reste à l'écran pendant l'aller-retour et après
+  /// un échec ; le bandeau le dit alors. Ne lève jamais.
+  Future<void> _refresh(CalendarMonthKey monthKey) =>
+      Future.wait<void>(<Future<void>>[
+        ref
+            .read(
+              refreshFailureProvider(calendarMonthProvider(monthKey)).notifier,
+            )
+            .reread(),
         // L'Agenda d'une équipe relit l'équipe, comme ses autres sections.
         if (widget.teamSlug case final String slug) rereadTeam(ref, slug),
       ]);
-    } catch (_) {
-      // L'échec se rend par l'état d'erreur de l'écran.
-    }
-  }
 
   Widget _entry(_AgendaEntry entry) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: PdlSpacing.section),

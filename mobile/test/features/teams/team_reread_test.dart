@@ -125,6 +125,7 @@ void main() {
     TeamSectionKind section, {
     AgendaView view = AgendaView.cards,
     PublicationType? type,
+    Future<CalendarMonth> Function()? month,
   }) async {
     tester.view.physicalSize = const Size(1200, 2400);
     tester.view.devicePixelRatio = 1;
@@ -144,10 +145,8 @@ void main() {
           publicationFeedProvider.overrideWith((ref, key) => _EmptyFeed(key)),
           publicationFeedCountProvider.overrideWith((ref, key) async => 0),
           calendarMonthProvider.overrideWith(
-            (ref, key) async => CalendarMonth(
-              events: const <CalendarEventDto>[],
-              byDay: const <DateTime, List<CalendarEventDto>>{},
-            ),
+            (ref, key) async =>
+                month == null ? CalendarMonth.empty : await month(),
           ),
           calendarNextMonthWithEventsProvider.overrideWith(
             (ref, key) async => null,
@@ -414,6 +413,48 @@ void main() {
       teams.failWith = null;
       await tester.tap(find.byKey(keys.refreshFailure.retryButton));
       await settle(tester);
+      expect(find.byKey(keys.refreshFailure.banner), findsNothing);
+      await close(tester);
+    });
+
+    // Le mois et la fiche échouent ensemble hors ligne : un seul bandeau, le
+    // mois reste, et « Réessayer » relit les deux.
+    testWidgets('Agenda en calendrier : le mois lu reste, « Réessayer » le '
+        'relit', (WidgetTester tester) async {
+      final _Teams teams = _Teams(fixtureTeam(role: 'ADMIN'));
+      Object? monthError;
+      int monthReads = 0;
+      await open(
+        tester,
+        teams,
+        TeamSectionKind.agenda,
+        view: AgendaView.calendar,
+        month: () async {
+          monthReads++;
+          if (monthError case final Object error) throw error;
+          return CalendarMonth.empty;
+        },
+      );
+      teams.failWith = _status(500);
+      monthError = _status(500);
+      pull(tester);
+      await settle(tester);
+      expect(monthReads, 2);
+      expect(find.byType(PdlMonthGrid), findsOneWidget);
+      expect(find.byKey(keys.refreshFailure.banner), findsOneWidget);
+
+      // L'équipe revient seule : l'échec du mois se dit à son tour.
+      teams.failWith = null;
+      await tester.tap(find.byKey(keys.refreshFailure.retryButton));
+      await settle(tester);
+      expect(monthReads, 3);
+      expect(find.byType(PdlMonthGrid), findsOneWidget);
+      expect(find.byKey(keys.refreshFailure.banner), findsOneWidget);
+
+      monthError = null;
+      await tester.tap(find.byKey(keys.refreshFailure.retryButton));
+      await settle(tester);
+      expect(monthReads, 4);
       expect(find.byKey(keys.refreshFailure.banner), findsNothing);
       await close(tester);
     });
