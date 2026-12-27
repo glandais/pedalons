@@ -7,7 +7,7 @@ kind: externe
 priority: P2
 e2e: none
 recette: prod:todo
-verified: 2026-12-26
+verified: 2026-12-27
 ---
 
 ## Reste à faire
@@ -67,4 +67,7 @@ passagers d'un gros import ne se lisent pas dans un heap de 4 GiB, donc la marge
 **Appliqué en production le 26 décembre 2026 à 14:03 UTC**, avec le commit `109bdba5` : limite de 3 GiB, heap max de 1,8 GiB,
 `JAVA_MAX_MEM_RATIO` à 60 dans le conteneur ; 633 MiB occupés neuf minutes après le démarrage, ni redémarrage ni OOM.
 **Reste** : vérifier vers le 2 janvier 2027 que `ContainerNearMemoryLimit` et `BackendHeapFull` n'ont pas sonné pour le backend
-de la prod, puis clore ; lire ou supprimer le dump du 14 novembre s'il est toujours là.
+de la prod, puis clore.
+
+**Relevé du 27 décembre 2026** (lecture seule) : ni `ContainerNearMemoryLimit` ni `BackendHeapFull` depuis le passage à 3 GiB, heap vivant
+de 372 MiB au plus sur un jour. Le dump du 14 novembre n'est plus sur le serveur.

@@ -6,7 +6,7 @@ kind: code
 priority: P2
 e2e: web:green
 recette: browser:todo phone-web:todo prod:todo
-verified: 2026-12-26
+verified: 2026-12-27
 ---
 
 ## Reste à faire
@@ -53,6 +53,11 @@ le site, l'y ajouter serait court.
 **Solution de fond pour un changement de fournisseur de carte**, non commencée : versionner l'URL du style côté
 backend (`osm.json?v=<empreinte>`). Le cache des navigateurs serait invalidé avec, et l'ancien hôte n'aurait plus à
 rester permis un jour. Elle touche ce que reçoivent l'app et les compteurs GPS.
+
+**Rapports relus le 27 décembre 2026** (Loki, treize jours) : aucun sur staging, 34 en production. Trente et un sont des scripts `inline`
+injectés par une extension (`sandbox eval code`, `moz-extension`). Les trois autres sont des `eval` sur l'accueil, en moins de vingt secondes le
+26 décembre vers 3 h 47, sans fichier source : pas la signature du défaut de Zod corrigé en décembre, qui nommait `data-vendor`. Rien
+n'y désigne le code du site.
 
 ## Livré
 

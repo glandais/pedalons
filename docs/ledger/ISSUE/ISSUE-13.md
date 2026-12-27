@@ -1,23 +1,12 @@
 ---
 id: ISSUE-13
 title: "Une panne de GitHub ou un jeton expiré ne fait plus abandonner signalements et plantages"
-status: open
+status: done
 size: "S"
-kind: recette
-priority: P2
 e2e: none
-recette: prod:todo
-verified: 2026-12-22
+recette: prod:done
+done: 2026-12-27
 ---
-
-## Reste à faire
-
-`ISSUE-13` **Voir le nouveau worker ouvrir une issue en production.** Aucun signalement ni plantage n'est arrivé depuis sa mise en
-service : au prochain, la ligne doit passer en `CREATED` et le journal ne montrer d'`ERROR` du worker que pour un 422.
-
-**Constaté le 2026-12-22** (production, lecture seule, une heure après `V142`) : les 26 signalements et les 19 plantages sont tous
-`CREATED`, aucun `FAILED` ni `PENDING`. Le nombre de lignes `FAILED` avant la migration n'avait pas été relevé ; les dernières lignes
-datent d'avant elle.
 
 ## Livré
 
@@ -43,4 +32,8 @@ déploiement ; garder l'échéance dans les requêtes, sinon vingt lignes en att
 Tests, contre `FakeGitHub` et jamais le vrai GitHub : `FeedbackGithubWorkerRetryTest`, `FeedbackGithubRetryMigrationTest`,
 `GitHubIssueClientTest`, `FeedbackResourceTest.feedback_isRetried_thenGivenUp`,
 `FeedbackVisitorJourneyTest.aGitHubOutage_leavesTheReportPending_untilItsRetryIsDue`. Lancés et verts le 2026-12-22, avec les tests de
-course d'`ISSUE-8` et d'`ISSUE-9`. **Pas vérifié** : le worker face au vrai GitHub, et la migration sur les données de production.
+course d'`ISSUE-8` et d'`ISSUE-9`.
+
+**Vu en production le 2026-12-27** (lecture seule) : depuis `V142`, sept signalements et un plantage sont arrivés, tous `CREATED` au
+premier essai, chacun avec son numéro d'issue ; aucune ligne `FAILED` ni `PENDING`. Sur treize jours de journaux, une seule `ERROR` du
+worker, le 26 décembre au moment d'un déploiement (« Error Occurred After Shutdown ») : elle ne vient pas de GitHub et rien n'a été perdu.
