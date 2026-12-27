@@ -6,7 +6,7 @@ size: "L"
 group: "Messagerie interne (plan du 26 décembre 2026)"
 kind: recette
 priority: P2
-e2e: web:green mobile:written
+e2e: web:green mobile:green
 recette: browser:done phone-web:done android:todo ios:todo prod:done
 verified: 2026-12-27
 ---
@@ -28,7 +28,7 @@ verified: 2026-12-27
 - **Tant que les équipes du membre ne sont pas chargées, la fiche ne montre ni commentaires ni discussion**, pour ne pas laisser écrire au mauvais endroit.
 - **La place de lecture est gardée quand un message arrive** (`_KeepPlacePhysics`) : la vue ne saute pas à la fin.
 
-**Tests** : `test/features/messaging/`, et des cas dans `change_stream_provider_test`, `push_test`, `deep_link_hierarchy_test`, `ride_detail_page_test`, `team_reports_page_test`. Patrol : `messaging_test`, écrit, jamais lancé.
+**Tests** : `test/features/messaging/`, et des cas dans `change_stream_provider_test`, `push_test`, `deep_link_hierarchy_test`, `ride_detail_page_test`, `team_reports_page_test`. Patrol : `messaging_test`, vert le 2026-12-27 sur le simulateur (iOS 26.5), pas lancé sur Android ce jour-là.
 
 `MSG-2` **Messagerie, lot 1, serveur et site** (2026-12-26) — lot 1 du [plan du 2026-12-26](../../plans/2026-12-26-messagerie.md), §6, §7, §9, §11 et §12, sur `MSG-1`. API 23.8.0, migration `V158`. Éteint partout : un admin de la plateforme l'active équipe par équipe.
 
@@ -56,7 +56,7 @@ verified: 2026-12-27
 - **En production depuis le 2026-12-27** (48d12526), avec une clé par environnement, et activée dans la seule équipe de recette. Gaby y a essayé le site et l'app 1.5.0 (145) le même jour, sans défaut relevé ; le modèle du téléphone n'est pas noté.
 - **Vu le 2026-12-27** dans Chrome sur un Pixel, en clair et en sombre : écrire depuis la page de la sortie clavier ouvert, recevoir une réponse en direct, la page des messages, corriger, supprimer, et la porte d'un canal de groupe pour qui n'en est pas. Un défaut corrigé le même jour : en corrigeant le dernier message, « Enregistrer » passait sous la zone de saisie dès que le texte s'allongeait (`flow-messaging.e2e.ts`).
 - **Vu le 2026-12-27** dans l'app sur le simulateur (iOS 26.5), en clair et en sombre : la liste des messages, une conversation, écrire clavier ouvert, recevoir une réponse en direct. Le push reste à voir sur un vrai téléphone.
-- **Recette de l'app** sur l'autre système (Android et iPhone sont à voir tous les deux), et premier passage de `messaging_test`.
+- **Recette de l'app** sur l'autre système (Android et iPhone sont à voir tous les deux).
 - **Pilote** : N-Peloton quand le propriétaire le décide, avec l'app 1.5.0 (une app plus ancienne reçoit les liens `/messages` sans savoir les ouvrir).
 - **Aide** : l'article « Discuter d'une sortie » (`discuss-ride`) est écrit ; reste sa capture, `discuss-ride-team`, à prendre par `scripts/help-captures.mjs`.
 - **Fin du pilote** : effacer les commentaires d'origine, gardés en clair pour le retour en arrière.

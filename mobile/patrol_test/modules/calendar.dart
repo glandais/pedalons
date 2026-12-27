@@ -12,6 +12,17 @@ import 'module.dart';
 final class Calendar extends Module {
   Calendar(super.$);
 
+  /// The agenda's own list: the month grid above it scrolls too, since it is bounded to the room it
+  /// has (ledger `MOB-298`), and it comes first in the tree.
+  static final Finder _agenda = find.descendant(
+    of: find.byType(ScrollablePositionedList),
+    matching: find.byWidgetPredicate(
+      (Widget widget) =>
+          widget is Scrollable &&
+          axisDirectionToAxis(widget.axisDirection) == Axis.vertical,
+    ),
+  );
+
   Future<void> goToCalendar() async {
     await $(
       keys.navigation.tab(
@@ -32,7 +43,10 @@ final class Calendar extends Module {
   /// Waits until the agenda holds the card of [entitySlug], and brings it on screen. The agenda
   /// builds the cards in sight only, and an earlier step may have scrolled past this one.
   Future<void> waitUntilEventIsShown(String entitySlug) async {
-    await scrolledFromEitherSide(keys.calendar.agendaCard(entitySlug));
+    await scrolledFromEitherSide(
+      keys.calendar.agendaCard(entitySlug),
+      list: _agenda,
+    );
   }
 
   /// [waitUntilEventIsShown] in a team's Agenda, where the card is brought on screen by
@@ -46,21 +60,13 @@ final class Calendar extends Module {
   /// the Calendrier tab keeps its own underneath — again until the month has come.
   Future<void> waitUntilTeamEventIsShown(String entitySlug) async {
     final card = find.byKey(keys.calendar.agendaCard(entitySlug));
-    final agenda = find.descendant(
-      of: find.byType(ScrollablePositionedList),
-      matching: find.byWidgetPredicate(
-        (Widget widget) =>
-            widget is Scrollable &&
-            axisDirectionToAxis(widget.axisDirection) == Axis.vertical,
-      ),
-    );
     final deadline = DateTime.now().add(const Duration(seconds: 20));
     while (true) {
       try {
         await $.tester.scrollUntilVisible(
           card,
           120,
-          scrollable: agenda.last,
+          scrollable: _agenda.last,
           maxScrolls: 10,
         );
         await $.pump(const Duration(milliseconds: 300));
@@ -101,7 +107,10 @@ final class Calendar extends Module {
   /// Android the clipboard write can trail the tap.
   Future<String?> copyFeedUrl() async {
     await Clipboard.setData(const ClipboardData(text: ''));
-    await (await scrolledTo(keys.calendar.subscriptionCopyButton)).tap();
+    await (await scrolledTo(
+      keys.calendar.subscriptionCopyButton,
+      list: _agenda.last,
+    )).tap();
     await $(keys.calendar.subscriptionNotice).waitUntilExists();
     return eventually(
       () async => (await Clipboard.getData(Clipboard.kTextPlain))?.text,
@@ -113,7 +122,10 @@ final class Calendar extends Module {
 
   /// « Régénérer », then the confirmation of the closed question.
   Future<void> regenerateFeed() async {
-    await (await scrolledTo(keys.calendar.subscriptionRegenerateButton)).tap();
+    await (await scrolledTo(
+      keys.calendar.subscriptionRegenerateButton,
+      list: _agenda.last,
+    )).tap();
     await $(keys.calendar.subscriptionRegenerateConfirmButton).tap();
     await waitUntilGone(keys.calendar.subscriptionRegenerateConfirmButton);
     // Said once the new token is read back: before, the card still holds the old one.

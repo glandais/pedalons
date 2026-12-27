@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'module.dart';
@@ -7,10 +8,11 @@ import 'module.dart';
 final class Messages extends Module {
   Messages(super.$);
 
-  /// From the ride page: « Ouvrir la discussion » of the whole team.
+  /// From the ride page: « Ouvrir la discussion » of the whole team. The field is what tells it is
+  /// open: an empty conversation has no thread yet.
   Future<void> openTeamDiscussion() async {
     await (await scrolledTo(keys.messages.openTeamDiscussion)).tap();
-    await $(keys.messages.thread).waitUntilVisible();
+    await $(keys.messages.field).waitUntilVisible();
   }
 
   Future<void> waitUntilThreadIsShown() async {
@@ -35,8 +37,15 @@ final class Messages extends Module {
     ).waitUntilVisible(timeout: const Duration(seconds: 45));
   }
 
+  /// Its texts, not the empty state itself: its centre can fall between two of them, where nothing
+  /// answers a hit test, and it would never be called visible.
   Future<void> waitUntilNoAccess() async {
-    await $(keys.messages.noAccess).waitUntilVisible();
+    await $(
+      find.descendant(
+        of: find.byKey(keys.messages.noAccess),
+        matching: find.byType(Text),
+      ),
+    ).waitUntilVisible();
   }
 
   /// From the home screen: the icon beside the bell, then the row of [conversationId].

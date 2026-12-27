@@ -20,19 +20,28 @@ abstract class Module {
   /// Patrol only drags down: on a page that fills up while it is dragged, the widget can end up
   /// above the screen. It is then looked for on both sides — not for long: some callers scroll to
   /// prove that a widget is absent.
-  Future<PatrolFinder> scrolledTo(Key key) async {
-    await _waitForVerticalList(key);
+  ///
+  /// [list] names the list on a screen where the first vertical one is another (the calendar's month
+  /// grid, above its agenda).
+  Future<PatrolFinder> scrolledTo(Key key, {Finder? list}) async {
+    final scrollables = list ?? _verticalScrollable;
+    await _waitForVerticalList(key, scrollables);
     try {
-      return await $(key).scrollTo(view: _verticalScrollable.first);
+      return await $(key).scrollTo(view: scrollables.first);
     } on WaitUntilVisibleTimeoutException {
-      await scrolledFromEitherSide(key, timeout: const Duration(seconds: 10));
-      return $(key).scrollTo(view: _verticalScrollable.first);
+      await scrolledFromEitherSide(
+        key,
+        timeout: const Duration(seconds: 10),
+        list: list,
+      );
+      return $(key).scrollTo(view: scrollables.first);
     }
   }
 
-  Future<void> _waitForVerticalList(Key key) async {
+  Future<void> _waitForVerticalList(Key key, [Finder? list]) async {
+    final scrollables = list ?? _verticalScrollable;
     final deadline = DateTime.now().add(const Duration(seconds: 15));
-    while (_verticalScrollable.evaluate().isEmpty) {
+    while (scrollables.evaluate().isEmpty) {
       if (DateTime.now().isAfter(deadline)) {
         throw TestFailure('no vertical list on screen to scroll to $key');
       }
@@ -72,10 +81,14 @@ abstract class Module {
   /// be loaded yet.
   ///
   /// Never dragged past an end: past the top, the list would refresh itself.
+  ///
+  /// [list]: see [scrolledTo].
   Future<void> scrolledFromEitherSide(
     Key key, {
     Duration timeout = const Duration(seconds: 30),
+    Finder? list,
   }) async {
+    final scrollables = list ?? _verticalScrollable;
     final target = find.byKey(key);
     final deadline = DateTime.now().add(timeout);
     var down = true;
@@ -83,12 +96,13 @@ abstract class Module {
       if (DateTime.now().isAfter(deadline)) {
         throw TestFailure('$key not found in the list after $timeout');
       }
-      final list = _verticalScrollable;
-      if (list.evaluate().isNotEmpty) {
-        final position = $.tester.state<ScrollableState>(list.first).position;
+      if (scrollables.evaluate().isNotEmpty) {
+        final position = $.tester
+            .state<ScrollableState>(scrollables.first)
+            .position;
         final left = down ? position.extentAfter : position.extentBefore;
         if (left > 0) {
-          await $.tester.drag(list.first, Offset(0, down ? -150 : 150));
+          await $.tester.drag(scrollables.first, Offset(0, down ? -150 : 150));
         } else {
           down = !down;
         }
