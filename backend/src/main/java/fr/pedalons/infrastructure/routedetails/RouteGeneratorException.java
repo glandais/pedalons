@@ -30,6 +30,13 @@ public final class RouteGeneratorException extends RuntimeException {
     INSUFFICIENT_STORAGE,
     /** The service was not reached (refused, reset, no route to it). */
     NO_ANSWER,
+    /**
+     * The connection was lost while a deposit was being sent. The service that refuses a deposit
+     * after the start of its body (503 after its queue, 504 past its budget) closes the connection
+     * without reading the rest, and the JDK client then loses the answer (docs/LEDGER_*.md
+     * OPS-106): most often a refusal, not an outage.
+     */
+    DEPOSIT_CUT,
     /** The service was reached and did not answer within the read timeout. */
     READ_TIMEOUT,
     /** No key is configured: nothing was sent. */
