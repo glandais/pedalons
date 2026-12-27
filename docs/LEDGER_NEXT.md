@@ -473,7 +473,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P2** [`SEC-60`](ledger/SEC/SEC-60.md) Passkeys : exiger la vérification de l'utilisateur
 - **P2** [`SEC-40`](ledger/SEC/SEC-40.md) La CSP complète du site n'est encore que rapportée (`Content-Security-Policy-Report-Only`) : lire les…
 - **P3** [`MCP-13`](ledger/MCP/MCP-13.md) Voir la montée de scope de ChatGPT par mcp/www_authenticate
-- **P2** [`MSG-2`](ledger/MSG/MSG-2.md) Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une équipe pilote
 
 ### Site sur un téléphone (`phone-web`)
 
@@ -582,7 +581,6 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 - **P3** [`SEC-52`](ledger/SEC/SEC-52.md) La clé de cloisonnement du moteur de parcours circule en clair sur le réseau partagé des piles, et le moteur…
 - **P2** [`MCP-3`](ledger/MCP/MCP-3.md) Outils d'écriture (participate, content)
 - **P3** [`MCP-11`](ledger/MCP/MCP-11.md) Servir une icône sur l'hôte MCP
-- **P2** [`MSG-2`](ledger/MSG/MSG-2.md) Messagerie, lot 1 : discussion d'une sortie et canal de groupe, avec une équipe pilote
 
 ## Délibérément dehors
 

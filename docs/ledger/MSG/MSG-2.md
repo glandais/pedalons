@@ -7,8 +7,8 @@ group: "Messagerie interne (plan du 26 décembre 2026)"
 kind: recette
 priority: P2
 e2e: web:green mobile:written
-recette: browser:todo phone-web:todo android:todo ios:todo prod:todo
-verified: 2026-12-26
+recette: browser:done phone-web:todo android:todo ios:todo prod:done
+verified: 2026-12-27
 ---
 
 ## Livré
@@ -53,7 +53,8 @@ verified: 2026-12-26
 
 ## Reste à faire
 
-- **Recette de l'app** sur un téléphone Android et un iPhone, et premier passage de `messaging_test`.
-- **Pilote** : publier d'abord une version de l'app avec ces écrans (une app plus ancienne reçoit les liens `/messages` sans savoir les ouvrir) ; puis `MESSAGES_ENCRYPTION_KEY` dans le `.env` de chaque environnement, puis l'équipe de recette, puis N-Peloton quand le propriétaire le décide.
+- **En production depuis le 2026-12-27** (48d12526), avec une clé par environnement, et activée dans la seule équipe de recette. Gaby y a essayé le site et l'app 1.5.0 (145) le même jour, sans défaut relevé ; le modèle du téléphone n'est pas noté.
+- **Recette de l'app** sur l'autre système (Android et iPhone sont à voir tous les deux), et premier passage de `messaging_test`.
+- **Pilote** : N-Peloton quand le propriétaire le décide, avec l'app 1.5.0 (une app plus ancienne reçoit les liens `/messages` sans savoir les ouvrir).
 - **Aide** : l'article sur les discussions, et les mentions dans [signaler ou bloquer](../../../frontend/src/pages/help/content/report-block.fr.md) et [le webhook](../../../frontend/src/pages/help/content/webhook.fr.md) (celui des commentaires s'arrête pour une équipe activée), avant d'ouvrir au-delà du pilote, avec `LEGAL-36` : d'ici là, presque personne n'a la messagerie.
 - **Fin du pilote** : effacer les commentaires d'origine, gardés en clair pour le retour en arrière.
