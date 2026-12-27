@@ -126,25 +126,9 @@ final class RouteDetailsTrack {
       coordinates.add(
           new LatLonElevation(source.latitudeDeg(k), source.longitudeDeg(k), probe.elevation(0)));
     }
-    Path path = withoutSensors(PathJvm.fromCoordinates(coordinates));
+    Path path = PathJvm.fromCoordinates(coordinates);
     for (int k = 0; k < n; k++) {
       path.setSourceElevation(k, probe.sourceElevation(0));
-    }
-    return path;
-  }
-
-  /**
-   * {@code path} with its sensor slots marked absent. A new path's array is zero-filled, and the
-   * GPX writer takes anything but NaN for a reading: left alone, every point of the stored files
-   * would carry an extension with a heart rate, a cadence, a temperature and a power of 0.
-   * {@code GpxToPath} writes NaN for the same reason.
-   */
-  private static Path withoutSensors(Path path) {
-    for (int k = 0; k < path.getSize(); k++) {
-      path.setHeartRate(k, Double.NaN);
-      path.setCadence(k, Double.NaN);
-      path.setTemperature(k, Double.NaN);
-      path.setPInputPower(k, Double.NaN);
     }
     return path;
   }
@@ -261,7 +245,7 @@ final class RouteDetailsTrack {
     for (int k = 0; k < n; k++) {
       coordinates.add(new LatLonElevation(la[k], lo[k], smoothed[k]));
     }
-    Path path = withoutSensors(PathJvm.fromCoordinates(coordinates));
+    Path path = PathJvm.fromCoordinates(coordinates);
     for (int k = 0; k < n; k++) {
       path.setSourceElevation(k, raw[k]);
     }

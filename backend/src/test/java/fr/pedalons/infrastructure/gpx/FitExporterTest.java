@@ -81,6 +81,16 @@ class FitExporterTest {
     assertTrue(records.contains(point), "a course point sits on a record");
   }
 
+  /** docs/LEDGER_*.md API-352: a FIT string holds 254 bytes, a route's name 250 characters. */
+  @Test
+  void aNameFitCannotHold_isCutOnACharacter_ratherThanRefused() {
+    byte[] fit = FitExporter.toFitBytes(List.of(route(48.0, 5)), "é".repeat(250));
+
+    var course =
+        new FitDecoder(fit).decode(new DecodeOptions()).getMessages().getCourseMesgs().getFirst();
+    assertEquals("é".repeat(127), course.getName());
+  }
+
   private static Path route(double lat, int size) {
     return GpxToPathJvm.tracksAsPaths(GpxModelJvm.document(List.of(track(lat, size)), "x"))
         .getFirst();

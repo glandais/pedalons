@@ -7,9 +7,6 @@ import io.github.glandais.engine.gpx.GpxDocument;
 import io.github.glandais.engine.gpx.GpxModelJvm;
 import io.github.glandais.engine.gpx.GpxWaypoint;
 import io.github.glandais.engine.gpx.GpxWriterJvm;
-import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
-import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.jboss.logging.Logger;
@@ -34,7 +31,7 @@ public final class HammerheadGpx {
    */
   public static byte[] withHammerheadTypes(byte[] gpx) {
     try {
-      GpxDocument doc = GpxXml.parse(decode(gpx));
+      GpxDocument doc = GpxXml.parse(gpx);
       if (doc.getWaypoints().isEmpty()) {
         return gpx;
       }
@@ -59,20 +56,6 @@ public final class HammerheadGpx {
     } catch (Exception e) {
       LOG.warn("GPX unreadable for Hammerhead's types, sent as it is", e);
       return gpx;
-    }
-  }
-
-  /** UTF-8, else ISO-8859-1 as the pipeline reads a GPX. */
-  private static String decode(byte[] gpx) {
-    try {
-      return StandardCharsets.UTF_8
-          .newDecoder()
-          .onMalformedInput(CodingErrorAction.REPORT)
-          .onUnmappableCharacter(CodingErrorAction.REPORT)
-          .decode(ByteBuffer.wrap(gpx))
-          .toString();
-    } catch (CharacterCodingException e) {
-      return new String(gpx, StandardCharsets.ISO_8859_1);
     }
   }
 }

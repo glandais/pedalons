@@ -60,7 +60,6 @@ import jakarta.transaction.Transactional;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.MalformedInputException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
@@ -118,27 +117,13 @@ public class GpxProcessingService {
     LOG.infov("Processing GPX file");
     GpxDocument gpx;
     try {
-      gpx = GpxXml.parse(readGpx(path));
+      gpx = GpxXml.parse(Files.readAllBytes(path));
     } catch (Exception e) {
       LOG.errorv("Failed to parse GPX file", e);
       throw new BusinessException(ErrorCode.GPX_FAILURE, e);
     }
     GpxLimits.checkTracks(gpx);
     return gpx;
-  }
-
-  /**
-   * vcyclist's parser takes a {@code String}, so the encoding has to be decided here. UTF-8 first,
-   * ISO-8859-1 as a fallback: GPX files inherited from biketeam are frequently latin-1, and the
-   * previous {@code InputStream}-based parser absorbed them silently.
-   */
-  private static String readGpx(java.nio.file.Path path) throws IOException {
-    try {
-      return Files.readString(path, StandardCharsets.UTF_8);
-    } catch (MalformedInputException e) {
-      LOG.debugv("GPX {0} is not valid UTF-8, retrying as ISO-8859-1", path);
-      return Files.readString(path, StandardCharsets.ISO_8859_1);
-    }
   }
 
   /**
