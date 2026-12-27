@@ -113,7 +113,13 @@ public class FakeRouteGeneratorGateway extends RouteGeneratorGateway {
       String code,
       @Nullable String reason,
       @Nullable String state,
-      @Nullable Integer retryAfter) {}
+      @Nullable Integer retryAfter) {
+
+    /** No answer at all: the connection is cut while the deposit is being sent. */
+    public static Problem cut() {
+      return new Problem(0, "cut", null, null, null);
+    }
+  }
 
   /** The next answers of a generation, one per call, then the real ones. */
   public static final Queue<Problem> GENERATE_PROBLEMS = new ArrayDeque<>();
@@ -304,6 +310,9 @@ public class FakeRouteGeneratorGateway extends RouteGeneratorGateway {
     Problem next = DEPOSIT_PROBLEMS.poll();
     ByteArrayOutputStream body = new ByteArrayOutputStream();
     if (next != null) {
+      if (next.status() == 0) {
+        throw RouteGeneratorException.of(RouteGeneratorException.Kind.DEPOSIT_CUT, null);
+      }
       return problem(next);
     }
     try {

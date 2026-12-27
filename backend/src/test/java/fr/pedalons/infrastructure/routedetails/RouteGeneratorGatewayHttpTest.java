@@ -395,6 +395,75 @@ class RouteGeneratorGatewayHttpTest {
     }
   }
 
+  /**
+   * The night of 27 December 2026 (docs/LEDGER_*.md OPS-106): the engine sends {@code 100 Continue},
+   * keeps the deposit in its queue, then refuses and closes without reading the rest of the body.
+   * The JDK client loses the 503: the failure must not read as an engine that is down.
+   */
+  @Test
+  void aRefusalAfterTheStartOfTheBodyIsACutDepositNotAnAbsentEngine() throws Exception {
+    try (java.net.ServerSocket raw =
+        new java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1"))) {
+      Thread refusing =
+          new Thread(() -> {
+            try (java.net.Socket socket = raw.accept()) {
+              InputStream in = socket.getInputStream();
+              int matched = 0; // reads the request head only, up to its blank line
+              while (matched < 4) {
+                int b = in.read();
+                if (b < 0) {
+                  return;
+                }
+                matched = b == "\r\n\r\n".charAt(matched) ? matched + 1 : (b == '\r' ? 1 : 0);
+              }
+              java.io.OutputStream out = socket.getOutputStream();
+              out.write("HTTP/1.1 100 Continue\r\n\r\n".getBytes(StandardCharsets.UTF_8));
+              out.flush();
+              in.read(new byte[1024]);
+              Thread.sleep(500); // the queue: the client fills the socket meanwhile
+              out.write(
+                  ("HTTP/1.1 503 Service Unavailable\r\nRetry-After: 30\r\n"
+                          + "Content-Length: 0\r\nConnection: close\r\n\r\n")
+                      .getBytes(StandardCharsets.UTF_8));
+              out.flush();
+            } catch (IOException | InterruptedException ignored) {
+              // the client went away: the assertion below says what it saw
+            }
+          });
+      refusing.setDaemon(true);
+      refusing.start();
+      RouteGeneratorGateway g =
+          gateway("http://127.0.0.1:" + raw.getLocalPort(), Duration.ofSeconds(20));
+      byte[] chunk = new byte[64 * 1024];
+      RouteGeneratorException e =
+          assertThrows(
+              RouteGeneratorException.class,
+              () ->
+                  g.deposit(
+                      TEAM,
+                      "p1-digest",
+                      out -> {
+                        for (int i = 0; i < 3200; i++) {
+                          out.write(chunk);
+                        }
+                      }));
+      assertEquals(Kind.DEPOSIT_CUT, e.kind());
+    }
+  }
+
+  @Test
+  void aDepositToAClosedPortIsStillNoAnswer() throws IOException {
+    int port;
+    try (java.net.ServerSocket free = new java.net.ServerSocket(0)) {
+      port = free.getLocalPort();
+    }
+    RouteGeneratorGateway g = gateway("http://127.0.0.1:" + port, Duration.ofSeconds(5));
+    RouteGeneratorException e =
+        assertThrows(
+            RouteGeneratorException.class, () -> g.deposit(TEAM, "d", out -> out.write(1)));
+    assertEquals(Kind.NO_ANSWER, e.kind());
+  }
+
   @Test
   void aFailureOfTheWriterIsNotTakenForTheServiceAnswering() {
     handle(
