@@ -231,3 +231,31 @@ test('a reported message reaches the organizers with the ones before it', async 
   await moderator.context.close()
   expect(itemAbout(await teamQueue(owner, team.slug), item!.targetId)).toBeUndefined()
 })
+
+test('on a phone, a correction that grows keeps « Enregistrer » in sight', async ({
+  context,
+  page,
+}) => {
+  const { lea, team, ride } = await world('Équipe qui corrige')
+  await setMessaging(team, true)
+  // The height a phone leaves above its open keyboard.
+  await page.setViewportSize({ width: 390, height: 465 })
+  await signIn(context, lea)
+  await page.goto(ridePath(team.slug, ride.slug))
+  await write(page, 'Rendez-vous à 8 h')
+  for (const n of [2, 3, 4, 5, 6]) await write(page, `Encore un détail, le numéro ${n}`)
+
+  const last = messages(page).last()
+  await last.getByRole('button', { name: 'Actions sur votre message' }).click()
+  await page.getByRole('menuitem', { name: 'Modifier' }).click()
+  const save = messages(page).getByRole('button', { name: 'Enregistrer' })
+  await expect(save).toBeInViewport({ ratio: 0.95 })
+
+  const longer = 'Un détail qui prend plusieurs lignes, parce que la bulle est étroite. '.repeat(3)
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.insertText(longer)
+  await expect(save).toBeInViewport({ ratio: 0.95 })
+  await save.click()
+  await expect(save).toHaveCount(0)
+  await expect(messages(page).last()).toContainText('parce que la bulle est étroite')
+})

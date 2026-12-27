@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionIcon, Box, Button, Group, Menu, Stack, Text, Textarea } from '@mantine/core'
 import {
@@ -55,8 +55,25 @@ export function MessageItem({
   const [dialog, setDialog] = useState<Dialog>(null)
   const [draft, setDraft] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const correction = useRef<HTMLDivElement>(null)
+  const editing = draft !== null
   const { author, mask } = message
   const name = author?.displayName ?? ''
+
+  // The browser keeps the caret in view, not « Enregistrer » below it: on the last message, a phone's
+  // keyboard opening, or a correction that grows by a line, would leave it under the composer.
+  useEffect(() => {
+    const block = correction.current
+    if (!editing || !block) return
+    const reveal = () => block.scrollIntoView({ block: 'nearest' })
+    const observer = new ResizeObserver(reveal)
+    observer.observe(block)
+    window.visualViewport?.addEventListener('resize', reveal)
+    return () => {
+      observer.disconnect()
+      window.visualViewport?.removeEventListener('resize', reveal)
+    }
+  }, [editing])
 
   const run = async (action: Promise<unknown>, then: () => void) => {
     setBusy(true)
@@ -108,8 +125,8 @@ export function MessageItem({
             <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
           </Text>
         )}
-        {draft !== null ? (
-          <Stack gap={4} w="100%" miw={240}>
+        {editing ? (
+          <Stack ref={correction} gap={4} w="100%" miw={240}>
             <Textarea
               value={draft}
               onChange={(event) => setDraft(event.currentTarget.value)}
