@@ -1,6 +1,7 @@
 import 'package:pedalons/core/theme/map_colors.generated.dart';
 import 'package:pedalons/core/theme/map_palette.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pedalons/api/generated/export.dart';
@@ -17,6 +18,7 @@ import 'package:pedalons/features/rides/domain/ride_route_pending.dart';
 import 'package:pedalons/features/rides/presentation/widgets/ride_group_card.dart';
 import 'package:pedalons/keys.dart';
 
+import '../../dev/support/gallery_fonts.dart';
 import '../../support/localization.dart';
 import 'ride_fixtures.dart';
 
@@ -785,6 +787,35 @@ void main() {
     testWidgets('sans pratique, rien', (WidgetTester tester) async {
       await pump(tester, g: fixtureGroup(), action: RideGroupAction.join);
       expect(find.byKey(keys.ride.groupPracticeBadge('g1')), findsNothing);
+    });
+  });
+
+  // MOB-308 : coupés à une ligne, « Allure 25 » et « Allure 28 » se lisaient
+  // tous deux « Allure … » à la plus grande taille de texte d'iOS.
+  group('texte agrandi', () {
+    // La vraie police : la carrée des tests ne laisse aucune place au nom.
+    setUpAll(loadGalleryFonts);
+
+    testWidgets('le nom reste entier à la plus grande taille', (
+      WidgetTester tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(440, 956);
+      addTearDown(tester.view.reset);
+      await pump(
+        tester,
+        g: fixtureGroup(name: 'Allure 25'),
+        action: RideGroupAction.join,
+        textScale: 53 / 17,
+      );
+      expect(tester.takeException(), isNull);
+      final RenderParagraph name = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text('Allure 25'),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(name.didExceedMaxLines, isFalse);
     });
   });
 }

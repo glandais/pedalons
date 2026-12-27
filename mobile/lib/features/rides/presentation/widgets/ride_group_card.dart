@@ -223,6 +223,9 @@ class RideGroupCard extends StatelessWidget {
   // ───────────────────────────────────────────────────────────── en-tête
   Widget _titleRow(BuildContext context, PdlColors c, PdlTypography t) {
     final Widget? button = _button;
+    // Texte agrandi : sur une ligne, « Allure 25 » et « Allure 28 » se lisaient
+    // tous deux « Allure … » (docs/LEDGER_*.md MOB-308).
+    final bool scaled = MediaQuery.textScalerOf(context).scale(14) > 17;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
@@ -237,7 +240,7 @@ class RideGroupCard extends StatelessWidget {
                 child: Text(
                   groupLabel(group.name),
                   style: t.cardTitle,
-                  maxLines: 1,
+                  maxLines: scaled ? 3 : 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
