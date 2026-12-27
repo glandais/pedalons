@@ -979,6 +979,31 @@ test.describe('regressions', () => {
     await expect(dialog).toContainText('Les données sont conservées')
   })
 
+  test('on a phone, the actions of a member leave their name on one line (WEB-429)', async ({
+    context,
+    page,
+  }) => {
+    const owner = await newUser('Flow team phone row owner')
+    const member = await newUser('Dominique Martin')
+    const team = await newTeam(owner, unique('Membres au téléphone'))
+    await addMember(team.slug, member)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await signIn(context, owner)
+
+    await page.goto(`/equipes/${team.slug}/admin/membres`)
+    const row = memberRow(page, member.user.displayName)
+    await expect(row.getByRole('button', { name: 'Retirer' })).toBeVisible()
+    const name = row.getByText(member.user.displayName, { exact: true })
+    const lines = await name.evaluate(
+      (el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)
+    )
+    expect(Math.round(lines), 'the name holds on one line').toBe(1)
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    )
+    expect(overflow, 'nothing overflows a phone').toBeLessThanOrEqual(0)
+  })
+
   test('the role picker of a member row has an accessible name', async ({ context, page }) => {
     // TeamMemberList rendered the role <Select> without a label or aria-label (fixed 2026-09-25).
     const owner = await newUser('Flow team role picker owner')

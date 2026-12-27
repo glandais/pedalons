@@ -1024,6 +1024,17 @@ body {
   }
 }
 
+/*
+ * What an administrator may do to a member, on its own line below the name on a phone: beside it, it
+ * left the name a letter or two per line (docs/LEDGER_*.md WEB-429). The row's menu stays by the name.
+ */
+@media (max-width: 47.99em) {
+  .member-row-actions {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
 /* « Rejoindre » / « Changer pour… » of the group chosen, « Choisir un groupe » on « Tous »
    (docs/LEDGER_*.md WEB-407), on a phone: stuck at the bottom of the screen,
    in the page's flow (last in the page, so the end of the page is never covered), above the safe area

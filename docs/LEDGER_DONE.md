@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1212 entrées livrées**, et des 49 entrées encore ouvertes dont une part l'est.
+Index des **1214 entrées livrées**, et des 48 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -16,7 +16,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`MOB-302`](ledger/MOB/MOB-302.md) App : dans un fil de plus d'une page, le commentaire envoyé n'apparaît pas — 2026-12-22
 - [x] [`MOB-301`](ledger/MOB/MOB-301.md) App : une saisie en cours est encore perdue quand on va vers une équipe depuis une page posée sur l'éditeur — 2026-12-22
 - [x] [`MOB-300`](ledger/MOB/MOB-300.md) Texte agrandi : les graduations du profil d'altitude se recouvrent — 2026-12-22
-- [x] [`MOB-299`](ledger/MOB/MOB-299.md) iPhone : si iOS arrête la page de l'éditeur riche, l'écran reste vide — en partie, le reste est ouvert
+- [x] [`MOB-299`](ledger/MOB/MOB-299.md) iPhone : si iOS arrête la page de l'éditeur riche, l'écran reste vide — 2026-12-27
 - [x] [`MOB-298`](ledger/MOB/MOB-298.md) App : un rafraîchissement raté garde la fiche d'un voyage, et un bandeau dit l'échec sur les fiches sortie, voyage et équipe — en partie, le reste est ouvert
 - [x] [`MOB-297`](ledger/MOB/MOB-297.md) App : une session expirée (400 SESSION_EXPIRED) laisse des écrans en erreur au lieu de mener à la connexion — 2026-12-23
 - [x] [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive — en partie, le reste est ouvert
@@ -300,6 +300,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-429`](ledger/WEB/WEB-429.md) Liste des membres à gérer, au téléphone : les actions écrasent les noms — 2026-12-27
 - [x] [`WEB-427`](ledger/WEB/WEB-427.md) Une redirection de loader au fil d'une navigation ne fait plus sauter la page quittée au retour — 2026-12-26
 - [x] [`WEB-426`](ledger/WEB/WEB-426.md) Domaines d'équipe : le footer mène au domaine principal — 2026-12-26
 - [x] [`WEB-425`](ledger/WEB/WEB-425.md) Icône de l'onglet : le logo de l'équipe remplace toutes celles du site — 2026-12-26
@@ -318,7 +319,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`WEB-410`](ledger/WEB/WEB-410.md) Programme de sorties : publier ou programmer la parution de toute la série d'un geste — 2026-12-24
 - [x] [`WEB-409`](ledger/WEB/WEB-409.md) Ouvrir une sortie suffit à la marquer « Modifications non publiées » : l'éditeur de texte réécrit l'annonce au montage — 2026-12-24
 - [x] [`WEB-408`](ledger/WEB/WEB-408.md) Programme et sortie créés depuis un modèle : dimanche 08:00 proposé, l'heure du modèle est ignorée — 2026-12-24
-- [x] [`WEB-407`](ledger/WEB/WEB-407.md) Page d'une sortie au téléphone, vue « Tous » : le premier « Rejoindre » est à plus de trois écrans — en partie, le reste est ouvert
+- [x] [`WEB-407`](ledger/WEB/WEB-407.md) Page d'une sortie à un seul groupe, au téléphone : « Rejoindre » reste à un écran et demi — en partie, le reste est ouvert
 - [x] [`WEB-406`](ledger/WEB/WEB-406.md) « S'inscrire » sur le tableau de bord d'équipe, « Rejoindre » sur la sortie — 2026-12-24
 - [x] [`WEB-405`](ledger/WEB/WEB-405.md) Choix de la base d'une sortie : « Enregistrer comme modèle » coupé, et le modèle présélectionné est le premier par ordre alphabétique — 2026-12-24
 - [x] [`WEB-404`](ledger/WEB/WEB-404.md) Un groupe qui part avant l'heure de la sortie : l'en-tête annonce une heure trop tardive, et « premier départ » est faux — 2026-12-24

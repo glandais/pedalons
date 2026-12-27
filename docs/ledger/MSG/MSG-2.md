@@ -7,7 +7,7 @@ group: "Messagerie interne (plan du 26 décembre 2026)"
 kind: recette
 priority: P2
 e2e: web:green mobile:written
-recette: browser:done phone-web:todo android:todo ios:todo prod:done
+recette: browser:done phone-web:done android:todo ios:todo prod:done
 verified: 2026-12-27
 ---
 
@@ -54,6 +54,8 @@ verified: 2026-12-27
 ## Reste à faire
 
 - **En production depuis le 2026-12-27** (48d12526), avec une clé par environnement, et activée dans la seule équipe de recette. Gaby y a essayé le site et l'app 1.5.0 (145) le même jour, sans défaut relevé ; le modèle du téléphone n'est pas noté.
+- **Vu le 2026-12-27** dans Chrome sur un Pixel, en clair et en sombre : écrire depuis la page de la sortie clavier ouvert, recevoir une réponse en direct, la page des messages, corriger, supprimer, et la porte d'un canal de groupe pour qui n'en est pas. Un défaut corrigé le même jour : en corrigeant le dernier message, « Enregistrer » passait sous la zone de saisie dès que le texte s'allongeait (`flow-messaging.e2e.ts`).
+- **Vu le 2026-12-27** dans l'app sur le simulateur (iOS 26.5), en clair et en sombre : la liste des messages, une conversation, écrire clavier ouvert, recevoir une réponse en direct. Le push reste à voir sur un vrai téléphone.
 - **Recette de l'app** sur l'autre système (Android et iPhone sont à voir tous les deux), et premier passage de `messaging_test`.
 - **Pilote** : N-Peloton quand le propriétaire le décide, avec l'app 1.5.0 (une app plus ancienne reçoit les liens `/messages` sans savoir les ouvrir).
 - **Aide** : l'article « Discuter d'une sortie » (`discuss-ride`) est écrit ; reste sa capture, `discuss-ride-team`, à prendre par `scripts/help-captures.mjs`.

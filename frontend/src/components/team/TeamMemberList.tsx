@@ -102,8 +102,8 @@ export function TeamMemberList({
                     : undefined,
               }}
             >
-              <Group justify="space-between" wrap="nowrap">
-                <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
+              <Group gap="xs">
+                <Group gap="sm" wrap="nowrap" style={{ flex: '1 1 130px', minWidth: 0 }}>
                   <UserAvatar
                     user={{
                       displayName: member.user.displayName,
@@ -135,7 +135,13 @@ export function TeamMemberList({
                   </Box>
                 </Group>
 
-                <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
+                <Group
+                  gap={4}
+                  justify="flex-end"
+                  ml="auto"
+                  style={{ flexShrink: 0 }}
+                  className={canEdit || canRemove ? 'member-row-actions' : undefined}
+                >
                   {editingMemberId === member.id ? (
                     <>
                       <Select
@@ -208,20 +214,20 @@ export function TeamMemberList({
                       )}
                     </>
                   )}
-                  {/* « Signaler » and « Bloquer {nom} » at the end of the row, the comments' menu
-                      with the member as target — never on one's own row (docs/LEDGER_*.md
-                      WEB-167, R13). */}
-                  {!isCurrentUser && (
-                    <ContentActionsMenu
-                      teamSlug={member.team.slug}
-                      teamName={member.team.name}
-                      targetType={ReportTargetType.MEMBER}
-                      targetId={member.user.id}
-                      author={member.user}
-                      placement="inline"
-                    />
-                  )}
                 </Group>
+                {/* « Signaler » and « Bloquer {nom} » at the end of the row, the comments' menu
+                    with the member as target — never on one's own row (docs/LEDGER_*.md
+                    WEB-167, R13). */}
+                {!isCurrentUser && (
+                  <ContentActionsMenu
+                    teamSlug={member.team.slug}
+                    teamName={member.team.name}
+                    targetType={ReportTargetType.MEMBER}
+                    targetId={member.user.id}
+                    author={member.user}
+                    placement="inline"
+                  />
+                )}
               </Group>
             </Box>
           )
