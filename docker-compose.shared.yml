@@ -103,8 +103,12 @@ services:
   # each road, announced by `capabilities.enums.road_class`. Segments also split on a change of
   # class; surface, structures and summary are unchanged. A backend that does not know the field
   # ignores it. No graph to rebuild, no redeposit.
+  # 1.21.1 (api 1.20): the tile index of a deposit decodes only the edges of the neighbour cells that
+  # can reach the cell (API-351, a widely spread team took 883 s of the 900 allowed). Same matches,
+  # no graph to rebuild, no redeposit. The line "overlay deposited" gains `match_seconds` and
+  # `cells_built`.
   osm-route-details:
-    image: ghcr.io/glandais/osm-route-details:1.21.0
+    image: ghcr.io/glandais/osm-route-details:1.21.1
     networks:
       - shared
     environment:
