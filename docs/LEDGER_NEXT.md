@@ -6,9 +6,9 @@ Index des **132 entrées ouvertes** et des 101 entrées écartées. Chaque entr�
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-76 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+77 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
-[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (11) et par surface de [recette](#recettes-à-faire) (63) : ce qui reste à faire.
+[e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (11) et par surface de [recette](#recettes-à-faire) (64) : ce qui reste à faire.
 
 Chaque ligne porte la priorité de son entrée (`P0` à `P3`, échelle dans
 [`ledger/README.md`](ledger/README.md)) ; dans chaque section, les entrées sont triées par priorité.
@@ -19,7 +19,7 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 (XS, S, M, L, sans taille en dernier). Les mêmes entrées sont aussi dans leur domaine plus bas.
 
 - **P1** [`MOB-64`](ledger/MOB/MOB-64.md) Publier Pédalons sur Google Play (S) · *externe*
-- **P1** [`API-351`](ledger/API/API-351.md) Dépôt nocturne : une équipe de prod atteint les 900 s du moteur (S)
+- **P1** [`API-351`](ledger/API/API-351.md) Dépôt nocturne : une équipe de prod atteint les 900 s du moteur (S) · *recette*
 - **P1** [`API-320`](ledger/API/API-320.md) Garmin : rouvrir l'app après dix minutes redemande l'appairage, et une session finie laisse « erreur de connexion » (S) · *recette*
 
 ## MOB — Application mobile
@@ -179,7 +179,7 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 ### Parcours : générateur, itinéraire, retouche et traces
 
-- [ ] **P1** [`API-351`](ledger/API/API-351.md) Dépôt nocturne : une équipe de prod atteint les 900 s du moteur (S)
+- [ ] **P1** [`API-351`](ledger/API/API-351.md) Dépôt nocturne : une équipe de prod atteint les 900 s du moteur (S) · *recette*
 - [ ] **P2** [`API-336`](ledger/API/API-336.md) Catalogue nocturne : une boucle sur deux ne part pas vers le cap annoncé (S) · *decision*
 - [ ] **P2** [`API-231`](ledger/API/API-231.md) Retouche par l'itinéraire du moteur : raccourcir sans la borne de 1,05 et déplacer l'arrivée au cap imposé (lot 7) (M)
 - [ ] **P3** [`API-349`](ledger/API/API-349.md) Trafic à attendre : comparer les quatre niveaux à des comptages français (S) · *externe*
@@ -360,6 +360,7 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 - **P3** [`WEB-428`](ledger/WEB/WEB-428.md) Recette de l'export de la liste des membres
 - **P3** [`WEB-312`](ledger/WEB/WEB-312.md) La rose des départs habituels : les boucles du catalogue nocturne sur la page du générateur
 - **P3** [`WEB-172`](ledger/WEB/WEB-172.md) Cartes homogènes : recette en navigateur de `WEB-167`
+- **P1** [`API-351`](ledger/API/API-351.md) Dépôt nocturne : une équipe de prod atteint les 900 s du moteur
 - **P1** [`API-320`](ledger/API/API-320.md) Garmin : rouvrir l'app après dix minutes redemande l'appairage, et une session finie laisse « erreur de connexion »
 - **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
 - **P2** [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code
@@ -549,6 +550,7 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 
 - **P2** [`MOB-312`](ledger/MOB/MOB-312.md) Joignabilité (NOTIF-34) : captures d'aide de l'app et constat en production et sur appareil
 - **P2** [`MOB-37`](ledger/MOB/MOB-37.md) Les tests Patrol la nuit sur un émulateur Android : passage de nuit rétabli, premières nuits à surveiller
+- **P1** [`API-351`](ledger/API/API-351.md) Dépôt nocturne : une équipe de prod atteint les 900 s du moteur
 - **P2** [`API-270`](ledger/API/API-270.md) OAuth : des scopes sur les jetons d'application, un consentement mémorisé
 - **P2** [`API-269`](ledger/API/API-269.md) Domaines d'équipe : l'authentification sur le domaine principal, l'alias reçoit un code
 - **P2** [`API-268`](ledger/API/API-268.md) Socle OIDC : `sub` stable, émetteur par domaine, audience, JWKS, découverte, `userinfo`, révocation
