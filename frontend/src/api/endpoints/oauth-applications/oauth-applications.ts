@@ -312,6 +312,7 @@ export const prefetchListMyAuthorizedApplicationsQuery = async <
 /**
  * Forgets the user's consent, ends every access of theirs to this application and deletes the codes still pending, at once. The application must ask again.
  * @summary Withdraw an application's access
+ * @param clientId The application's public client_id
  */
 export const revokeMyAuthorizedApplication = (
   clientId: string,
@@ -368,7 +369,10 @@ export type RevokeMyAuthorizedApplicationMutationResult = NonNullable<
 >
 
 export type RevokeMyAuthorizedApplicationMutationError = ErrorType<ErrorResponse>
-export type RevokeMyAuthorizedApplicationMutationVariables = { clientId: string }
+export type RevokeMyAuthorizedApplicationMutationVariables = {
+  /** The application's public client_id */
+  clientId: string
+}
 
 /**
  * Forgets the user's consent, ends every access of theirs to this application and deletes the codes still pending, at once. The application must ask again.
@@ -649,6 +653,7 @@ export const useCreateMyOAuthClient = <TError = ErrorType<ErrorResponse>, TConte
 /**
  * The client_id never changes. Accesses already given stay; a code waiting for a removed address fails at the exchange.
  * @summary Change an application's name or return addresses
+ * @param oauthClientId Application ID (TSID), not its client_id
  */
 export const updateMyOAuthClient = (
   oauthClientId: string,
@@ -712,6 +717,7 @@ export type UpdateMyOAuthClientMutationResult = NonNullable<
 export type UpdateMyOAuthClientMutationBody = BodyType<OAuthClientRequest>
 export type UpdateMyOAuthClientMutationError = ErrorType<ErrorResponse>
 export type UpdateMyOAuthClientMutationVariables = {
+  /** Application ID (TSID), not its client_id */
   oauthClientId: string
   data: BodyType<OAuthClientRequest>
 }
@@ -742,6 +748,7 @@ export const useUpdateMyOAuthClient = <TError = ErrorType<ErrorResponse>, TConte
 /**
  * Ends every access it opened and deletes the codes it issued, at once. Its client_id is never reused.
  * @summary Delete an application
+ * @param oauthClientId Application ID (TSID), not its client_id
  */
 export const deleteMyOAuthClient = (
   oauthClientId: string,
@@ -797,7 +804,10 @@ export type DeleteMyOAuthClientMutationResult = NonNullable<
 >
 
 export type DeleteMyOAuthClientMutationError = ErrorType<ErrorResponse>
-export type DeleteMyOAuthClientMutationVariables = { oauthClientId: string }
+export type DeleteMyOAuthClientMutationVariables = {
+  /** Application ID (TSID), not its client_id */
+  oauthClientId: string
+}
 
 /**
  * Ends every access it opened and deletes the codes it issued, at once. Its client_id is never reused.

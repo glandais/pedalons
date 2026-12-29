@@ -557,6 +557,7 @@ export const prefetchListMyInvitationsQuery = async <
 /**
  * Same effect as redeeming the token, for an invitation reached from this list.
  * @summary Accept one of my invitations
+ * @param invitationId Invitation ID (TSID)
  */
 export const acceptMyInvitation = (
   invitationId: string,
@@ -612,7 +613,10 @@ export type AcceptMyInvitationMutationResult = NonNullable<
 >
 
 export type AcceptMyInvitationMutationError = ErrorType<ErrorResponse>
-export type AcceptMyInvitationMutationVariables = { invitationId: string }
+export type AcceptMyInvitationMutationVariables = {
+  /** Invitation ID (TSID) */
+  invitationId: string
+}
 
 /**
  * Same effect as redeeming the token, for an invitation reached from this list.

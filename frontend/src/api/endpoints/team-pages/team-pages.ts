@@ -46,6 +46,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * Get list of additional pages for a team
  * @summary List team pages
+ * @param teamSlug Team URL slug
  */
 export const listPages = (
   teamSlug: string,
@@ -100,6 +101,7 @@ export type ListPagesQueryError = ErrorType<ErrorResponse>
 /**
  * Get list of additional pages for a team
  * @summary List team pages
+ * @param teamSlug Team URL slug
  */
 export function useListPages<
   TData = Awaited<ReturnType<typeof listPages>>,
@@ -125,6 +127,7 @@ export function useListPages<
 /**
  * Get list of additional pages for a team
  * @summary List team pages
+ * @param teamSlug Team URL slug
  */
 export function useListPages<
   TData = Awaited<ReturnType<typeof listPages>>,
@@ -150,6 +153,7 @@ export function useListPages<
 /**
  * Get list of additional pages for a team
  * @summary List team pages
+ * @param teamSlug Team URL slug
  */
 export function useListPages<
   TData = Awaited<ReturnType<typeof listPages>>,
@@ -167,6 +171,7 @@ export function useListPages<
 /**
  * Get list of additional pages for a team
  * @summary List team pages
+ * @param teamSlug Team URL slug
  */
 export function useListPages<
   TData = Awaited<ReturnType<typeof listPages>>,
@@ -193,6 +198,7 @@ export function useListPages<
 /**
  * Get list of additional pages for a team
  * @summary List team pages
+ * @param teamSlug Team URL slug
  */
 export const prefetchListPagesQuery = async <
   TData = Awaited<ReturnType<typeof listPages>>,
@@ -215,6 +221,7 @@ export const prefetchListPagesQuery = async <
 /**
  * Create a new team page. Requires admin permissions. Maximum 3 additional pages per team.
  * @summary Create page
+ * @param teamSlug Team URL slug
  */
 export const createPage = (
   teamSlug: string,
@@ -275,7 +282,11 @@ export const getCreatePageMutationOptions = <
 export type CreatePageMutationResult = NonNullable<Awaited<ReturnType<typeof createPage>>>
 export type CreatePageMutationBody = BodyType<TeamPageRequest>
 export type CreatePageMutationError = ErrorType<ErrorResponse>
-export type CreatePageMutationVariables = { teamSlug: string; data: BodyType<TeamPageRequest> }
+export type CreatePageMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  data: BodyType<TeamPageRequest>
+}
 
 /**
  * Create a new team page. Requires admin permissions. Maximum 3 additional pages per team.
@@ -303,6 +314,7 @@ export const useCreatePage = <TError = ErrorType<ErrorResponse>, TContext = unkn
 /**
  * Reorder team pages. Requires admin permissions.
  * @summary Reorder pages
+ * @param teamSlug Team URL slug
  */
 export const reorderPages = (
   teamSlug: string,
@@ -364,6 +376,7 @@ export type ReorderPagesMutationResult = NonNullable<Awaited<ReturnType<typeof r
 export type ReorderPagesMutationBody = BodyType<ReorderPagesRequest>
 export type ReorderPagesMutationError = ErrorType<ErrorResponse>
 export type ReorderPagesMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
   data: BodyType<ReorderPagesRequest>
 }
@@ -394,6 +407,8 @@ export const useReorderPages = <TError = ErrorType<ErrorResponse>, TContext = un
 /**
  * Update page information. Requires admin permissions.
  * @summary Update page
+ * @param teamSlug Team URL slug
+ * @param pageSlug Page URL slug
  */
 export const updatePage = (
   teamSlug: string,
@@ -456,7 +471,9 @@ export type UpdatePageMutationResult = NonNullable<Awaited<ReturnType<typeof upd
 export type UpdatePageMutationBody = BodyType<TeamPageRequest>
 export type UpdatePageMutationError = ErrorType<ErrorResponse>
 export type UpdatePageMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Page URL slug */
   pageSlug: string
   data: BodyType<TeamPageRequest>
 }
@@ -487,6 +504,8 @@ export const useUpdatePage = <TError = ErrorType<ErrorResponse>, TContext = unkn
 /**
  * Get detailed page information
  * @summary Get page details
+ * @param teamSlug Team URL slug
+ * @param pageSlug Page URL slug
  */
 export const getPage = (
   teamSlug: string,
@@ -544,6 +563,8 @@ export type GetPageQueryError = ErrorType<ErrorResponse>
 /**
  * Get detailed page information
  * @summary Get page details
+ * @param teamSlug Team URL slug
+ * @param pageSlug Page URL slug
  */
 export function useGetPage<
   TData = Awaited<ReturnType<typeof getPage>>,
@@ -570,6 +591,8 @@ export function useGetPage<
 /**
  * Get detailed page information
  * @summary Get page details
+ * @param teamSlug Team URL slug
+ * @param pageSlug Page URL slug
  */
 export function useGetPage<
   TData = Awaited<ReturnType<typeof getPage>>,
@@ -596,6 +619,8 @@ export function useGetPage<
 /**
  * Get detailed page information
  * @summary Get page details
+ * @param teamSlug Team URL slug
+ * @param pageSlug Page URL slug
  */
 export function useGetPage<
   TData = Awaited<ReturnType<typeof getPage>>,
@@ -614,6 +639,8 @@ export function useGetPage<
 /**
  * Get detailed page information
  * @summary Get page details
+ * @param teamSlug Team URL slug
+ * @param pageSlug Page URL slug
  */
 export function useGetPage<
   TData = Awaited<ReturnType<typeof getPage>>,
@@ -641,6 +668,8 @@ export function useGetPage<
 /**
  * Get detailed page information
  * @summary Get page details
+ * @param teamSlug Team URL slug
+ * @param pageSlug Page URL slug
  */
 export const prefetchGetPageQuery = async <
   TData = Awaited<ReturnType<typeof getPage>>,
@@ -664,6 +693,8 @@ export const prefetchGetPageQuery = async <
 /**
  * Delete a team page. Requires admin permissions.
  * @summary Delete page
+ * @param teamSlug Team URL slug
+ * @param pageSlug Page URL slug
  */
 export const deletePage = (
   teamSlug: string,
@@ -718,7 +749,12 @@ export const getDeletePageMutationOptions = <
 export type DeletePageMutationResult = NonNullable<Awaited<ReturnType<typeof deletePage>>>
 
 export type DeletePageMutationError = ErrorType<ErrorResponse>
-export type DeletePageMutationVariables = { teamSlug: string; pageSlug: string }
+export type DeletePageMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Page URL slug */
+  pageSlug: string
+}
 
 /**
  * Delete a team page. Requires admin permissions.
@@ -746,6 +782,8 @@ export const useDeletePage = <TError = ErrorType<ErrorResponse>, TContext = unkn
 /**
  * Erase a soft-deleted team page and everything that hangs off it (files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
  * @summary Permanently delete team page
+ * @param teamSlug Team URL slug
+ * @param pageSlug Page URL slug
  */
 export const purgePage = (
   teamSlug: string,
@@ -800,7 +838,12 @@ export const getPurgePageMutationOptions = <
 export type PurgePageMutationResult = NonNullable<Awaited<ReturnType<typeof purgePage>>>
 
 export type PurgePageMutationError = ErrorType<ErrorResponse>
-export type PurgePageMutationVariables = { teamSlug: string; pageSlug: string }
+export type PurgePageMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Page URL slug */
+  pageSlug: string
+}
 
 /**
  * Erase a soft-deleted team page and everything that hangs off it (files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
@@ -828,6 +871,8 @@ export const usePurgePage = <TError = ErrorType<ErrorResponse>, TContext = unkno
 /**
  * Change page URL slug. Requires admin permissions.
  * @summary Change page slug
+ * @param teamSlug Team URL slug
+ * @param pageSlug Current page URL slug
  */
 export const changePageSlug = (
   teamSlug: string,
@@ -890,7 +935,9 @@ export type ChangePageSlugMutationResult = NonNullable<Awaited<ReturnType<typeof
 export type ChangePageSlugMutationBody = BodyType<SlugChangeRequest>
 export type ChangePageSlugMutationError = ErrorType<ErrorResponse>
 export type ChangePageSlugMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Current page URL slug */
   pageSlug: string
   data: BodyType<SlugChangeRequest>
 }
@@ -921,6 +968,8 @@ export const useChangePageSlug = <TError = ErrorType<ErrorResponse>, TContext = 
 /**
  * Restore a soft-deleted team page. Requires admin permissions.
  * @summary Restore page
+ * @param teamSlug Team URL slug
+ * @param pageSlug Page URL slug
  */
 export const undeletePage = (
   teamSlug: string,
@@ -975,7 +1024,12 @@ export const getUndeletePageMutationOptions = <
 export type UndeletePageMutationResult = NonNullable<Awaited<ReturnType<typeof undeletePage>>>
 
 export type UndeletePageMutationError = ErrorType<ErrorResponse>
-export type UndeletePageMutationVariables = { teamSlug: string; pageSlug: string }
+export type UndeletePageMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Page URL slug */
+  pageSlug: string
+}
 
 /**
  * Restore a soft-deleted team page. Requires admin permissions.

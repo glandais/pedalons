@@ -46,6 +46,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * For a visible team that is not open to free joining. The team's administrators are notified. Asking again while a request is pending returns it. A private team answers a non-member as an unknown one. Since 23.4.0.
  * @summary Ask to join a team
+ * @param teamSlug Team URL slug
  */
 export const requestToJoin = (
   teamSlug: string,
@@ -107,6 +108,7 @@ export type RequestToJoinMutationResult = NonNullable<Awaited<ReturnType<typeof 
 export type RequestToJoinMutationBody = BodyType<CreateJoinRequestRequest>
 export type RequestToJoinMutationError = ErrorType<ErrorResponse | void>
 export type RequestToJoinMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
   data: BodyType<CreateJoinRequestRequest>
 }
@@ -137,6 +139,7 @@ export const useRequestToJoin = <TError = ErrorType<ErrorResponse | void>, TCont
 /**
  * Administrators only, oldest first. Since 23.4.0.
  * @summary List the pending requests to join
+ * @param teamSlug Team URL slug
  */
 export const listJoinRequests = (
   teamSlug: string,
@@ -193,6 +196,7 @@ export type ListJoinRequestsQueryError = ErrorType<ErrorResponse>
 /**
  * Administrators only, oldest first. Since 23.4.0.
  * @summary List the pending requests to join
+ * @param teamSlug Team URL slug
  */
 export function useListJoinRequests<
   TData = Awaited<ReturnType<typeof listJoinRequests>>,
@@ -219,6 +223,7 @@ export function useListJoinRequests<
 /**
  * Administrators only, oldest first. Since 23.4.0.
  * @summary List the pending requests to join
+ * @param teamSlug Team URL slug
  */
 export function useListJoinRequests<
   TData = Awaited<ReturnType<typeof listJoinRequests>>,
@@ -245,6 +250,7 @@ export function useListJoinRequests<
 /**
  * Administrators only, oldest first. Since 23.4.0.
  * @summary List the pending requests to join
+ * @param teamSlug Team URL slug
  */
 export function useListJoinRequests<
   TData = Awaited<ReturnType<typeof listJoinRequests>>,
@@ -263,6 +269,7 @@ export function useListJoinRequests<
 /**
  * Administrators only, oldest first. Since 23.4.0.
  * @summary List the pending requests to join
+ * @param teamSlug Team URL slug
  */
 export function useListJoinRequests<
   TData = Awaited<ReturnType<typeof listJoinRequests>>,
@@ -290,6 +297,7 @@ export function useListJoinRequests<
 /**
  * Administrators only, oldest first. Since 23.4.0.
  * @summary List the pending requests to join
+ * @param teamSlug Team URL slug
  */
 export const prefetchListJoinRequestsQuery = async <
   TData = Awaited<ReturnType<typeof listJoinRequests>>,
@@ -313,6 +321,7 @@ export const prefetchListJoinRequestsQuery = async <
 /**
  * Nothing pending is fine. Since 23.4.0.
  * @summary Withdraw my request to join
+ * @param teamSlug Team URL slug
  */
 export const withdrawJoinRequest = (
   teamSlug: string,
@@ -368,7 +377,10 @@ export type WithdrawJoinRequestMutationResult = NonNullable<
 >
 
 export type WithdrawJoinRequestMutationError = ErrorType<ErrorResponse | void>
-export type WithdrawJoinRequestMutationVariables = { teamSlug: string }
+export type WithdrawJoinRequestMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+}
 
 /**
  * Nothing pending is fine. Since 23.4.0.
@@ -399,6 +411,8 @@ export const useWithdrawJoinRequest = <
 /**
  * Administrators only. The person becomes a member and is notified. A full team leaves the request pending. Since 23.4.0.
  * @summary Accept a request to join
+ * @param teamSlug Team URL slug
+ * @param requestId Request ID
  */
 export const acceptJoinRequest = (
   teamSlug: string,
@@ -455,7 +469,12 @@ export type AcceptJoinRequestMutationResult = NonNullable<
 >
 
 export type AcceptJoinRequestMutationError = ErrorType<ErrorResponse>
-export type AcceptJoinRequestMutationVariables = { teamSlug: string; requestId: string }
+export type AcceptJoinRequestMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Request ID */
+  requestId: string
+}
 
 /**
  * Administrators only. The person becomes a member and is notified. A full team leaves the request pending. Since 23.4.0.
@@ -483,6 +502,8 @@ export const useAcceptJoinRequest = <TError = ErrorType<ErrorResponse>, TContext
 /**
  * Administrators only. The person is told, without the name of who decided. Since 23.4.0.
  * @summary Decline a request to join
+ * @param teamSlug Team URL slug
+ * @param requestId Request ID
  */
 export const declineJoinRequest = (
   teamSlug: string,
@@ -539,7 +560,12 @@ export type DeclineJoinRequestMutationResult = NonNullable<
 >
 
 export type DeclineJoinRequestMutationError = ErrorType<ErrorResponse>
-export type DeclineJoinRequestMutationVariables = { teamSlug: string; requestId: string }
+export type DeclineJoinRequestMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Request ID */
+  requestId: string
+}
 
 /**
  * Administrators only. The person is told, without the name of who decided. Since 23.4.0.

@@ -218,6 +218,7 @@ export const prefetchGetAvailableServicesQuery = async <
 /**
  * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default). A connection started by the mobile app is not completed here: the answer is a page that reopens the app.
  * @summary OAuth callback
+ * @param serviceType GPS service type
  */
 export const handleCallback = (
   serviceType: GpsServiceType,
@@ -277,6 +278,7 @@ export type HandleCallbackQueryError = ErrorType<void | ErrorResponse>
 /**
  * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default). A connection started by the mobile app is not completed here: the answer is a page that reopens the app.
  * @summary OAuth callback
+ * @param serviceType GPS service type
  */
 export function useHandleCallback<
   TData = Awaited<ReturnType<typeof handleCallback>>,
@@ -303,6 +305,7 @@ export function useHandleCallback<
 /**
  * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default). A connection started by the mobile app is not completed here: the answer is a page that reopens the app.
  * @summary OAuth callback
+ * @param serviceType GPS service type
  */
 export function useHandleCallback<
   TData = Awaited<ReturnType<typeof handleCallback>>,
@@ -329,6 +332,7 @@ export function useHandleCallback<
 /**
  * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default). A connection started by the mobile app is not completed here: the answer is a page that reopens the app.
  * @summary OAuth callback
+ * @param serviceType GPS service type
  */
 export function useHandleCallback<
   TData = Awaited<ReturnType<typeof handleCallback>>,
@@ -347,6 +351,7 @@ export function useHandleCallback<
 /**
  * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default). A connection started by the mobile app is not completed here: the answer is a page that reopens the app.
  * @summary OAuth callback
+ * @param serviceType GPS service type
  */
 export function useHandleCallback<
   TData = Awaited<ReturnType<typeof handleCallback>>,
@@ -374,6 +379,7 @@ export function useHandleCallback<
 /**
  * Handles OAuth callback from GPS service and redirects to the frontend page chosen by the returnTo of the connect call (the profile by default). A connection started by the mobile app is not completed here: the answer is a page that reopens the app.
  * @summary OAuth callback
+ * @param serviceType GPS service type
  */
 export const prefetchHandleCallbackQuery = async <
   TData = Awaited<ReturnType<typeof handleCallback>>,
@@ -397,6 +403,7 @@ export const prefetchHandleCallbackQuery = async <
 /**
  * Exchanges the code the OAuth callback handed back to the app. Only the account that started the connection, with the APP origin, can complete it.
  * @summary Complete a connection started by the mobile app
+ * @param serviceType GPS service type
  */
 export const completeGpsConnection = (
   serviceType: GpsServiceType,
@@ -460,6 +467,7 @@ export type CompleteGpsConnectionMutationResult = NonNullable<
 export type CompleteGpsConnectionMutationBody = BodyType<GpsCompleteRequest>
 export type CompleteGpsConnectionMutationError = ErrorType<ErrorResponse | void>
 export type CompleteGpsConnectionMutationVariables = {
+  /** GPS service type */
   serviceType: GpsServiceType
   data: BodyType<GpsCompleteRequest>
 }
@@ -493,6 +501,7 @@ export const useCompleteGpsConnection = <
 /**
  * Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer sets a cookie the callback requires: the same browser must follow the URL. With the APP origin the callback reopens the mobile app with a code and a state, to send to the complete operation.
  * @summary Get OAuth authorization URL
+ * @param serviceType GPS service type
  */
 export const getConnectUrl = (
   serviceType: GpsServiceType,
@@ -552,6 +561,7 @@ export type GetConnectUrlQueryError = ErrorType<ErrorResponse | void>
 /**
  * Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer sets a cookie the callback requires: the same browser must follow the URL. With the APP origin the callback reopens the mobile app with a code and a state, to send to the complete operation.
  * @summary Get OAuth authorization URL
+ * @param serviceType GPS service type
  */
 export function useGetConnectUrl<
   TData = Awaited<ReturnType<typeof getConnectUrl>>,
@@ -578,6 +588,7 @@ export function useGetConnectUrl<
 /**
  * Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer sets a cookie the callback requires: the same browser must follow the URL. With the APP origin the callback reopens the mobile app with a code and a state, to send to the complete operation.
  * @summary Get OAuth authorization URL
+ * @param serviceType GPS service type
  */
 export function useGetConnectUrl<
   TData = Awaited<ReturnType<typeof getConnectUrl>>,
@@ -604,6 +615,7 @@ export function useGetConnectUrl<
 /**
  * Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer sets a cookie the callback requires: the same browser must follow the URL. With the APP origin the callback reopens the mobile app with a code and a state, to send to the complete operation.
  * @summary Get OAuth authorization URL
+ * @param serviceType GPS service type
  */
 export function useGetConnectUrl<
   TData = Awaited<ReturnType<typeof getConnectUrl>>,
@@ -622,6 +634,7 @@ export function useGetConnectUrl<
 /**
  * Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer sets a cookie the callback requires: the same browser must follow the URL. With the APP origin the callback reopens the mobile app with a code and a state, to send to the complete operation.
  * @summary Get OAuth authorization URL
+ * @param serviceType GPS service type
  */
 export function useGetConnectUrl<
   TData = Awaited<ReturnType<typeof getConnectUrl>>,
@@ -649,6 +662,7 @@ export function useGetConnectUrl<
 /**
  * Get the OAuth authorization URL to connect a GPS service. With the WEB origin the answer sets a cookie the callback requires: the same browser must follow the URL. With the APP origin the callback reopens the mobile app with a code and a state, to send to the complete operation.
  * @summary Get OAuth authorization URL
+ * @param serviceType GPS service type
  */
 export const prefetchGetConnectUrlQuery = async <
   TData = Awaited<ReturnType<typeof getConnectUrl>>,
@@ -672,6 +686,7 @@ export const prefetchGetConnectUrlQuery = async <
 /**
  * Turns on or off, for one connected service, the automatic sending of the routes of the rides the user is registered in (from 7 days before the departure until a day after it), kept in sync with their changes. Turning it off removes from the service the upcoming routes it sent. A RECONNECT_REQUIRED state is only cleared by connecting the service again.
  * @summary Turn the automatic route sync on or off
+ * @param serviceType GPS service type
  */
 export const setGpsAutoSync = (
   serviceType: GpsServiceType,
@@ -733,6 +748,7 @@ export type SetGpsAutoSyncMutationResult = NonNullable<Awaited<ReturnType<typeof
 export type SetGpsAutoSyncMutationBody = BodyType<GpsAutoSyncRequest>
 export type SetGpsAutoSyncMutationError = ErrorType<ErrorResponse>
 export type SetGpsAutoSyncMutationVariables = {
+  /** GPS service type */
   serviceType: GpsServiceType
   data: BodyType<GpsAutoSyncRequest>
 }
@@ -763,6 +779,7 @@ export const useSetGpsAutoSync = <TError = ErrorType<ErrorResponse>, TContext = 
 /**
  * Disconnect a connected GPS service
  * @summary Disconnect GPS service
+ * @param serviceType GPS service type
  */
 export const disconnect = (
   serviceType: GpsServiceType,
@@ -816,7 +833,10 @@ export const getDisconnectMutationOptions = <
 export type DisconnectMutationResult = NonNullable<Awaited<ReturnType<typeof disconnect>>>
 
 export type DisconnectMutationError = ErrorType<ErrorResponse | void>
-export type DisconnectMutationVariables = { serviceType: GpsServiceType }
+export type DisconnectMutationVariables = {
+  /** GPS service type */
+  serviceType: GpsServiceType
+}
 
 /**
  * Disconnect a connected GPS service
@@ -844,6 +864,9 @@ export const useDisconnect = <TError = ErrorType<ErrorResponse | void>, TContext
 /**
  * Upload a route to a connected GPS service
  * @summary Upload route to GPS service
+ * @param serviceType GPS service type
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route URL slug
  */
 export const uploadRoute = (
   serviceType: GpsServiceType,
@@ -900,8 +923,11 @@ export type UploadRouteMutationResult = NonNullable<Awaited<ReturnType<typeof up
 
 export type UploadRouteMutationError = ErrorType<ErrorResponse | void>
 export type UploadRouteMutationVariables = {
+  /** GPS service type */
   serviceType: GpsServiceType
+  /** Team URL slug */
   teamSlug: string
+  /** Route URL slug */
   routeSlug: string
 }
 

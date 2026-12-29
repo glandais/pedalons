@@ -36,6 +36,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * The forecast at a point at an instant within the next seven days, for the ride form. Read from the server's cache only: a missing or stale forecast is asked for and the answer is UNAVAILABLE or STALE — read again a few seconds later. 200 in every state (OUT_OF_RANGE for a past instant, NOT_YET_AVAILABLE beyond seven days). Cache-Control: private, no-cache with an ETag (304 when unchanged); no-store when UNAVAILABLE. Organisers and above; 60 reads per 15 minutes per account.
  * @summary Get the weather at a point and time
+ * @param teamSlug Team URL slug
  */
 export const getDepartureWeather = (
   teamSlug: string,
@@ -100,6 +101,7 @@ export type GetDepartureWeatherQueryError = ErrorType<void | ErrorResponse>
 /**
  * The forecast at a point at an instant within the next seven days, for the ride form. Read from the server's cache only: a missing or stale forecast is asked for and the answer is UNAVAILABLE or STALE — read again a few seconds later. 200 in every state (OUT_OF_RANGE for a past instant, NOT_YET_AVAILABLE beyond seven days). Cache-Control: private, no-cache with an ETag (304 when unchanged); no-store when UNAVAILABLE. Organisers and above; 60 reads per 15 minutes per account.
  * @summary Get the weather at a point and time
+ * @param teamSlug Team URL slug
  */
 export function useGetDepartureWeather<
   TData = Awaited<ReturnType<typeof getDepartureWeather>>,
@@ -128,6 +130,7 @@ export function useGetDepartureWeather<
 /**
  * The forecast at a point at an instant within the next seven days, for the ride form. Read from the server's cache only: a missing or stale forecast is asked for and the answer is UNAVAILABLE or STALE — read again a few seconds later. 200 in every state (OUT_OF_RANGE for a past instant, NOT_YET_AVAILABLE beyond seven days). Cache-Control: private, no-cache with an ETag (304 when unchanged); no-store when UNAVAILABLE. Organisers and above; 60 reads per 15 minutes per account.
  * @summary Get the weather at a point and time
+ * @param teamSlug Team URL slug
  */
 export function useGetDepartureWeather<
   TData = Awaited<ReturnType<typeof getDepartureWeather>>,
@@ -156,6 +159,7 @@ export function useGetDepartureWeather<
 /**
  * The forecast at a point at an instant within the next seven days, for the ride form. Read from the server's cache only: a missing or stale forecast is asked for and the answer is UNAVAILABLE or STALE — read again a few seconds later. 200 in every state (OUT_OF_RANGE for a past instant, NOT_YET_AVAILABLE beyond seven days). Cache-Control: private, no-cache with an ETag (304 when unchanged); no-store when UNAVAILABLE. Organisers and above; 60 reads per 15 minutes per account.
  * @summary Get the weather at a point and time
+ * @param teamSlug Team URL slug
  */
 export function useGetDepartureWeather<
   TData = Awaited<ReturnType<typeof getDepartureWeather>>,
@@ -174,6 +178,7 @@ export function useGetDepartureWeather<
 /**
  * The forecast at a point at an instant within the next seven days, for the ride form. Read from the server's cache only: a missing or stale forecast is asked for and the answer is UNAVAILABLE or STALE — read again a few seconds later. 200 in every state (OUT_OF_RANGE for a past instant, NOT_YET_AVAILABLE beyond seven days). Cache-Control: private, no-cache with an ETag (304 when unchanged); no-store when UNAVAILABLE. Organisers and above; 60 reads per 15 minutes per account.
  * @summary Get the weather at a point and time
+ * @param teamSlug Team URL slug
  */
 export function useGetDepartureWeather<
   TData = Awaited<ReturnType<typeof getDepartureWeather>>,
@@ -201,6 +206,7 @@ export function useGetDepartureWeather<
 /**
  * The forecast at a point at an instant within the next seven days, for the ride form. Read from the server's cache only: a missing or stale forecast is asked for and the answer is UNAVAILABLE or STALE — read again a few seconds later. 200 in every state (OUT_OF_RANGE for a past instant, NOT_YET_AVAILABLE beyond seven days). Cache-Control: private, no-cache with an ETag (304 when unchanged); no-store when UNAVAILABLE. Organisers and above; 60 reads per 15 minutes per account.
  * @summary Get the weather at a point and time
+ * @param teamSlug Team URL slug
  */
 export const prefetchGetDepartureWeatherQuery = async <
   TData = Awaited<ReturnType<typeof getDepartureWeather>>,

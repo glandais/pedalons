@@ -51,6 +51,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * Get paginated list of ads for a team with optional filtering. A team admin also gets the soft-deleted ads, flagged 'deleted'.
  * @summary List ads
+ * @param teamSlug Team URL slug
  */
 export const listAds = (
   teamSlug: string,
@@ -107,6 +108,7 @@ export type ListAdsQueryError = ErrorType<void | ErrorResponse>
 /**
  * Get paginated list of ads for a team with optional filtering. A team admin also gets the soft-deleted ads, flagged 'deleted'.
  * @summary List ads
+ * @param teamSlug Team URL slug
  */
 export function useListAds<
   TData = Awaited<ReturnType<typeof listAds>>,
@@ -133,6 +135,7 @@ export function useListAds<
 /**
  * Get paginated list of ads for a team with optional filtering. A team admin also gets the soft-deleted ads, flagged 'deleted'.
  * @summary List ads
+ * @param teamSlug Team URL slug
  */
 export function useListAds<
   TData = Awaited<ReturnType<typeof listAds>>,
@@ -159,6 +162,7 @@ export function useListAds<
 /**
  * Get paginated list of ads for a team with optional filtering. A team admin also gets the soft-deleted ads, flagged 'deleted'.
  * @summary List ads
+ * @param teamSlug Team URL slug
  */
 export function useListAds<
   TData = Awaited<ReturnType<typeof listAds>>,
@@ -177,6 +181,7 @@ export function useListAds<
 /**
  * Get paginated list of ads for a team with optional filtering. A team admin also gets the soft-deleted ads, flagged 'deleted'.
  * @summary List ads
+ * @param teamSlug Team URL slug
  */
 export function useListAds<
   TData = Awaited<ReturnType<typeof listAds>>,
@@ -204,6 +209,7 @@ export function useListAds<
 /**
  * Get paginated list of ads for a team with optional filtering. A team admin also gets the soft-deleted ads, flagged 'deleted'.
  * @summary List ads
+ * @param teamSlug Team URL slug
  */
 export const prefetchListAdsQuery = async <
   TData = Awaited<ReturnType<typeof listAds>>,
@@ -227,6 +233,7 @@ export const prefetchListAdsQuery = async <
 /**
  * Create a new ad. Any team member can create ads.
  * @summary Create ad
+ * @param teamSlug Team URL slug
  */
 export const createAd = (
   teamSlug: string,
@@ -287,7 +294,11 @@ export const getCreateAdMutationOptions = <
 export type CreateAdMutationResult = NonNullable<Awaited<ReturnType<typeof createAd>>>
 export type CreateAdMutationBody = BodyType<AdRequest>
 export type CreateAdMutationError = ErrorType<ErrorResponse>
-export type CreateAdMutationVariables = { teamSlug: string; data: BodyType<AdRequest> }
+export type CreateAdMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  data: BodyType<AdRequest>
+}
 
 /**
  * Create a new ad. Any team member can create ads.
@@ -315,6 +326,7 @@ export const useCreateAd = <TError = ErrorType<ErrorResponse>, TContext = unknow
 /**
  * How many of the team's classifieds match the filters, with none of them read. Accepts exactly the same filters as the classifieds list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count ads
+ * @param teamSlug Team URL slug
  */
 export const countAds = (
   teamSlug: string,
@@ -374,6 +386,7 @@ export type CountAdsQueryError = ErrorType<void | ErrorResponse>
 /**
  * How many of the team's classifieds match the filters, with none of them read. Accepts exactly the same filters as the classifieds list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count ads
+ * @param teamSlug Team URL slug
  */
 export function useCountAds<
   TData = Awaited<ReturnType<typeof countAds>>,
@@ -400,6 +413,7 @@ export function useCountAds<
 /**
  * How many of the team's classifieds match the filters, with none of them read. Accepts exactly the same filters as the classifieds list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count ads
+ * @param teamSlug Team URL slug
  */
 export function useCountAds<
   TData = Awaited<ReturnType<typeof countAds>>,
@@ -426,6 +440,7 @@ export function useCountAds<
 /**
  * How many of the team's classifieds match the filters, with none of them read. Accepts exactly the same filters as the classifieds list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count ads
+ * @param teamSlug Team URL slug
  */
 export function useCountAds<
   TData = Awaited<ReturnType<typeof countAds>>,
@@ -444,6 +459,7 @@ export function useCountAds<
 /**
  * How many of the team's classifieds match the filters, with none of them read. Accepts exactly the same filters as the classifieds list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count ads
+ * @param teamSlug Team URL slug
  */
 export function useCountAds<
   TData = Awaited<ReturnType<typeof countAds>>,
@@ -471,6 +487,7 @@ export function useCountAds<
 /**
  * How many of the team's classifieds match the filters, with none of them read. Accepts exactly the same filters as the classifieds list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count ads
+ * @param teamSlug Team URL slug
  */
 export const prefetchCountAdsQuery = async <
   TData = Awaited<ReturnType<typeof countAds>>,
@@ -494,6 +511,8 @@ export const prefetchCountAdsQuery = async <
 /**
  * Update ad information. Only the creator or an admin can update.
  * @summary Update ad
+ * @param teamSlug Team URL slug
+ * @param slug Ad URL slug
  */
 export const updateAd = (
   teamSlug: string,
@@ -556,7 +575,9 @@ export type UpdateAdMutationResult = NonNullable<Awaited<ReturnType<typeof updat
 export type UpdateAdMutationBody = BodyType<AdRequest>
 export type UpdateAdMutationError = ErrorType<ErrorResponse>
 export type UpdateAdMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Ad URL slug */
   slug: string
   data: BodyType<AdRequest>
 }
@@ -587,6 +608,8 @@ export const useUpdateAd = <TError = ErrorType<ErrorResponse>, TContext = unknow
 /**
  * Get detailed ad information
  * @summary Get ad details
+ * @param teamSlug Team URL slug
+ * @param slug Ad URL slug
  */
 export const getAd = (
   teamSlug: string,
@@ -643,6 +666,8 @@ export type GetAdQueryError = ErrorType<void | ErrorResponse>
 /**
  * Get detailed ad information
  * @summary Get ad details
+ * @param teamSlug Team URL slug
+ * @param slug Ad URL slug
  */
 export function useGetAd<
   TData = Awaited<ReturnType<typeof getAd>>,
@@ -669,6 +694,8 @@ export function useGetAd<
 /**
  * Get detailed ad information
  * @summary Get ad details
+ * @param teamSlug Team URL slug
+ * @param slug Ad URL slug
  */
 export function useGetAd<
   TData = Awaited<ReturnType<typeof getAd>>,
@@ -695,6 +722,8 @@ export function useGetAd<
 /**
  * Get detailed ad information
  * @summary Get ad details
+ * @param teamSlug Team URL slug
+ * @param slug Ad URL slug
  */
 export function useGetAd<
   TData = Awaited<ReturnType<typeof getAd>>,
@@ -713,6 +742,8 @@ export function useGetAd<
 /**
  * Get detailed ad information
  * @summary Get ad details
+ * @param teamSlug Team URL slug
+ * @param slug Ad URL slug
  */
 export function useGetAd<
   TData = Awaited<ReturnType<typeof getAd>>,
@@ -740,6 +771,8 @@ export function useGetAd<
 /**
  * Get detailed ad information
  * @summary Get ad details
+ * @param teamSlug Team URL slug
+ * @param slug Ad URL slug
  */
 export const prefetchGetAdQuery = async <
   TData = Awaited<ReturnType<typeof getAd>>,
@@ -763,6 +796,8 @@ export const prefetchGetAdQuery = async <
 /**
  * Soft delete an ad. Only the creator or an admin can delete.
  * @summary Delete ad
+ * @param teamSlug Team URL slug
+ * @param slug Ad URL slug
  */
 export const deleteAd = (
   teamSlug: string,
@@ -817,7 +852,12 @@ export const getDeleteAdMutationOptions = <
 export type DeleteAdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAd>>>
 
 export type DeleteAdMutationError = ErrorType<ErrorResponse>
-export type DeleteAdMutationVariables = { teamSlug: string; slug: string }
+export type DeleteAdMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Ad URL slug */
+  slug: string
+}
 
 /**
  * Soft delete an ad. Only the creator or an admin can delete.
@@ -845,6 +885,8 @@ export const useDeleteAd = <TError = ErrorType<ErrorResponse>, TContext = unknow
 /**
  * Relays a message to the author of an ad. Neither party's address appears anywhere in this API: the server sends the email and sets Reply-To to the caller, so the author can answer directly. Writing therefore discloses the caller's address to the author — a one-way disclosure the caller chose — while the author's address is never disclosed at all. Requires the same access as reading the ad.
  * @summary Contact an ad's author
+ * @param teamSlug Team URL slug
+ * @param slug Ad URL slug
  */
 export const contactAdAuthor = (
   teamSlug: string,
@@ -907,7 +949,9 @@ export type ContactAdAuthorMutationResult = NonNullable<Awaited<ReturnType<typeo
 export type ContactAdAuthorMutationBody = BodyType<AdContactRequest>
 export type ContactAdAuthorMutationError = ErrorType<ErrorResponse>
 export type ContactAdAuthorMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Ad URL slug */
   slug: string
   data: BodyType<AdContactRequest>
 }
@@ -938,6 +982,8 @@ export const useContactAdAuthor = <TError = ErrorType<ErrorResponse>, TContext =
 /**
  * Get detailed ad information
  * @summary Get ad details for edit
+ * @param teamSlug Team URL slug
+ * @param slug Ad URL slug
  */
 export const getAdEdit = (
   teamSlug: string,
@@ -994,6 +1040,8 @@ export type GetAdEditQueryError = ErrorType<void | ErrorResponse>
 /**
  * Get detailed ad information
  * @summary Get ad details for edit
+ * @param teamSlug Team URL slug
+ * @param slug Ad URL slug
  */
 export function useGetAdEdit<
   TData = Awaited<ReturnType<typeof getAdEdit>>,
@@ -1020,6 +1068,8 @@ export function useGetAdEdit<
 /**
  * Get detailed ad information
  * @summary Get ad details for edit
+ * @param teamSlug Team URL slug
+ * @param slug Ad URL slug
  */
 export function useGetAdEdit<
   TData = Awaited<ReturnType<typeof getAdEdit>>,
@@ -1046,6 +1096,8 @@ export function useGetAdEdit<
 /**
  * Get detailed ad information
  * @summary Get ad details for edit
+ * @param teamSlug Team URL slug
+ * @param slug Ad URL slug
  */
 export function useGetAdEdit<
   TData = Awaited<ReturnType<typeof getAdEdit>>,
@@ -1064,6 +1116,8 @@ export function useGetAdEdit<
 /**
  * Get detailed ad information
  * @summary Get ad details for edit
+ * @param teamSlug Team URL slug
+ * @param slug Ad URL slug
  */
 export function useGetAdEdit<
   TData = Awaited<ReturnType<typeof getAdEdit>>,
@@ -1091,6 +1145,8 @@ export function useGetAdEdit<
 /**
  * Get detailed ad information
  * @summary Get ad details for edit
+ * @param teamSlug Team URL slug
+ * @param slug Ad URL slug
  */
 export const prefetchGetAdEditQuery = async <
   TData = Awaited<ReturnType<typeof getAdEdit>>,
@@ -1114,6 +1170,8 @@ export const prefetchGetAdEditQuery = async <
 /**
  * Erase a soft-deleted ad and everything that hangs off it (contacts, photos). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
  * @summary Permanently delete ad
+ * @param teamSlug Team URL slug
+ * @param slug Ad URL slug
  */
 export const purgeAd = (
   teamSlug: string,
@@ -1168,7 +1226,12 @@ export const getPurgeAdMutationOptions = <
 export type PurgeAdMutationResult = NonNullable<Awaited<ReturnType<typeof purgeAd>>>
 
 export type PurgeAdMutationError = ErrorType<ErrorResponse>
-export type PurgeAdMutationVariables = { teamSlug: string; slug: string }
+export type PurgeAdMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Ad URL slug */
+  slug: string
+}
 
 /**
  * Erase a soft-deleted ad and everything that hangs off it (contacts, photos). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
@@ -1196,6 +1259,8 @@ export const usePurgeAd = <TError = ErrorType<ErrorResponse>, TContext = unknown
 /**
  * Change ad URL slug. Requires admin permissions.
  * @summary Change ad slug
+ * @param teamSlug Team URL slug
+ * @param slug Current ad URL slug
  */
 export const changeAdSlug = (
   teamSlug: string,
@@ -1258,7 +1323,9 @@ export type ChangeAdSlugMutationResult = NonNullable<Awaited<ReturnType<typeof c
 export type ChangeAdSlugMutationBody = BodyType<SlugChangeRequest>
 export type ChangeAdSlugMutationError = ErrorType<ErrorResponse>
 export type ChangeAdSlugMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Current ad URL slug */
   slug: string
   data: BodyType<SlugChangeRequest>
 }
@@ -1289,6 +1356,8 @@ export const useChangeAdSlug = <TError = ErrorType<ErrorResponse>, TContext = un
 /**
  * Change the ad's status and nothing else — what a list row can do without the full ad. Same side effects as a status change through the update. Requires the team admin or the ad's author; only the author may take a published ad back to DRAFT.
  * @summary Change ad status
+ * @param teamSlug Team URL slug
+ * @param slug Ad URL slug
  */
 export const changeAdStatus = (
   teamSlug: string,
@@ -1351,7 +1420,9 @@ export type ChangeAdStatusMutationResult = NonNullable<Awaited<ReturnType<typeof
 export type ChangeAdStatusMutationBody = BodyType<StatusChangeRequest>
 export type ChangeAdStatusMutationError = ErrorType<ErrorResponse>
 export type ChangeAdStatusMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Ad URL slug */
   slug: string
   data: BodyType<StatusChangeRequest>
 }
@@ -1382,6 +1453,8 @@ export const useChangeAdStatus = <TError = ErrorType<ErrorResponse>, TContext = 
 /**
  * Restore a soft-deleted ad. Only the creator or an admin can restore.
  * @summary Restore ad
+ * @param teamSlug Team URL slug
+ * @param slug Ad URL slug
  */
 export const undeleteAd = (
   teamSlug: string,
@@ -1436,7 +1509,12 @@ export const getUndeleteAdMutationOptions = <
 export type UndeleteAdMutationResult = NonNullable<Awaited<ReturnType<typeof undeleteAd>>>
 
 export type UndeleteAdMutationError = ErrorType<ErrorResponse>
-export type UndeleteAdMutationVariables = { teamSlug: string; slug: string }
+export type UndeleteAdMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Ad URL slug */
+  slug: string
+}
 
 /**
  * Restore a soft-deleted ad. Only the creator or an admin can restore.

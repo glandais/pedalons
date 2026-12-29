@@ -47,6 +47,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * Administrators only. This is where a mistyped address shows up: since the creation call cannot tell the admin that an address is unknown, the pending list is what makes a typo visible and revocable.
  * @summary List a team's invitations
+ * @param teamSlug Team URL slug
  */
 export const listInvitations = (
   teamSlug: string,
@@ -103,6 +104,7 @@ export type ListInvitationsQueryError = ErrorType<ErrorResponse>
 /**
  * Administrators only. This is where a mistyped address shows up: since the creation call cannot tell the admin that an address is unknown, the pending list is what makes a typo visible and revocable.
  * @summary List a team's invitations
+ * @param teamSlug Team URL slug
  */
 export function useListInvitations<
   TData = Awaited<ReturnType<typeof listInvitations>>,
@@ -129,6 +131,7 @@ export function useListInvitations<
 /**
  * Administrators only. This is where a mistyped address shows up: since the creation call cannot tell the admin that an address is unknown, the pending list is what makes a typo visible and revocable.
  * @summary List a team's invitations
+ * @param teamSlug Team URL slug
  */
 export function useListInvitations<
   TData = Awaited<ReturnType<typeof listInvitations>>,
@@ -155,6 +158,7 @@ export function useListInvitations<
 /**
  * Administrators only. This is where a mistyped address shows up: since the creation call cannot tell the admin that an address is unknown, the pending list is what makes a typo visible and revocable.
  * @summary List a team's invitations
+ * @param teamSlug Team URL slug
  */
 export function useListInvitations<
   TData = Awaited<ReturnType<typeof listInvitations>>,
@@ -173,6 +177,7 @@ export function useListInvitations<
 /**
  * Administrators only. This is where a mistyped address shows up: since the creation call cannot tell the admin that an address is unknown, the pending list is what makes a typo visible and revocable.
  * @summary List a team's invitations
+ * @param teamSlug Team URL slug
  */
 export function useListInvitations<
   TData = Awaited<ReturnType<typeof listInvitations>>,
@@ -200,6 +205,7 @@ export function useListInvitations<
 /**
  * Administrators only. This is where a mistyped address shows up: since the creation call cannot tell the admin that an address is unknown, the pending list is what makes a typo visible and revocable.
  * @summary List a team's invitations
+ * @param teamSlug Team URL slug
  */
 export const prefetchListInvitationsQuery = async <
   TData = Awaited<ReturnType<typeof listInvitations>>,
@@ -223,6 +229,7 @@ export const prefetchListInvitationsQuery = async <
 /**
  * Sends an invitation to join the team. The response is the same whether or not an account already exists for the address — only the wording of the e-mail differs — because answering differently would give anyone who administers a team an account-existence probe for the whole domain. Re-inviting the same address is not an error: the previous pending invitation is revoked and a fresh one issued, which is how 'resend' works. Nobody becomes a member until they accept.
  * @summary Invite an e-mail address
+ * @param teamSlug Team URL slug
  */
 export const invite = (
   teamSlug: string,
@@ -283,7 +290,11 @@ export const getInviteMutationOptions = <
 export type InviteMutationResult = NonNullable<Awaited<ReturnType<typeof invite>>>
 export type InviteMutationBody = BodyType<CreateInvitationRequest>
 export type InviteMutationError = ErrorType<ErrorResponse>
-export type InviteMutationVariables = { teamSlug: string; data: BodyType<CreateInvitationRequest> }
+export type InviteMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  data: BodyType<CreateInvitationRequest>
+}
 
 /**
  * Sends an invitation to join the team. The response is the same whether or not an account already exists for the address — only the wording of the e-mail differs — because answering differently would give anyone who administers a team an account-existence probe for the whole domain. Re-inviting the same address is not an error: the previous pending invitation is revoked and a fresh one issued, which is how 'resend' works. Nobody becomes a member until they accept.
@@ -311,6 +322,8 @@ export const useInvite = <TError = ErrorType<ErrorResponse>, TContext = unknown>
 /**
  * Withdraws a pending invitation. This is also the recourse when an invitation should no longer stand — the inviter having left the team, say — since acceptance does not re-check who sent it.
  * @summary Revoke an invitation
+ * @param teamSlug Team URL slug
+ * @param invitationId Invitation ID (TSID)
  */
 export const revoke = (
   teamSlug: string,
@@ -365,7 +378,12 @@ export const getRevokeMutationOptions = <
 export type RevokeMutationResult = NonNullable<Awaited<ReturnType<typeof revoke>>>
 
 export type RevokeMutationError = ErrorType<ErrorResponse>
-export type RevokeMutationVariables = { teamSlug: string; invitationId: string }
+export type RevokeMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Invitation ID (TSID) */
+  invitationId: string
+}
 
 /**
  * Withdraws a pending invitation. This is also the recourse when an invitation should no longer stand — the inviter having left the team, say — since acceptance does not re-check who sent it.
@@ -393,6 +411,7 @@ export const useRevoke = <TError = ErrorType<ErrorResponse>, TContext = unknown>
 /**
  * Nobody can join with it any more. Members stay. Nothing to revoke is fine.
  * @summary Revoke the team's invitation link
+ * @param teamSlug Team URL slug
  */
 export const revokeInviteLink = (
   teamSlug: string,
@@ -448,7 +467,10 @@ export type RevokeInviteLinkMutationResult = NonNullable<
 >
 
 export type RevokeInviteLinkMutationError = ErrorType<ErrorResponse>
-export type RevokeInviteLinkMutationVariables = { teamSlug: string }
+export type RevokeInviteLinkMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+}
 
 /**
  * Nobody can join with it any more. Members stay. Nothing to revoke is fine.
@@ -476,6 +498,7 @@ export const useRevokeInviteLink = <TError = ErrorType<ErrorResponse>, TContext 
 /**
  * Administrators only. A team without a usable link answers active=false.
  * @summary Read the team's invitation link
+ * @param teamSlug Team URL slug
  */
 export const getInviteLink = (
   teamSlug: string,
@@ -530,6 +553,7 @@ export type GetInviteLinkQueryError = ErrorType<ErrorResponse>
 /**
  * Administrators only. A team without a usable link answers active=false.
  * @summary Read the team's invitation link
+ * @param teamSlug Team URL slug
  */
 export function useGetInviteLink<
   TData = Awaited<ReturnType<typeof getInviteLink>>,
@@ -555,6 +579,7 @@ export function useGetInviteLink<
 /**
  * Administrators only. A team without a usable link answers active=false.
  * @summary Read the team's invitation link
+ * @param teamSlug Team URL slug
  */
 export function useGetInviteLink<
   TData = Awaited<ReturnType<typeof getInviteLink>>,
@@ -580,6 +605,7 @@ export function useGetInviteLink<
 /**
  * Administrators only. A team without a usable link answers active=false.
  * @summary Read the team's invitation link
+ * @param teamSlug Team URL slug
  */
 export function useGetInviteLink<
   TData = Awaited<ReturnType<typeof getInviteLink>>,
@@ -597,6 +623,7 @@ export function useGetInviteLink<
 /**
  * Administrators only. A team without a usable link answers active=false.
  * @summary Read the team's invitation link
+ * @param teamSlug Team URL slug
  */
 export function useGetInviteLink<
   TData = Awaited<ReturnType<typeof getInviteLink>>,
@@ -623,6 +650,7 @@ export function useGetInviteLink<
 /**
  * Administrators only. A team without a usable link answers active=false.
  * @summary Read the team's invitation link
+ * @param teamSlug Team URL slug
  */
 export const prefetchGetInviteLinkQuery = async <
   TData = Awaited<ReturnType<typeof getInviteLink>>,
@@ -645,6 +673,7 @@ export const prefetchGetInviteLinkQuery = async <
 /**
  * Anyone who holds the link can join the team with the Member role until it expires, within the team's member cap. A team has one link: creating another makes the previous one stop working at once. No e-mail is sent.
  * @summary Create the team's invitation link
+ * @param teamSlug Team URL slug
  */
 export const createInviteLink = (
   teamSlug: string,
@@ -708,6 +737,7 @@ export type CreateInviteLinkMutationResult = NonNullable<
 export type CreateInviteLinkMutationBody = BodyType<CreateInviteLinkRequest>
 export type CreateInviteLinkMutationError = ErrorType<ErrorResponse>
 export type CreateInviteLinkMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
   data: BodyType<CreateInviteLinkRequest>
 }

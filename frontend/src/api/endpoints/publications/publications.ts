@@ -396,6 +396,7 @@ export const prefetchCountAllPublicationsQuery = async <
 /**
  * Get paginated list of publications for a team with optional filtering
  * @summary List publications
+ * @param teamSlug Team URL slug
  */
 export const listPublications = (
   teamSlug: string,
@@ -452,6 +453,7 @@ export type ListPublicationsQueryError = ErrorType<ErrorResponse>
 /**
  * Get paginated list of publications for a team with optional filtering
  * @summary List publications
+ * @param teamSlug Team URL slug
  */
 export function useListPublications<
   TData = Awaited<ReturnType<typeof listPublications>>,
@@ -478,6 +480,7 @@ export function useListPublications<
 /**
  * Get paginated list of publications for a team with optional filtering
  * @summary List publications
+ * @param teamSlug Team URL slug
  */
 export function useListPublications<
   TData = Awaited<ReturnType<typeof listPublications>>,
@@ -504,6 +507,7 @@ export function useListPublications<
 /**
  * Get paginated list of publications for a team with optional filtering
  * @summary List publications
+ * @param teamSlug Team URL slug
  */
 export function useListPublications<
   TData = Awaited<ReturnType<typeof listPublications>>,
@@ -522,6 +526,7 @@ export function useListPublications<
 /**
  * Get paginated list of publications for a team with optional filtering
  * @summary List publications
+ * @param teamSlug Team URL slug
  */
 export function useListPublications<
   TData = Awaited<ReturnType<typeof listPublications>>,
@@ -549,6 +554,7 @@ export function useListPublications<
 /**
  * Get paginated list of publications for a team with optional filtering
  * @summary List publications
+ * @param teamSlug Team URL slug
  */
 export const prefetchListPublicationsQuery = async <
   TData = Awaited<ReturnType<typeof listPublications>>,
@@ -572,6 +578,7 @@ export const prefetchListPublicationsQuery = async <
 /**
  * How many of the team's publications match the filters, with none of them read. Accepts exactly the same filters as the listing, minus pagination, so a count and the list it opens can never disagree.
  * @summary Count publications
+ * @param teamSlug Team URL slug
  */
 export const countPublications = (
   teamSlug: string,
@@ -636,6 +643,7 @@ export type CountPublicationsQueryError = ErrorType<ErrorResponse>
 /**
  * How many of the team's publications match the filters, with none of them read. Accepts exactly the same filters as the listing, minus pagination, so a count and the list it opens can never disagree.
  * @summary Count publications
+ * @param teamSlug Team URL slug
  */
 export function useCountPublications<
   TData = Awaited<ReturnType<typeof countPublications>>,
@@ -662,6 +670,7 @@ export function useCountPublications<
 /**
  * How many of the team's publications match the filters, with none of them read. Accepts exactly the same filters as the listing, minus pagination, so a count and the list it opens can never disagree.
  * @summary Count publications
+ * @param teamSlug Team URL slug
  */
 export function useCountPublications<
   TData = Awaited<ReturnType<typeof countPublications>>,
@@ -688,6 +697,7 @@ export function useCountPublications<
 /**
  * How many of the team's publications match the filters, with none of them read. Accepts exactly the same filters as the listing, minus pagination, so a count and the list it opens can never disagree.
  * @summary Count publications
+ * @param teamSlug Team URL slug
  */
 export function useCountPublications<
   TData = Awaited<ReturnType<typeof countPublications>>,
@@ -706,6 +716,7 @@ export function useCountPublications<
 /**
  * How many of the team's publications match the filters, with none of them read. Accepts exactly the same filters as the listing, minus pagination, so a count and the list it opens can never disagree.
  * @summary Count publications
+ * @param teamSlug Team URL slug
  */
 export function useCountPublications<
   TData = Awaited<ReturnType<typeof countPublications>>,
@@ -733,6 +744,7 @@ export function useCountPublications<
 /**
  * How many of the team's publications match the filters, with none of them read. Accepts exactly the same filters as the listing, minus pagination, so a count and the list it opens can never disagree.
  * @summary Count publications
+ * @param teamSlug Team URL slug
  */
 export const prefetchCountPublicationsQuery = async <
   TData = Awaited<ReturnType<typeof countPublications>>,

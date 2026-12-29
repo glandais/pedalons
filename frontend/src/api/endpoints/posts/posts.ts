@@ -45,6 +45,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * Create a new post with optional groups
  * @summary Create post
+ * @param teamSlug Team URL slug
  */
 export const createPost = (
   teamSlug: string,
@@ -105,7 +106,11 @@ export const getCreatePostMutationOptions = <
 export type CreatePostMutationResult = NonNullable<Awaited<ReturnType<typeof createPost>>>
 export type CreatePostMutationBody = BodyType<PostRequest>
 export type CreatePostMutationError = ErrorType<ErrorResponse>
-export type CreatePostMutationVariables = { teamSlug: string; data: BodyType<PostRequest> }
+export type CreatePostMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  data: BodyType<PostRequest>
+}
 
 /**
  * Create a new post with optional groups
@@ -133,6 +138,8 @@ export const useCreatePost = <TError = ErrorType<ErrorResponse>, TContext = unkn
 /**
  * Update post information. Requires organizer permissions.
  * @summary Update post
+ * @param teamSlug Team URL slug
+ * @param postSlug Post URL slug
  */
 export const updatePost = (
   teamSlug: string,
@@ -195,7 +202,9 @@ export type UpdatePostMutationResult = NonNullable<Awaited<ReturnType<typeof upd
 export type UpdatePostMutationBody = BodyType<PostRequest>
 export type UpdatePostMutationError = ErrorType<ErrorResponse>
 export type UpdatePostMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Post URL slug */
   postSlug: string
   data: BodyType<PostRequest>
 }
@@ -226,6 +235,8 @@ export const useUpdatePost = <TError = ErrorType<ErrorResponse>, TContext = unkn
 /**
  * Get detailed post information including groups
  * @summary Get post details
+ * @param teamSlug Team URL slug
+ * @param postSlug Post URL slug
  */
 export const getPost = (
   teamSlug: string,
@@ -283,6 +294,8 @@ export type GetPostQueryError = ErrorType<ErrorResponse>
 /**
  * Get detailed post information including groups
  * @summary Get post details
+ * @param teamSlug Team URL slug
+ * @param postSlug Post URL slug
  */
 export function useGetPost<
   TData = Awaited<ReturnType<typeof getPost>>,
@@ -309,6 +322,8 @@ export function useGetPost<
 /**
  * Get detailed post information including groups
  * @summary Get post details
+ * @param teamSlug Team URL slug
+ * @param postSlug Post URL slug
  */
 export function useGetPost<
   TData = Awaited<ReturnType<typeof getPost>>,
@@ -335,6 +350,8 @@ export function useGetPost<
 /**
  * Get detailed post information including groups
  * @summary Get post details
+ * @param teamSlug Team URL slug
+ * @param postSlug Post URL slug
  */
 export function useGetPost<
   TData = Awaited<ReturnType<typeof getPost>>,
@@ -353,6 +370,8 @@ export function useGetPost<
 /**
  * Get detailed post information including groups
  * @summary Get post details
+ * @param teamSlug Team URL slug
+ * @param postSlug Post URL slug
  */
 export function useGetPost<
   TData = Awaited<ReturnType<typeof getPost>>,
@@ -380,6 +399,8 @@ export function useGetPost<
 /**
  * Get detailed post information including groups
  * @summary Get post details
+ * @param teamSlug Team URL slug
+ * @param postSlug Post URL slug
  */
 export const prefetchGetPostQuery = async <
   TData = Awaited<ReturnType<typeof getPost>>,
@@ -403,6 +424,8 @@ export const prefetchGetPostQuery = async <
 /**
  * Soft delete a post. Requires organizer permissions.
  * @summary Delete post
+ * @param teamSlug Team URL slug
+ * @param postSlug Post URL slug
  */
 export const deletePost = (
   teamSlug: string,
@@ -457,7 +480,12 @@ export const getDeletePostMutationOptions = <
 export type DeletePostMutationResult = NonNullable<Awaited<ReturnType<typeof deletePost>>>
 
 export type DeletePostMutationError = ErrorType<ErrorResponse>
-export type DeletePostMutationVariables = { teamSlug: string; postSlug: string }
+export type DeletePostMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Post URL slug */
+  postSlug: string
+}
 
 /**
  * Soft delete a post. Requires organizer permissions.
@@ -485,6 +513,8 @@ export const useDeletePost = <TError = ErrorType<ErrorResponse>, TContext = unkn
 /**
  * Erase a soft-deleted post and everything that hangs off it (comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
  * @summary Permanently delete post
+ * @param teamSlug Team URL slug
+ * @param postSlug Post URL slug
  */
 export const purgePost = (
   teamSlug: string,
@@ -539,7 +569,12 @@ export const getPurgePostMutationOptions = <
 export type PurgePostMutationResult = NonNullable<Awaited<ReturnType<typeof purgePost>>>
 
 export type PurgePostMutationError = ErrorType<ErrorResponse>
-export type PurgePostMutationVariables = { teamSlug: string; postSlug: string }
+export type PurgePostMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Post URL slug */
+  postSlug: string
+}
 
 /**
  * Erase a soft-deleted post and everything that hangs off it (comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
@@ -567,6 +602,8 @@ export const usePurgePost = <TError = ErrorType<ErrorResponse>, TContext = unkno
 /**
  * Change post URL slug. Requires organizer permissions.
  * @summary Change post slug
+ * @param teamSlug Team URL slug
+ * @param postSlug Current post URL slug
  */
 export const changePostSlug = (
   teamSlug: string,
@@ -629,7 +666,9 @@ export type ChangePostSlugMutationResult = NonNullable<Awaited<ReturnType<typeof
 export type ChangePostSlugMutationBody = BodyType<SlugChangeRequest>
 export type ChangePostSlugMutationError = ErrorType<ErrorResponse | void>
 export type ChangePostSlugMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Current post URL slug */
   postSlug: string
   data: BodyType<SlugChangeRequest>
 }
@@ -660,6 +699,8 @@ export const useChangePostSlug = <TError = ErrorType<ErrorResponse | void>, TCon
 /**
  * Change the post's status without sending the full post — what a list row can do. A draft published this way for the first time is dated now, unless its date is still to come; published again after a return to draft, it keeps its date. A scheduled publication time is cleared once the post is no longer a draft. Same side effects as a status change through the update. Requires organizer permissions.
  * @summary Change post status
+ * @param teamSlug Team URL slug
+ * @param postSlug Post URL slug
  */
 export const changePostStatus = (
   teamSlug: string,
@@ -724,7 +765,9 @@ export type ChangePostStatusMutationResult = NonNullable<
 export type ChangePostStatusMutationBody = BodyType<StatusChangeRequest>
 export type ChangePostStatusMutationError = ErrorType<ErrorResponse>
 export type ChangePostStatusMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Post URL slug */
   postSlug: string
   data: BodyType<StatusChangeRequest>
 }
@@ -755,6 +798,8 @@ export const useChangePostStatus = <TError = ErrorType<ErrorResponse>, TContext 
 /**
  * Restore a soft-deleted post. Requires organizer permissions.
  * @summary Restore post
+ * @param teamSlug Team URL slug
+ * @param postSlug Post URL slug
  */
 export const undeletePost = (
   teamSlug: string,
@@ -809,7 +854,12 @@ export const getUndeletePostMutationOptions = <
 export type UndeletePostMutationResult = NonNullable<Awaited<ReturnType<typeof undeletePost>>>
 
 export type UndeletePostMutationError = ErrorType<ErrorResponse>
-export type UndeletePostMutationVariables = { teamSlug: string; postSlug: string }
+export type UndeletePostMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Post URL slug */
+  postSlug: string
+}
 
 /**
  * Restore a soft-deleted post. Requires organizer permissions.

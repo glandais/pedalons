@@ -45,6 +45,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * Get all places for a team
  * @summary List places
+ * @param teamSlug Team URL slug
  */
 export const listPlaces = (
   teamSlug: string,
@@ -101,6 +102,7 @@ export type ListPlacesQueryError = ErrorType<void | ErrorResponse>
 /**
  * Get all places for a team
  * @summary List places
+ * @param teamSlug Team URL slug
  */
 export function useListPlaces<
   TData = Awaited<ReturnType<typeof listPlaces>>,
@@ -127,6 +129,7 @@ export function useListPlaces<
 /**
  * Get all places for a team
  * @summary List places
+ * @param teamSlug Team URL slug
  */
 export function useListPlaces<
   TData = Awaited<ReturnType<typeof listPlaces>>,
@@ -153,6 +156,7 @@ export function useListPlaces<
 /**
  * Get all places for a team
  * @summary List places
+ * @param teamSlug Team URL slug
  */
 export function useListPlaces<
   TData = Awaited<ReturnType<typeof listPlaces>>,
@@ -171,6 +175,7 @@ export function useListPlaces<
 /**
  * Get all places for a team
  * @summary List places
+ * @param teamSlug Team URL slug
  */
 export function useListPlaces<
   TData = Awaited<ReturnType<typeof listPlaces>>,
@@ -198,6 +203,7 @@ export function useListPlaces<
 /**
  * Get all places for a team
  * @summary List places
+ * @param teamSlug Team URL slug
  */
 export const prefetchListPlacesQuery = async <
   TData = Awaited<ReturnType<typeof listPlaces>>,
@@ -221,6 +227,7 @@ export const prefetchListPlacesQuery = async <
 /**
  * Create a new place for the team
  * @summary Create place
+ * @param teamSlug Team URL slug
  */
 export const createPlace = (
   teamSlug: string,
@@ -281,7 +288,11 @@ export const getCreatePlaceMutationOptions = <
 export type CreatePlaceMutationResult = NonNullable<Awaited<ReturnType<typeof createPlace>>>
 export type CreatePlaceMutationBody = BodyType<PlaceRequest>
 export type CreatePlaceMutationError = ErrorType<ErrorResponse>
-export type CreatePlaceMutationVariables = { teamSlug: string; data: BodyType<PlaceRequest> }
+export type CreatePlaceMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  data: BodyType<PlaceRequest>
+}
 
 /**
  * Create a new place for the team
@@ -309,6 +320,8 @@ export const useCreatePlace = <TError = ErrorType<ErrorResponse>, TContext = unk
 /**
  * Update an existing place
  * @summary Update place
+ * @param teamSlug Team URL slug
+ * @param placeId Place ID (TSID)
  */
 export const updatePlace = (
   teamSlug: string,
@@ -371,7 +384,9 @@ export type UpdatePlaceMutationResult = NonNullable<Awaited<ReturnType<typeof up
 export type UpdatePlaceMutationBody = BodyType<PlaceRequest>
 export type UpdatePlaceMutationError = ErrorType<ErrorResponse>
 export type UpdatePlaceMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Place ID (TSID) */
   placeId: string
   data: BodyType<PlaceRequest>
 }
@@ -402,6 +417,8 @@ export const useUpdatePlace = <TError = ErrorType<ErrorResponse>, TContext = unk
 /**
  * Get a specific place by ID
  * @summary Get place details
+ * @param teamSlug Team URL slug
+ * @param placeId Place ID (TSID)
  */
 export const getPlace = (
   teamSlug: string,
@@ -459,6 +476,8 @@ export type GetPlaceQueryError = ErrorType<void | ErrorResponse>
 /**
  * Get a specific place by ID
  * @summary Get place details
+ * @param teamSlug Team URL slug
+ * @param placeId Place ID (TSID)
  */
 export function useGetPlace<
   TData = Awaited<ReturnType<typeof getPlace>>,
@@ -485,6 +504,8 @@ export function useGetPlace<
 /**
  * Get a specific place by ID
  * @summary Get place details
+ * @param teamSlug Team URL slug
+ * @param placeId Place ID (TSID)
  */
 export function useGetPlace<
   TData = Awaited<ReturnType<typeof getPlace>>,
@@ -511,6 +532,8 @@ export function useGetPlace<
 /**
  * Get a specific place by ID
  * @summary Get place details
+ * @param teamSlug Team URL slug
+ * @param placeId Place ID (TSID)
  */
 export function useGetPlace<
   TData = Awaited<ReturnType<typeof getPlace>>,
@@ -529,6 +552,8 @@ export function useGetPlace<
 /**
  * Get a specific place by ID
  * @summary Get place details
+ * @param teamSlug Team URL slug
+ * @param placeId Place ID (TSID)
  */
 export function useGetPlace<
   TData = Awaited<ReturnType<typeof getPlace>>,
@@ -556,6 +581,8 @@ export function useGetPlace<
 /**
  * Get a specific place by ID
  * @summary Get place details
+ * @param teamSlug Team URL slug
+ * @param placeId Place ID (TSID)
  */
 export const prefetchGetPlaceQuery = async <
   TData = Awaited<ReturnType<typeof getPlace>>,
@@ -579,6 +606,8 @@ export const prefetchGetPlaceQuery = async <
 /**
  * Soft delete a place
  * @summary Delete place
+ * @param teamSlug Team URL slug
+ * @param placeId Place ID (TSID)
  */
 export const deletePlace = (
   teamSlug: string,
@@ -633,7 +662,12 @@ export const getDeletePlaceMutationOptions = <
 export type DeletePlaceMutationResult = NonNullable<Awaited<ReturnType<typeof deletePlace>>>
 
 export type DeletePlaceMutationError = ErrorType<ErrorResponse>
-export type DeletePlaceMutationVariables = { teamSlug: string; placeId: string }
+export type DeletePlaceMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Place ID (TSID) */
+  placeId: string
+}
 
 /**
  * Soft delete a place

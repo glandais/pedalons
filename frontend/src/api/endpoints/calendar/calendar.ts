@@ -589,6 +589,7 @@ export const useRegenerateToken = <TError = ErrorType<ErrorResponse | void>, TCo
 /**
  * Get calendar events for a specific team
  * @summary Get team calendar events
+ * @param teamSlug Team URL slug
  */
 export const getTeamEvents = (
   teamSlug: string,
@@ -645,6 +646,7 @@ export type GetTeamEventsQueryError = ErrorType<ErrorResponse>
 /**
  * Get calendar events for a specific team
  * @summary Get team calendar events
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamEvents<
   TData = Awaited<ReturnType<typeof getTeamEvents>>,
@@ -671,6 +673,7 @@ export function useGetTeamEvents<
 /**
  * Get calendar events for a specific team
  * @summary Get team calendar events
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamEvents<
   TData = Awaited<ReturnType<typeof getTeamEvents>>,
@@ -697,6 +700,7 @@ export function useGetTeamEvents<
 /**
  * Get calendar events for a specific team
  * @summary Get team calendar events
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamEvents<
   TData = Awaited<ReturnType<typeof getTeamEvents>>,
@@ -715,6 +719,7 @@ export function useGetTeamEvents<
 /**
  * Get calendar events for a specific team
  * @summary Get team calendar events
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamEvents<
   TData = Awaited<ReturnType<typeof getTeamEvents>>,
@@ -742,6 +747,7 @@ export function useGetTeamEvents<
 /**
  * Get calendar events for a specific team
  * @summary Get team calendar events
+ * @param teamSlug Team URL slug
  */
 export const prefetchGetTeamEventsQuery = async <
   TData = Awaited<ReturnType<typeof getTeamEvents>>,
@@ -765,6 +771,7 @@ export const prefetchGetTeamEventsQuery = async <
 /**
  * Get ICS calendar feed for a specific team (requires token)
  * @summary Get team ICS feed
+ * @param teamSlug Team URL slug
  */
 export const getTeamIcsFeed = (
   teamSlug: string,
@@ -821,6 +828,7 @@ export type GetTeamIcsFeedQueryError = ErrorType<ErrorResponse>
 /**
  * Get ICS calendar feed for a specific team (requires token)
  * @summary Get team ICS feed
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamIcsFeed<
   TData = Awaited<ReturnType<typeof getTeamIcsFeed>>,
@@ -847,6 +855,7 @@ export function useGetTeamIcsFeed<
 /**
  * Get ICS calendar feed for a specific team (requires token)
  * @summary Get team ICS feed
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamIcsFeed<
   TData = Awaited<ReturnType<typeof getTeamIcsFeed>>,
@@ -873,6 +882,7 @@ export function useGetTeamIcsFeed<
 /**
  * Get ICS calendar feed for a specific team (requires token)
  * @summary Get team ICS feed
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamIcsFeed<
   TData = Awaited<ReturnType<typeof getTeamIcsFeed>>,
@@ -891,6 +901,7 @@ export function useGetTeamIcsFeed<
 /**
  * Get ICS calendar feed for a specific team (requires token)
  * @summary Get team ICS feed
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamIcsFeed<
   TData = Awaited<ReturnType<typeof getTeamIcsFeed>>,
@@ -918,6 +929,7 @@ export function useGetTeamIcsFeed<
 /**
  * Get ICS calendar feed for a specific team (requires token)
  * @summary Get team ICS feed
+ * @param teamSlug Team URL slug
  */
 export const prefetchGetTeamIcsFeedQuery = async <
   TData = Awaited<ReturnType<typeof getTeamIcsFeed>>,

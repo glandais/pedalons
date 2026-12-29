@@ -515,6 +515,7 @@ export const useRevokeAdminUnregisteredOAuthClient = <
 /**
  * Ends every access it opened and deletes its codes, at once. The owner is not told.
  * @summary Delete a declared OAuth application
+ * @param oauthClientId Application ID (TSID), not its client_id
  */
 export const deleteAdminOAuthClient = (
   oauthClientId: string,
@@ -570,7 +571,10 @@ export type DeleteAdminOAuthClientMutationResult = NonNullable<
 >
 
 export type DeleteAdminOAuthClientMutationError = ErrorType<void | ErrorResponse>
-export type DeleteAdminOAuthClientMutationVariables = { oauthClientId: string }
+export type DeleteAdminOAuthClientMutationVariables = {
+  /** Application ID (TSID), not its client_id */
+  oauthClientId: string
+}
 
 /**
  * Ends every access it opened and deletes its codes, at once. The owner is not told.

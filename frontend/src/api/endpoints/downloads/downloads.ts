@@ -40,6 +40,9 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param fileName File name: the last segment of the URL, not used to find the file
  */
 export const downloadPublicAsset = (
   teamSlug: string,
@@ -116,6 +119,9 @@ export type DownloadPublicAssetQueryError = ErrorType<unknown>
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param fileName File name: the last segment of the URL, not used to find the file
  */
 export function useDownloadPublicAsset<
   TData = Awaited<ReturnType<typeof downloadPublicAsset>>,
@@ -145,6 +151,9 @@ export function useDownloadPublicAsset<
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param fileName File name: the last segment of the URL, not used to find the file
  */
 export function useDownloadPublicAsset<
   TData = Awaited<ReturnType<typeof downloadPublicAsset>>,
@@ -174,6 +183,9 @@ export function useDownloadPublicAsset<
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param fileName File name: the last segment of the URL, not used to find the file
  */
 export function useDownloadPublicAsset<
   TData = Awaited<ReturnType<typeof downloadPublicAsset>>,
@@ -193,6 +205,9 @@ export function useDownloadPublicAsset<
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param fileName File name: the last segment of the URL, not used to find the file
  */
 export function useDownloadPublicAsset<
   TData = Awaited<ReturnType<typeof downloadPublicAsset>>,
@@ -221,6 +236,9 @@ export function useDownloadPublicAsset<
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param fileName File name: the last segment of the URL, not used to find the file
  */
 export const prefetchDownloadPublicAssetQuery = async <
   TData = Awaited<ReturnType<typeof downloadPublicAsset>>,
@@ -245,6 +263,8 @@ export const prefetchDownloadPublicAssetQuery = async <
 /**
  * Serves an avatar under the URL the API gave for it (avatarUrl), in the best format the Accept header allows. Avatars are stored at 256 px: a larger size is served at 256.
  * @summary Download a user's avatar
+ * @param fileId Avatar file ID, from avatarUrl
+ * @param size Requested square size in pixels
  */
 export const downloadAvatar = (
   fileId: string,
@@ -306,6 +326,8 @@ export type DownloadAvatarQueryError = ErrorType<unknown>
 /**
  * Serves an avatar under the URL the API gave for it (avatarUrl), in the best format the Accept header allows. Avatars are stored at 256 px: a larger size is served at 256.
  * @summary Download a user's avatar
+ * @param fileId Avatar file ID, from avatarUrl
+ * @param size Requested square size in pixels
  */
 export function useDownloadAvatar<
   TData = Awaited<ReturnType<typeof downloadAvatar>>,
@@ -332,6 +354,8 @@ export function useDownloadAvatar<
 /**
  * Serves an avatar under the URL the API gave for it (avatarUrl), in the best format the Accept header allows. Avatars are stored at 256 px: a larger size is served at 256.
  * @summary Download a user's avatar
+ * @param fileId Avatar file ID, from avatarUrl
+ * @param size Requested square size in pixels
  */
 export function useDownloadAvatar<
   TData = Awaited<ReturnType<typeof downloadAvatar>>,
@@ -358,6 +382,8 @@ export function useDownloadAvatar<
 /**
  * Serves an avatar under the URL the API gave for it (avatarUrl), in the best format the Accept header allows. Avatars are stored at 256 px: a larger size is served at 256.
  * @summary Download a user's avatar
+ * @param fileId Avatar file ID, from avatarUrl
+ * @param size Requested square size in pixels
  */
 export function useDownloadAvatar<
   TData = Awaited<ReturnType<typeof downloadAvatar>>,
@@ -376,6 +402,8 @@ export function useDownloadAvatar<
 /**
  * Serves an avatar under the URL the API gave for it (avatarUrl), in the best format the Accept header allows. Avatars are stored at 256 px: a larger size is served at 256.
  * @summary Download a user's avatar
+ * @param fileId Avatar file ID, from avatarUrl
+ * @param size Requested square size in pixels
  */
 export function useDownloadAvatar<
   TData = Awaited<ReturnType<typeof downloadAvatar>>,
@@ -403,6 +431,8 @@ export function useDownloadAvatar<
 /**
  * Serves an avatar under the URL the API gave for it (avatarUrl), in the best format the Accept header allows. Avatars are stored at 256 px: a larger size is served at 256.
  * @summary Download a user's avatar
+ * @param fileId Avatar file ID, from avatarUrl
+ * @param size Requested square size in pixels
  */
 export const prefetchDownloadAvatarQuery = async <
   TData = Awaited<ReturnType<typeof downloadAvatar>>,
@@ -426,6 +456,9 @@ export const prefetchDownloadAvatarQuery = async <
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param size Requested square size in pixels
  */
 export const downloadPublicImage = (
   teamSlug: string,
@@ -509,6 +542,9 @@ export type DownloadPublicImageQueryError = ErrorType<unknown>
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param size Requested square size in pixels
  */
 export function useDownloadPublicImage<
   TData = Awaited<ReturnType<typeof downloadPublicImage>>,
@@ -539,6 +575,9 @@ export function useDownloadPublicImage<
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param size Requested square size in pixels
  */
 export function useDownloadPublicImage<
   TData = Awaited<ReturnType<typeof downloadPublicImage>>,
@@ -569,6 +608,9 @@ export function useDownloadPublicImage<
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param size Requested square size in pixels
  */
 export function useDownloadPublicImage<
   TData = Awaited<ReturnType<typeof downloadPublicImage>>,
@@ -589,6 +631,9 @@ export function useDownloadPublicImage<
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param size Requested square size in pixels
  */
 export function useDownloadPublicImage<
   TData = Awaited<ReturnType<typeof downloadPublicImage>>,
@@ -618,6 +663,9 @@ export function useDownloadPublicImage<
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param size Requested square size in pixels
  */
 export const prefetchDownloadPublicImageQuery = async <
   TData = Awaited<ReturnType<typeof downloadPublicImage>>,
@@ -643,6 +691,9 @@ export const prefetchDownloadPublicImageQuery = async <
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param fileName File name: the last segment of the URL, not used to find the file
  */
 export const downloadUnlistedAsset = (
   teamSlug: string,
@@ -723,6 +774,9 @@ export type DownloadUnlistedAssetQueryError = ErrorType<unknown>
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param fileName File name: the last segment of the URL, not used to find the file
  */
 export function useDownloadUnlistedAsset<
   TData = Awaited<ReturnType<typeof downloadUnlistedAsset>>,
@@ -752,6 +806,9 @@ export function useDownloadUnlistedAsset<
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param fileName File name: the last segment of the URL, not used to find the file
  */
 export function useDownloadUnlistedAsset<
   TData = Awaited<ReturnType<typeof downloadUnlistedAsset>>,
@@ -781,6 +838,9 @@ export function useDownloadUnlistedAsset<
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param fileName File name: the last segment of the URL, not used to find the file
  */
 export function useDownloadUnlistedAsset<
   TData = Awaited<ReturnType<typeof downloadUnlistedAsset>>,
@@ -802,6 +862,9 @@ export function useDownloadUnlistedAsset<
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param fileName File name: the last segment of the URL, not used to find the file
  */
 export function useDownloadUnlistedAsset<
   TData = Awaited<ReturnType<typeof downloadUnlistedAsset>>,
@@ -832,6 +895,9 @@ export function useDownloadUnlistedAsset<
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param fileName File name: the last segment of the URL, not used to find the file
  */
 export const prefetchDownloadUnlistedAssetQuery = async <
   TData = Awaited<ReturnType<typeof downloadUnlistedAsset>>,
@@ -858,6 +924,9 @@ export const prefetchDownloadUnlistedAssetQuery = async <
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param size Requested square size in pixels
  */
 export const downloadUnlistedImage = (
   teamSlug: string,
@@ -943,6 +1012,9 @@ export type DownloadUnlistedImageQueryError = ErrorType<unknown>
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param size Requested square size in pixels
  */
 export function useDownloadUnlistedImage<
   TData = Awaited<ReturnType<typeof downloadUnlistedImage>>,
@@ -973,6 +1045,9 @@ export function useDownloadUnlistedImage<
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param size Requested square size in pixels
  */
 export function useDownloadUnlistedImage<
   TData = Awaited<ReturnType<typeof downloadUnlistedImage>>,
@@ -1003,6 +1078,9 @@ export function useDownloadUnlistedImage<
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param size Requested square size in pixels
  */
 export function useDownloadUnlistedImage<
   TData = Awaited<ReturnType<typeof downloadUnlistedImage>>,
@@ -1025,6 +1103,9 @@ export function useDownloadUnlistedImage<
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param size Requested square size in pixels
  */
 export function useDownloadUnlistedImage<
   TData = Awaited<ReturnType<typeof downloadUnlistedImage>>,
@@ -1062,6 +1143,9 @@ export function useDownloadUnlistedImage<
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param size Requested square size in pixels
  */
 export const prefetchDownloadUnlistedImageQuery = async <
   TData = Awaited<ReturnType<typeof downloadUnlistedImage>>,
@@ -1095,6 +1179,9 @@ export const prefetchDownloadUnlistedImageQuery = async <
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param fileName File name: the last segment of the URL, not used to find the file
  */
 export const downloadTeamAsset = (
   teamSlug: string,
@@ -1171,6 +1258,9 @@ export type DownloadTeamAssetQueryError = ErrorType<unknown>
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param fileName File name: the last segment of the URL, not used to find the file
  */
 export function useDownloadTeamAsset<
   TData = Awaited<ReturnType<typeof downloadTeamAsset>>,
@@ -1198,6 +1288,9 @@ export function useDownloadTeamAsset<
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param fileName File name: the last segment of the URL, not used to find the file
  */
 export function useDownloadTeamAsset<
   TData = Awaited<ReturnType<typeof downloadTeamAsset>>,
@@ -1225,6 +1318,9 @@ export function useDownloadTeamAsset<
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param fileName File name: the last segment of the URL, not used to find the file
  */
 export function useDownloadTeamAsset<
   TData = Awaited<ReturnType<typeof downloadTeamAsset>>,
@@ -1244,6 +1340,9 @@ export function useDownloadTeamAsset<
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param fileName File name: the last segment of the URL, not used to find the file
  */
 export function useDownloadTeamAsset<
   TData = Awaited<ReturnType<typeof downloadTeamAsset>>,
@@ -1272,6 +1371,9 @@ export function useDownloadTeamAsset<
 /**
  * Streams a file attached to a team's content — a route's GPX or FIT, a document — under the URL the API gave for it (AssetDto.url and the like): follow that URL rather than build one. Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download a file
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param fileName File name: the last segment of the URL, not used to find the file
  */
 export const prefetchDownloadTeamAssetQuery = async <
   TData = Awaited<ReturnType<typeof downloadTeamAsset>>,
@@ -1296,6 +1398,9 @@ export const prefetchDownloadTeamAssetQuery = async <
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param size Requested square size in pixels
  */
 export const downloadTeamImage = (
   teamSlug: string,
@@ -1379,6 +1484,9 @@ export type DownloadTeamImageQueryError = ErrorType<unknown>
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param size Requested square size in pixels
  */
 export function useDownloadTeamImage<
   TData = Awaited<ReturnType<typeof downloadTeamImage>>,
@@ -1407,6 +1515,9 @@ export function useDownloadTeamImage<
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param size Requested square size in pixels
  */
 export function useDownloadTeamImage<
   TData = Awaited<ReturnType<typeof downloadTeamImage>>,
@@ -1435,6 +1546,9 @@ export function useDownloadTeamImage<
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param size Requested square size in pixels
  */
 export function useDownloadTeamImage<
   TData = Awaited<ReturnType<typeof downloadTeamImage>>,
@@ -1455,6 +1569,9 @@ export function useDownloadTeamImage<
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param size Requested square size in pixels
  */
 export function useDownloadTeamImage<
   TData = Awaited<ReturnType<typeof downloadTeamImage>>,
@@ -1484,6 +1601,9 @@ export function useDownloadTeamImage<
 /**
  * Serves an image attached to a team's content, resized to fit a square of the requested size and encoded in the best format the Accept header allows (AVIF, WebP, JPEG). Access is checked against the asset on every request, whatever the visibility segment of the path.
  * @summary Download an image
+ * @param teamSlug Team slug
+ * @param assetId Asset ID
+ * @param size Requested square size in pixels
  */
 export const prefetchDownloadTeamImageQuery = async <
   TData = Awaited<ReturnType<typeof downloadTeamImage>>,

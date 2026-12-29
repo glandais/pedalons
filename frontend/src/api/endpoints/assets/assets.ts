@@ -15,6 +15,7 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
 
 /**
  * @summary Create asset
+ * @param teamSlug Team URL slug
  */
 export const uploadAsset = (
   teamSlug: string,
@@ -83,6 +84,7 @@ export type UploadAssetMutationResult = NonNullable<Awaited<ReturnType<typeof up
 export type UploadAssetMutationBody = BodyType<UploadAssetBody>
 export type UploadAssetMutationError = ErrorType<ErrorResponse>
 export type UploadAssetMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
   data: BodyType<UploadAssetBody>
   params: UploadAssetParams

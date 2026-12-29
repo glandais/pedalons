@@ -45,6 +45,8 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List route comments
+ * @param teamSlug Team URL slug
+ * @param entitySlug Route URL slug
  */
 export const listRouteComments = (
   teamSlug: string,
@@ -117,6 +119,8 @@ export type ListRouteCommentsQueryError = ErrorType<void | ErrorResponse>
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List route comments
+ * @param teamSlug Team URL slug
+ * @param entitySlug Route URL slug
  */
 export function useListRouteComments<
   TData = Awaited<ReturnType<typeof listRouteComments>>,
@@ -144,6 +148,8 @@ export function useListRouteComments<
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List route comments
+ * @param teamSlug Team URL slug
+ * @param entitySlug Route URL slug
  */
 export function useListRouteComments<
   TData = Awaited<ReturnType<typeof listRouteComments>>,
@@ -171,6 +177,8 @@ export function useListRouteComments<
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List route comments
+ * @param teamSlug Team URL slug
+ * @param entitySlug Route URL slug
  */
 export function useListRouteComments<
   TData = Awaited<ReturnType<typeof listRouteComments>>,
@@ -190,6 +198,8 @@ export function useListRouteComments<
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List route comments
+ * @param teamSlug Team URL slug
+ * @param entitySlug Route URL slug
  */
 export function useListRouteComments<
   TData = Awaited<ReturnType<typeof listRouteComments>>,
@@ -218,6 +228,8 @@ export function useListRouteComments<
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List route comments
+ * @param teamSlug Team URL slug
+ * @param entitySlug Route URL slug
  */
 export const prefetchListRouteCommentsQuery = async <
   TData = Awaited<ReturnType<typeof listRouteComments>>,
@@ -241,6 +253,8 @@ export const prefetchListRouteCommentsQuery = async <
 
 /**
  * @summary Create route comment
+ * @param teamSlug Team URL slug
+ * @param entitySlug Route URL slug
  */
 export const createRouteComment = (
   teamSlug: string,
@@ -305,7 +319,9 @@ export type CreateRouteCommentMutationResult = NonNullable<
 export type CreateRouteCommentMutationBody = BodyType<CommentRequest>
 export type CreateRouteCommentMutationError = ErrorType<ErrorResponse | void>
 export type CreateRouteCommentMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Route URL slug */
   entitySlug: string
   data: BodyType<CommentRequest>
 }
@@ -332,6 +348,9 @@ export const useCreateRouteComment = <TError = ErrorType<ErrorResponse | void>, 
 }
 /**
  * @summary Delete route comment
+ * @param teamSlug Team URL slug
+ * @param entitySlug Route URL slug
+ * @param commentId Comment ID
  */
 export const deleteRouteComment = (
   teamSlug: string,
@@ -394,8 +413,11 @@ export type DeleteRouteCommentMutationResult = NonNullable<
 
 export type DeleteRouteCommentMutationError = ErrorType<void | ErrorResponse>
 export type DeleteRouteCommentMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Route URL slug */
   entitySlug: string
+  /** Comment ID */
   commentId: string
 }
 

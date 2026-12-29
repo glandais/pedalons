@@ -49,6 +49,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * Create a new trip with optional stages
  * @summary Create trip
+ * @param teamSlug Team URL slug
  */
 export const createTrip = (
   teamSlug: string,
@@ -109,7 +110,11 @@ export const getCreateTripMutationOptions = <
 export type CreateTripMutationResult = NonNullable<Awaited<ReturnType<typeof createTrip>>>
 export type CreateTripMutationBody = BodyType<TripRequest>
 export type CreateTripMutationError = ErrorType<ErrorResponse>
-export type CreateTripMutationVariables = { teamSlug: string; data: BodyType<TripRequest> }
+export type CreateTripMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  data: BodyType<TripRequest>
+}
 
 /**
  * Create a new trip with optional stages
@@ -137,6 +142,8 @@ export const useCreateTrip = <TError = ErrorType<ErrorResponse>, TContext = unkn
 /**
  * Update trip information. Requires organizer permissions.
  * @summary Update trip
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export const updateTrip = (
   teamSlug: string,
@@ -199,7 +206,9 @@ export type UpdateTripMutationResult = NonNullable<Awaited<ReturnType<typeof upd
 export type UpdateTripMutationBody = BodyType<TripRequest>
 export type UpdateTripMutationError = ErrorType<ErrorResponse>
 export type UpdateTripMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Trip URL slug */
   tripSlug: string
   data: BodyType<TripRequest>
 }
@@ -230,6 +239,8 @@ export const useUpdateTrip = <TError = ErrorType<ErrorResponse>, TContext = unkn
 /**
  * Get detailed trip information including stages and participants
  * @summary Get trip details
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export const getTrip = (
   teamSlug: string,
@@ -287,6 +298,8 @@ export type GetTripQueryError = ErrorType<ErrorResponse>
 /**
  * Get detailed trip information including stages and participants
  * @summary Get trip details
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export function useGetTrip<
   TData = Awaited<ReturnType<typeof getTrip>>,
@@ -313,6 +326,8 @@ export function useGetTrip<
 /**
  * Get detailed trip information including stages and participants
  * @summary Get trip details
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export function useGetTrip<
   TData = Awaited<ReturnType<typeof getTrip>>,
@@ -339,6 +354,8 @@ export function useGetTrip<
 /**
  * Get detailed trip information including stages and participants
  * @summary Get trip details
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export function useGetTrip<
   TData = Awaited<ReturnType<typeof getTrip>>,
@@ -357,6 +374,8 @@ export function useGetTrip<
 /**
  * Get detailed trip information including stages and participants
  * @summary Get trip details
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export function useGetTrip<
   TData = Awaited<ReturnType<typeof getTrip>>,
@@ -384,6 +403,8 @@ export function useGetTrip<
 /**
  * Get detailed trip information including stages and participants
  * @summary Get trip details
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export const prefetchGetTripQuery = async <
   TData = Awaited<ReturnType<typeof getTrip>>,
@@ -407,6 +428,8 @@ export const prefetchGetTripQuery = async <
 /**
  * Soft delete a trip. Requires organizer permissions.
  * @summary Delete trip
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export const deleteTrip = (
   teamSlug: string,
@@ -461,7 +484,12 @@ export const getDeleteTripMutationOptions = <
 export type DeleteTripMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTrip>>>
 
 export type DeleteTripMutationError = ErrorType<ErrorResponse>
-export type DeleteTripMutationVariables = { teamSlug: string; tripSlug: string }
+export type DeleteTripMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Trip URL slug */
+  tripSlug: string
+}
 
 /**
  * Soft delete a trip. Requires organizer permissions.
@@ -489,6 +517,8 @@ export const useDeleteTrip = <TError = ErrorType<ErrorResponse>, TContext = unkn
 /**
  * One all-day VEVENT over the trip's days, then one per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
  * @summary Download trip as a calendar file
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export const downloadTripIcs = (
   teamSlug: string,
@@ -546,6 +576,8 @@ export type DownloadTripIcsQueryError = ErrorType<ErrorResponse>
 /**
  * One all-day VEVENT over the trip's days, then one per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
  * @summary Download trip as a calendar file
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export function useDownloadTripIcs<
   TData = Awaited<ReturnType<typeof downloadTripIcs>>,
@@ -572,6 +604,8 @@ export function useDownloadTripIcs<
 /**
  * One all-day VEVENT over the trip's days, then one per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
  * @summary Download trip as a calendar file
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export function useDownloadTripIcs<
   TData = Awaited<ReturnType<typeof downloadTripIcs>>,
@@ -598,6 +632,8 @@ export function useDownloadTripIcs<
 /**
  * One all-day VEVENT over the trip's days, then one per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
  * @summary Download trip as a calendar file
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export function useDownloadTripIcs<
   TData = Awaited<ReturnType<typeof downloadTripIcs>>,
@@ -616,6 +652,8 @@ export function useDownloadTripIcs<
 /**
  * One all-day VEVENT over the trip's days, then one per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
  * @summary Download trip as a calendar file
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export function useDownloadTripIcs<
   TData = Awaited<ReturnType<typeof downloadTripIcs>>,
@@ -643,6 +681,8 @@ export function useDownloadTripIcs<
 /**
  * One all-day VEVENT over the trip's days, then one per stage, to add the trip on its own to a calendar. Readable by whoever may read the trip; no calendar token.
  * @summary Download trip as a calendar file
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export const prefetchDownloadTripIcsQuery = async <
   TData = Awaited<ReturnType<typeof downloadTripIcs>>,
@@ -666,6 +706,8 @@ export const prefetchDownloadTripIcsQuery = async <
 /**
  * Join a trip as a participant
  * @summary Join trip
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export const joinTrip = (
   teamSlug: string,
@@ -720,7 +762,12 @@ export const getJoinTripMutationOptions = <
 export type JoinTripMutationResult = NonNullable<Awaited<ReturnType<typeof joinTrip>>>
 
 export type JoinTripMutationError = ErrorType<ErrorResponse | void>
-export type JoinTripMutationVariables = { teamSlug: string; tripSlug: string }
+export type JoinTripMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Trip URL slug */
+  tripSlug: string
+}
 
 /**
  * Join a trip as a participant
@@ -748,6 +795,8 @@ export const useJoinTrip = <TError = ErrorType<ErrorResponse | void>, TContext =
 /**
  * Leave a trip as a participant
  * @summary Leave trip
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export const leaveTrip = (
   teamSlug: string,
@@ -802,7 +851,12 @@ export const getLeaveTripMutationOptions = <
 export type LeaveTripMutationResult = NonNullable<Awaited<ReturnType<typeof leaveTrip>>>
 
 export type LeaveTripMutationError = ErrorType<ErrorResponse | void>
-export type LeaveTripMutationVariables = { teamSlug: string; tripSlug: string }
+export type LeaveTripMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Trip URL slug */
+  tripSlug: string
+}
 
 /**
  * Leave a trip as a participant
@@ -830,6 +884,8 @@ export const useLeaveTrip = <TError = ErrorType<ErrorResponse | void>, TContext 
 /**
  * One page of the people registered to the trip, earliest registrations first, searchable by display name. The trip detail only embeds the first few; this is the whole list, with its total. Members of the team only (and platform administrators): member names are never sent to anyone else.
  * @summary List trip participants
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export const getTripParticipants = (
   teamSlug: string,
@@ -899,6 +955,8 @@ export type GetTripParticipantsQueryError = ErrorType<ErrorResponse>
 /**
  * One page of the people registered to the trip, earliest registrations first, searchable by display name. The trip detail only embeds the first few; this is the whole list, with its total. Members of the team only (and platform administrators): member names are never sent to anyone else.
  * @summary List trip participants
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export function useGetTripParticipants<
   TData = Awaited<ReturnType<typeof getTripParticipants>>,
@@ -928,6 +986,8 @@ export function useGetTripParticipants<
 /**
  * One page of the people registered to the trip, earliest registrations first, searchable by display name. The trip detail only embeds the first few; this is the whole list, with its total. Members of the team only (and platform administrators): member names are never sent to anyone else.
  * @summary List trip participants
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export function useGetTripParticipants<
   TData = Awaited<ReturnType<typeof getTripParticipants>>,
@@ -957,6 +1017,8 @@ export function useGetTripParticipants<
 /**
  * One page of the people registered to the trip, earliest registrations first, searchable by display name. The trip detail only embeds the first few; this is the whole list, with its total. Members of the team only (and platform administrators): member names are never sent to anyone else.
  * @summary List trip participants
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export function useGetTripParticipants<
   TData = Awaited<ReturnType<typeof getTripParticipants>>,
@@ -976,6 +1038,8 @@ export function useGetTripParticipants<
 /**
  * One page of the people registered to the trip, earliest registrations first, searchable by display name. The trip detail only embeds the first few; this is the whole list, with its total. Members of the team only (and platform administrators): member names are never sent to anyone else.
  * @summary List trip participants
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export function useGetTripParticipants<
   TData = Awaited<ReturnType<typeof getTripParticipants>>,
@@ -1004,6 +1068,8 @@ export function useGetTripParticipants<
 /**
  * One page of the people registered to the trip, earliest registrations first, searchable by display name. The trip detail only embeds the first few; this is the whole list, with its total. Members of the team only (and platform administrators): member names are never sent to anyone else.
  * @summary List trip participants
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export const prefetchGetTripParticipantsQuery = async <
   TData = Awaited<ReturnType<typeof getTripParticipants>>,
@@ -1028,6 +1094,8 @@ export const prefetchGetTripParticipantsQuery = async <
 /**
  * Erase a soft-deleted trip and everything that hangs off it (stages, participations, comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
  * @summary Permanently delete trip
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export const purgeTrip = (
   teamSlug: string,
@@ -1082,7 +1150,12 @@ export const getPurgeTripMutationOptions = <
 export type PurgeTripMutationResult = NonNullable<Awaited<ReturnType<typeof purgeTrip>>>
 
 export type PurgeTripMutationError = ErrorType<ErrorResponse>
-export type PurgeTripMutationVariables = { teamSlug: string; tripSlug: string }
+export type PurgeTripMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Trip URL slug */
+  tripSlug: string
+}
 
 /**
  * Erase a soft-deleted trip and everything that hangs off it (stages, participations, comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
@@ -1110,6 +1183,8 @@ export const usePurgeTrip = <TError = ErrorType<ErrorResponse>, TContext = unkno
 /**
  * Change trip URL slug. Requires organizer permissions.
  * @summary Change trip slug
+ * @param teamSlug Team URL slug
+ * @param tripSlug Current trip URL slug
  */
 export const changeTripSlug = (
   teamSlug: string,
@@ -1172,7 +1247,9 @@ export type ChangeTripSlugMutationResult = NonNullable<Awaited<ReturnType<typeof
 export type ChangeTripSlugMutationBody = BodyType<SlugChangeRequest>
 export type ChangeTripSlugMutationError = ErrorType<ErrorResponse>
 export type ChangeTripSlugMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Current trip URL slug */
   tripSlug: string
   data: BodyType<SlugChangeRequest>
 }
@@ -1203,6 +1280,8 @@ export const useChangeTripSlug = <TError = ErrorType<ErrorResponse>, TContext = 
 /**
  * Change the trip's status and nothing else — what a list row can do without the full trip. Same side effects as a status change through the update. Requires organizer permissions. The stages follow the trip.
  * @summary Change trip status
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export const changeTripStatus = (
   teamSlug: string,
@@ -1267,7 +1346,9 @@ export type ChangeTripStatusMutationResult = NonNullable<
 export type ChangeTripStatusMutationBody = BodyType<StatusChangeRequest>
 export type ChangeTripStatusMutationError = ErrorType<ErrorResponse>
 export type ChangeTripStatusMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Trip URL slug */
   tripSlug: string
   data: BodyType<StatusChangeRequest>
 }
@@ -1298,6 +1379,8 @@ export const useChangeTripStatus = <TError = ErrorType<ErrorResponse>, TContext 
 /**
  * Restore a soft-deleted trip. Requires organizer permissions.
  * @summary Restore trip
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export const undeleteTrip = (
   teamSlug: string,
@@ -1352,7 +1435,12 @@ export const getUndeleteTripMutationOptions = <
 export type UndeleteTripMutationResult = NonNullable<Awaited<ReturnType<typeof undeleteTrip>>>
 
 export type UndeleteTripMutationError = ErrorType<ErrorResponse>
-export type UndeleteTripMutationVariables = { teamSlug: string; tripSlug: string }
+export type UndeleteTripMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Trip URL slug */
+  tripSlug: string
+}
 
 /**
  * Restore a soft-deleted trip. Requires organizer permissions.
@@ -1380,6 +1468,8 @@ export const useUndeleteTrip = <TError = ErrorType<ErrorResponse>, TContext = un
 /**
  * The forecast for the trip, stage by stage: along each stage's route at its estimated passages (stage speed, else 25 km/h), each stage with its own state. Read from the server's cache only — the forecast is refreshed in the background, never on request. Readable by whoever may read the trip, and then always 200: the state is in status. Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get trip weather
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export const getTripWeather = (
   teamSlug: string,
@@ -1437,6 +1527,8 @@ export type GetTripWeatherQueryError = ErrorType<void | ErrorResponse>
 /**
  * The forecast for the trip, stage by stage: along each stage's route at its estimated passages (stage speed, else 25 km/h), each stage with its own state. Read from the server's cache only — the forecast is refreshed in the background, never on request. Readable by whoever may read the trip, and then always 200: the state is in status. Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get trip weather
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export function useGetTripWeather<
   TData = Awaited<ReturnType<typeof getTripWeather>>,
@@ -1463,6 +1555,8 @@ export function useGetTripWeather<
 /**
  * The forecast for the trip, stage by stage: along each stage's route at its estimated passages (stage speed, else 25 km/h), each stage with its own state. Read from the server's cache only — the forecast is refreshed in the background, never on request. Readable by whoever may read the trip, and then always 200: the state is in status. Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get trip weather
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export function useGetTripWeather<
   TData = Awaited<ReturnType<typeof getTripWeather>>,
@@ -1489,6 +1583,8 @@ export function useGetTripWeather<
 /**
  * The forecast for the trip, stage by stage: along each stage's route at its estimated passages (stage speed, else 25 km/h), each stage with its own state. Read from the server's cache only — the forecast is refreshed in the background, never on request. Readable by whoever may read the trip, and then always 200: the state is in status. Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get trip weather
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export function useGetTripWeather<
   TData = Awaited<ReturnType<typeof getTripWeather>>,
@@ -1507,6 +1603,8 @@ export function useGetTripWeather<
 /**
  * The forecast for the trip, stage by stage: along each stage's route at its estimated passages (stage speed, else 25 km/h), each stage with its own state. Read from the server's cache only — the forecast is refreshed in the background, never on request. Readable by whoever may read the trip, and then always 200: the state is in status. Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get trip weather
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export function useGetTripWeather<
   TData = Awaited<ReturnType<typeof getTripWeather>>,
@@ -1534,6 +1632,8 @@ export function useGetTripWeather<
 /**
  * The forecast for the trip, stage by stage: along each stage's route at its estimated passages (stage speed, else 25 km/h), each stage with its own state. Read from the server's cache only — the forecast is refreshed in the background, never on request. Readable by whoever may read the trip, and then always 200: the state is in status. Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get trip weather
+ * @param teamSlug Team URL slug
+ * @param tripSlug Trip URL slug
  */
 export const prefetchGetTripWeatherQuery = async <
   TData = Awaited<ReturnType<typeof getTripWeather>>,

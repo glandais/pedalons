@@ -211,6 +211,7 @@ export const prefetchListUsersQuery = async <
 /**
  * Get detailed user information
  * @summary Get user details
+ * @param userId User ID
  */
 export const getAdminUser = (
   userId: string,
@@ -265,6 +266,7 @@ export type GetAdminUserQueryError = ErrorType<void | ErrorResponse>
 /**
  * Get detailed user information
  * @summary Get user details
+ * @param userId User ID
  */
 export function useGetAdminUser<
   TData = Awaited<ReturnType<typeof getAdminUser>>,
@@ -290,6 +292,7 @@ export function useGetAdminUser<
 /**
  * Get detailed user information
  * @summary Get user details
+ * @param userId User ID
  */
 export function useGetAdminUser<
   TData = Awaited<ReturnType<typeof getAdminUser>>,
@@ -315,6 +318,7 @@ export function useGetAdminUser<
 /**
  * Get detailed user information
  * @summary Get user details
+ * @param userId User ID
  */
 export function useGetAdminUser<
   TData = Awaited<ReturnType<typeof getAdminUser>>,
@@ -332,6 +336,7 @@ export function useGetAdminUser<
 /**
  * Get detailed user information
  * @summary Get user details
+ * @param userId User ID
  */
 export function useGetAdminUser<
   TData = Awaited<ReturnType<typeof getAdminUser>>,
@@ -358,6 +363,7 @@ export function useGetAdminUser<
 /**
  * Get detailed user information
  * @summary Get user details
+ * @param userId User ID
  */
 export const prefetchGetAdminUserQuery = async <
   TData = Awaited<ReturnType<typeof getAdminUser>>,
@@ -380,6 +386,7 @@ export const prefetchGetAdminUserQuery = async <
 /**
  * Assign or remove a platform role from a user
  * @summary Assign platform role
+ * @param userId User ID
  */
 export const assignPlatformRole = (
   userId: string,
@@ -443,6 +450,7 @@ export type AssignPlatformRoleMutationResult = NonNullable<
 export type AssignPlatformRoleMutationBody = BodyType<AssignPlatformRoleRequest>
 export type AssignPlatformRoleMutationError = ErrorType<void | ErrorResponse>
 export type AssignPlatformRoleMutationVariables = {
+  /** User ID */
   userId: string
   data: BodyType<AssignPlatformRoleRequest>
 }

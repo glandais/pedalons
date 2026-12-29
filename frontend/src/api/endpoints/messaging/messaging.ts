@@ -53,6 +53,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * With how many people read it
  * @summary A conversation
+ * @param conversationId Conversation ID (TSID)
  */
 export const getConversation = (
   conversationId: string,
@@ -107,6 +108,7 @@ export type GetConversationQueryError = ErrorType<void | ErrorResponse>
 /**
  * With how many people read it
  * @summary A conversation
+ * @param conversationId Conversation ID (TSID)
  */
 export function useGetConversation<
   TData = Awaited<ReturnType<typeof getConversation>>,
@@ -132,6 +134,7 @@ export function useGetConversation<
 /**
  * With how many people read it
  * @summary A conversation
+ * @param conversationId Conversation ID (TSID)
  */
 export function useGetConversation<
   TData = Awaited<ReturnType<typeof getConversation>>,
@@ -157,6 +160,7 @@ export function useGetConversation<
 /**
  * With how many people read it
  * @summary A conversation
+ * @param conversationId Conversation ID (TSID)
  */
 export function useGetConversation<
   TData = Awaited<ReturnType<typeof getConversation>>,
@@ -174,6 +178,7 @@ export function useGetConversation<
 /**
  * With how many people read it
  * @summary A conversation
+ * @param conversationId Conversation ID (TSID)
  */
 export function useGetConversation<
   TData = Awaited<ReturnType<typeof getConversation>>,
@@ -200,6 +205,7 @@ export function useGetConversation<
 /**
  * With how many people read it
  * @summary A conversation
+ * @param conversationId Conversation ID (TSID)
  */
 export const prefetchGetConversationQuery = async <
   TData = Awaited<ReturnType<typeof getConversation>>,
@@ -222,6 +228,7 @@ export const prefetchGetConversationQuery = async <
 /**
  * Idempotent by clientId
  * @summary Send a message
+ * @param conversationId Conversation ID (TSID)
  */
 export const sendMessage = (
   conversationId: string,
@@ -283,6 +290,7 @@ export type SendMessageMutationResult = NonNullable<Awaited<ReturnType<typeof se
 export type SendMessageMutationBody = BodyType<MessageRequest>
 export type SendMessageMutationError = ErrorType<ErrorResponse | void>
 export type SendMessageMutationVariables = {
+  /** Conversation ID (TSID) */
   conversationId: string
   data: BodyType<MessageRequest>
 }
@@ -313,6 +321,7 @@ export const useSendMessage = <TError = ErrorType<ErrorResponse | void>, TContex
 /**
  * Without a parameter, the last page; with beforeSeq, the page before that place; with sinceRev, everything that changed since: messages, corrections, deletions. Applying the same answer twice changes nothing
  * @summary Messages of a conversation
+ * @param conversationId Conversation ID (TSID)
  */
 export const listMessages = (
   conversationId: string,
@@ -372,6 +381,7 @@ export type ListMessagesQueryError = ErrorType<void | ErrorResponse>
 /**
  * Without a parameter, the last page; with beforeSeq, the page before that place; with sinceRev, everything that changed since: messages, corrections, deletions. Applying the same answer twice changes nothing
  * @summary Messages of a conversation
+ * @param conversationId Conversation ID (TSID)
  */
 export function useListMessages<
   TData = Awaited<ReturnType<typeof listMessages>>,
@@ -398,6 +408,7 @@ export function useListMessages<
 /**
  * Without a parameter, the last page; with beforeSeq, the page before that place; with sinceRev, everything that changed since: messages, corrections, deletions. Applying the same answer twice changes nothing
  * @summary Messages of a conversation
+ * @param conversationId Conversation ID (TSID)
  */
 export function useListMessages<
   TData = Awaited<ReturnType<typeof listMessages>>,
@@ -424,6 +435,7 @@ export function useListMessages<
 /**
  * Without a parameter, the last page; with beforeSeq, the page before that place; with sinceRev, everything that changed since: messages, corrections, deletions. Applying the same answer twice changes nothing
  * @summary Messages of a conversation
+ * @param conversationId Conversation ID (TSID)
  */
 export function useListMessages<
   TData = Awaited<ReturnType<typeof listMessages>>,
@@ -442,6 +454,7 @@ export function useListMessages<
 /**
  * Without a parameter, the last page; with beforeSeq, the page before that place; with sinceRev, everything that changed since: messages, corrections, deletions. Applying the same answer twice changes nothing
  * @summary Messages of a conversation
+ * @param conversationId Conversation ID (TSID)
  */
 export function useListMessages<
   TData = Awaited<ReturnType<typeof listMessages>>,
@@ -469,6 +482,7 @@ export function useListMessages<
 /**
  * Without a parameter, the last page; with beforeSeq, the page before that place; with sinceRev, everything that changed since: messages, corrections, deletions. Applying the same answer twice changes nothing
  * @summary Messages of a conversation
+ * @param conversationId Conversation ID (TSID)
  */
 export const prefetchListMessagesQuery = async <
   TData = Awaited<ReturnType<typeof listMessages>>,
@@ -492,6 +506,8 @@ export const prefetchListMessagesQuery = async <
 /**
  * Within 15 minutes
  * @summary Correct one's own message
+ * @param conversationId Conversation ID (TSID)
+ * @param messageId Message ID (TSID)
  */
 export const editMessage = (
   conversationId: string,
@@ -554,7 +570,9 @@ export type EditMessageMutationResult = NonNullable<Awaited<ReturnType<typeof ed
 export type EditMessageMutationBody = BodyType<MessageEditRequest>
 export type EditMessageMutationError = ErrorType<void | ErrorResponse>
 export type EditMessageMutationVariables = {
+  /** Conversation ID (TSID) */
   conversationId: string
+  /** Message ID (TSID) */
   messageId: string
   data: BodyType<MessageEditRequest>
 }
@@ -585,6 +603,8 @@ export const useEditMessage = <TError = ErrorType<void | ErrorResponse>, TContex
 /**
  * One's own, or anyone's for an organizer. The text is erased, its place stays
  * @summary Delete a message
+ * @param conversationId Conversation ID (TSID)
+ * @param messageId Message ID (TSID)
  */
 export const deleteMessage = (
   conversationId: string,
@@ -639,7 +659,12 @@ export const getDeleteMessageMutationOptions = <
 export type DeleteMessageMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMessage>>>
 
 export type DeleteMessageMutationError = ErrorType<void | ErrorResponse>
-export type DeleteMessageMutationVariables = { conversationId: string; messageId: string }
+export type DeleteMessageMutationVariables = {
+  /** Conversation ID (TSID) */
+  conversationId: string
+  /** Message ID (TSID) */
+  messageId: string
+}
 
 /**
  * One's own, or anyone's for an organizer. The text is erased, its place stays
@@ -667,6 +692,7 @@ export const useDeleteMessage = <TError = ErrorType<void | ErrorResponse>, TCont
 /**
  * For the caller only
  * @summary Choose what is pushed of a conversation
+ * @param conversationId Conversation ID (TSID)
  */
 export const setConversationNotifications = (
   conversationId: string,
@@ -731,6 +757,7 @@ export type SetConversationNotificationsMutationResult = NonNullable<
 export type SetConversationNotificationsMutationBody = BodyType<ConversationNotificationsRequest>
 export type SetConversationNotificationsMutationError = ErrorType<void | ErrorResponse>
 export type SetConversationNotificationsMutationVariables = {
+  /** Conversation ID (TSID) */
   conversationId: string
   data: BodyType<ConversationNotificationsRequest>
 }
@@ -764,6 +791,7 @@ export const useSetConversationNotifications = <
 /**
  * Up to a place; never goes back
  * @summary Mark a conversation as read
+ * @param conversationId Conversation ID (TSID)
  */
 export const markConversationRead = (
   conversationId: string,
@@ -827,6 +855,7 @@ export type MarkConversationReadMutationResult = NonNullable<
 export type MarkConversationReadMutationBody = BodyType<ConversationReadRequest>
 export type MarkConversationReadMutationError = ErrorType<void | ErrorResponse>
 export type MarkConversationReadMutationVariables = {
+  /** Conversation ID (TSID) */
   conversationId: string
   data: BodyType<ConversationReadRequest>
 }
@@ -860,6 +889,7 @@ export const useMarkConversationRead = <
 /**
  * Organizers of the team only. Closed, it is still read
  * @summary Close or reopen a conversation
+ * @param conversationId Conversation ID (TSID)
  */
 export const setConversationState = (
   conversationId: string,
@@ -923,6 +953,7 @@ export type SetConversationStateMutationResult = NonNullable<
 export type SetConversationStateMutationBody = BodyType<ConversationStateRequest>
 export type SetConversationStateMutationError = ErrorType<void | ErrorResponse>
 export type SetConversationStateMutationVariables = {
+  /** Conversation ID (TSID) */
   conversationId: string
   data: BodyType<ConversationStateRequest>
 }
@@ -1119,6 +1150,8 @@ export const prefetchListMyConversationsQuery = async <
 /**
  * The discussion of the ride, by anyone in the team, or the channel of a group, by its captain or an organizer. Already open, it is returned as it is
  * @summary Open a conversation of a ride
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const openRideConversation = (
   teamSlug: string,
@@ -1183,7 +1216,9 @@ export type OpenRideConversationMutationResult = NonNullable<
 export type OpenRideConversationMutationBody = BodyType<RideConversationRequest>
 export type OpenRideConversationMutationError = ErrorType<void | ErrorResponse>
 export type OpenRideConversationMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Ride URL slug */
   rideSlug: string
   data: BodyType<RideConversationRequest>
 }
@@ -1217,6 +1252,8 @@ export const useOpenRideConversation = <
 /**
  * Its discussion, open to the whole team, and the channel of each of its groups
  * @summary The conversations of a ride
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const getRideConversations = (
   teamSlug: string,
@@ -1278,6 +1315,8 @@ export type GetRideConversationsQueryError = ErrorType<void | ErrorResponse>
 /**
  * Its discussion, open to the whole team, and the channel of each of its groups
  * @summary The conversations of a ride
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideConversations<
   TData = Awaited<ReturnType<typeof getRideConversations>>,
@@ -1306,6 +1345,8 @@ export function useGetRideConversations<
 /**
  * Its discussion, open to the whole team, and the channel of each of its groups
  * @summary The conversations of a ride
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideConversations<
   TData = Awaited<ReturnType<typeof getRideConversations>>,
@@ -1334,6 +1375,8 @@ export function useGetRideConversations<
 /**
  * Its discussion, open to the whole team, and the channel of each of its groups
  * @summary The conversations of a ride
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideConversations<
   TData = Awaited<ReturnType<typeof getRideConversations>>,
@@ -1354,6 +1397,8 @@ export function useGetRideConversations<
 /**
  * Its discussion, open to the whole team, and the channel of each of its groups
  * @summary The conversations of a ride
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideConversations<
   TData = Awaited<ReturnType<typeof getRideConversations>>,
@@ -1383,6 +1428,8 @@ export function useGetRideConversations<
 /**
  * Its discussion, open to the whole team, and the channel of each of its groups
  * @summary The conversations of a ride
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const prefetchGetRideConversationsQuery = async <
   TData = Awaited<ReturnType<typeof getRideConversations>>,

@@ -211,6 +211,8 @@ export const prefetchDeviceListRoutesQuery = async <
 /**
  * Download route as FIT file for GPS devices
  * @summary Download FIT file
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route URL slug
  */
 export const deviceDownloadFit = (
   teamSlug: string,
@@ -270,6 +272,8 @@ export type DeviceDownloadFitQueryError = ErrorType<ErrorResponse>
 /**
  * Download route as FIT file for GPS devices
  * @summary Download FIT file
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route URL slug
  */
 export function useDeviceDownloadFit<
   TData = Awaited<ReturnType<typeof deviceDownloadFit>>,
@@ -296,6 +300,8 @@ export function useDeviceDownloadFit<
 /**
  * Download route as FIT file for GPS devices
  * @summary Download FIT file
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route URL slug
  */
 export function useDeviceDownloadFit<
   TData = Awaited<ReturnType<typeof deviceDownloadFit>>,
@@ -322,6 +328,8 @@ export function useDeviceDownloadFit<
 /**
  * Download route as FIT file for GPS devices
  * @summary Download FIT file
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route URL slug
  */
 export function useDeviceDownloadFit<
   TData = Awaited<ReturnType<typeof deviceDownloadFit>>,
@@ -340,6 +348,8 @@ export function useDeviceDownloadFit<
 /**
  * Download route as FIT file for GPS devices
  * @summary Download FIT file
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route URL slug
  */
 export function useDeviceDownloadFit<
   TData = Awaited<ReturnType<typeof deviceDownloadFit>>,
@@ -367,6 +377,8 @@ export function useDeviceDownloadFit<
 /**
  * Download route as FIT file for GPS devices
  * @summary Download FIT file
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route URL slug
  */
 export const prefetchDeviceDownloadFitQuery = async <
   TData = Awaited<ReturnType<typeof deviceDownloadFit>>,
@@ -390,6 +402,8 @@ export const prefetchDeviceDownloadFitQuery = async <
 /**
  * Download route as GPX file for GPS devices
  * @summary Download GPX file
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route URL slug
  */
 export const deviceDownloadGpx = (
   teamSlug: string,
@@ -449,6 +463,8 @@ export type DeviceDownloadGpxQueryError = ErrorType<ErrorResponse>
 /**
  * Download route as GPX file for GPS devices
  * @summary Download GPX file
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route URL slug
  */
 export function useDeviceDownloadGpx<
   TData = Awaited<ReturnType<typeof deviceDownloadGpx>>,
@@ -475,6 +491,8 @@ export function useDeviceDownloadGpx<
 /**
  * Download route as GPX file for GPS devices
  * @summary Download GPX file
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route URL slug
  */
 export function useDeviceDownloadGpx<
   TData = Awaited<ReturnType<typeof deviceDownloadGpx>>,
@@ -501,6 +519,8 @@ export function useDeviceDownloadGpx<
 /**
  * Download route as GPX file for GPS devices
  * @summary Download GPX file
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route URL slug
  */
 export function useDeviceDownloadGpx<
   TData = Awaited<ReturnType<typeof deviceDownloadGpx>>,
@@ -519,6 +539,8 @@ export function useDeviceDownloadGpx<
 /**
  * Download route as GPX file for GPS devices
  * @summary Download GPX file
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route URL slug
  */
 export function useDeviceDownloadGpx<
   TData = Awaited<ReturnType<typeof deviceDownloadGpx>>,
@@ -546,6 +568,8 @@ export function useDeviceDownloadGpx<
 /**
  * Download route as GPX file for GPS devices
  * @summary Download GPX file
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route URL slug
  */
 export const prefetchDeviceDownloadGpxQuery = async <
   TData = Awaited<ReturnType<typeof deviceDownloadGpx>>,
@@ -569,6 +593,8 @@ export const prefetchDeviceDownloadGpxQuery = async <
 /**
  * Upload route to a cloud GPS service (e.g., Hammerhead, Garmin Connect, Wahoo)
  * @summary Sync route to cloud service
+ * @param teamSlug Team slug
+ * @param routeSlug Route slug
  */
 export const deviceSyncRoute = (
   teamSlug: string,
@@ -625,7 +651,9 @@ export type DeviceSyncRouteMutationResult = NonNullable<Awaited<ReturnType<typeo
 
 export type DeviceSyncRouteMutationError = ErrorType<ErrorResponse>
 export type DeviceSyncRouteMutationVariables = {
+  /** Team slug */
   teamSlug: string
+  /** Route slug */
   routeSlug: string
   params: DeviceSyncRouteParams
 }

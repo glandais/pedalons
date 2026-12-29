@@ -57,6 +57,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * Create a new ride with optional groups
  * @summary Create ride
+ * @param teamSlug Team URL slug
  */
 export const createRide = (
   teamSlug: string,
@@ -117,7 +118,11 @@ export const getCreateRideMutationOptions = <
 export type CreateRideMutationResult = NonNullable<Awaited<ReturnType<typeof createRide>>>
 export type CreateRideMutationBody = BodyType<RideRequest>
 export type CreateRideMutationError = ErrorType<ErrorResponse>
-export type CreateRideMutationVariables = { teamSlug: string; data: BodyType<RideRequest> }
+export type CreateRideMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  data: BodyType<RideRequest>
+}
 
 /**
  * Create a new ride with optional groups
@@ -145,6 +150,8 @@ export const useCreateRide = <TError = ErrorType<ErrorResponse>, TContext = unkn
 /**
  * Update ride information. Requires organizer permissions.
  * @summary Update ride
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const updateRide = (
   teamSlug: string,
@@ -207,7 +214,9 @@ export type UpdateRideMutationResult = NonNullable<Awaited<ReturnType<typeof upd
 export type UpdateRideMutationBody = BodyType<RideRequest>
 export type UpdateRideMutationError = ErrorType<ErrorResponse>
 export type UpdateRideMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Ride URL slug */
   rideSlug: string
   data: BodyType<RideRequest>
 }
@@ -238,6 +247,8 @@ export const useUpdateRide = <TError = ErrorType<ErrorResponse>, TContext = unkn
 /**
  * Get detailed ride information including groups
  * @summary Get ride details
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const getRide = (
   teamSlug: string,
@@ -295,6 +306,8 @@ export type GetRideQueryError = ErrorType<ErrorResponse>
 /**
  * Get detailed ride information including groups
  * @summary Get ride details
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRide<
   TData = Awaited<ReturnType<typeof getRide>>,
@@ -321,6 +334,8 @@ export function useGetRide<
 /**
  * Get detailed ride information including groups
  * @summary Get ride details
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRide<
   TData = Awaited<ReturnType<typeof getRide>>,
@@ -347,6 +362,8 @@ export function useGetRide<
 /**
  * Get detailed ride information including groups
  * @summary Get ride details
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRide<
   TData = Awaited<ReturnType<typeof getRide>>,
@@ -365,6 +382,8 @@ export function useGetRide<
 /**
  * Get detailed ride information including groups
  * @summary Get ride details
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRide<
   TData = Awaited<ReturnType<typeof getRide>>,
@@ -392,6 +411,8 @@ export function useGetRide<
 /**
  * Get detailed ride information including groups
  * @summary Get ride details
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const prefetchGetRideQuery = async <
   TData = Awaited<ReturnType<typeof getRide>>,
@@ -415,6 +436,8 @@ export const prefetchGetRideQuery = async <
 /**
  * Soft delete a ride. Requires organizer permissions.
  * @summary Delete ride
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const deleteRide = (
   teamSlug: string,
@@ -469,7 +492,12 @@ export const getDeleteRideMutationOptions = <
 export type DeleteRideMutationResult = NonNullable<Awaited<ReturnType<typeof deleteRide>>>
 
 export type DeleteRideMutationError = ErrorType<ErrorResponse>
-export type DeleteRideMutationVariables = { teamSlug: string; rideSlug: string }
+export type DeleteRideMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Ride URL slug */
+  rideSlug: string
+}
 
 /**
  * Soft delete a ride. Requires organizer permissions.
@@ -497,6 +525,8 @@ export const useDeleteRide = <TError = ErrorType<ErrorResponse>, TContext = unkn
 /**
  * How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, rounded down to ten; none when it could point at someone, or once the group of someone registered has left. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.
  * @summary Who a cancellation can reach by push, counted
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const getRideCancellationReach = (
   teamSlug: string,
@@ -559,6 +589,8 @@ export type GetRideCancellationReachQueryError = ErrorType<ErrorResponse>
 /**
  * How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, rounded down to ten; none when it could point at someone, or once the group of someone registered has left. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.
  * @summary Who a cancellation can reach by push, counted
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideCancellationReach<
   TData = Awaited<ReturnType<typeof getRideCancellationReach>>,
@@ -587,6 +619,8 @@ export function useGetRideCancellationReach<
 /**
  * How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, rounded down to ten; none when it could point at someone, or once the group of someone registered has left. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.
  * @summary Who a cancellation can reach by push, counted
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideCancellationReach<
   TData = Awaited<ReturnType<typeof getRideCancellationReach>>,
@@ -615,6 +649,8 @@ export function useGetRideCancellationReach<
 /**
  * How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, rounded down to ten; none when it could point at someone, or once the group of someone registered has left. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.
  * @summary Who a cancellation can reach by push, counted
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideCancellationReach<
   TData = Awaited<ReturnType<typeof getRideCancellationReach>>,
@@ -635,6 +671,8 @@ export function useGetRideCancellationReach<
 /**
  * How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, rounded down to ten; none when it could point at someone, or once the group of someone registered has left. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.
  * @summary Who a cancellation can reach by push, counted
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideCancellationReach<
   TData = Awaited<ReturnType<typeof getRideCancellationReach>>,
@@ -664,6 +702,8 @@ export function useGetRideCancellationReach<
 /**
  * How many of the people a cancellation would notify (registered members whose group has not left, the caller left out) can get it as a push notification. A number only, rounded down to ten; none when it could point at someone, or once the group of someone registered has left. Zero people for a ride that is not published. Requires the right to edit the ride. Since 23.7.0.
  * @summary Who a cancellation can reach by push, counted
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const prefetchGetRideCancellationReachQuery = async <
   TData = Awaited<ReturnType<typeof getRideCancellationReach>>,
@@ -689,6 +729,9 @@ export const prefetchGetRideCancellationReachQuery = async <
 /**
  * Join a ride group
  * @summary Join ride group
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
+ * @param groupId Group ID (TSID)
  */
 export const joinGroup = (
   teamSlug: string,
@@ -748,7 +791,14 @@ export const getJoinGroupMutationOptions = <
 export type JoinGroupMutationResult = NonNullable<Awaited<ReturnType<typeof joinGroup>>>
 
 export type JoinGroupMutationError = ErrorType<ErrorResponse | void>
-export type JoinGroupMutationVariables = { teamSlug: string; rideSlug: string; groupId: string }
+export type JoinGroupMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Ride URL slug */
+  rideSlug: string
+  /** Group ID (TSID) */
+  groupId: string
+}
 
 /**
  * Join a ride group
@@ -776,6 +826,9 @@ export const useJoinGroup = <TError = ErrorType<ErrorResponse | void>, TContext 
 /**
  * Leave a ride group
  * @summary Leave ride group
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
+ * @param groupId Group ID (TSID)
  */
 export const leaveGroup = (
   teamSlug: string,
@@ -835,7 +888,14 @@ export const getLeaveGroupMutationOptions = <
 export type LeaveGroupMutationResult = NonNullable<Awaited<ReturnType<typeof leaveGroup>>>
 
 export type LeaveGroupMutationError = ErrorType<ErrorResponse | void>
-export type LeaveGroupMutationVariables = { teamSlug: string; rideSlug: string; groupId: string }
+export type LeaveGroupMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Ride URL slug */
+  rideSlug: string
+  /** Group ID (TSID) */
+  groupId: string
+}
 
 /**
  * Leave a ride group
@@ -863,6 +923,9 @@ export const useLeaveGroup = <TError = ErrorType<ErrorResponse | void>, TContext
 /**
  * Ticks or unticks the named people and answers the whole list read again; whoever is no longer registered in the group is ignored. Same rights and window as the read. Since 23.6.0
  * @summary Tick who is there
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
+ * @param groupId Group ID (TSID)
  */
 export const markRollCall = (
   teamSlug: string,
@@ -926,8 +989,11 @@ export type MarkRollCallMutationResult = NonNullable<Awaited<ReturnType<typeof m
 export type MarkRollCallMutationBody = BodyType<RollCallRequest>
 export type MarkRollCallMutationError = ErrorType<ErrorResponse>
 export type MarkRollCallMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Ride URL slug */
   rideSlug: string
+  /** Group ID (TSID) */
   groupId: string
   data: BodyType<RollCallRequest>
 }
@@ -958,6 +1024,9 @@ export const useMarkRollCall = <TError = ErrorType<ErrorResponse>, TContext = un
 /**
  * Everyone registered in the group, ticked or not. Organizers, platform administrators, or the group's capitaine while a member of the team; never open to an application or a device. Open from 3 hours before the group's start to 30 days after it. Since 23.6.0
  * @summary Read a group's roll call
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
+ * @param groupId Group ID (TSID)
  */
 export const getRollCall = (
   teamSlug: string,
@@ -1026,6 +1095,9 @@ export type GetRollCallQueryError = ErrorType<ErrorResponse>
 /**
  * Everyone registered in the group, ticked or not. Organizers, platform administrators, or the group's capitaine while a member of the team; never open to an application or a device. Open from 3 hours before the group's start to 30 days after it. Since 23.6.0
  * @summary Read a group's roll call
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
+ * @param groupId Group ID (TSID)
  */
 export function useGetRollCall<
   TData = Awaited<ReturnType<typeof getRollCall>>,
@@ -1053,6 +1125,9 @@ export function useGetRollCall<
 /**
  * Everyone registered in the group, ticked or not. Organizers, platform administrators, or the group's capitaine while a member of the team; never open to an application or a device. Open from 3 hours before the group's start to 30 days after it. Since 23.6.0
  * @summary Read a group's roll call
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
+ * @param groupId Group ID (TSID)
  */
 export function useGetRollCall<
   TData = Awaited<ReturnType<typeof getRollCall>>,
@@ -1080,6 +1155,9 @@ export function useGetRollCall<
 /**
  * Everyone registered in the group, ticked or not. Organizers, platform administrators, or the group's capitaine while a member of the team; never open to an application or a device. Open from 3 hours before the group's start to 30 days after it. Since 23.6.0
  * @summary Read a group's roll call
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
+ * @param groupId Group ID (TSID)
  */
 export function useGetRollCall<
   TData = Awaited<ReturnType<typeof getRollCall>>,
@@ -1099,6 +1177,9 @@ export function useGetRollCall<
 /**
  * Everyone registered in the group, ticked or not. Organizers, platform administrators, or the group's capitaine while a member of the team; never open to an application or a device. Open from 3 hours before the group's start to 30 days after it. Since 23.6.0
  * @summary Read a group's roll call
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
+ * @param groupId Group ID (TSID)
  */
 export function useGetRollCall<
   TData = Awaited<ReturnType<typeof getRollCall>>,
@@ -1127,6 +1208,9 @@ export function useGetRollCall<
 /**
  * Everyone registered in the group, ticked or not. Organizers, platform administrators, or the group's capitaine while a member of the team; never open to an application or a device. Open from 3 hours before the group's start to 30 days after it. Since 23.6.0
  * @summary Read a group's roll call
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
+ * @param groupId Group ID (TSID)
  */
 export const prefetchGetRollCallQuery = async <
   TData = Awaited<ReturnType<typeof getRollCall>>,
@@ -1151,6 +1235,9 @@ export const prefetchGetRollCallQuery = async <
 /**
  * Writes the whole after-ride text of one group, once it has left; both fields empty removes it. Organizers, or the group's capitaine while a member of the team.
  * @summary Tell how a group's ride went
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
+ * @param groupId Group ID (TSID)
  */
 export const saveRideStory = (
   teamSlug: string,
@@ -1214,8 +1301,11 @@ export type SaveRideStoryMutationResult = NonNullable<Awaited<ReturnType<typeof 
 export type SaveRideStoryMutationBody = BodyType<RideStoryRequest>
 export type SaveRideStoryMutationError = ErrorType<ErrorResponse>
 export type SaveRideStoryMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Ride URL slug */
   rideSlug: string
+  /** Group ID (TSID) */
   groupId: string
   data: BodyType<RideStoryRequest>
 }
@@ -1246,6 +1336,9 @@ export const useSaveRideStory = <TError = ErrorType<ErrorResponse>, TContext = u
 /**
  * Moves the caller from their group of the ride to this one, in one transaction: on any refusal the registration stays where it was. The same checks as join for the group joined (full, already left, ride cancelled or not readable). Switching to the group already joined changes nothing (200). The organisers are told of the new group as of a join.
  * @summary Switch ride group
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
+ * @param groupId Group to move to (TSID)
  */
 export const switchGroup = (
   teamSlug: string,
@@ -1305,7 +1398,14 @@ export const getSwitchGroupMutationOptions = <
 export type SwitchGroupMutationResult = NonNullable<Awaited<ReturnType<typeof switchGroup>>>
 
 export type SwitchGroupMutationError = ErrorType<ErrorResponse>
-export type SwitchGroupMutationVariables = { teamSlug: string; rideSlug: string; groupId: string }
+export type SwitchGroupMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Ride URL slug */
+  rideSlug: string
+  /** Group to move to (TSID) */
+  groupId: string
+}
 
 /**
  * Moves the caller from their group of the ride to this one, in one transaction: on any refusal the registration stays where it was. The same checks as join for the group joined (full, already left, ride cancelled or not readable). Switching to the group already joined changes nothing (200). The organisers are told of the new group as of a join.
@@ -1333,6 +1433,8 @@ export const useSwitchGroup = <TError = ErrorType<ErrorResponse>, TContext = unk
 /**
  * One VEVENT for the ride, to add it on its own to a calendar. Readable by whoever may read the ride; no calendar token. It starts when the caller's group leaves when they are registered, at the ride's start otherwise; LOCATION is the start place's name, when the ride has one.
  * @summary Download ride as a calendar file
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const downloadRideIcs = (
   teamSlug: string,
@@ -1390,6 +1492,8 @@ export type DownloadRideIcsQueryError = ErrorType<ErrorResponse>
 /**
  * One VEVENT for the ride, to add it on its own to a calendar. Readable by whoever may read the ride; no calendar token. It starts when the caller's group leaves when they are registered, at the ride's start otherwise; LOCATION is the start place's name, when the ride has one.
  * @summary Download ride as a calendar file
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useDownloadRideIcs<
   TData = Awaited<ReturnType<typeof downloadRideIcs>>,
@@ -1416,6 +1520,8 @@ export function useDownloadRideIcs<
 /**
  * One VEVENT for the ride, to add it on its own to a calendar. Readable by whoever may read the ride; no calendar token. It starts when the caller's group leaves when they are registered, at the ride's start otherwise; LOCATION is the start place's name, when the ride has one.
  * @summary Download ride as a calendar file
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useDownloadRideIcs<
   TData = Awaited<ReturnType<typeof downloadRideIcs>>,
@@ -1442,6 +1548,8 @@ export function useDownloadRideIcs<
 /**
  * One VEVENT for the ride, to add it on its own to a calendar. Readable by whoever may read the ride; no calendar token. It starts when the caller's group leaves when they are registered, at the ride's start otherwise; LOCATION is the start place's name, when the ride has one.
  * @summary Download ride as a calendar file
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useDownloadRideIcs<
   TData = Awaited<ReturnType<typeof downloadRideIcs>>,
@@ -1460,6 +1568,8 @@ export function useDownloadRideIcs<
 /**
  * One VEVENT for the ride, to add it on its own to a calendar. Readable by whoever may read the ride; no calendar token. It starts when the caller's group leaves when they are registered, at the ride's start otherwise; LOCATION is the start place's name, when the ride has one.
  * @summary Download ride as a calendar file
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useDownloadRideIcs<
   TData = Awaited<ReturnType<typeof downloadRideIcs>>,
@@ -1487,6 +1597,8 @@ export function useDownloadRideIcs<
 /**
  * One VEVENT for the ride, to add it on its own to a calendar. Readable by whoever may read the ride; no calendar token. It starts when the caller's group leaves when they are registered, at the ride's start otherwise; LOCATION is the start place's name, when the ride has one.
  * @summary Download ride as a calendar file
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const prefetchDownloadRideIcsQuery = async <
   TData = Awaited<ReturnType<typeof downloadRideIcs>>,
@@ -1510,6 +1622,8 @@ export const prefetchDownloadRideIcsQuery = async <
 /**
  * Send a short plain-text message to the people registered to a published ride, all of them or one group, among the groups that have not left. Each receives it in their notifications (a RIDE_UPDATED whose changes are MESSAGE) and, unless turned off, as a push notification; never by e-mail. The sender does not receive it. It cannot be edited or withdrawn. Limited per ride and per person over 24 hours. Requires the right to edit the ride.
  * @summary Message the people registered
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const sendRideMessage = (
   teamSlug: string,
@@ -1572,7 +1686,9 @@ export type SendRideMessageMutationResult = NonNullable<Awaited<ReturnType<typeo
 export type SendRideMessageMutationBody = BodyType<RideMessageRequest>
 export type SendRideMessageMutationError = ErrorType<ErrorResponse>
 export type SendRideMessageMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Ride URL slug */
   rideSlug: string
   data: BodyType<RideMessageRequest>
 }
@@ -1603,6 +1719,8 @@ export const useSendRideMessage = <TError = ErrorType<ErrorResponse>, TContext =
 /**
  * One page of the people registered to the ride, or to one of its groups, earliest registrations first, searchable by display name. The ride detail only embeds the first few; this is the whole list, with its total. Members of the team only (and platform administrators): member names are never sent to anyone else.
  * @summary List ride participants
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const getRideParticipants = (
   teamSlug: string,
@@ -1672,6 +1790,8 @@ export type GetRideParticipantsQueryError = ErrorType<ErrorResponse>
 /**
  * One page of the people registered to the ride, or to one of its groups, earliest registrations first, searchable by display name. The ride detail only embeds the first few; this is the whole list, with its total. Members of the team only (and platform administrators): member names are never sent to anyone else.
  * @summary List ride participants
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideParticipants<
   TData = Awaited<ReturnType<typeof getRideParticipants>>,
@@ -1701,6 +1821,8 @@ export function useGetRideParticipants<
 /**
  * One page of the people registered to the ride, or to one of its groups, earliest registrations first, searchable by display name. The ride detail only embeds the first few; this is the whole list, with its total. Members of the team only (and platform administrators): member names are never sent to anyone else.
  * @summary List ride participants
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideParticipants<
   TData = Awaited<ReturnType<typeof getRideParticipants>>,
@@ -1730,6 +1852,8 @@ export function useGetRideParticipants<
 /**
  * One page of the people registered to the ride, or to one of its groups, earliest registrations first, searchable by display name. The ride detail only embeds the first few; this is the whole list, with its total. Members of the team only (and platform administrators): member names are never sent to anyone else.
  * @summary List ride participants
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideParticipants<
   TData = Awaited<ReturnType<typeof getRideParticipants>>,
@@ -1749,6 +1873,8 @@ export function useGetRideParticipants<
 /**
  * One page of the people registered to the ride, or to one of its groups, earliest registrations first, searchable by display name. The ride detail only embeds the first few; this is the whole list, with its total. Members of the team only (and platform administrators): member names are never sent to anyone else.
  * @summary List ride participants
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideParticipants<
   TData = Awaited<ReturnType<typeof getRideParticipants>>,
@@ -1777,6 +1903,8 @@ export function useGetRideParticipants<
 /**
  * One page of the people registered to the ride, or to one of its groups, earliest registrations first, searchable by display name. The ride detail only embeds the first few; this is the whole list, with its total. Members of the team only (and platform administrators): member names are never sent to anyone else.
  * @summary List ride participants
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const prefetchGetRideParticipantsQuery = async <
   TData = Awaited<ReturnType<typeof getRideParticipants>>,
@@ -1801,6 +1929,8 @@ export const prefetchGetRideParticipantsQuery = async <
 /**
  * Erase a soft-deleted ride and everything that hangs off it (groups, participations, comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
  * @summary Permanently delete ride
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const purgeRide = (
   teamSlug: string,
@@ -1855,7 +1985,12 @@ export const getPurgeRideMutationOptions = <
 export type PurgeRideMutationResult = NonNullable<Awaited<ReturnType<typeof purgeRide>>>
 
 export type PurgeRideMutationError = ErrorType<ErrorResponse>
-export type PurgeRideMutationVariables = { teamSlug: string; rideSlug: string }
+export type PurgeRideMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Ride URL slug */
+  rideSlug: string
+}
 
 /**
  * Erase a soft-deleted ride and everything that hangs off it (groups, participations, comments, files). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
@@ -1883,6 +2018,8 @@ export const usePurgeRide = <TError = ErrorType<ErrorResponse>, TContext = unkno
 /**
  * Change ride URL slug. Requires organizer permissions.
  * @summary Change ride slug
+ * @param teamSlug Team URL slug
+ * @param rideSlug Current ride URL slug
  */
 export const changeRideSlug = (
   teamSlug: string,
@@ -1945,7 +2082,9 @@ export type ChangeRideSlugMutationResult = NonNullable<Awaited<ReturnType<typeof
 export type ChangeRideSlugMutationBody = BodyType<SlugChangeRequest>
 export type ChangeRideSlugMutationError = ErrorType<ErrorResponse>
 export type ChangeRideSlugMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Current ride URL slug */
   rideSlug: string
   data: BodyType<SlugChangeRequest>
 }
@@ -1976,6 +2115,8 @@ export const useChangeRideSlug = <TError = ErrorType<ErrorResponse>, TContext = 
 /**
  * Change the ride's status and nothing else — what a list row can do without the full ride. Same side effects as a status change through the update. Requires organizer permissions.
  * @summary Change ride status
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const changeRideStatus = (
   teamSlug: string,
@@ -2040,7 +2181,9 @@ export type ChangeRideStatusMutationResult = NonNullable<
 export type ChangeRideStatusMutationBody = BodyType<StatusChangeRequest>
 export type ChangeRideStatusMutationError = ErrorType<ErrorResponse>
 export type ChangeRideStatusMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Ride URL slug */
   rideSlug: string
   data: BodyType<StatusChangeRequest>
 }
@@ -2071,6 +2214,8 @@ export const useChangeRideStatus = <TError = ErrorType<ErrorResponse>, TContext 
 /**
  * Who came and how it went, per group that has left. Team members and platform administrators only; never open to an application or a device.
  * @summary What was written after a ride
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const getRideStories = (
   teamSlug: string,
@@ -2128,6 +2273,8 @@ export type GetRideStoriesQueryError = ErrorType<ErrorResponse>
 /**
  * Who came and how it went, per group that has left. Team members and platform administrators only; never open to an application or a device.
  * @summary What was written after a ride
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideStories<
   TData = Awaited<ReturnType<typeof getRideStories>>,
@@ -2154,6 +2301,8 @@ export function useGetRideStories<
 /**
  * Who came and how it went, per group that has left. Team members and platform administrators only; never open to an application or a device.
  * @summary What was written after a ride
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideStories<
   TData = Awaited<ReturnType<typeof getRideStories>>,
@@ -2180,6 +2329,8 @@ export function useGetRideStories<
 /**
  * Who came and how it went, per group that has left. Team members and platform administrators only; never open to an application or a device.
  * @summary What was written after a ride
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideStories<
   TData = Awaited<ReturnType<typeof getRideStories>>,
@@ -2198,6 +2349,8 @@ export function useGetRideStories<
 /**
  * Who came and how it went, per group that has left. Team members and platform administrators only; never open to an application or a device.
  * @summary What was written after a ride
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideStories<
   TData = Awaited<ReturnType<typeof getRideStories>>,
@@ -2225,6 +2378,8 @@ export function useGetRideStories<
 /**
  * Who came and how it went, per group that has left. Team members and platform administrators only; never open to an application or a device.
  * @summary What was written after a ride
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const prefetchGetRideStoriesQuery = async <
   TData = Awaited<ReturnType<typeof getRideStories>>,
@@ -2248,6 +2403,8 @@ export const prefetchGetRideStoriesQuery = async <
 /**
  * Restore a soft-deleted ride. Requires organizer permissions.
  * @summary Restore ride
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const undeleteRide = (
   teamSlug: string,
@@ -2302,7 +2459,12 @@ export const getUndeleteRideMutationOptions = <
 export type UndeleteRideMutationResult = NonNullable<Awaited<ReturnType<typeof undeleteRide>>>
 
 export type UndeleteRideMutationError = ErrorType<ErrorResponse>
-export type UndeleteRideMutationVariables = { teamSlug: string; rideSlug: string }
+export type UndeleteRideMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Ride URL slug */
+  rideSlug: string
+}
 
 /**
  * Restore a soft-deleted ride. Requires organizer permissions.
@@ -2330,6 +2492,8 @@ export const useUndeleteRide = <TError = ErrorType<ErrorResponse>, TContext = un
 /**
  * The forecast for the ride: at the meeting point when it leaves, then along each group's route at its estimated passages (group speed, else 25 km/h). Read from the server's cache only — the forecast is refreshed in the background, never on request. Readable by whoever may read the ride, and then always 200: the state is in status. Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get ride weather
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const getRideWeather = (
   teamSlug: string,
@@ -2387,6 +2551,8 @@ export type GetRideWeatherQueryError = ErrorType<void | ErrorResponse>
 /**
  * The forecast for the ride: at the meeting point when it leaves, then along each group's route at its estimated passages (group speed, else 25 km/h). Read from the server's cache only — the forecast is refreshed in the background, never on request. Readable by whoever may read the ride, and then always 200: the state is in status. Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get ride weather
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideWeather<
   TData = Awaited<ReturnType<typeof getRideWeather>>,
@@ -2413,6 +2579,8 @@ export function useGetRideWeather<
 /**
  * The forecast for the ride: at the meeting point when it leaves, then along each group's route at its estimated passages (group speed, else 25 km/h). Read from the server's cache only — the forecast is refreshed in the background, never on request. Readable by whoever may read the ride, and then always 200: the state is in status. Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get ride weather
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideWeather<
   TData = Awaited<ReturnType<typeof getRideWeather>>,
@@ -2439,6 +2607,8 @@ export function useGetRideWeather<
 /**
  * The forecast for the ride: at the meeting point when it leaves, then along each group's route at its estimated passages (group speed, else 25 km/h). Read from the server's cache only — the forecast is refreshed in the background, never on request. Readable by whoever may read the ride, and then always 200: the state is in status. Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get ride weather
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideWeather<
   TData = Awaited<ReturnType<typeof getRideWeather>>,
@@ -2457,6 +2627,8 @@ export function useGetRideWeather<
 /**
  * The forecast for the ride: at the meeting point when it leaves, then along each group's route at its estimated passages (group speed, else 25 km/h). Read from the server's cache only — the forecast is refreshed in the background, never on request. Readable by whoever may read the ride, and then always 200: the state is in status. Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get ride weather
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export function useGetRideWeather<
   TData = Awaited<ReturnType<typeof getRideWeather>>,
@@ -2484,6 +2656,8 @@ export function useGetRideWeather<
 /**
  * The forecast for the ride: at the meeting point when it leaves, then along each group's route at its estimated passages (group speed, else 25 km/h). Read from the server's cache only — the forecast is refreshed in the background, never on request. Readable by whoever may read the ride, and then always 200: the state is in status. Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get ride weather
+ * @param teamSlug Team URL slug
+ * @param rideSlug Ride URL slug
  */
 export const prefetchGetRideWeatherQuery = async <
   TData = Awaited<ReturnType<typeof getRideWeather>>,
