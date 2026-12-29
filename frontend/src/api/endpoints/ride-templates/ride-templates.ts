@@ -47,6 +47,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * Get paginated list of ride templates for a team
  * @summary List ride templates
+ * @param teamSlug Team URL slug
  */
 export const listTemplates = (
   teamSlug: string,
@@ -103,6 +104,7 @@ export type ListTemplatesQueryError = ErrorType<ErrorResponse>
 /**
  * Get paginated list of ride templates for a team
  * @summary List ride templates
+ * @param teamSlug Team URL slug
  */
 export function useListTemplates<
   TData = Awaited<ReturnType<typeof listTemplates>>,
@@ -129,6 +131,7 @@ export function useListTemplates<
 /**
  * Get paginated list of ride templates for a team
  * @summary List ride templates
+ * @param teamSlug Team URL slug
  */
 export function useListTemplates<
   TData = Awaited<ReturnType<typeof listTemplates>>,
@@ -155,6 +158,7 @@ export function useListTemplates<
 /**
  * Get paginated list of ride templates for a team
  * @summary List ride templates
+ * @param teamSlug Team URL slug
  */
 export function useListTemplates<
   TData = Awaited<ReturnType<typeof listTemplates>>,
@@ -173,6 +177,7 @@ export function useListTemplates<
 /**
  * Get paginated list of ride templates for a team
  * @summary List ride templates
+ * @param teamSlug Team URL slug
  */
 export function useListTemplates<
   TData = Awaited<ReturnType<typeof listTemplates>>,
@@ -200,6 +205,7 @@ export function useListTemplates<
 /**
  * Get paginated list of ride templates for a team
  * @summary List ride templates
+ * @param teamSlug Team URL slug
  */
 export const prefetchListTemplatesQuery = async <
   TData = Awaited<ReturnType<typeof listTemplates>>,
@@ -223,6 +229,7 @@ export const prefetchListTemplatesQuery = async <
 /**
  * Create a new ride template. Requires organizer permissions.
  * @summary Create ride template
+ * @param teamSlug Team URL slug
  */
 export const createTemplate = (
   teamSlug: string,
@@ -284,6 +291,7 @@ export type CreateTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof
 export type CreateTemplateMutationBody = BodyType<RideTemplateRequest>
 export type CreateTemplateMutationError = ErrorType<ErrorResponse>
 export type CreateTemplateMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
   data: BodyType<RideTemplateRequest>
 }
@@ -314,6 +322,8 @@ export const useCreateTemplate = <TError = ErrorType<ErrorResponse>, TContext = 
 /**
  * Update ride template information. Requires organizer permissions.
  * @summary Update ride template
+ * @param teamSlug Team URL slug
+ * @param templateSlug Template URL slug
  */
 export const updateTemplate = (
   teamSlug: string,
@@ -376,7 +386,9 @@ export type UpdateTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof
 export type UpdateTemplateMutationBody = BodyType<RideTemplateRequest>
 export type UpdateTemplateMutationError = ErrorType<ErrorResponse>
 export type UpdateTemplateMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Template URL slug */
   templateSlug: string
   data: BodyType<RideTemplateRequest>
 }
@@ -407,6 +419,8 @@ export const useUpdateTemplate = <TError = ErrorType<ErrorResponse>, TContext = 
 /**
  * Get detailed ride template information
  * @summary Get ride template
+ * @param teamSlug Team URL slug
+ * @param templateSlug Template URL slug
  */
 export const getTemplate = (
   teamSlug: string,
@@ -467,6 +481,8 @@ export type GetTemplateQueryError = ErrorType<ErrorResponse>
 /**
  * Get detailed ride template information
  * @summary Get ride template
+ * @param teamSlug Team URL slug
+ * @param templateSlug Template URL slug
  */
 export function useGetTemplate<
   TData = Awaited<ReturnType<typeof getTemplate>>,
@@ -493,6 +509,8 @@ export function useGetTemplate<
 /**
  * Get detailed ride template information
  * @summary Get ride template
+ * @param teamSlug Team URL slug
+ * @param templateSlug Template URL slug
  */
 export function useGetTemplate<
   TData = Awaited<ReturnType<typeof getTemplate>>,
@@ -519,6 +537,8 @@ export function useGetTemplate<
 /**
  * Get detailed ride template information
  * @summary Get ride template
+ * @param teamSlug Team URL slug
+ * @param templateSlug Template URL slug
  */
 export function useGetTemplate<
   TData = Awaited<ReturnType<typeof getTemplate>>,
@@ -537,6 +557,8 @@ export function useGetTemplate<
 /**
  * Get detailed ride template information
  * @summary Get ride template
+ * @param teamSlug Team URL slug
+ * @param templateSlug Template URL slug
  */
 export function useGetTemplate<
   TData = Awaited<ReturnType<typeof getTemplate>>,
@@ -564,6 +586,8 @@ export function useGetTemplate<
 /**
  * Get detailed ride template information
  * @summary Get ride template
+ * @param teamSlug Team URL slug
+ * @param templateSlug Template URL slug
  */
 export const prefetchGetTemplateQuery = async <
   TData = Awaited<ReturnType<typeof getTemplate>>,
@@ -587,6 +611,8 @@ export const prefetchGetTemplateQuery = async <
 /**
  * Soft delete a ride template. Requires organizer permissions.
  * @summary Delete ride template
+ * @param teamSlug Team URL slug
+ * @param templateSlug Template URL slug
  */
 export const deleteTemplate = (
   teamSlug: string,
@@ -641,7 +667,12 @@ export const getDeleteTemplateMutationOptions = <
 export type DeleteTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTemplate>>>
 
 export type DeleteTemplateMutationError = ErrorType<ErrorResponse>
-export type DeleteTemplateMutationVariables = { teamSlug: string; templateSlug: string }
+export type DeleteTemplateMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Template URL slug */
+  templateSlug: string
+}
 
 /**
  * Soft delete a ride template. Requires organizer permissions.
@@ -669,6 +700,8 @@ export const useDeleteTemplate = <TError = ErrorType<ErrorResponse>, TContext = 
 /**
  * A programme of rides: one draft ride per date, made from the template (numbered name, text, visibility, places, tags, groups with a copy of the route and leader they keep). Nobody is notified at creation. Without publication no ride is scheduled; with it each ride publishes itself at its own publishAt. A route or a leader that can no longer be used is left out (routeUnavailable, leaderUnavailable on the template's groups) and never refuses the request. Numbered on from the template's nextNumber in chronological order, the counter raised once by the number of rides. All or nothing. Requires organizer permissions.
  * @summary Create rides from a ride template
+ * @param teamSlug Team URL slug
+ * @param templateSlug Template URL slug
  */
 export const createRidesFromTemplate = (
   teamSlug: string,
@@ -733,7 +766,9 @@ export type CreateRidesFromTemplateMutationResult = NonNullable<
 export type CreateRidesFromTemplateMutationBody = BodyType<RideSeriesRequest>
 export type CreateRidesFromTemplateMutationError = ErrorType<ErrorResponse>
 export type CreateRidesFromTemplateMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Template URL slug */
   templateSlug: string
   data: BodyType<RideSeriesRequest>
 }

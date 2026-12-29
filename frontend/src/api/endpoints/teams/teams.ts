@@ -304,6 +304,7 @@ export const useCreateTeam = <TError = ErrorType<ErrorResponse | void>, TContext
 /**
  * Update team information. Requires ADMIN role.
  * @summary Update team
+ * @param teamSlug Team URL slug
  */
 export const updateTeam = (
   teamSlug: string,
@@ -364,7 +365,11 @@ export const getUpdateTeamMutationOptions = <
 export type UpdateTeamMutationResult = NonNullable<Awaited<ReturnType<typeof updateTeam>>>
 export type UpdateTeamMutationBody = BodyType<TeamRequest>
 export type UpdateTeamMutationError = ErrorType<ErrorResponse>
-export type UpdateTeamMutationVariables = { teamSlug: string; data: BodyType<TeamRequest> }
+export type UpdateTeamMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  data: BodyType<TeamRequest>
+}
 
 /**
  * Update team information. Requires ADMIN role.
@@ -392,6 +397,7 @@ export const useUpdateTeam = <TError = ErrorType<ErrorResponse>, TContext = unkn
 /**
  * Get detailed team information by URL slug
  * @summary Get team by slug
+ * @param teamSlug Team URL slug
  */
 export const getTeam = (
   teamSlug: string,
@@ -446,6 +452,7 @@ export type GetTeamQueryError = ErrorType<ErrorResponse>
 /**
  * Get detailed team information by URL slug
  * @summary Get team by slug
+ * @param teamSlug Team URL slug
  */
 export function useGetTeam<
   TData = Awaited<ReturnType<typeof getTeam>>,
@@ -471,6 +478,7 @@ export function useGetTeam<
 /**
  * Get detailed team information by URL slug
  * @summary Get team by slug
+ * @param teamSlug Team URL slug
  */
 export function useGetTeam<
   TData = Awaited<ReturnType<typeof getTeam>>,
@@ -496,6 +504,7 @@ export function useGetTeam<
 /**
  * Get detailed team information by URL slug
  * @summary Get team by slug
+ * @param teamSlug Team URL slug
  */
 export function useGetTeam<
   TData = Awaited<ReturnType<typeof getTeam>>,
@@ -513,6 +522,7 @@ export function useGetTeam<
 /**
  * Get detailed team information by URL slug
  * @summary Get team by slug
+ * @param teamSlug Team URL slug
  */
 export function useGetTeam<
   TData = Awaited<ReturnType<typeof getTeam>>,
@@ -539,6 +549,7 @@ export function useGetTeam<
 /**
  * Get detailed team information by URL slug
  * @summary Get team by slug
+ * @param teamSlug Team URL slug
  */
 export const prefetchGetTeamQuery = async <
   TData = Awaited<ReturnType<typeof getTeam>>,
@@ -561,6 +572,7 @@ export const prefetchGetTeamQuery = async <
 /**
  * Soft delete a team. Requires OWNER role.
  * @summary Delete team
+ * @param teamSlug Team URL slug
  */
 export const deleteTeam = (
   teamSlug: string,
@@ -611,7 +623,10 @@ export const getDeleteTeamMutationOptions = <
 export type DeleteTeamMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTeam>>>
 
 export type DeleteTeamMutationError = ErrorType<ErrorResponse>
-export type DeleteTeamMutationVariables = { teamSlug: string }
+export type DeleteTeamMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+}
 
 /**
  * Soft delete a team. Requires OWNER role.
@@ -639,6 +654,7 @@ export const useDeleteTeam = <TError = ErrorType<ErrorResponse>, TContext = unkn
 /**
  * Everything a « Tableau de bord » shows, in one call, graded by the caller's role. A visitor (anonymous, or signed in without belonging to the team) gets the public part only: upcoming rides, latest posts and new routes, under the usual visibility rules (PUBLIC entities only), with role, myUpcoming, latestAds, organizer and admin null. A member gets the member sections, an organizer the organizer block too, an administrator the admin block too. Each section is a short page of the matching list, and is null when the team has disabled its module. The teams switcher, the unread notification count and the calendar token are not part of it.
  * @summary Get the team dashboard
+ * @param teamSlug Team URL slug
  */
 export const getTeamDashboard = (
   teamSlug: string,
@@ -693,6 +709,7 @@ export type GetTeamDashboardQueryError = ErrorType<ErrorResponse>
 /**
  * Everything a « Tableau de bord » shows, in one call, graded by the caller's role. A visitor (anonymous, or signed in without belonging to the team) gets the public part only: upcoming rides, latest posts and new routes, under the usual visibility rules (PUBLIC entities only), with role, myUpcoming, latestAds, organizer and admin null. A member gets the member sections, an organizer the organizer block too, an administrator the admin block too. Each section is a short page of the matching list, and is null when the team has disabled its module. The teams switcher, the unread notification count and the calendar token are not part of it.
  * @summary Get the team dashboard
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamDashboard<
   TData = Awaited<ReturnType<typeof getTeamDashboard>>,
@@ -718,6 +735,7 @@ export function useGetTeamDashboard<
 /**
  * Everything a « Tableau de bord » shows, in one call, graded by the caller's role. A visitor (anonymous, or signed in without belonging to the team) gets the public part only: upcoming rides, latest posts and new routes, under the usual visibility rules (PUBLIC entities only), with role, myUpcoming, latestAds, organizer and admin null. A member gets the member sections, an organizer the organizer block too, an administrator the admin block too. Each section is a short page of the matching list, and is null when the team has disabled its module. The teams switcher, the unread notification count and the calendar token are not part of it.
  * @summary Get the team dashboard
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamDashboard<
   TData = Awaited<ReturnType<typeof getTeamDashboard>>,
@@ -743,6 +761,7 @@ export function useGetTeamDashboard<
 /**
  * Everything a « Tableau de bord » shows, in one call, graded by the caller's role. A visitor (anonymous, or signed in without belonging to the team) gets the public part only: upcoming rides, latest posts and new routes, under the usual visibility rules (PUBLIC entities only), with role, myUpcoming, latestAds, organizer and admin null. A member gets the member sections, an organizer the organizer block too, an administrator the admin block too. Each section is a short page of the matching list, and is null when the team has disabled its module. The teams switcher, the unread notification count and the calendar token are not part of it.
  * @summary Get the team dashboard
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamDashboard<
   TData = Awaited<ReturnType<typeof getTeamDashboard>>,
@@ -760,6 +779,7 @@ export function useGetTeamDashboard<
 /**
  * Everything a « Tableau de bord » shows, in one call, graded by the caller's role. A visitor (anonymous, or signed in without belonging to the team) gets the public part only: upcoming rides, latest posts and new routes, under the usual visibility rules (PUBLIC entities only), with role, myUpcoming, latestAds, organizer and admin null. A member gets the member sections, an organizer the organizer block too, an administrator the admin block too. Each section is a short page of the matching list, and is null when the team has disabled its module. The teams switcher, the unread notification count and the calendar token are not part of it.
  * @summary Get the team dashboard
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamDashboard<
   TData = Awaited<ReturnType<typeof getTeamDashboard>>,
@@ -786,6 +806,7 @@ export function useGetTeamDashboard<
 /**
  * Everything a « Tableau de bord » shows, in one call, graded by the caller's role. A visitor (anonymous, or signed in without belonging to the team) gets the public part only: upcoming rides, latest posts and new routes, under the usual visibility rules (PUBLIC entities only), with role, myUpcoming, latestAds, organizer and admin null. A member gets the member sections, an organizer the organizer block too, an administrator the admin block too. Each section is a short page of the matching list, and is null when the team has disabled its module. The teams switcher, the unread notification count and the calendar token are not part of it.
  * @summary Get the team dashboard
+ * @param teamSlug Team URL slug
  */
 export const prefetchGetTeamDashboardQuery = async <
   TData = Awaited<ReturnType<typeof getTeamDashboard>>,
@@ -808,6 +829,7 @@ export const prefetchGetTeamDashboardQuery = async <
 /**
  * Change team URL slug. Requires ADMIN role.
  * @summary Change team slug
+ * @param teamSlug Current team URL slug
  */
 export const changeTeamSlug = (
   teamSlug: string,
@@ -869,6 +891,7 @@ export type ChangeTeamSlugMutationResult = NonNullable<Awaited<ReturnType<typeof
 export type ChangeTeamSlugMutationBody = BodyType<SlugChangeRequest>
 export type ChangeTeamSlugMutationError = ErrorType<ErrorResponse>
 export type ChangeTeamSlugMutationVariables = {
+  /** Current team URL slug */
   teamSlug: string
   data: BodyType<SlugChangeRequest>
 }
@@ -899,6 +922,7 @@ export const useChangeTeamSlug = <TError = ErrorType<ErrorResponse>, TContext = 
 /**
  * The IANA zone of the given point, else the team's own: the zone the backend will read an event's wall times in once that point is its start (docs/LEDGER_*.md API-60). For the editors' field labels only — the backend resolves the zone of a saved entity itself. Organisers and above.
  * @summary Zone of a point for the team
+ * @param teamSlug Team URL slug
  */
 export const getTeamTimezone = (
   teamSlug: string,
@@ -955,6 +979,7 @@ export type GetTeamTimezoneQueryError = ErrorType<ErrorResponse>
 /**
  * The IANA zone of the given point, else the team's own: the zone the backend will read an event's wall times in once that point is its start (docs/LEDGER_*.md API-60). For the editors' field labels only — the backend resolves the zone of a saved entity itself. Organisers and above.
  * @summary Zone of a point for the team
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamTimezone<
   TData = Awaited<ReturnType<typeof getTeamTimezone>>,
@@ -981,6 +1006,7 @@ export function useGetTeamTimezone<
 /**
  * The IANA zone of the given point, else the team's own: the zone the backend will read an event's wall times in once that point is its start (docs/LEDGER_*.md API-60). For the editors' field labels only — the backend resolves the zone of a saved entity itself. Organisers and above.
  * @summary Zone of a point for the team
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamTimezone<
   TData = Awaited<ReturnType<typeof getTeamTimezone>>,
@@ -1007,6 +1033,7 @@ export function useGetTeamTimezone<
 /**
  * The IANA zone of the given point, else the team's own: the zone the backend will read an event's wall times in once that point is its start (docs/LEDGER_*.md API-60). For the editors' field labels only — the backend resolves the zone of a saved entity itself. Organisers and above.
  * @summary Zone of a point for the team
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamTimezone<
   TData = Awaited<ReturnType<typeof getTeamTimezone>>,
@@ -1025,6 +1052,7 @@ export function useGetTeamTimezone<
 /**
  * The IANA zone of the given point, else the team's own: the zone the backend will read an event's wall times in once that point is its start (docs/LEDGER_*.md API-60). For the editors' field labels only — the backend resolves the zone of a saved entity itself. Organisers and above.
  * @summary Zone of a point for the team
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamTimezone<
   TData = Awaited<ReturnType<typeof getTeamTimezone>>,
@@ -1052,6 +1080,7 @@ export function useGetTeamTimezone<
 /**
  * The IANA zone of the given point, else the team's own: the zone the backend will read an event's wall times in once that point is its start (docs/LEDGER_*.md API-60). For the editors' field labels only — the backend resolves the zone of a saved entity itself. Organisers and above.
  * @summary Zone of a point for the team
+ * @param teamSlug Team URL slug
  */
 export const prefetchGetTeamTimezoneQuery = async <
   TData = Awaited<ReturnType<typeof getTeamTimezone>>,
@@ -1075,6 +1104,7 @@ export const prefetchGetTeamTimezoneQuery = async <
 /**
  * What saving the team with this zone would do, without writing anything (docs/LEDGER_*.md API-60, plan §9): its upcoming rides, trips, stages and posts that no place or route locates keep their wall time in the new zone, the past ones keep their instant. Team admins only.
  * @summary Preview a change of the team's zone
+ * @param teamSlug Team URL slug
  */
 export const previewTeamTimezoneChange = (
   teamSlug: string,
@@ -1142,6 +1172,7 @@ export type PreviewTeamTimezoneChangeQueryError = ErrorType<ErrorResponse>
 /**
  * What saving the team with this zone would do, without writing anything (docs/LEDGER_*.md API-60, plan §9): its upcoming rides, trips, stages and posts that no place or route locates keep their wall time in the new zone, the past ones keep their instant. Team admins only.
  * @summary Preview a change of the team's zone
+ * @param teamSlug Team URL slug
  */
 export function usePreviewTeamTimezoneChange<
   TData = Awaited<ReturnType<typeof previewTeamTimezoneChange>>,
@@ -1170,6 +1201,7 @@ export function usePreviewTeamTimezoneChange<
 /**
  * What saving the team with this zone would do, without writing anything (docs/LEDGER_*.md API-60, plan §9): its upcoming rides, trips, stages and posts that no place or route locates keep their wall time in the new zone, the past ones keep their instant. Team admins only.
  * @summary Preview a change of the team's zone
+ * @param teamSlug Team URL slug
  */
 export function usePreviewTeamTimezoneChange<
   TData = Awaited<ReturnType<typeof previewTeamTimezoneChange>>,
@@ -1198,6 +1230,7 @@ export function usePreviewTeamTimezoneChange<
 /**
  * What saving the team with this zone would do, without writing anything (docs/LEDGER_*.md API-60, plan §9): its upcoming rides, trips, stages and posts that no place or route locates keep their wall time in the new zone, the past ones keep their instant. Team admins only.
  * @summary Preview a change of the team's zone
+ * @param teamSlug Team URL slug
  */
 export function usePreviewTeamTimezoneChange<
   TData = Awaited<ReturnType<typeof previewTeamTimezoneChange>>,
@@ -1218,6 +1251,7 @@ export function usePreviewTeamTimezoneChange<
 /**
  * What saving the team with this zone would do, without writing anything (docs/LEDGER_*.md API-60, plan §9): its upcoming rides, trips, stages and posts that no place or route locates keep their wall time in the new zone, the past ones keep their instant. Team admins only.
  * @summary Preview a change of the team's zone
+ * @param teamSlug Team URL slug
  */
 export function usePreviewTeamTimezoneChange<
   TData = Awaited<ReturnType<typeof previewTeamTimezoneChange>>,
@@ -1247,6 +1281,7 @@ export function usePreviewTeamTimezoneChange<
 /**
  * What saving the team with this zone would do, without writing anything (docs/LEDGER_*.md API-60, plan §9): its upcoming rides, trips, stages and posts that no place or route locates keep their wall time in the new zone, the past ones keep their instant. Team admins only.
  * @summary Preview a change of the team's zone
+ * @param teamSlug Team URL slug
  */
 export const prefetchPreviewTeamTimezoneChangeQuery = async <
   TData = Awaited<ReturnType<typeof previewTeamTimezoneChange>>,

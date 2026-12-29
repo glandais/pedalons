@@ -44,6 +44,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * The message format is read from the URL: Slack, Discord, or a structured JSON document for anything else. Only https URLs to public addresses are accepted. Omitting the URL keeps the current one.
  * @summary Create or change the team's webhook
+ * @param teamSlug Team URL slug
  */
 export const saveTeamWebhook = (
   teamSlug: string,
@@ -105,6 +106,7 @@ export type SaveTeamWebhookMutationResult = NonNullable<Awaited<ReturnType<typeo
 export type SaveTeamWebhookMutationBody = BodyType<TeamWebhookRequest>
 export type SaveTeamWebhookMutationError = ErrorType<ErrorResponse | void>
 export type SaveTeamWebhookMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
   data: BodyType<TeamWebhookRequest>
 }
@@ -135,6 +137,7 @@ export const useSaveTeamWebhook = <TError = ErrorType<ErrorResponse | void>, TCo
 /**
  * The webhook with its URL masked — the URL is a secret. `configured` is false when the team has none.
  * @summary Get the team's webhook
+ * @param teamSlug Team URL slug
  */
 export const getTeamWebhook = (
   teamSlug: string,
@@ -189,6 +192,7 @@ export type GetTeamWebhookQueryError = ErrorType<void | ErrorResponse>
 /**
  * The webhook with its URL masked — the URL is a secret. `configured` is false when the team has none.
  * @summary Get the team's webhook
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamWebhook<
   TData = Awaited<ReturnType<typeof getTeamWebhook>>,
@@ -214,6 +218,7 @@ export function useGetTeamWebhook<
 /**
  * The webhook with its URL masked — the URL is a secret. `configured` is false when the team has none.
  * @summary Get the team's webhook
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamWebhook<
   TData = Awaited<ReturnType<typeof getTeamWebhook>>,
@@ -239,6 +244,7 @@ export function useGetTeamWebhook<
 /**
  * The webhook with its URL masked — the URL is a secret. `configured` is false when the team has none.
  * @summary Get the team's webhook
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamWebhook<
   TData = Awaited<ReturnType<typeof getTeamWebhook>>,
@@ -256,6 +262,7 @@ export function useGetTeamWebhook<
 /**
  * The webhook with its URL masked — the URL is a secret. `configured` is false when the team has none.
  * @summary Get the team's webhook
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamWebhook<
   TData = Awaited<ReturnType<typeof getTeamWebhook>>,
@@ -282,6 +289,7 @@ export function useGetTeamWebhook<
 /**
  * The webhook with its URL masked — the URL is a secret. `configured` is false when the team has none.
  * @summary Get the team's webhook
+ * @param teamSlug Team URL slug
  */
 export const prefetchGetTeamWebhookQuery = async <
   TData = Awaited<ReturnType<typeof getTeamWebhook>>,
@@ -303,6 +311,7 @@ export const prefetchGetTeamWebhookQuery = async <
 
 /**
  * @summary Remove the team's webhook
+ * @param teamSlug Team URL slug
  */
 export const deleteTeamWebhook = (
   teamSlug: string,
@@ -358,7 +367,10 @@ export type DeleteTeamWebhookMutationResult = NonNullable<
 >
 
 export type DeleteTeamWebhookMutationError = ErrorType<void | ErrorResponse>
-export type DeleteTeamWebhookMutationVariables = { teamSlug: string }
+export type DeleteTeamWebhookMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+}
 
 /** @summary Remove the team's webhook */
 export const useDeleteTeamWebhook = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(
@@ -383,6 +395,7 @@ export const useDeleteTeamWebhook = <TError = ErrorType<void | ErrorResponse>, T
 /**
  * Same rules as the announcements webhook: format read from the URL, https to a public address only, no URL keeps the current one. Posts the comments of the team's rides and trips (stages and replies included), never their author.
  * @summary Create or change the team's comments webhook
+ * @param teamSlug Team URL slug
  */
 export const saveTeamCommentWebhook = (
   teamSlug: string,
@@ -446,6 +459,7 @@ export type SaveTeamCommentWebhookMutationResult = NonNullable<
 export type SaveTeamCommentWebhookMutationBody = BodyType<TeamWebhookRequest>
 export type SaveTeamCommentWebhookMutationError = ErrorType<ErrorResponse | void>
 export type SaveTeamCommentWebhookMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
   data: BodyType<TeamWebhookRequest>
 }
@@ -479,6 +493,7 @@ export const useSaveTeamCommentWebhook = <
 /**
  * The optional second webhook, for the comments of the team's rides and trips (stages and replies included), never their author. URL masked, as for the first one; `configured` is false when the team has none.
  * @summary Get the team's comments webhook
+ * @param teamSlug Team URL slug
  */
 export const getTeamCommentWebhook = (
   teamSlug: string,
@@ -537,6 +552,7 @@ export type GetTeamCommentWebhookQueryError = ErrorType<void | ErrorResponse>
 /**
  * The optional second webhook, for the comments of the team's rides and trips (stages and replies included), never their author. URL masked, as for the first one; `configured` is false when the team has none.
  * @summary Get the team's comments webhook
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamCommentWebhook<
   TData = Awaited<ReturnType<typeof getTeamCommentWebhook>>,
@@ -564,6 +580,7 @@ export function useGetTeamCommentWebhook<
 /**
  * The optional second webhook, for the comments of the team's rides and trips (stages and replies included), never their author. URL masked, as for the first one; `configured` is false when the team has none.
  * @summary Get the team's comments webhook
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamCommentWebhook<
   TData = Awaited<ReturnType<typeof getTeamCommentWebhook>>,
@@ -591,6 +608,7 @@ export function useGetTeamCommentWebhook<
 /**
  * The optional second webhook, for the comments of the team's rides and trips (stages and replies included), never their author. URL masked, as for the first one; `configured` is false when the team has none.
  * @summary Get the team's comments webhook
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamCommentWebhook<
   TData = Awaited<ReturnType<typeof getTeamCommentWebhook>>,
@@ -610,6 +628,7 @@ export function useGetTeamCommentWebhook<
 /**
  * The optional second webhook, for the comments of the team's rides and trips (stages and replies included), never their author. URL masked, as for the first one; `configured` is false when the team has none.
  * @summary Get the team's comments webhook
+ * @param teamSlug Team URL slug
  */
 export function useGetTeamCommentWebhook<
   TData = Awaited<ReturnType<typeof getTeamCommentWebhook>>,
@@ -638,6 +657,7 @@ export function useGetTeamCommentWebhook<
 /**
  * The optional second webhook, for the comments of the team's rides and trips (stages and replies included), never their author. URL masked, as for the first one; `configured` is false when the team has none.
  * @summary Get the team's comments webhook
+ * @param teamSlug Team URL slug
  */
 export const prefetchGetTeamCommentWebhookQuery = async <
   TData = Awaited<ReturnType<typeof getTeamCommentWebhook>>,
@@ -661,6 +681,7 @@ export const prefetchGetTeamCommentWebhookQuery = async <
 
 /**
  * @summary Remove the team's comments webhook
+ * @param teamSlug Team URL slug
  */
 export const deleteTeamCommentWebhook = (
   teamSlug: string,
@@ -716,7 +737,10 @@ export type DeleteTeamCommentWebhookMutationResult = NonNullable<
 >
 
 export type DeleteTeamCommentWebhookMutationError = ErrorType<void | ErrorResponse>
-export type DeleteTeamCommentWebhookMutationVariables = { teamSlug: string }
+export type DeleteTeamCommentWebhookMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+}
 
 /** @summary Remove the team's comments webhook */
 export const useDeleteTeamCommentWebhook = <
@@ -744,6 +768,7 @@ export const useDeleteTeamCommentWebhook = <
 /**
  * Posts a test message now and reports how the endpoint answered.
  * @summary Send a test message to the team's comments webhook
+ * @param teamSlug Team URL slug
  */
 export const testTeamCommentWebhook = (
   teamSlug: string,
@@ -799,7 +824,10 @@ export type TestTeamCommentWebhookMutationResult = NonNullable<
 >
 
 export type TestTeamCommentWebhookMutationError = ErrorType<ErrorResponse | void>
-export type TestTeamCommentWebhookMutationVariables = { teamSlug: string }
+export type TestTeamCommentWebhookMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+}
 
 /**
  * Posts a test message now and reports how the endpoint answered.
@@ -830,6 +858,7 @@ export const useTestTeamCommentWebhook = <
 /**
  * Posts a test message now and reports how the endpoint answered.
  * @summary Send a test message to the team's webhook
+ * @param teamSlug Team URL slug
  */
 export const testTeamWebhook = (
   teamSlug: string,
@@ -883,7 +912,10 @@ export const getTestTeamWebhookMutationOptions = <
 export type TestTeamWebhookMutationResult = NonNullable<Awaited<ReturnType<typeof testTeamWebhook>>>
 
 export type TestTeamWebhookMutationError = ErrorType<ErrorResponse | void>
-export type TestTeamWebhookMutationVariables = { teamSlug: string }
+export type TestTeamWebhookMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+}
 
 /**
  * Posts a test message now and reports how the endpoint answered.

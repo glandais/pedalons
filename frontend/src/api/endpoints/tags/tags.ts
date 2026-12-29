@@ -46,6 +46,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * The team's tags, sorted by label, each with its usage count. Open to whoever can see the team.
  * @summary List team tags
+ * @param teamSlug Team URL slug
  */
 export const listTeamTags = (
   teamSlug: string,
@@ -102,6 +103,7 @@ export type ListTeamTagsQueryError = ErrorType<ErrorResponse>
 /**
  * The team's tags, sorted by label, each with its usage count. Open to whoever can see the team.
  * @summary List team tags
+ * @param teamSlug Team URL slug
  */
 export function useListTeamTags<
   TData = Awaited<ReturnType<typeof listTeamTags>>,
@@ -128,6 +130,7 @@ export function useListTeamTags<
 /**
  * The team's tags, sorted by label, each with its usage count. Open to whoever can see the team.
  * @summary List team tags
+ * @param teamSlug Team URL slug
  */
 export function useListTeamTags<
   TData = Awaited<ReturnType<typeof listTeamTags>>,
@@ -154,6 +157,7 @@ export function useListTeamTags<
 /**
  * The team's tags, sorted by label, each with its usage count. Open to whoever can see the team.
  * @summary List team tags
+ * @param teamSlug Team URL slug
  */
 export function useListTeamTags<
   TData = Awaited<ReturnType<typeof listTeamTags>>,
@@ -172,6 +176,7 @@ export function useListTeamTags<
 /**
  * The team's tags, sorted by label, each with its usage count. Open to whoever can see the team.
  * @summary List team tags
+ * @param teamSlug Team URL slug
  */
 export function useListTeamTags<
   TData = Awaited<ReturnType<typeof listTeamTags>>,
@@ -199,6 +204,7 @@ export function useListTeamTags<
 /**
  * The team's tags, sorted by label, each with its usage count. Open to whoever can see the team.
  * @summary List team tags
+ * @param teamSlug Team URL slug
  */
 export const prefetchListTeamTagsQuery = async <
   TData = Awaited<ReturnType<typeof listTeamTags>>,
@@ -222,6 +228,7 @@ export const prefetchListTeamTagsQuery = async <
 /**
  * Requires team admin permissions.
  * @summary Create a team tag
+ * @param teamSlug Team URL slug
  */
 export const createTeamTag = (
   teamSlug: string,
@@ -282,7 +289,11 @@ export const getCreateTeamTagMutationOptions = <
 export type CreateTeamTagMutationResult = NonNullable<Awaited<ReturnType<typeof createTeamTag>>>
 export type CreateTeamTagMutationBody = BodyType<TagCreateRequest>
 export type CreateTeamTagMutationError = ErrorType<ErrorResponse>
-export type CreateTeamTagMutationVariables = { teamSlug: string; data: BodyType<TagCreateRequest> }
+export type CreateTeamTagMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  data: BodyType<TagCreateRequest>
+}
 
 /**
  * Requires team admin permissions.
@@ -310,6 +321,8 @@ export const useCreateTeamTag = <TError = ErrorType<ErrorResponse>, TContext = u
 /**
  * Absent fields are unchanged; the kind never changes. Requires team admin.
  * @summary Rename or recolour a team tag
+ * @param teamSlug Team URL slug
+ * @param tagId Tag ID (TSID)
  */
 export const updateTeamTag = (
   teamSlug: string,
@@ -372,7 +385,9 @@ export type UpdateTeamTagMutationResult = NonNullable<Awaited<ReturnType<typeof 
 export type UpdateTeamTagMutationBody = BodyType<TagUpdateRequest>
 export type UpdateTeamTagMutationError = ErrorType<ErrorResponse>
 export type UpdateTeamTagMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Tag ID (TSID) */
   tagId: string
   data: BodyType<TagUpdateRequest>
 }
@@ -403,6 +418,8 @@ export const useUpdateTeamTag = <TError = ErrorType<ErrorResponse>, TContext = u
 /**
  * Detaches the tag from every content and deletes it for good. Requires team admin.
  * @summary Delete a team tag
+ * @param teamSlug Team URL slug
+ * @param tagId Tag ID (TSID)
  */
 export const deleteTeamTag = (
   teamSlug: string,
@@ -457,7 +474,12 @@ export const getDeleteTeamTagMutationOptions = <
 export type DeleteTeamTagMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTeamTag>>>
 
 export type DeleteTeamTagMutationError = ErrorType<ErrorResponse>
-export type DeleteTeamTagMutationVariables = { teamSlug: string; tagId: string }
+export type DeleteTeamTagMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Tag ID (TSID) */
+  tagId: string
+}
 
 /**
  * Detaches the tag from every content and deletes it for good. Requires team admin.

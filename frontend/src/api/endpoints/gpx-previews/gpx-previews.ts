@@ -509,6 +509,7 @@ export const useMergePreviews = <TError = ErrorType<ErrorResponse | void>, TCont
 /**
  * Rename the preview and, when a new GPX file or planner points are provided, replay the pipeline to replace its track. Only the creator may edit.
  * @summary Update an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export const updatePreview = (
   previewId: string,
@@ -581,6 +582,7 @@ export type UpdatePreviewMutationResult = NonNullable<Awaited<ReturnType<typeof 
 export type UpdatePreviewMutationBody = BodyType<UpdatePreviewBody>
 export type UpdatePreviewMutationError = ErrorType<ErrorResponse>
 export type UpdatePreviewMutationVariables = {
+  /** Public preview identifier */
   previewId: string
   data: BodyType<UpdatePreviewBody>
 }
@@ -611,6 +613,7 @@ export const useUpdatePreview = <TError = ErrorType<ErrorResponse>, TContext = u
 /**
  * Anyone holding the link may read the preview: the unguessable identifier is what grants access. Creating and deleting require an account.
  * @summary Get an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export const getPreview = (
   previewId: string,
@@ -665,6 +668,7 @@ export type GetPreviewQueryError = ErrorType<ErrorResponse>
 /**
  * Anyone holding the link may read the preview: the unguessable identifier is what grants access. Creating and deleting require an account.
  * @summary Get an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export function useGetPreview<
   TData = Awaited<ReturnType<typeof getPreview>>,
@@ -690,6 +694,7 @@ export function useGetPreview<
 /**
  * Anyone holding the link may read the preview: the unguessable identifier is what grants access. Creating and deleting require an account.
  * @summary Get an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export function useGetPreview<
   TData = Awaited<ReturnType<typeof getPreview>>,
@@ -715,6 +720,7 @@ export function useGetPreview<
 /**
  * Anyone holding the link may read the preview: the unguessable identifier is what grants access. Creating and deleting require an account.
  * @summary Get an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export function useGetPreview<
   TData = Awaited<ReturnType<typeof getPreview>>,
@@ -732,6 +738,7 @@ export function useGetPreview<
 /**
  * Anyone holding the link may read the preview: the unguessable identifier is what grants access. Creating and deleting require an account.
  * @summary Get an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export function useGetPreview<
   TData = Awaited<ReturnType<typeof getPreview>>,
@@ -758,6 +765,7 @@ export function useGetPreview<
 /**
  * Anyone holding the link may read the preview: the unguessable identifier is what grants access. Creating and deleting require an account.
  * @summary Get an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export const prefetchGetPreviewQuery = async <
   TData = Awaited<ReturnType<typeof getPreview>>,
@@ -780,6 +788,7 @@ export const prefetchGetPreviewQuery = async <
 /**
  * Only the creator may delete
  * @summary Delete an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export const deletePreview = (
   previewId: string,
@@ -833,7 +842,10 @@ export const getDeletePreviewMutationOptions = <
 export type DeletePreviewMutationResult = NonNullable<Awaited<ReturnType<typeof deletePreview>>>
 
 export type DeletePreviewMutationError = ErrorType<ErrorResponse>
-export type DeletePreviewMutationVariables = { previewId: string }
+export type DeletePreviewMutationVariables = {
+  /** Public preview identifier */
+  previewId: string
+}
 
 /**
  * Only the creator may delete
@@ -861,6 +873,7 @@ export const useDeletePreview = <TError = ErrorType<ErrorResponse>, TContext = u
 /**
  * Creates a new preview owned by the caller from any preview they have the link of, under the given name: same track, surface and waypoints, and the average speed and departure date when still to come. The planner state is private to the creator: only a copy by the creator keeps it. A copy counts no planner save, whatever the personal quota. Kept 30 days from its creation; the source is left as it is.
  * @summary Copy an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export const copyGpxPreview = (
   previewId: string,
@@ -922,6 +935,7 @@ export type CopyGpxPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof
 export type CopyGpxPreviewMutationBody = BodyType<GpxPreviewCopyRequest>
 export type CopyGpxPreviewMutationError = ErrorType<ErrorResponse | void>
 export type CopyGpxPreviewMutationVariables = {
+  /** Public preview identifier */
   previewId: string
   data: BodyType<GpxPreviewCopyRequest>
 }
@@ -952,6 +966,7 @@ export const useCopyGpxPreview = <TError = ErrorType<ErrorResponse | void>, TCon
 /**
  * Whoever holds the preview identifier may download it.
  * @summary Download an analysed GPX file as FIT
+ * @param previewId Public preview identifier
  */
 export const downloadGpxPreviewFit = (
   previewId: string,
@@ -1010,6 +1025,7 @@ export type DownloadGpxPreviewFitQueryError = ErrorType<ErrorResponse>
 /**
  * Whoever holds the preview identifier may download it.
  * @summary Download an analysed GPX file as FIT
+ * @param previewId Public preview identifier
  */
 export function useDownloadGpxPreviewFit<
   TData = Awaited<ReturnType<typeof downloadGpxPreviewFit>>,
@@ -1037,6 +1053,7 @@ export function useDownloadGpxPreviewFit<
 /**
  * Whoever holds the preview identifier may download it.
  * @summary Download an analysed GPX file as FIT
+ * @param previewId Public preview identifier
  */
 export function useDownloadGpxPreviewFit<
   TData = Awaited<ReturnType<typeof downloadGpxPreviewFit>>,
@@ -1064,6 +1081,7 @@ export function useDownloadGpxPreviewFit<
 /**
  * Whoever holds the preview identifier may download it.
  * @summary Download an analysed GPX file as FIT
+ * @param previewId Public preview identifier
  */
 export function useDownloadGpxPreviewFit<
   TData = Awaited<ReturnType<typeof downloadGpxPreviewFit>>,
@@ -1083,6 +1101,7 @@ export function useDownloadGpxPreviewFit<
 /**
  * Whoever holds the preview identifier may download it.
  * @summary Download an analysed GPX file as FIT
+ * @param previewId Public preview identifier
  */
 export function useDownloadGpxPreviewFit<
   TData = Awaited<ReturnType<typeof downloadGpxPreviewFit>>,
@@ -1111,6 +1130,7 @@ export function useDownloadGpxPreviewFit<
 /**
  * Whoever holds the preview identifier may download it.
  * @summary Download an analysed GPX file as FIT
+ * @param previewId Public preview identifier
  */
 export const prefetchDownloadGpxPreviewFitQuery = async <
   TData = Awaited<ReturnType<typeof downloadGpxPreviewFit>>,
@@ -1135,6 +1155,8 @@ export const prefetchDownloadGpxPreviewFitQuery = async <
 /**
  * Uploads the preview to the current user's connected Garmin, Hammerhead or Wahoo
  * @summary Send an analysed GPX file to a GPS service
+ * @param previewId Public preview identifier
+ * @param serviceType GPS service type
  */
 export const uploadToGpsService = (
   previewId: string,
@@ -1191,7 +1213,12 @@ export type UploadToGpsServiceMutationResult = NonNullable<
 >
 
 export type UploadToGpsServiceMutationError = ErrorType<ErrorResponse | void>
-export type UploadToGpsServiceMutationVariables = { previewId: string; serviceType: GpsServiceType }
+export type UploadToGpsServiceMutationVariables = {
+  /** Public preview identifier */
+  previewId: string
+  /** GPS service type */
+  serviceType: GpsServiceType
+}
 
 /**
  * Uploads the preview to the current user's connected Garmin, Hammerhead or Wahoo
@@ -1219,6 +1246,7 @@ export const useUploadToGpsService = <TError = ErrorType<ErrorResponse | void>, 
 /**
  * Whoever holds the preview identifier may download it.
  * @summary Download an analysed GPX file as GPX
+ * @param previewId Public preview identifier
  */
 export const downloadGpxPreviewGpx = (
   previewId: string,
@@ -1277,6 +1305,7 @@ export type DownloadGpxPreviewGpxQueryError = ErrorType<ErrorResponse>
 /**
  * Whoever holds the preview identifier may download it.
  * @summary Download an analysed GPX file as GPX
+ * @param previewId Public preview identifier
  */
 export function useDownloadGpxPreviewGpx<
   TData = Awaited<ReturnType<typeof downloadGpxPreviewGpx>>,
@@ -1304,6 +1333,7 @@ export function useDownloadGpxPreviewGpx<
 /**
  * Whoever holds the preview identifier may download it.
  * @summary Download an analysed GPX file as GPX
+ * @param previewId Public preview identifier
  */
 export function useDownloadGpxPreviewGpx<
   TData = Awaited<ReturnType<typeof downloadGpxPreviewGpx>>,
@@ -1331,6 +1361,7 @@ export function useDownloadGpxPreviewGpx<
 /**
  * Whoever holds the preview identifier may download it.
  * @summary Download an analysed GPX file as GPX
+ * @param previewId Public preview identifier
  */
 export function useDownloadGpxPreviewGpx<
   TData = Awaited<ReturnType<typeof downloadGpxPreviewGpx>>,
@@ -1350,6 +1381,7 @@ export function useDownloadGpxPreviewGpx<
 /**
  * Whoever holds the preview identifier may download it.
  * @summary Download an analysed GPX file as GPX
+ * @param previewId Public preview identifier
  */
 export function useDownloadGpxPreviewGpx<
   TData = Awaited<ReturnType<typeof downloadGpxPreviewGpx>>,
@@ -1378,6 +1410,7 @@ export function useDownloadGpxPreviewGpx<
 /**
  * Whoever holds the preview identifier may download it.
  * @summary Download an analysed GPX file as GPX
+ * @param previewId Public preview identifier
  */
 export const prefetchDownloadGpxPreviewGpxQuery = async <
   TData = Awaited<ReturnType<typeof downloadGpxPreviewGpx>>,
@@ -1402,6 +1435,7 @@ export const prefetchDownloadGpxPreviewGpxQuery = async <
 /**
  * The control points, routed pieces and imported ranges the preview was last saved with, for its edit page. Only the creator may read it. 'state' is absent when there is none to read back.
  * @summary Get the planner state of an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export const getPreviewPlannerState = (
   previewId: string,
@@ -1460,6 +1494,7 @@ export type GetPreviewPlannerStateQueryError = ErrorType<ErrorResponse>
 /**
  * The control points, routed pieces and imported ranges the preview was last saved with, for its edit page. Only the creator may read it. 'state' is absent when there is none to read back.
  * @summary Get the planner state of an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export function useGetPreviewPlannerState<
   TData = Awaited<ReturnType<typeof getPreviewPlannerState>>,
@@ -1487,6 +1522,7 @@ export function useGetPreviewPlannerState<
 /**
  * The control points, routed pieces and imported ranges the preview was last saved with, for its edit page. Only the creator may read it. 'state' is absent when there is none to read back.
  * @summary Get the planner state of an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export function useGetPreviewPlannerState<
   TData = Awaited<ReturnType<typeof getPreviewPlannerState>>,
@@ -1514,6 +1550,7 @@ export function useGetPreviewPlannerState<
 /**
  * The control points, routed pieces and imported ranges the preview was last saved with, for its edit page. Only the creator may read it. 'state' is absent when there is none to read back.
  * @summary Get the planner state of an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export function useGetPreviewPlannerState<
   TData = Awaited<ReturnType<typeof getPreviewPlannerState>>,
@@ -1533,6 +1570,7 @@ export function useGetPreviewPlannerState<
 /**
  * The control points, routed pieces and imported ranges the preview was last saved with, for its edit page. Only the creator may read it. 'state' is absent when there is none to read back.
  * @summary Get the planner state of an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export function useGetPreviewPlannerState<
   TData = Awaited<ReturnType<typeof getPreviewPlannerState>>,
@@ -1561,6 +1599,7 @@ export function useGetPreviewPlannerState<
 /**
  * The control points, routed pieces and imported ranges the preview was last saved with, for its edit page. Only the creator may read it. 'state' is absent when there is none to read back.
  * @summary Get the planner state of an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export const prefetchGetPreviewPlannerStateQuery = async <
   TData = Awaited<ReturnType<typeof getPreviewPlannerState>>,
@@ -1585,6 +1624,8 @@ export const prefetchGetPreviewPlannerStateQuery = async <
 /**
  * Creates a team route from the preview's original upload. A preview that was drawn in the route planner (drawn = true) is refused with ROUTE_PLANNER_DISABLED when the team has no route planner; an imported GPX file can become a route of any team.
  * @summary Save an analysed GPX file as a route
+ * @param previewId Public preview identifier
+ * @param teamSlug Team URL slug
  */
 export const createRouteFromPreview = (
   previewId: string,
@@ -1649,7 +1690,9 @@ export type CreateRouteFromPreviewMutationResult = NonNullable<
 export type CreateRouteFromPreviewMutationBody = BodyType<RouteRequest>
 export type CreateRouteFromPreviewMutationError = ErrorType<ErrorResponse>
 export type CreateRouteFromPreviewMutationVariables = {
+  /** Public preview identifier */
   previewId: string
+  /** Team URL slug */
   teamSlug: string
   data: BodyType<RouteRequest>
 }
@@ -1680,6 +1723,8 @@ export const useCreateRouteFromPreview = <TError = ErrorType<ErrorResponse>, TCo
 /**
  * The preview's map thumbnail, resized to the requested size and encoded in the best format the Accept header allows. Whoever holds the preview identifier may read it.
  * @summary Download the map thumbnail of an analysed GPX file
+ * @param previewId Public preview identifier
+ * @param size Requested square size in pixels
  */
 export const getGpxPreviewThumbnail = (
   previewId: string,
@@ -1756,6 +1801,8 @@ export type GetGpxPreviewThumbnailQueryError = ErrorType<ErrorResponse>
 /**
  * The preview's map thumbnail, resized to the requested size and encoded in the best format the Accept header allows. Whoever holds the preview identifier may read it.
  * @summary Download the map thumbnail of an analysed GPX file
+ * @param previewId Public preview identifier
+ * @param size Requested square size in pixels
  */
 export function useGetGpxPreviewThumbnail<
   TData = Awaited<ReturnType<typeof getGpxPreviewThumbnail>>,
@@ -1785,6 +1832,8 @@ export function useGetGpxPreviewThumbnail<
 /**
  * The preview's map thumbnail, resized to the requested size and encoded in the best format the Accept header allows. Whoever holds the preview identifier may read it.
  * @summary Download the map thumbnail of an analysed GPX file
+ * @param previewId Public preview identifier
+ * @param size Requested square size in pixels
  */
 export function useGetGpxPreviewThumbnail<
   TData = Awaited<ReturnType<typeof getGpxPreviewThumbnail>>,
@@ -1814,6 +1863,8 @@ export function useGetGpxPreviewThumbnail<
 /**
  * The preview's map thumbnail, resized to the requested size and encoded in the best format the Accept header allows. Whoever holds the preview identifier may read it.
  * @summary Download the map thumbnail of an analysed GPX file
+ * @param previewId Public preview identifier
+ * @param size Requested square size in pixels
  */
 export function useGetGpxPreviewThumbnail<
   TData = Awaited<ReturnType<typeof getGpxPreviewThumbnail>>,
@@ -1835,6 +1886,8 @@ export function useGetGpxPreviewThumbnail<
 /**
  * The preview's map thumbnail, resized to the requested size and encoded in the best format the Accept header allows. Whoever holds the preview identifier may read it.
  * @summary Download the map thumbnail of an analysed GPX file
+ * @param previewId Public preview identifier
+ * @param size Requested square size in pixels
  */
 export function useGetGpxPreviewThumbnail<
   TData = Awaited<ReturnType<typeof getGpxPreviewThumbnail>>,
@@ -1865,6 +1918,8 @@ export function useGetGpxPreviewThumbnail<
 /**
  * The preview's map thumbnail, resized to the requested size and encoded in the best format the Accept header allows. Whoever holds the preview identifier may read it.
  * @summary Download the map thumbnail of an analysed GPX file
+ * @param previewId Public preview identifier
+ * @param size Requested square size in pixels
  */
 export const prefetchGetGpxPreviewThumbnailQuery = async <
   TData = Awaited<ReturnType<typeof getGpxPreviewThumbnail>>,
@@ -1891,6 +1946,7 @@ export const prefetchGetGpxPreviewThumbnailQuery = async <
 /**
  * The forecast along the track when the preview has a departure date: at the start, then at each estimated passage (the average speed given, else 25 km/h). Anyone holding the link may read it. Read from the server's cache only — the forecast is refreshed in the background, never on request — and always 200: the state is in status (OUT_OF_RANGE without a date or once it is past). Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get the weather of an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export const getPreviewWeather = (
   previewId: string,
@@ -1947,6 +2003,7 @@ export type GetPreviewWeatherQueryError = ErrorType<void | ErrorResponse>
 /**
  * The forecast along the track when the preview has a departure date: at the start, then at each estimated passage (the average speed given, else 25 km/h). Anyone holding the link may read it. Read from the server's cache only — the forecast is refreshed in the background, never on request — and always 200: the state is in status (OUT_OF_RANGE without a date or once it is past). Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get the weather of an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export function useGetPreviewWeather<
   TData = Awaited<ReturnType<typeof getPreviewWeather>>,
@@ -1972,6 +2029,7 @@ export function useGetPreviewWeather<
 /**
  * The forecast along the track when the preview has a departure date: at the start, then at each estimated passage (the average speed given, else 25 km/h). Anyone holding the link may read it. Read from the server's cache only — the forecast is refreshed in the background, never on request — and always 200: the state is in status (OUT_OF_RANGE without a date or once it is past). Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get the weather of an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export function useGetPreviewWeather<
   TData = Awaited<ReturnType<typeof getPreviewWeather>>,
@@ -1997,6 +2055,7 @@ export function useGetPreviewWeather<
 /**
  * The forecast along the track when the preview has a departure date: at the start, then at each estimated passage (the average speed given, else 25 km/h). Anyone holding the link may read it. Read from the server's cache only — the forecast is refreshed in the background, never on request — and always 200: the state is in status (OUT_OF_RANGE without a date or once it is past). Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get the weather of an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export function useGetPreviewWeather<
   TData = Awaited<ReturnType<typeof getPreviewWeather>>,
@@ -2014,6 +2073,7 @@ export function useGetPreviewWeather<
 /**
  * The forecast along the track when the preview has a departure date: at the start, then at each estimated passage (the average speed given, else 25 km/h). Anyone holding the link may read it. Read from the server's cache only — the forecast is refreshed in the background, never on request — and always 200: the state is in status (OUT_OF_RANGE without a date or once it is past). Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get the weather of an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export function useGetPreviewWeather<
   TData = Awaited<ReturnType<typeof getPreviewWeather>>,
@@ -2040,6 +2100,7 @@ export function useGetPreviewWeather<
 /**
  * The forecast along the track when the preview has a departure date: at the start, then at each estimated passage (the average speed given, else 25 km/h). Anyone holding the link may read it. Read from the server's cache only — the forecast is refreshed in the background, never on request — and always 200: the state is in status (OUT_OF_RANGE without a date or once it is past). Cache-Control: private, no-cache with an ETag (revalidate with If-None-Match, 304 when unchanged); no-store when status is UNAVAILABLE.
  * @summary Get the weather of an analysed GPX file
+ * @param previewId Public preview identifier
  */
 export const prefetchGetPreviewWeatherQuery = async <
   TData = Awaited<ReturnType<typeof getPreviewWeather>>,

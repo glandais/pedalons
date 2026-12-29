@@ -47,6 +47,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * Paginated list of team members. Administrators always see it; so do organisers, who need a member list to designate a ride group's leader. Everyone else needs the team to have set enableMemberDirectory. What is returned is graded too: 'role' and 'joinedAt' are null unless the caller is an administrator or the directory is open, 'search' only matches an e-mail address for an administrator, and 'role' is refused with a 403 to a caller who does not get the roles.
  * @summary Get team members
+ * @param teamSlug Team URL slug
  */
 export const getMembers = (
   teamSlug: string,
@@ -103,6 +104,7 @@ export type GetMembersQueryError = ErrorType<ErrorResponse>
 /**
  * Paginated list of team members. Administrators always see it; so do organisers, who need a member list to designate a ride group's leader. Everyone else needs the team to have set enableMemberDirectory. What is returned is graded too: 'role' and 'joinedAt' are null unless the caller is an administrator or the directory is open, 'search' only matches an e-mail address for an administrator, and 'role' is refused with a 403 to a caller who does not get the roles.
  * @summary Get team members
+ * @param teamSlug Team URL slug
  */
 export function useGetMembers<
   TData = Awaited<ReturnType<typeof getMembers>>,
@@ -129,6 +131,7 @@ export function useGetMembers<
 /**
  * Paginated list of team members. Administrators always see it; so do organisers, who need a member list to designate a ride group's leader. Everyone else needs the team to have set enableMemberDirectory. What is returned is graded too: 'role' and 'joinedAt' are null unless the caller is an administrator or the directory is open, 'search' only matches an e-mail address for an administrator, and 'role' is refused with a 403 to a caller who does not get the roles.
  * @summary Get team members
+ * @param teamSlug Team URL slug
  */
 export function useGetMembers<
   TData = Awaited<ReturnType<typeof getMembers>>,
@@ -155,6 +158,7 @@ export function useGetMembers<
 /**
  * Paginated list of team members. Administrators always see it; so do organisers, who need a member list to designate a ride group's leader. Everyone else needs the team to have set enableMemberDirectory. What is returned is graded too: 'role' and 'joinedAt' are null unless the caller is an administrator or the directory is open, 'search' only matches an e-mail address for an administrator, and 'role' is refused with a 403 to a caller who does not get the roles.
  * @summary Get team members
+ * @param teamSlug Team URL slug
  */
 export function useGetMembers<
   TData = Awaited<ReturnType<typeof getMembers>>,
@@ -173,6 +177,7 @@ export function useGetMembers<
 /**
  * Paginated list of team members. Administrators always see it; so do organisers, who need a member list to designate a ride group's leader. Everyone else needs the team to have set enableMemberDirectory. What is returned is graded too: 'role' and 'joinedAt' are null unless the caller is an administrator or the directory is open, 'search' only matches an e-mail address for an administrator, and 'role' is refused with a 403 to a caller who does not get the roles.
  * @summary Get team members
+ * @param teamSlug Team URL slug
  */
 export function useGetMembers<
   TData = Awaited<ReturnType<typeof getMembers>>,
@@ -200,6 +205,7 @@ export function useGetMembers<
 /**
  * Paginated list of team members. Administrators always see it; so do organisers, who need a member list to designate a ride group's leader. Everyone else needs the team to have set enableMemberDirectory. What is returned is graded too: 'role' and 'joinedAt' are null unless the caller is an administrator or the directory is open, 'search' only matches an e-mail address for an administrator, and 'role' is refused with a 403 to a caller who does not get the roles.
  * @summary Get team members
+ * @param teamSlug Team URL slug
  */
 export const prefetchGetMembersQuery = async <
   TData = Awaited<ReturnType<typeof getMembers>>,
@@ -223,6 +229,7 @@ export const prefetchGetMembersQuery = async <
 /**
  * Add a member to the team directly, without their consent: platform admins only (seeds, tests, support). A team admin invites instead (POST /invitations), and the invitee accepts.
  * @summary Add team member
+ * @param teamSlug Team URL slug
  */
 export const addMember = (
   teamSlug: string,
@@ -283,7 +290,11 @@ export const getAddMemberMutationOptions = <
 export type AddMemberMutationResult = NonNullable<Awaited<ReturnType<typeof addMember>>>
 export type AddMemberMutationBody = BodyType<AddMemberRequest>
 export type AddMemberMutationError = ErrorType<ErrorResponse>
-export type AddMemberMutationVariables = { teamSlug: string; data: BodyType<AddMemberRequest> }
+export type AddMemberMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  data: BodyType<AddMemberRequest>
+}
 
 /**
  * Add a member to the team directly, without their consent: platform admins only (seeds, tests, support). A team admin invites instead (POST /invitations), and the invitee accepts.
@@ -311,6 +322,7 @@ export const useAddMember = <TError = ErrorType<ErrorResponse>, TContext = unkno
 /**
  * Request to join a team
  * @summary Join team
+ * @param teamSlug Team URL slug
  */
 export const joinTeam = (
   teamSlug: string,
@@ -364,7 +376,10 @@ export const getJoinTeamMutationOptions = <
 export type JoinTeamMutationResult = NonNullable<Awaited<ReturnType<typeof joinTeam>>>
 
 export type JoinTeamMutationError = ErrorType<ErrorResponse | void>
-export type JoinTeamMutationVariables = { teamSlug: string }
+export type JoinTeamMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+}
 
 /**
  * Request to join a team
@@ -392,6 +407,7 @@ export const useJoinTeam = <TError = ErrorType<ErrorResponse | void>, TContext =
 /**
  * Leave a team
  * @summary Leave team
+ * @param teamSlug Team URL slug
  */
 export const leaveTeam = (
   teamSlug: string,
@@ -445,7 +461,10 @@ export const getLeaveTeamMutationOptions = <
 export type LeaveTeamMutationResult = NonNullable<Awaited<ReturnType<typeof leaveTeam>>>
 
 export type LeaveTeamMutationError = ErrorType<ErrorResponse | void>
-export type LeaveTeamMutationVariables = { teamSlug: string }
+export type LeaveTeamMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+}
 
 /**
  * Leave a team
@@ -473,6 +492,7 @@ export const useLeaveTeam = <TError = ErrorType<ErrorResponse | void>, TContext 
 /**
  * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, rounded down to ten, and none when it could point at someone. Administrators only. Since 23.7.0.
  * @summary Members who get push notifications, counted
+ * @param teamSlug Team URL slug
  */
 export const getMembersPushReach = (
   teamSlug: string,
@@ -529,6 +549,7 @@ export type GetMembersPushReachQueryError = ErrorType<ErrorResponse>
 /**
  * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, rounded down to ten, and none when it could point at someone. Administrators only. Since 23.7.0.
  * @summary Members who get push notifications, counted
+ * @param teamSlug Team URL slug
  */
 export function useGetMembersPushReach<
   TData = Awaited<ReturnType<typeof getMembersPushReach>>,
@@ -556,6 +577,7 @@ export function useGetMembersPushReach<
 /**
  * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, rounded down to ten, and none when it could point at someone. Administrators only. Since 23.7.0.
  * @summary Members who get push notifications, counted
+ * @param teamSlug Team URL slug
  */
 export function useGetMembersPushReach<
   TData = Awaited<ReturnType<typeof getMembersPushReach>>,
@@ -583,6 +605,7 @@ export function useGetMembersPushReach<
 /**
  * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, rounded down to ten, and none when it could point at someone. Administrators only. Since 23.7.0.
  * @summary Members who get push notifications, counted
+ * @param teamSlug Team URL slug
  */
 export function useGetMembersPushReach<
   TData = Awaited<ReturnType<typeof getMembersPushReach>>,
@@ -600,6 +623,7 @@ export function useGetMembersPushReach<
 /**
  * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, rounded down to ten, and none when it could point at someone. Administrators only. Since 23.7.0.
  * @summary Members who get push notifications, counted
+ * @param teamSlug Team URL slug
  */
 export function useGetMembersPushReach<
   TData = Awaited<ReturnType<typeof getMembersPushReach>>,
@@ -626,6 +650,7 @@ export function useGetMembersPushReach<
 /**
  * How many members get push notifications: a registered device, cancellations not turned off and the team not muted. A number only, rounded down to ten, and none when it could point at someone. Administrators only. Since 23.7.0.
  * @summary Members who get push notifications, counted
+ * @param teamSlug Team URL slug
  */
 export const prefetchGetMembersPushReachQuery = async <
   TData = Awaited<ReturnType<typeof getMembersPushReach>>,
@@ -648,6 +673,8 @@ export const prefetchGetMembersPushReachQuery = async <
 /**
  * Update a team member's role. Requires ADMIN role.
  * @summary Update member role
+ * @param teamSlug Team URL slug
+ * @param memberId Member user ID (TSID)
  */
 export const updateMemberRole = (
   teamSlug: string,
@@ -712,7 +739,9 @@ export type UpdateMemberRoleMutationResult = NonNullable<
 export type UpdateMemberRoleMutationBody = BodyType<UpdateMemberRoleRequest>
 export type UpdateMemberRoleMutationError = ErrorType<ErrorResponse>
 export type UpdateMemberRoleMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Member user ID (TSID) */
   memberId: string
   data: BodyType<UpdateMemberRoleRequest>
 }
@@ -743,6 +772,8 @@ export const useUpdateMemberRole = <TError = ErrorType<ErrorResponse>, TContext 
 /**
  * Remove a member from the team. Requires ADMIN role.
  * @summary Remove team member
+ * @param teamSlug Team URL slug
+ * @param memberId Member user ID (TSID)
  */
 export const removeMember = (
   teamSlug: string,
@@ -797,7 +828,12 @@ export const getRemoveMemberMutationOptions = <
 export type RemoveMemberMutationResult = NonNullable<Awaited<ReturnType<typeof removeMember>>>
 
 export type RemoveMemberMutationError = ErrorType<ErrorResponse>
-export type RemoveMemberMutationVariables = { teamSlug: string; memberId: string }
+export type RemoveMemberMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Member user ID (TSID) */
+  memberId: string
+}
 
 /**
  * Remove a member from the team. Requires ADMIN role.

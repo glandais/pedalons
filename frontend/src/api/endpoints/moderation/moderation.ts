@@ -133,6 +133,7 @@ export const useReportContent = <TError = ErrorType<ErrorResponse | void>, TCont
 /**
  * Reports grouped by target, without the reporters' identities. OPEN lists every target waiting for a decision; RESOLVED the 100 most recently decided. Reports about the caller — their content, or themselves — are left out.
  * @summary List the team's moderation queue
+ * @param teamSlug Team URL slug
  */
 export const listTeamReports = (
   teamSlug: string,
@@ -189,6 +190,7 @@ export type ListTeamReportsQueryError = ErrorType<ErrorResponse>
 /**
  * Reports grouped by target, without the reporters' identities. OPEN lists every target waiting for a decision; RESOLVED the 100 most recently decided. Reports about the caller — their content, or themselves — are left out.
  * @summary List the team's moderation queue
+ * @param teamSlug Team URL slug
  */
 export function useListTeamReports<
   TData = Awaited<ReturnType<typeof listTeamReports>>,
@@ -215,6 +217,7 @@ export function useListTeamReports<
 /**
  * Reports grouped by target, without the reporters' identities. OPEN lists every target waiting for a decision; RESOLVED the 100 most recently decided. Reports about the caller — their content, or themselves — are left out.
  * @summary List the team's moderation queue
+ * @param teamSlug Team URL slug
  */
 export function useListTeamReports<
   TData = Awaited<ReturnType<typeof listTeamReports>>,
@@ -241,6 +244,7 @@ export function useListTeamReports<
 /**
  * Reports grouped by target, without the reporters' identities. OPEN lists every target waiting for a decision; RESOLVED the 100 most recently decided. Reports about the caller — their content, or themselves — are left out.
  * @summary List the team's moderation queue
+ * @param teamSlug Team URL slug
  */
 export function useListTeamReports<
   TData = Awaited<ReturnType<typeof listTeamReports>>,
@@ -259,6 +263,7 @@ export function useListTeamReports<
 /**
  * Reports grouped by target, without the reporters' identities. OPEN lists every target waiting for a decision; RESOLVED the 100 most recently decided. Reports about the caller — their content, or themselves — are left out.
  * @summary List the team's moderation queue
+ * @param teamSlug Team URL slug
  */
 export function useListTeamReports<
   TData = Awaited<ReturnType<typeof listTeamReports>>,
@@ -286,6 +291,7 @@ export function useListTeamReports<
 /**
  * Reports grouped by target, without the reporters' identities. OPEN lists every target waiting for a decision; RESOLVED the 100 most recently decided. Reports about the caller — their content, or themselves — are left out.
  * @summary List the team's moderation queue
+ * @param teamSlug Team URL slug
  */
 export const prefetchListTeamReportsQuery = async <
   TData = Awaited<ReturnType<typeof listTeamReports>>,
@@ -309,6 +315,7 @@ export const prefetchListTeamReportsQuery = async <
 /**
  * Applies the decision to every open report of the target. REMOVE_CONTENT deletes the content (not allowed on a member); DISMISS keeps it, and shows it again if reports had hidden it.
  * @summary Decide about a reported target
+ * @param teamSlug Team URL slug
  */
 export const resolveTeamReports = (
   teamSlug: string,
@@ -372,6 +379,7 @@ export type ResolveTeamReportsMutationResult = NonNullable<
 export type ResolveTeamReportsMutationBody = BodyType<ModerationDecisionRequest>
 export type ResolveTeamReportsMutationError = ErrorType<ErrorResponse>
 export type ResolveTeamReportsMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
   data: BodyType<ModerationDecisionRequest>
 }
@@ -563,6 +571,7 @@ export const prefetchListMyBlockedUsersQuery = async <
 /**
  * Idempotent.
  * @summary Unblock a member
+ * @param userId User ID (TSID)
  */
 export const unblockUser = (
   userId: string,
@@ -616,7 +625,10 @@ export const getUnblockUserMutationOptions = <
 export type UnblockUserMutationResult = NonNullable<Awaited<ReturnType<typeof unblockUser>>>
 
 export type UnblockUserMutationError = ErrorType<ErrorResponse | void>
-export type UnblockUserMutationVariables = { userId: string }
+export type UnblockUserMutationVariables = {
+  /** User ID (TSID) */
+  userId: string
+}
 
 /**
  * Idempotent.
@@ -644,6 +656,7 @@ export const useUnblockUser = <TError = ErrorType<ErrorResponse | void>, TContex
 /**
  * Hides the member's comments, posts and ads from the caller, and the comment notifications they cause. Idempotent.
  * @summary Block a member
+ * @param userId User ID (TSID)
  */
 export const blockUser = (
   userId: string,
@@ -697,7 +710,10 @@ export const getBlockUserMutationOptions = <
 export type BlockUserMutationResult = NonNullable<Awaited<ReturnType<typeof blockUser>>>
 
 export type BlockUserMutationError = ErrorType<ErrorResponse | void>
-export type BlockUserMutationVariables = { userId: string }
+export type BlockUserMutationVariables = {
+  /** User ID (TSID) */
+  userId: string
+}
 
 /**
  * Hides the member's comments, posts and ads from the caller, and the comment notifications they cause. Idempotent.

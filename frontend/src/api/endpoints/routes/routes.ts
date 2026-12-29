@@ -566,6 +566,9 @@ export const prefetchCountAllRoutesQuery = async <
 /**
  * Mapbox vector tile holding the routes of all accessible teams, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary All routes vector tile
+ * @param z Zoom level
+ * @param x Tile column
+ * @param y Tile row
  */
 export const allRoutesTile = (
   z: number,
@@ -637,6 +640,9 @@ export type AllRoutesTileQueryError = ErrorType<void>
 /**
  * Mapbox vector tile holding the routes of all accessible teams, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary All routes vector tile
+ * @param z Zoom level
+ * @param x Tile column
+ * @param y Tile row
  */
 export function useAllRoutesTile<
   TData = Awaited<ReturnType<typeof allRoutesTile>>,
@@ -665,6 +671,9 @@ export function useAllRoutesTile<
 /**
  * Mapbox vector tile holding the routes of all accessible teams, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary All routes vector tile
+ * @param z Zoom level
+ * @param x Tile column
+ * @param y Tile row
  */
 export function useAllRoutesTile<
   TData = Awaited<ReturnType<typeof allRoutesTile>>,
@@ -693,6 +702,9 @@ export function useAllRoutesTile<
 /**
  * Mapbox vector tile holding the routes of all accessible teams, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary All routes vector tile
+ * @param z Zoom level
+ * @param x Tile column
+ * @param y Tile row
  */
 export function useAllRoutesTile<
   TData = Awaited<ReturnType<typeof allRoutesTile>>,
@@ -713,6 +725,9 @@ export function useAllRoutesTile<
 /**
  * Mapbox vector tile holding the routes of all accessible teams, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary All routes vector tile
+ * @param z Zoom level
+ * @param x Tile column
+ * @param y Tile row
  */
 export function useAllRoutesTile<
   TData = Awaited<ReturnType<typeof allRoutesTile>>,
@@ -742,6 +757,9 @@ export function useAllRoutesTile<
 /**
  * Mapbox vector tile holding the routes of all accessible teams, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary All routes vector tile
+ * @param z Zoom level
+ * @param x Tile column
+ * @param y Tile row
  */
 export const prefetchAllRoutesTileQuery = async <
   TData = Awaited<ReturnType<typeof allRoutesTile>>,
@@ -767,6 +785,7 @@ export const prefetchAllRoutesTileQuery = async <
 /**
  * Get paginated list of routes for a team with optional filters and sorting
  * @summary List routes
+ * @param teamSlug Team URL slug
  */
 export const listRoutes = (
   teamSlug: string,
@@ -823,6 +842,7 @@ export type ListRoutesQueryError = ErrorType<ErrorResponse>
 /**
  * Get paginated list of routes for a team with optional filters and sorting
  * @summary List routes
+ * @param teamSlug Team URL slug
  */
 export function useListRoutes<
   TData = Awaited<ReturnType<typeof listRoutes>>,
@@ -849,6 +869,7 @@ export function useListRoutes<
 /**
  * Get paginated list of routes for a team with optional filters and sorting
  * @summary List routes
+ * @param teamSlug Team URL slug
  */
 export function useListRoutes<
   TData = Awaited<ReturnType<typeof listRoutes>>,
@@ -875,6 +896,7 @@ export function useListRoutes<
 /**
  * Get paginated list of routes for a team with optional filters and sorting
  * @summary List routes
+ * @param teamSlug Team URL slug
  */
 export function useListRoutes<
   TData = Awaited<ReturnType<typeof listRoutes>>,
@@ -893,6 +915,7 @@ export function useListRoutes<
 /**
  * Get paginated list of routes for a team with optional filters and sorting
  * @summary List routes
+ * @param teamSlug Team URL slug
  */
 export function useListRoutes<
   TData = Awaited<ReturnType<typeof listRoutes>>,
@@ -920,6 +943,7 @@ export function useListRoutes<
 /**
  * Get paginated list of routes for a team with optional filters and sorting
  * @summary List routes
+ * @param teamSlug Team URL slug
  */
 export const prefetchListRoutesQuery = async <
   TData = Awaited<ReturnType<typeof listRoutes>>,
@@ -943,6 +967,7 @@ export const prefetchListRoutesQuery = async <
 /**
  * Create a new route by uploading a GPX file
  * @summary Create route
+ * @param teamSlug Team URL slug
  */
 export const createRoute = (
   teamSlug: string,
@@ -1014,7 +1039,11 @@ export const getCreateRouteMutationOptions = <
 export type CreateRouteMutationResult = NonNullable<Awaited<ReturnType<typeof createRoute>>>
 export type CreateRouteMutationBody = BodyType<CreateRouteBody>
 export type CreateRouteMutationError = ErrorType<ErrorResponse>
-export type CreateRouteMutationVariables = { teamSlug: string; data: BodyType<CreateRouteBody> }
+export type CreateRouteMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  data: BodyType<CreateRouteBody>
+}
 
 /**
  * Create a new route by uploading a GPX file
@@ -1042,6 +1071,7 @@ export const useCreateRoute = <TError = ErrorType<ErrorResponse>, TContext = unk
 /**
  * Extent enclosing the team's routes, so a map can open framed on them. Accepts the same filters as the route list, minus sorting and pagination. Yields a null box when no route matches.
  * @summary Team routes bounding box
+ * @param teamSlug Team URL slug
  */
 export const getRoutesBounds = (
   teamSlug: string,
@@ -1098,6 +1128,7 @@ export type GetRoutesBoundsQueryError = ErrorType<ErrorResponse>
 /**
  * Extent enclosing the team's routes, so a map can open framed on them. Accepts the same filters as the route list, minus sorting and pagination. Yields a null box when no route matches.
  * @summary Team routes bounding box
+ * @param teamSlug Team URL slug
  */
 export function useGetRoutesBounds<
   TData = Awaited<ReturnType<typeof getRoutesBounds>>,
@@ -1124,6 +1155,7 @@ export function useGetRoutesBounds<
 /**
  * Extent enclosing the team's routes, so a map can open framed on them. Accepts the same filters as the route list, minus sorting and pagination. Yields a null box when no route matches.
  * @summary Team routes bounding box
+ * @param teamSlug Team URL slug
  */
 export function useGetRoutesBounds<
   TData = Awaited<ReturnType<typeof getRoutesBounds>>,
@@ -1150,6 +1182,7 @@ export function useGetRoutesBounds<
 /**
  * Extent enclosing the team's routes, so a map can open framed on them. Accepts the same filters as the route list, minus sorting and pagination. Yields a null box when no route matches.
  * @summary Team routes bounding box
+ * @param teamSlug Team URL slug
  */
 export function useGetRoutesBounds<
   TData = Awaited<ReturnType<typeof getRoutesBounds>>,
@@ -1168,6 +1201,7 @@ export function useGetRoutesBounds<
 /**
  * Extent enclosing the team's routes, so a map can open framed on them. Accepts the same filters as the route list, minus sorting and pagination. Yields a null box when no route matches.
  * @summary Team routes bounding box
+ * @param teamSlug Team URL slug
  */
 export function useGetRoutesBounds<
   TData = Awaited<ReturnType<typeof getRoutesBounds>>,
@@ -1195,6 +1229,7 @@ export function useGetRoutesBounds<
 /**
  * Extent enclosing the team's routes, so a map can open framed on them. Accepts the same filters as the route list, minus sorting and pagination. Yields a null box when no route matches.
  * @summary Team routes bounding box
+ * @param teamSlug Team URL slug
  */
 export const prefetchGetRoutesBoundsQuery = async <
   TData = Awaited<ReturnType<typeof getRoutesBounds>>,
@@ -1218,6 +1253,7 @@ export const prefetchGetRoutesBoundsQuery = async <
 /**
  * The detail of every requested 'slug' that exists and the caller may read, in one round-trip — built for the screens that load several routes together (a ride's stages, a comparison view), which would otherwise cost one request per route. Each row is exactly what the single-route endpoint returns, geometry included (track surfaces too, read for the whole batch at once). Unknown slugs and slugs the caller may not read are silently left out of the answer rather than failing the whole batch. Set 'geometry' to false for the screens that only need each route's name and figures. The response also carries the bounding box of the track geometry actually sent back (waypoints are excluded, so an imported meeting-point or car-park waypoint far off the track cannot widen it), so a map can frame the batch without a second request.
  * @summary Get several routes' details at once
+ * @param teamSlug Team URL slug
  */
 export const getRoutesBulk = (
   teamSlug: string,
@@ -1274,6 +1310,7 @@ export type GetRoutesBulkQueryError = ErrorType<ErrorResponse>
 /**
  * The detail of every requested 'slug' that exists and the caller may read, in one round-trip — built for the screens that load several routes together (a ride's stages, a comparison view), which would otherwise cost one request per route. Each row is exactly what the single-route endpoint returns, geometry included (track surfaces too, read for the whole batch at once). Unknown slugs and slugs the caller may not read are silently left out of the answer rather than failing the whole batch. Set 'geometry' to false for the screens that only need each route's name and figures. The response also carries the bounding box of the track geometry actually sent back (waypoints are excluded, so an imported meeting-point or car-park waypoint far off the track cannot widen it), so a map can frame the batch without a second request.
  * @summary Get several routes' details at once
+ * @param teamSlug Team URL slug
  */
 export function useGetRoutesBulk<
   TData = Awaited<ReturnType<typeof getRoutesBulk>>,
@@ -1300,6 +1337,7 @@ export function useGetRoutesBulk<
 /**
  * The detail of every requested 'slug' that exists and the caller may read, in one round-trip — built for the screens that load several routes together (a ride's stages, a comparison view), which would otherwise cost one request per route. Each row is exactly what the single-route endpoint returns, geometry included (track surfaces too, read for the whole batch at once). Unknown slugs and slugs the caller may not read are silently left out of the answer rather than failing the whole batch. Set 'geometry' to false for the screens that only need each route's name and figures. The response also carries the bounding box of the track geometry actually sent back (waypoints are excluded, so an imported meeting-point or car-park waypoint far off the track cannot widen it), so a map can frame the batch without a second request.
  * @summary Get several routes' details at once
+ * @param teamSlug Team URL slug
  */
 export function useGetRoutesBulk<
   TData = Awaited<ReturnType<typeof getRoutesBulk>>,
@@ -1326,6 +1364,7 @@ export function useGetRoutesBulk<
 /**
  * The detail of every requested 'slug' that exists and the caller may read, in one round-trip — built for the screens that load several routes together (a ride's stages, a comparison view), which would otherwise cost one request per route. Each row is exactly what the single-route endpoint returns, geometry included (track surfaces too, read for the whole batch at once). Unknown slugs and slugs the caller may not read are silently left out of the answer rather than failing the whole batch. Set 'geometry' to false for the screens that only need each route's name and figures. The response also carries the bounding box of the track geometry actually sent back (waypoints are excluded, so an imported meeting-point or car-park waypoint far off the track cannot widen it), so a map can frame the batch without a second request.
  * @summary Get several routes' details at once
+ * @param teamSlug Team URL slug
  */
 export function useGetRoutesBulk<
   TData = Awaited<ReturnType<typeof getRoutesBulk>>,
@@ -1344,6 +1383,7 @@ export function useGetRoutesBulk<
 /**
  * The detail of every requested 'slug' that exists and the caller may read, in one round-trip — built for the screens that load several routes together (a ride's stages, a comparison view), which would otherwise cost one request per route. Each row is exactly what the single-route endpoint returns, geometry included (track surfaces too, read for the whole batch at once). Unknown slugs and slugs the caller may not read are silently left out of the answer rather than failing the whole batch. Set 'geometry' to false for the screens that only need each route's name and figures. The response also carries the bounding box of the track geometry actually sent back (waypoints are excluded, so an imported meeting-point or car-park waypoint far off the track cannot widen it), so a map can frame the batch without a second request.
  * @summary Get several routes' details at once
+ * @param teamSlug Team URL slug
  */
 export function useGetRoutesBulk<
   TData = Awaited<ReturnType<typeof getRoutesBulk>>,
@@ -1371,6 +1411,7 @@ export function useGetRoutesBulk<
 /**
  * The detail of every requested 'slug' that exists and the caller may read, in one round-trip — built for the screens that load several routes together (a ride's stages, a comparison view), which would otherwise cost one request per route. Each row is exactly what the single-route endpoint returns, geometry included (track surfaces too, read for the whole batch at once). Unknown slugs and slugs the caller may not read are silently left out of the answer rather than failing the whole batch. Set 'geometry' to false for the screens that only need each route's name and figures. The response also carries the bounding box of the track geometry actually sent back (waypoints are excluded, so an imported meeting-point or car-park waypoint far off the track cannot widen it), so a map can frame the batch without a second request.
  * @summary Get several routes' details at once
+ * @param teamSlug Team URL slug
  */
 export const prefetchGetRoutesBulkQuery = async <
   TData = Awaited<ReturnType<typeof getRoutesBulk>>,
@@ -1394,6 +1435,7 @@ export const prefetchGetRoutesBulkQuery = async <
 /**
  * How many of the team's routes match the filters, with none of them read. Accepts exactly the same filters as the route list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count routes
+ * @param teamSlug Team URL slug
  */
 export const countRoutes = (
   teamSlug: string,
@@ -1450,6 +1492,7 @@ export type CountRoutesQueryError = ErrorType<ErrorResponse>
 /**
  * How many of the team's routes match the filters, with none of them read. Accepts exactly the same filters as the route list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count routes
+ * @param teamSlug Team URL slug
  */
 export function useCountRoutes<
   TData = Awaited<ReturnType<typeof countRoutes>>,
@@ -1476,6 +1519,7 @@ export function useCountRoutes<
 /**
  * How many of the team's routes match the filters, with none of them read. Accepts exactly the same filters as the route list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count routes
+ * @param teamSlug Team URL slug
  */
 export function useCountRoutes<
   TData = Awaited<ReturnType<typeof countRoutes>>,
@@ -1502,6 +1546,7 @@ export function useCountRoutes<
 /**
  * How many of the team's routes match the filters, with none of them read. Accepts exactly the same filters as the route list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count routes
+ * @param teamSlug Team URL slug
  */
 export function useCountRoutes<
   TData = Awaited<ReturnType<typeof countRoutes>>,
@@ -1520,6 +1565,7 @@ export function useCountRoutes<
 /**
  * How many of the team's routes match the filters, with none of them read. Accepts exactly the same filters as the route list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count routes
+ * @param teamSlug Team URL slug
  */
 export function useCountRoutes<
   TData = Awaited<ReturnType<typeof countRoutes>>,
@@ -1547,6 +1593,7 @@ export function useCountRoutes<
 /**
  * How many of the team's routes match the filters, with none of them read. Accepts exactly the same filters as the route list, minus sorting and pagination, so the figure and the list it opens can never disagree. Meant for a filter sheet that wants to announce its result count before the user commits to it.
  * @summary Count routes
+ * @param teamSlug Team URL slug
  */
 export const prefetchCountRoutesQuery = async <
   TData = Awaited<ReturnType<typeof countRoutes>>,
@@ -1570,6 +1617,10 @@ export const prefetchCountRoutesQuery = async <
 /**
  * Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes heat tile
+ * @param teamSlug Team URL slug
+ * @param z Zoom level
+ * @param x Tile column
+ * @param y Tile row
  */
 export const routesHeatTile = (
   teamSlug: string,
@@ -1654,6 +1705,10 @@ export type RoutesHeatTileQueryError = ErrorType<void | ErrorResponse>
 /**
  * Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes heat tile
+ * @param teamSlug Team URL slug
+ * @param z Zoom level
+ * @param x Tile column
+ * @param y Tile row
  */
 export function useRoutesHeatTile<
   TData = Awaited<ReturnType<typeof routesHeatTile>>,
@@ -1683,6 +1738,10 @@ export function useRoutesHeatTile<
 /**
  * Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes heat tile
+ * @param teamSlug Team URL slug
+ * @param z Zoom level
+ * @param x Tile column
+ * @param y Tile row
  */
 export function useRoutesHeatTile<
   TData = Awaited<ReturnType<typeof routesHeatTile>>,
@@ -1712,6 +1771,10 @@ export function useRoutesHeatTile<
 /**
  * Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes heat tile
+ * @param teamSlug Team URL slug
+ * @param z Zoom level
+ * @param x Tile column
+ * @param y Tile row
  */
 export function useRoutesHeatTile<
   TData = Awaited<ReturnType<typeof routesHeatTile>>,
@@ -1733,6 +1796,10 @@ export function useRoutesHeatTile<
 /**
  * Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes heat tile
+ * @param teamSlug Team URL slug
+ * @param z Zoom level
+ * @param x Tile column
+ * @param y Tile row
  */
 export function useRoutesHeatTile<
   TData = Awaited<ReturnType<typeof routesHeatTile>>,
@@ -1763,6 +1830,10 @@ export function useRoutesHeatTile<
 /**
  * Mapbox vector tile holding the team's ridden routes, layer 'heat': one feature per track, with properties 'slug', 'name' and 'rides', the number of the team's published rides and trips that rode the route before now (a ride counts once however many of its groups took the route; a trip counts through its own route or a stage). Routes no ride used are left out. Accepts the same filters as the route tile. Members of the team and platform admins only. Fetched directly by the map renderer: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes heat tile
+ * @param teamSlug Team URL slug
+ * @param z Zoom level
+ * @param x Tile column
+ * @param y Tile row
  */
 export const prefetchRoutesHeatTileQuery = async <
   TData = Awaited<ReturnType<typeof routesHeatTile>>,
@@ -1789,6 +1860,10 @@ export const prefetchRoutesHeatTileQuery = async <
 /**
  * Mapbox vector tile holding the team's routes, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes vector tile
+ * @param teamSlug Team URL slug
+ * @param z Zoom level
+ * @param x Tile column
+ * @param y Tile row
  */
 export const routesTile = (
   teamSlug: string,
@@ -1873,6 +1948,10 @@ export type RoutesTileQueryError = ErrorType<void | ErrorResponse>
 /**
  * Mapbox vector tile holding the team's routes, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes vector tile
+ * @param teamSlug Team URL slug
+ * @param z Zoom level
+ * @param x Tile column
+ * @param y Tile row
  */
 export function useRoutesTile<
   TData = Awaited<ReturnType<typeof routesTile>>,
@@ -1902,6 +1981,10 @@ export function useRoutesTile<
 /**
  * Mapbox vector tile holding the team's routes, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes vector tile
+ * @param teamSlug Team URL slug
+ * @param z Zoom level
+ * @param x Tile column
+ * @param y Tile row
  */
 export function useRoutesTile<
   TData = Awaited<ReturnType<typeof routesTile>>,
@@ -1931,6 +2014,10 @@ export function useRoutesTile<
 /**
  * Mapbox vector tile holding the team's routes, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes vector tile
+ * @param teamSlug Team URL slug
+ * @param z Zoom level
+ * @param x Tile column
+ * @param y Tile row
  */
 export function useRoutesTile<
   TData = Awaited<ReturnType<typeof routesTile>>,
@@ -1952,6 +2039,10 @@ export function useRoutesTile<
 /**
  * Mapbox vector tile holding the team's routes, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes vector tile
+ * @param teamSlug Team URL slug
+ * @param z Zoom level
+ * @param x Tile column
+ * @param y Tile row
  */
 export function useRoutesTile<
   TData = Awaited<ReturnType<typeof routesTile>>,
@@ -1982,6 +2073,10 @@ export function useRoutesTile<
 /**
  * Mapbox vector tile holding the team's routes, layer 'routes'. Accepts the same filters as the route list, minus sorting and pagination, which a tile has no use for. Fetched directly by the map renderer, outside the authenticated HTTP stack: a browser authenticates with its session cookie, any other client with the 't' tile token.
  * @summary Team routes vector tile
+ * @param teamSlug Team URL slug
+ * @param z Zoom level
+ * @param x Tile column
+ * @param y Tile row
  */
 export const prefetchRoutesTileQuery = async <
   TData = Awaited<ReturnType<typeof routesTile>>,
@@ -2008,6 +2103,8 @@ export const prefetchRoutesTileQuery = async <
 /**
  * Update route metadata (name, markdown, etc.) and optionally replace the GPX file. If a new GPX file is provided, the old track data and climbs will be replaced.
  * @summary Update route
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export const updateRoute = (
   teamSlug: string,
@@ -2081,7 +2178,9 @@ export type UpdateRouteMutationResult = NonNullable<Awaited<ReturnType<typeof up
 export type UpdateRouteMutationBody = BodyType<UpdateRouteBody>
 export type UpdateRouteMutationError = ErrorType<ErrorResponse>
 export type UpdateRouteMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Route slug */
   routeSlug: string
   data: BodyType<UpdateRouteBody>
 }
@@ -2112,6 +2211,8 @@ export const useUpdateRoute = <TError = ErrorType<ErrorResponse>, TContext = unk
 /**
  * Get detailed route information including GPS coordinates and statistics. The track is returned exactly as stored — already resampled and Douglas-Peucker-filtered at import, which lands it at roughly one point every 90 m. Every coordinate carries longitude, latitude, elevation and cumulative distance in meters, so a client can draw both the line and its elevation profile from this one payload.
  * @summary Get route details
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export const getRoute = (
   teamSlug: string,
@@ -2169,6 +2270,8 @@ export type GetRouteQueryError = ErrorType<ErrorResponse>
 /**
  * Get detailed route information including GPS coordinates and statistics. The track is returned exactly as stored — already resampled and Douglas-Peucker-filtered at import, which lands it at roughly one point every 90 m. Every coordinate carries longitude, latitude, elevation and cumulative distance in meters, so a client can draw both the line and its elevation profile from this one payload.
  * @summary Get route details
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export function useGetRoute<
   TData = Awaited<ReturnType<typeof getRoute>>,
@@ -2195,6 +2298,8 @@ export function useGetRoute<
 /**
  * Get detailed route information including GPS coordinates and statistics. The track is returned exactly as stored — already resampled and Douglas-Peucker-filtered at import, which lands it at roughly one point every 90 m. Every coordinate carries longitude, latitude, elevation and cumulative distance in meters, so a client can draw both the line and its elevation profile from this one payload.
  * @summary Get route details
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export function useGetRoute<
   TData = Awaited<ReturnType<typeof getRoute>>,
@@ -2221,6 +2326,8 @@ export function useGetRoute<
 /**
  * Get detailed route information including GPS coordinates and statistics. The track is returned exactly as stored — already resampled and Douglas-Peucker-filtered at import, which lands it at roughly one point every 90 m. Every coordinate carries longitude, latitude, elevation and cumulative distance in meters, so a client can draw both the line and its elevation profile from this one payload.
  * @summary Get route details
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export function useGetRoute<
   TData = Awaited<ReturnType<typeof getRoute>>,
@@ -2239,6 +2346,8 @@ export function useGetRoute<
 /**
  * Get detailed route information including GPS coordinates and statistics. The track is returned exactly as stored — already resampled and Douglas-Peucker-filtered at import, which lands it at roughly one point every 90 m. Every coordinate carries longitude, latitude, elevation and cumulative distance in meters, so a client can draw both the line and its elevation profile from this one payload.
  * @summary Get route details
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export function useGetRoute<
   TData = Awaited<ReturnType<typeof getRoute>>,
@@ -2266,6 +2375,8 @@ export function useGetRoute<
 /**
  * Get detailed route information including GPS coordinates and statistics. The track is returned exactly as stored — already resampled and Douglas-Peucker-filtered at import, which lands it at roughly one point every 90 m. Every coordinate carries longitude, latitude, elevation and cumulative distance in meters, so a client can draw both the line and its elevation profile from this one payload.
  * @summary Get route details
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export const prefetchGetRouteQuery = async <
   TData = Awaited<ReturnType<typeof getRoute>>,
@@ -2289,6 +2400,8 @@ export const prefetchGetRouteQuery = async <
 /**
  * Soft delete a route. Requires route creator or team admin permissions.
  * @summary Delete route
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export const deleteRoute = (
   teamSlug: string,
@@ -2343,7 +2456,12 @@ export const getDeleteRouteMutationOptions = <
 export type DeleteRouteMutationResult = NonNullable<Awaited<ReturnType<typeof deleteRoute>>>
 
 export type DeleteRouteMutationError = ErrorType<ErrorResponse>
-export type DeleteRouteMutationVariables = { teamSlug: string; routeSlug: string }
+export type DeleteRouteMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Route slug */
+  routeSlug: string
+}
 
 /**
  * Soft delete a route. Requires route creator or team admin permissions.
@@ -2371,6 +2489,8 @@ export const useDeleteRoute = <TError = ErrorType<ErrorResponse>, TContext = unk
 /**
  * Creates a copy of the route in the same team under the given name, with the given visibility if any (checked like a created route's), and every other attribute of the source: its visibility otherwise, surface type, tags, description, planner state, waypoints, surfaces, and a copy of its logo, images and attachments (new asset ids, the description's asset directives rewritten). Comments, rides and statistics are not copied. Requires organizer permissions on the source.
  * @summary Duplicate route
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export const duplicateRoute = (
   teamSlug: string,
@@ -2433,7 +2553,9 @@ export type DuplicateRouteMutationResult = NonNullable<Awaited<ReturnType<typeof
 export type DuplicateRouteMutationBody = BodyType<RouteDuplicateRequest>
 export type DuplicateRouteMutationError = ErrorType<ErrorResponse>
 export type DuplicateRouteMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Route slug */
   routeSlug: string
   data: BodyType<RouteDuplicateRequest>
 }
@@ -2464,6 +2586,8 @@ export const useDuplicateRoute = <TError = ErrorType<ErrorResponse>, TContext = 
 /**
  * Erase a soft-deleted route and everything that hangs off it (track, GPX and FIT files, comments). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
  * @summary Permanently delete route
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export const purgeRoute = (
   teamSlug: string,
@@ -2518,7 +2642,12 @@ export const getPurgeRouteMutationOptions = <
 export type PurgeRouteMutationResult = NonNullable<Awaited<ReturnType<typeof purgeRoute>>>
 
 export type PurgeRouteMutationError = ErrorType<ErrorResponse>
-export type PurgeRouteMutationVariables = { teamSlug: string; routeSlug: string }
+export type PurgeRouteMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Route slug */
+  routeSlug: string
+}
 
 /**
  * Erase a soft-deleted route and everything that hangs off it (track, GPX and FIT files, comments). Same rights as restoring it. Irreversible. The plain delete stays a soft delete.
@@ -2546,6 +2675,8 @@ export const usePurgeRoute = <TError = ErrorType<ErrorResponse>, TContext = unkn
 /**
  * The control points, routed pieces and imported ranges the route was last saved with, for its edit page. Reserved to those who may edit the route. 'state' is absent when there is none to read back (never saved with one, track replaced since by a path that does not carry it, several tracks): the editor then opens the saved track as an import.
  * @summary Get the planner state of a route
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export const getRoutePlannerState = (
   teamSlug: string,
@@ -2607,6 +2738,8 @@ export type GetRoutePlannerStateQueryError = ErrorType<ErrorResponse>
 /**
  * The control points, routed pieces and imported ranges the route was last saved with, for its edit page. Reserved to those who may edit the route. 'state' is absent when there is none to read back (never saved with one, track replaced since by a path that does not carry it, several tracks): the editor then opens the saved track as an import.
  * @summary Get the planner state of a route
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export function useGetRoutePlannerState<
   TData = Awaited<ReturnType<typeof getRoutePlannerState>>,
@@ -2635,6 +2768,8 @@ export function useGetRoutePlannerState<
 /**
  * The control points, routed pieces and imported ranges the route was last saved with, for its edit page. Reserved to those who may edit the route. 'state' is absent when there is none to read back (never saved with one, track replaced since by a path that does not carry it, several tracks): the editor then opens the saved track as an import.
  * @summary Get the planner state of a route
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export function useGetRoutePlannerState<
   TData = Awaited<ReturnType<typeof getRoutePlannerState>>,
@@ -2663,6 +2798,8 @@ export function useGetRoutePlannerState<
 /**
  * The control points, routed pieces and imported ranges the route was last saved with, for its edit page. Reserved to those who may edit the route. 'state' is absent when there is none to read back (never saved with one, track replaced since by a path that does not carry it, several tracks): the editor then opens the saved track as an import.
  * @summary Get the planner state of a route
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export function useGetRoutePlannerState<
   TData = Awaited<ReturnType<typeof getRoutePlannerState>>,
@@ -2683,6 +2820,8 @@ export function useGetRoutePlannerState<
 /**
  * The control points, routed pieces and imported ranges the route was last saved with, for its edit page. Reserved to those who may edit the route. 'state' is absent when there is none to read back (never saved with one, track replaced since by a path that does not carry it, several tracks): the editor then opens the saved track as an import.
  * @summary Get the planner state of a route
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export function useGetRoutePlannerState<
   TData = Awaited<ReturnType<typeof getRoutePlannerState>>,
@@ -2712,6 +2851,8 @@ export function useGetRoutePlannerState<
 /**
  * The control points, routed pieces and imported ranges the route was last saved with, for its edit page. Reserved to those who may edit the route. 'state' is absent when there is none to read back (never saved with one, track replaced since by a path that does not carry it, several tracks): the editor then opens the saved track as an import.
  * @summary Get the planner state of a route
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export const prefetchGetRoutePlannerStateQuery = async <
   TData = Awaited<ReturnType<typeof getRoutePlannerState>>,
@@ -2737,6 +2878,8 @@ export const prefetchGetRoutePlannerStateQuery = async <
 /**
  * Creates a GPX preview owned by the caller from a route they can read: same title, track, planner state and waypoints. Nothing is created in the team and the route is left unchanged. Any signed-in account that can read the route may call it.
  * @summary Create an analysed GPX file from a route
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export const createPreviewFromRoute = (
   teamSlug: string,
@@ -2793,7 +2936,12 @@ export type CreatePreviewFromRouteMutationResult = NonNullable<
 >
 
 export type CreatePreviewFromRouteMutationError = ErrorType<ErrorResponse | void>
-export type CreatePreviewFromRouteMutationVariables = { teamSlug: string; routeSlug: string }
+export type CreatePreviewFromRouteMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Route slug */
+  routeSlug: string
+}
 
 /**
  * Creates a GPX preview owned by the caller from a route they can read: same title, track, planner state and waypoints. Nothing is created in the team and the route is left unchanged. Any signed-in account that can read the route may call it.
@@ -2824,6 +2972,8 @@ export const useCreatePreviewFromRoute = <
 /**
  * Change route URL slug. Requires organizer permissions.
  * @summary Change route slug
+ * @param teamSlug Team URL slug
+ * @param routeSlug Current route URL slug
  */
 export const changeRouteSlug = (
   teamSlug: string,
@@ -2886,7 +3036,9 @@ export type ChangeRouteSlugMutationResult = NonNullable<Awaited<ReturnType<typeo
 export type ChangeRouteSlugMutationBody = BodyType<SlugChangeRequest>
 export type ChangeRouteSlugMutationError = ErrorType<ErrorResponse>
 export type ChangeRouteSlugMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Current route URL slug */
   routeSlug: string
   data: BodyType<SlugChangeRequest>
 }
@@ -2917,6 +3069,8 @@ export const useChangeRouteSlug = <TError = ErrorType<ErrorResponse>, TContext =
 /**
  * Restore a soft-deleted route. Requires route creator or team admin permissions.
  * @summary Restore route
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export const undeleteRoute = (
   teamSlug: string,
@@ -2971,7 +3125,12 @@ export const getUndeleteRouteMutationOptions = <
 export type UndeleteRouteMutationResult = NonNullable<Awaited<ReturnType<typeof undeleteRoute>>>
 
 export type UndeleteRouteMutationError = ErrorType<ErrorResponse>
-export type UndeleteRouteMutationVariables = { teamSlug: string; routeSlug: string }
+export type UndeleteRouteMutationVariables = {
+  /** Team URL slug */
+  teamSlug: string
+  /** Route slug */
+  routeSlug: string
+}
 
 /**
  * Restore a soft-deleted route. Requires route creator or team admin permissions.
@@ -2999,6 +3158,8 @@ export const useUndeleteRoute = <TError = ErrorType<ErrorResponse>, TContext = u
 /**
  * Rides and trips that reference this route, directly or via a group/stage. Results are visibility filtered for the caller.
  * @summary List route usages
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export const getRouteUsages = (
   teamSlug: string,
@@ -3056,6 +3217,8 @@ export type GetRouteUsagesQueryError = ErrorType<ErrorResponse>
 /**
  * Rides and trips that reference this route, directly or via a group/stage. Results are visibility filtered for the caller.
  * @summary List route usages
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export function useGetRouteUsages<
   TData = Awaited<ReturnType<typeof getRouteUsages>>,
@@ -3082,6 +3245,8 @@ export function useGetRouteUsages<
 /**
  * Rides and trips that reference this route, directly or via a group/stage. Results are visibility filtered for the caller.
  * @summary List route usages
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export function useGetRouteUsages<
   TData = Awaited<ReturnType<typeof getRouteUsages>>,
@@ -3108,6 +3273,8 @@ export function useGetRouteUsages<
 /**
  * Rides and trips that reference this route, directly or via a group/stage. Results are visibility filtered for the caller.
  * @summary List route usages
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export function useGetRouteUsages<
   TData = Awaited<ReturnType<typeof getRouteUsages>>,
@@ -3126,6 +3293,8 @@ export function useGetRouteUsages<
 /**
  * Rides and trips that reference this route, directly or via a group/stage. Results are visibility filtered for the caller.
  * @summary List route usages
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export function useGetRouteUsages<
   TData = Awaited<ReturnType<typeof getRouteUsages>>,
@@ -3153,6 +3322,8 @@ export function useGetRouteUsages<
 /**
  * Rides and trips that reference this route, directly or via a group/stage. Results are visibility filtered for the caller.
  * @summary List route usages
+ * @param teamSlug Team URL slug
+ * @param routeSlug Route slug
  */
 export const prefetchGetRouteUsagesQuery = async <
   TData = Awaited<ReturnType<typeof getRouteUsages>>,

@@ -45,6 +45,8 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List trip comments
+ * @param teamSlug Team URL slug
+ * @param entitySlug Trip URL slug
  */
 export const listTripComments = (
   teamSlug: string,
@@ -115,6 +117,8 @@ export type ListTripCommentsQueryError = ErrorType<void | ErrorResponse>
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List trip comments
+ * @param teamSlug Team URL slug
+ * @param entitySlug Trip URL slug
  */
 export function useListTripComments<
   TData = Awaited<ReturnType<typeof listTripComments>>,
@@ -142,6 +146,8 @@ export function useListTripComments<
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List trip comments
+ * @param teamSlug Team URL slug
+ * @param entitySlug Trip URL slug
  */
 export function useListTripComments<
   TData = Awaited<ReturnType<typeof listTripComments>>,
@@ -169,6 +175,8 @@ export function useListTripComments<
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List trip comments
+ * @param teamSlug Team URL slug
+ * @param entitySlug Trip URL slug
  */
 export function useListTripComments<
   TData = Awaited<ReturnType<typeof listTripComments>>,
@@ -188,6 +196,8 @@ export function useListTripComments<
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List trip comments
+ * @param teamSlug Team URL slug
+ * @param entitySlug Trip URL slug
  */
 export function useListTripComments<
   TData = Awaited<ReturnType<typeof listTripComments>>,
@@ -216,6 +226,8 @@ export function useListTripComments<
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List trip comments
+ * @param teamSlug Team URL slug
+ * @param entitySlug Trip URL slug
  */
 export const prefetchListTripCommentsQuery = async <
   TData = Awaited<ReturnType<typeof listTripComments>>,
@@ -239,6 +251,8 @@ export const prefetchListTripCommentsQuery = async <
 
 /**
  * @summary Create trip comment
+ * @param teamSlug Team URL slug
+ * @param entitySlug Trip URL slug
  */
 export const createTripComment = (
   teamSlug: string,
@@ -303,7 +317,9 @@ export type CreateTripCommentMutationResult = NonNullable<
 export type CreateTripCommentMutationBody = BodyType<CommentRequest>
 export type CreateTripCommentMutationError = ErrorType<ErrorResponse | void>
 export type CreateTripCommentMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Trip URL slug */
   entitySlug: string
   data: BodyType<CommentRequest>
 }
@@ -330,6 +346,9 @@ export const useCreateTripComment = <TError = ErrorType<ErrorResponse | void>, T
 }
 /**
  * @summary Delete trip comment
+ * @param teamSlug Team URL slug
+ * @param entitySlug Trip URL slug
+ * @param commentId Comment ID
  */
 export const deleteTripComment = (
   teamSlug: string,
@@ -392,8 +411,11 @@ export type DeleteTripCommentMutationResult = NonNullable<
 
 export type DeleteTripCommentMutationError = ErrorType<void | ErrorResponse>
 export type DeleteTripCommentMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Trip URL slug */
   entitySlug: string
+  /** Comment ID */
   commentId: string
 }
 

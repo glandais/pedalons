@@ -797,6 +797,7 @@ export const prefetchGetStatsQuery = async <
 /**
  * Update domain information
  * @summary Update domain
+ * @param domainId Domain ID
  */
 export const updateDomain = (
   domainId: string,
@@ -858,6 +859,7 @@ export type UpdateDomainMutationResult = NonNullable<Awaited<ReturnType<typeof u
 export type UpdateDomainMutationBody = BodyType<UpdateDomainRequest>
 export type UpdateDomainMutationError = ErrorType<void | ErrorResponse>
 export type UpdateDomainMutationVariables = {
+  /** Domain ID */
   domainId: string
   data: BodyType<UpdateDomainRequest>
 }
@@ -888,6 +890,7 @@ export const useUpdateDomain = <TError = ErrorType<void | ErrorResponse>, TConte
 /**
  * Get detailed domain information
  * @summary Get domain details
+ * @param domainId Domain ID
  */
 export const getDomain = (
   domainId: string,
@@ -942,6 +945,7 @@ export type GetDomainQueryError = ErrorType<void | ErrorResponse>
 /**
  * Get detailed domain information
  * @summary Get domain details
+ * @param domainId Domain ID
  */
 export function useGetDomain<
   TData = Awaited<ReturnType<typeof getDomain>>,
@@ -967,6 +971,7 @@ export function useGetDomain<
 /**
  * Get detailed domain information
  * @summary Get domain details
+ * @param domainId Domain ID
  */
 export function useGetDomain<
   TData = Awaited<ReturnType<typeof getDomain>>,
@@ -992,6 +997,7 @@ export function useGetDomain<
 /**
  * Get detailed domain information
  * @summary Get domain details
+ * @param domainId Domain ID
  */
 export function useGetDomain<
   TData = Awaited<ReturnType<typeof getDomain>>,
@@ -1009,6 +1015,7 @@ export function useGetDomain<
 /**
  * Get detailed domain information
  * @summary Get domain details
+ * @param domainId Domain ID
  */
 export function useGetDomain<
   TData = Awaited<ReturnType<typeof getDomain>>,
@@ -1035,6 +1042,7 @@ export function useGetDomain<
 /**
  * Get detailed domain information
  * @summary Get domain details
+ * @param domainId Domain ID
  */
 export const prefetchGetDomainQuery = async <
   TData = Awaited<ReturnType<typeof getDomain>>,
@@ -1057,6 +1065,7 @@ export const prefetchGetDomainQuery = async <
 /**
  * Get all dedicated hostnames (aliases) pinned to teams of a domain
  * @summary List domain aliases
+ * @param domainId Domain ID
  */
 export const listDomainAliases = (
   domainId: string,
@@ -1113,6 +1122,7 @@ export type ListDomainAliasesQueryError = ErrorType<void | ErrorResponse>
 /**
  * Get all dedicated hostnames (aliases) pinned to teams of a domain
  * @summary List domain aliases
+ * @param domainId Domain ID
  */
 export function useListDomainAliases<
   TData = Awaited<ReturnType<typeof listDomainAliases>>,
@@ -1138,6 +1148,7 @@ export function useListDomainAliases<
 /**
  * Get all dedicated hostnames (aliases) pinned to teams of a domain
  * @summary List domain aliases
+ * @param domainId Domain ID
  */
 export function useListDomainAliases<
   TData = Awaited<ReturnType<typeof listDomainAliases>>,
@@ -1163,6 +1174,7 @@ export function useListDomainAliases<
 /**
  * Get all dedicated hostnames (aliases) pinned to teams of a domain
  * @summary List domain aliases
+ * @param domainId Domain ID
  */
 export function useListDomainAliases<
   TData = Awaited<ReturnType<typeof listDomainAliases>>,
@@ -1180,6 +1192,7 @@ export function useListDomainAliases<
 /**
  * Get all dedicated hostnames (aliases) pinned to teams of a domain
  * @summary List domain aliases
+ * @param domainId Domain ID
  */
 export function useListDomainAliases<
   TData = Awaited<ReturnType<typeof listDomainAliases>>,
@@ -1206,6 +1219,7 @@ export function useListDomainAliases<
 /**
  * Get all dedicated hostnames (aliases) pinned to teams of a domain
  * @summary List domain aliases
+ * @param domainId Domain ID
  */
 export const prefetchListDomainAliasesQuery = async <
   TData = Awaited<ReturnType<typeof listDomainAliases>>,
@@ -1228,6 +1242,7 @@ export const prefetchListDomainAliasesQuery = async <
 /**
  * Create a dedicated hostname pinned to a team of the domain
  * @summary Create domain alias
+ * @param domainId Domain ID
  */
 export const createDomainAlias = (
   domainId: string,
@@ -1291,6 +1306,7 @@ export type CreateDomainAliasMutationResult = NonNullable<
 export type CreateDomainAliasMutationBody = BodyType<CreateDomainAliasRequest>
 export type CreateDomainAliasMutationError = ErrorType<ErrorResponse | void>
 export type CreateDomainAliasMutationVariables = {
+  /** Domain ID */
   domainId: string
   data: BodyType<CreateDomainAliasRequest>
 }
@@ -1321,6 +1337,8 @@ export const useCreateDomainAlias = <TError = ErrorType<ErrorResponse | void>, T
 /**
  * Update a dedicated hostname's pinned team or branding
  * @summary Update domain alias
+ * @param domainId Domain ID
+ * @param aliasId Alias ID
  */
 export const updateDomainAlias = (
   domainId: string,
@@ -1385,7 +1403,9 @@ export type UpdateDomainAliasMutationResult = NonNullable<
 export type UpdateDomainAliasMutationBody = BodyType<UpdateDomainAliasRequest>
 export type UpdateDomainAliasMutationError = ErrorType<ErrorResponse | void>
 export type UpdateDomainAliasMutationVariables = {
+  /** Domain ID */
   domainId: string
+  /** Alias ID */
   aliasId: string
   data: BodyType<UpdateDomainAliasRequest>
 }
@@ -1416,6 +1436,8 @@ export const useUpdateDomainAlias = <TError = ErrorType<ErrorResponse | void>, T
 /**
  * Delete a dedicated hostname
  * @summary Delete domain alias
+ * @param domainId Domain ID
+ * @param aliasId Alias ID
  */
 export const deleteDomainAlias = (
   domainId: string,
@@ -1472,7 +1494,12 @@ export type DeleteDomainAliasMutationResult = NonNullable<
 >
 
 export type DeleteDomainAliasMutationError = ErrorType<void | ErrorResponse>
-export type DeleteDomainAliasMutationVariables = { domainId: string; aliasId: string }
+export type DeleteDomainAliasMutationVariables = {
+  /** Domain ID */
+  domainId: string
+  /** Alias ID */
+  aliasId: string
+}
 
 /**
  * Delete a dedicated hostname
@@ -1500,6 +1527,8 @@ export const useDeleteDomainAlias = <TError = ErrorType<void | ErrorResponse>, T
 /**
  * Enable or disable a dedicated hostname
  * @summary Toggle domain alias active status
+ * @param domainId Domain ID
+ * @param aliasId Alias ID
  */
 export const toggleDomainAliasActive = (
   domainId: string,
@@ -1560,7 +1589,12 @@ export type ToggleDomainAliasActiveMutationResult = NonNullable<
 >
 
 export type ToggleDomainAliasActiveMutationError = ErrorType<void | ErrorResponse>
-export type ToggleDomainAliasActiveMutationVariables = { domainId: string; aliasId: string }
+export type ToggleDomainAliasActiveMutationVariables = {
+  /** Domain ID */
+  domainId: string
+  /** Alias ID */
+  aliasId: string
+}
 
 /**
  * Enable or disable a dedicated hostname
@@ -1591,6 +1625,7 @@ export const useToggleDomainAliasActive = <
 /**
  * Get all GPS credentials for a domain
  * @summary List GPS credentials
+ * @param domainId Domain ID
  */
 export const listDomainGpsCredentials = (
   domainId: string,
@@ -1650,6 +1685,7 @@ export type ListDomainGpsCredentialsQueryError = ErrorType<void | ErrorResponse>
 /**
  * Get all GPS credentials for a domain
  * @summary List GPS credentials
+ * @param domainId Domain ID
  */
 export function useListDomainGpsCredentials<
   TData = Awaited<ReturnType<typeof listDomainGpsCredentials>>,
@@ -1677,6 +1713,7 @@ export function useListDomainGpsCredentials<
 /**
  * Get all GPS credentials for a domain
  * @summary List GPS credentials
+ * @param domainId Domain ID
  */
 export function useListDomainGpsCredentials<
   TData = Awaited<ReturnType<typeof listDomainGpsCredentials>>,
@@ -1704,6 +1741,7 @@ export function useListDomainGpsCredentials<
 /**
  * Get all GPS credentials for a domain
  * @summary List GPS credentials
+ * @param domainId Domain ID
  */
 export function useListDomainGpsCredentials<
   TData = Awaited<ReturnType<typeof listDomainGpsCredentials>>,
@@ -1723,6 +1761,7 @@ export function useListDomainGpsCredentials<
 /**
  * Get all GPS credentials for a domain
  * @summary List GPS credentials
+ * @param domainId Domain ID
  */
 export function useListDomainGpsCredentials<
   TData = Awaited<ReturnType<typeof listDomainGpsCredentials>>,
@@ -1751,6 +1790,7 @@ export function useListDomainGpsCredentials<
 /**
  * Get all GPS credentials for a domain
  * @summary List GPS credentials
+ * @param domainId Domain ID
  */
 export const prefetchListDomainGpsCredentialsQuery = async <
   TData = Awaited<ReturnType<typeof listDomainGpsCredentials>>,
@@ -1775,6 +1815,7 @@ export const prefetchListDomainGpsCredentialsQuery = async <
 /**
  * Create a new GPS credential for a domain
  * @summary Create GPS credential
+ * @param domainId Domain ID
  */
 export const createDomainGpsCredential = (
   domainId: string,
@@ -1838,6 +1879,7 @@ export type CreateDomainGpsCredentialMutationResult = NonNullable<
 export type CreateDomainGpsCredentialMutationBody = BodyType<CreateGpsCredentialRequest>
 export type CreateDomainGpsCredentialMutationError = ErrorType<ErrorResponse | void>
 export type CreateDomainGpsCredentialMutationVariables = {
+  /** Domain ID */
   domainId: string
   data: BodyType<CreateGpsCredentialRequest>
 }
@@ -1871,6 +1913,8 @@ export const useCreateDomainGpsCredential = <
 /**
  * Update a GPS credential for a domain
  * @summary Update GPS credential
+ * @param domainId Domain ID
+ * @param credentialId Credential ID
  */
 export const updateDomainGpsCredential = (
   domainId: string,
@@ -1935,7 +1979,9 @@ export type UpdateDomainGpsCredentialMutationResult = NonNullable<
 export type UpdateDomainGpsCredentialMutationBody = BodyType<UpdateGpsCredentialRequest>
 export type UpdateDomainGpsCredentialMutationError = ErrorType<ErrorResponse | void>
 export type UpdateDomainGpsCredentialMutationVariables = {
+  /** Domain ID */
   domainId: string
+  /** Credential ID */
   credentialId: string
   data: BodyType<UpdateGpsCredentialRequest>
 }
@@ -1969,6 +2015,8 @@ export const useUpdateDomainGpsCredential = <
 /**
  * Delete a GPS credential for a domain
  * @summary Delete GPS credential
+ * @param domainId Domain ID
+ * @param credentialId Credential ID
  */
 export const deleteDomainGpsCredential = (
   domainId: string,
@@ -2029,7 +2077,12 @@ export type DeleteDomainGpsCredentialMutationResult = NonNullable<
 >
 
 export type DeleteDomainGpsCredentialMutationError = ErrorType<void | ErrorResponse>
-export type DeleteDomainGpsCredentialMutationVariables = { domainId: string; credentialId: string }
+export type DeleteDomainGpsCredentialMutationVariables = {
+  /** Domain ID */
+  domainId: string
+  /** Credential ID */
+  credentialId: string
+}
 
 /**
  * Delete a GPS credential for a domain
@@ -2060,6 +2113,7 @@ export const useDeleteDomainGpsCredential = <
 /**
  * An emergency switch for the whole site: suspended, no conversation is read, written or pushed, whatever the teams have. Nothing is deleted
  * @summary Suspend or resume messaging
+ * @param domainId Domain ID
  */
 export const setDomainMessaging = (
   domainId: string,
@@ -2123,6 +2177,7 @@ export type SetDomainMessagingMutationResult = NonNullable<
 export type SetDomainMessagingMutationBody = BodyType<DomainMessagingRequest>
 export type SetDomainMessagingMutationError = ErrorType<void | ErrorResponse>
 export type SetDomainMessagingMutationVariables = {
+  /** Domain ID */
   domainId: string
   data: BodyType<DomainMessagingRequest>
 }
@@ -2153,6 +2208,7 @@ export const useSetDomainMessaging = <TError = ErrorType<void | ErrorResponse>, 
 /**
  * Enable or disable a domain
  * @summary Toggle domain active status
+ * @param domainId Domain ID
  */
 export const toggleDomainActive = (
   domainId: string,
@@ -2208,7 +2264,10 @@ export type ToggleDomainActiveMutationResult = NonNullable<
 >
 
 export type ToggleDomainActiveMutationError = ErrorType<void | ErrorResponse>
-export type ToggleDomainActiveMutationVariables = { domainId: string }
+export type ToggleDomainActiveMutationVariables = {
+  /** Domain ID */
+  domainId: string
+}
 
 /**
  * Enable or disable a domain

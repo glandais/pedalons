@@ -211,6 +211,7 @@ export const prefetchAdminListTeamsQuery = async <
 /**
  * Get detailed team information
  * @summary Get team details
+ * @param teamId Team ID
  */
 export const adminGetTeam = (
   teamId: string,
@@ -265,6 +266,7 @@ export type AdminGetTeamQueryError = ErrorType<void | ErrorResponse>
 /**
  * Get detailed team information
  * @summary Get team details
+ * @param teamId Team ID
  */
 export function useAdminGetTeam<
   TData = Awaited<ReturnType<typeof adminGetTeam>>,
@@ -290,6 +292,7 @@ export function useAdminGetTeam<
 /**
  * Get detailed team information
  * @summary Get team details
+ * @param teamId Team ID
  */
 export function useAdminGetTeam<
   TData = Awaited<ReturnType<typeof adminGetTeam>>,
@@ -315,6 +318,7 @@ export function useAdminGetTeam<
 /**
  * Get detailed team information
  * @summary Get team details
+ * @param teamId Team ID
  */
 export function useAdminGetTeam<
   TData = Awaited<ReturnType<typeof adminGetTeam>>,
@@ -332,6 +336,7 @@ export function useAdminGetTeam<
 /**
  * Get detailed team information
  * @summary Get team details
+ * @param teamId Team ID
  */
 export function useAdminGetTeam<
   TData = Awaited<ReturnType<typeof adminGetTeam>>,
@@ -358,6 +363,7 @@ export function useAdminGetTeam<
 /**
  * Get detailed team information
  * @summary Get team details
+ * @param teamId Team ID
  */
 export const prefetchAdminGetTeamQuery = async <
   TData = Awaited<ReturnType<typeof adminGetTeam>>,
@@ -380,6 +386,7 @@ export const prefetchAdminGetTeamQuery = async <
 /**
  * Update platform-controlled team governance attributes
  * @summary Update team governance attributes
+ * @param teamId Team ID
  */
 export const adminUpdateTeamAttributes = (
   teamId: string,
@@ -443,6 +450,7 @@ export type AdminUpdateTeamAttributesMutationResult = NonNullable<
 export type AdminUpdateTeamAttributesMutationBody = BodyType<AdminTeamAttributesRequest>
 export type AdminUpdateTeamAttributesMutationError = ErrorType<void | ErrorResponse>
 export type AdminUpdateTeamAttributesMutationVariables = {
+  /** Team ID */
   teamId: string
   data: BodyType<AdminTeamAttributesRequest>
 }
@@ -476,6 +484,7 @@ export const useAdminUpdateTeamAttributes = <
 /**
  * Toggle team soft-delete status (archive/restore)
  * @summary Toggle team deleted
+ * @param teamId Team ID
  */
 export const adminToggleTeamDeleted = (
   teamId: string,
@@ -531,7 +540,10 @@ export type AdminToggleTeamDeletedMutationResult = NonNullable<
 >
 
 export type AdminToggleTeamDeletedMutationError = ErrorType<void | ErrorResponse>
-export type AdminToggleTeamDeletedMutationVariables = { teamId: string }
+export type AdminToggleTeamDeletedMutationVariables = {
+  /** Team ID */
+  teamId: string
+}
 
 /**
  * Toggle team soft-delete status (archive/restore)

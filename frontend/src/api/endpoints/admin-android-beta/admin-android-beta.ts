@@ -225,6 +225,7 @@ export const prefetchListAndroidBetaSignupsQuery = async <
 /**
  * The group itself is managed by hand on Google Groups. Once ticked, the store link is mailed to the member an hour later, unless it already was; unticking cancels it.
  * @summary Tell whether a member was added to the testers' Google group
+ * @param signupId Sign-up ID (TSID)
  */
 export const setAndroidBetaGroup = (
   signupId: string,
@@ -288,6 +289,7 @@ export type SetAndroidBetaGroupMutationResult = NonNullable<
 export type SetAndroidBetaGroupMutationBody = BodyType<AndroidBetaGroupRequest>
 export type SetAndroidBetaGroupMutationError = ErrorType<void | ErrorResponse>
 export type SetAndroidBetaGroupMutationVariables = {
+  /** Sign-up ID (TSID) */
   signupId: string
   data: BodyType<AndroidBetaGroupRequest>
 }
@@ -321,6 +323,7 @@ export const useSetAndroidBetaGroup = <
 /**
  * For the first time or again. Cancels the automatic mail still owed, if any.
  * @summary Mail the store link to a member now
+ * @param signupId Sign-up ID (TSID)
  */
 export const sendAndroidBetaLink = (
   signupId: string,
@@ -376,7 +379,10 @@ export type SendAndroidBetaLinkMutationResult = NonNullable<
 >
 
 export type SendAndroidBetaLinkMutationError = ErrorType<ErrorResponse | void>
-export type SendAndroidBetaLinkMutationVariables = { signupId: string }
+export type SendAndroidBetaLinkMutationVariables = {
+  /** Sign-up ID (TSID) */
+  signupId: string
+}
 
 /**
  * For the first time or again. Cancels the automatic mail still owed, if any.

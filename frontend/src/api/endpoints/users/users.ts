@@ -988,6 +988,7 @@ export const prefetchListPairedDevicesQuery = async <
 /**
  * Revoke the pairing of one device: its access token is refused at once (401), its renewal fails, and it must be paired again.
  * @summary Unpair a device
+ * @param deviceId Pairing ID (TSID)
  */
 export const unpairDevice = (
   deviceId: string,
@@ -1041,7 +1042,10 @@ export const getUnpairDeviceMutationOptions = <
 export type UnpairDeviceMutationResult = NonNullable<Awaited<ReturnType<typeof unpairDevice>>>
 
 export type UnpairDeviceMutationError = ErrorType<ErrorResponse | void>
-export type UnpairDeviceMutationVariables = { deviceId: string }
+export type UnpairDeviceMutationVariables = {
+  /** Pairing ID (TSID) */
+  deviceId: string
+}
 
 /**
  * Revoke the pairing of one device: its access token is refused at once (401), its renewal fails, and it must be paired again.
@@ -1280,6 +1284,7 @@ export const prefetchGetLatestExportQuery = async <
 /**
  * Status of one of the current user's export requests.
  * @summary Get a data export
+ * @param exportId Export job identifier
  */
 export const getExport = (
   exportId: string,
@@ -1334,6 +1339,7 @@ export type GetExportQueryError = ErrorType<ErrorResponse>
 /**
  * Status of one of the current user's export requests.
  * @summary Get a data export
+ * @param exportId Export job identifier
  */
 export function useGetExport<
   TData = Awaited<ReturnType<typeof getExport>>,
@@ -1359,6 +1365,7 @@ export function useGetExport<
 /**
  * Status of one of the current user's export requests.
  * @summary Get a data export
+ * @param exportId Export job identifier
  */
 export function useGetExport<
   TData = Awaited<ReturnType<typeof getExport>>,
@@ -1384,6 +1391,7 @@ export function useGetExport<
 /**
  * Status of one of the current user's export requests.
  * @summary Get a data export
+ * @param exportId Export job identifier
  */
 export function useGetExport<
   TData = Awaited<ReturnType<typeof getExport>>,
@@ -1401,6 +1409,7 @@ export function useGetExport<
 /**
  * Status of one of the current user's export requests.
  * @summary Get a data export
+ * @param exportId Export job identifier
  */
 export function useGetExport<
   TData = Awaited<ReturnType<typeof getExport>>,
@@ -1427,6 +1436,7 @@ export function useGetExport<
 /**
  * Status of one of the current user's export requests.
  * @summary Get a data export
+ * @param exportId Export job identifier
  */
 export const prefetchGetExportQuery = async <
   TData = Awaited<ReturnType<typeof getExport>>,

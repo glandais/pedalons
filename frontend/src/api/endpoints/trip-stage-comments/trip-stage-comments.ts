@@ -45,6 +45,8 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List trip stage comments
+ * @param teamSlug Team URL slug
+ * @param entitySlug Trip stage URL slug
  */
 export const listTripStageComments = (
   teamSlug: string,
@@ -119,6 +121,8 @@ export type ListTripStageCommentsQueryError = ErrorType<void | ErrorResponse>
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List trip stage comments
+ * @param teamSlug Team URL slug
+ * @param entitySlug Trip stage URL slug
  */
 export function useListTripStageComments<
   TData = Awaited<ReturnType<typeof listTripStageComments>>,
@@ -148,6 +152,8 @@ export function useListTripStageComments<
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List trip stage comments
+ * @param teamSlug Team URL slug
+ * @param entitySlug Trip stage URL slug
  */
 export function useListTripStageComments<
   TData = Awaited<ReturnType<typeof listTripStageComments>>,
@@ -177,6 +183,8 @@ export function useListTripStageComments<
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List trip stage comments
+ * @param teamSlug Team URL slug
+ * @param entitySlug Trip stage URL slug
  */
 export function useListTripStageComments<
   TData = Awaited<ReturnType<typeof listTripStageComments>>,
@@ -198,6 +206,8 @@ export function useListTripStageComments<
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List trip stage comments
+ * @param teamSlug Team URL slug
+ * @param entitySlug Trip stage URL slug
  */
 export function useListTripStageComments<
   TData = Awaited<ReturnType<typeof listTripStageComments>>,
@@ -228,6 +238,8 @@ export function useListTripStageComments<
 /**
  * Top-level comments with their replies. Passing neither page nor size returns the whole tree, as before this endpoint took parameters; passing either paginates the top-level comments. parentId switches to listing the replies of a single comment.
  * @summary List trip stage comments
+ * @param teamSlug Team URL slug
+ * @param entitySlug Trip stage URL slug
  */
 export const prefetchListTripStageCommentsQuery = async <
   TData = Awaited<ReturnType<typeof listTripStageComments>>,
@@ -253,6 +265,8 @@ export const prefetchListTripStageCommentsQuery = async <
 
 /**
  * @summary Create trip stage comment
+ * @param teamSlug Team URL slug
+ * @param entitySlug Trip stage URL slug
  */
 export const createTripStageComment = (
   teamSlug: string,
@@ -317,7 +331,9 @@ export type CreateTripStageCommentMutationResult = NonNullable<
 export type CreateTripStageCommentMutationBody = BodyType<CommentRequest>
 export type CreateTripStageCommentMutationError = ErrorType<ErrorResponse | void>
 export type CreateTripStageCommentMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Trip stage URL slug */
   entitySlug: string
   data: BodyType<CommentRequest>
 }
@@ -347,6 +363,9 @@ export const useCreateTripStageComment = <
 }
 /**
  * @summary Delete trip stage comment
+ * @param teamSlug Team URL slug
+ * @param entitySlug Trip stage URL slug
+ * @param commentId Comment ID
  */
 export const deleteTripStageComment = (
   teamSlug: string,
@@ -409,8 +428,11 @@ export type DeleteTripStageCommentMutationResult = NonNullable<
 
 export type DeleteTripStageCommentMutationError = ErrorType<void | ErrorResponse>
 export type DeleteTripStageCommentMutationVariables = {
+  /** Team URL slug */
   teamSlug: string
+  /** Trip stage URL slug */
   entitySlug: string
+  /** Comment ID */
   commentId: string
 }
 
