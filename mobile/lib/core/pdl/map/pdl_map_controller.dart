@@ -318,7 +318,7 @@ enum PdlDemEncoding { mapbox, terrarium }
 /// [url] est une URL de TileJSON, jamais écrite ici : elle vient de
 /// `ConfigDto.terrain`, comme les fonds de carte. C'est ce document qui déclare
 /// l'encodage du MNT (Terrarium chez Mapterhorn), et l'appelant le relit pour
-/// remplir [encoding] : `maplibre` 0.4 écrit toujours un encodage dans la
+/// remplir [encoding] : `maplibre` écrit toujours un encodage dans la
 /// source, Mapbox par défaut, qui l'emporte sur celui du TileJSON — des tuiles
 /// Terrarium lues en Mapbox couvrent la Beauce de falaises (ledger `MOB-181`).
 @immutable
@@ -925,6 +925,10 @@ class PdlMapController extends ChangeNotifier {
       .position(
         center: Geographic(lon: camera.lon, lat: camera.lat),
         zoom: camera.zoom,
+        // Le centre calculé tient déjà compte de la marge, et la caméra garde
+        // le `focus` du dernier mouvement (un point montré au-dessus d'une
+        // feuille) tant qu'on ne le remet pas au milieu.
+        focus: Alignment.center,
       ),
     );
     return true;
@@ -1348,9 +1352,11 @@ class PdlMapController extends ChangeNotifier {
       below = _arrowsLayerId;
     }
     try {
-      for (final String id in own) {
-        style.layers.move(id, belowLayerId: below);
-      }
+      // Tous les ordres partent d'un coup : aucune autre pose ne s'intercale
+      // entre deux couches d'un même tracé.
+      await Future.wait(<Future<void>>[
+        for (final String id in own) style.layers.move(id, belowLayerId: below),
+      ]);
     } catch (_) {
       // La couche n'est plus dans le style : la prochaine pose la remettra.
       return;
@@ -1673,7 +1679,7 @@ class PdlMapController extends ChangeNotifier {
   Future<void> revealWaypoint(
     String key, {
     required bool onlyIfHidden,
-    EdgeInsets padding = EdgeInsets.zero,
+    Alignment focus = Alignment.center,
     bool animate = true,
   }) async {
     final MapController? m = _map;
@@ -1701,7 +1707,7 @@ class PdlMapController extends ChangeNotifier {
       final CameraUpdate update = .position(
         center: center,
         zoom: zoom,
-        padding: padding,
+        focus: focus,
       );
       if (animate) {
         // `fly`, comme les SDK natifs sous 0.3 : 0.4 glisse par défaut.
@@ -1718,12 +1724,12 @@ class PdlMapController extends ChangeNotifier {
   }
 
   /// Amène la caméra sur un point sans changer le zoom, centré dans la région
-  /// que laisse [padding] : une pastille touchée, au-dessus de la feuille qui
+  /// que vise [focus] ([pdlFocusFor]) : une pastille touchée, au-dessus de la feuille qui
   /// s'ouvre (ledger `MOB-175`).
   Future<void> revealPoint(
     double lon,
     double lat, {
-    EdgeInsets padding = EdgeInsets.zero,
+    Alignment focus = Alignment.center,
     bool animate = true,
   }) async {
     final MapController? m = _map;
@@ -1732,7 +1738,7 @@ class PdlMapController extends ChangeNotifier {
       final CameraUpdate update = .position(
         center: Geographic(lon: lon, lat: lat),
         zoom: m.getCamera().zoom,
-        padding: padding,
+        focus: focus,
       );
       if (animate) {
         await m.animateCamera(

@@ -144,7 +144,7 @@ final mapContoursProvider = Provider<MapContoursDto?>(
 /// sans source, ou tant que le document n'est pas lu.
 ///
 /// Le contrat ne sert que l'URL : c'est le TileJSON qui fait foi, comme sur le
-/// web. Mais `maplibre` 0.4 écrit toujours un encodage dans la source native,
+/// web. Mais `maplibre` écrit toujours un encodage dans la source native,
 /// Mapbox par défaut, qui l'emporte sur celui du document : il faut donc le
 /// relire ici (ledger `MOB-181`). Une requête par URL et par session, sans
 /// authentification — c'est un document public d'un tiers.

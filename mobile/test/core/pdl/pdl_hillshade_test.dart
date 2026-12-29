@@ -63,7 +63,7 @@ void main() {
     });
   });
 
-  /// `maplibre` 0.4 écrit toujours un encodage dans la source : il doit être
+  /// `maplibre` écrit toujours un encodage dans la source : il doit être
   /// celui du TileJSON, sinon le relief est faux (ledger `MOB-181`).
   group('demEncodingOfTileJson', () {
     test('Terrarium quand le document le déclare (Mapterhorn)', () {

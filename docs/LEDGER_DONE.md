@@ -2,12 +2,13 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1214 entrées livrées**, et des 51 entrées encore ouvertes dont une part l'est.
+Index des **1215 entrées livrées**, et des 51 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
 ## MOB — Application mobile
 
+- [x] [`MOB-314`](ledger/MOB/MOB-314.md) Passer à maplibre 0.5 (moteur Rust mln-rs) — 2026-12-29
 - [x] [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie et pointage au départ : constat sur appareil — en partie, le reste est ouvert
 - [x] [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : constat sur appareil — en partie, le reste est ouvert
 - [x] [`MOB-309`](ledger/MOB/MOB-309.md) App : un bouton collé « Choisir un groupe » sous « Tous », comme sur le site — en partie, le reste est ouvert

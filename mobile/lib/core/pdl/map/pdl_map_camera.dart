@@ -126,4 +126,15 @@ PdlMapCamera? pdlCameraForBox(
   );
 }
 
+/// Où viser dans une vue de [view] pour tomber au milieu de ce que [padding]
+/// laisse libre : le `focus` de la caméra de `maplibre`, qui n'a plus de marge
+/// depuis 0.5 (ledger `MOB-314`). Le milieu sans vue mesurée.
+Alignment pdlFocusFor(EdgeInsets padding, Size? view) {
+  if (view == null || view.isEmpty) return Alignment.center;
+  return Alignment(
+    ((padding.left - padding.right) / view.width).clamp(-1.0, 1.0),
+    ((padding.top - padding.bottom) / view.height).clamp(-1.0, 1.0),
+  );
+}
+
 double _log2(double value) => math.log(value) / math.ln2;

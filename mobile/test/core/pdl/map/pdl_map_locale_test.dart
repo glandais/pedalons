@@ -43,7 +43,7 @@ class _Recorder implements StyleBackend {
   Future<void> removeLayer(String id) async => log.add('removeLayer $id');
 
   @override
-  void moveLayer(String id, {String? belowLayerId}) =>
+  Future<void> moveLayer(String id, {String? belowLayerId}) async =>
       log.add('moveLayer $id below=$belowLayerId');
 
   @override
@@ -112,7 +112,18 @@ class _Recorder implements StyleBackend {
       log.add('global $name ${_enc(value)}');
 
   @override
-  void setLight(Map<String, Object?> json) => log.add('light ${_enc(json)}');
+  void setRootProperty(String name, Map<String, Object?>? json) =>
+      log.add('root $name ${_enc(json)}');
+
+  @override
+  Future<void> setImageSourceImage(ImageSource source) async =>
+      log.add('imageSource ${source.id}');
+
+  @override
+  Future<void> invalidateSourceTiles(
+    String id,
+    SourceTileSelection tiles,
+  ) async => log.add('invalidate $id');
 
   @override
   void setTransition(StyleTransition transition) =>

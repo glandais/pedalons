@@ -11,6 +11,7 @@ import '../../theme/pdl_typography.dart';
 import 'pdl_contours.dart';
 import 'pdl_map_attribution.dart';
 import 'pdl_map_bottom_inset.dart';
+import 'pdl_map_camera.dart';
 import 'pdl_map_controller.dart';
 import 'pdl_map_marker.dart';
 import 'pdl_map_obstacles.dart';
@@ -474,7 +475,7 @@ class _PdlMapState extends State<PdlMap> {
     _controller.revealWaypoint(
       focus.key,
       onlyIfHidden: focus.move == PdlWaypointMove.ifHidden,
-      padding: _padding(),
+      focus: pdlFocusFor(_padding(), _lastSize),
       animate: animate,
     );
     if (focus.move == PdlWaypointMove.center) {
@@ -592,7 +593,7 @@ class _PdlMapState extends State<PdlMap> {
     _controller.revealPoint(
       point.lon,
       point.lat,
-      padding: EdgeInsets.only(bottom: size.height / 2),
+      focus: pdlFocusFor(EdgeInsets.only(bottom: size.height / 2), size),
       animate: !PdlMotion.reducedOf(context),
     );
   }

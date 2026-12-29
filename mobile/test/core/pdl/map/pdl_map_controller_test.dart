@@ -27,7 +27,7 @@ class _AsyncBackend implements StyleBackend {
   Future<void> removeLayer(String id) => _tick();
 
   @override
-  void moveLayer(String id, {String? belowLayerId}) {}
+  Future<void> moveLayer(String id, {String? belowLayerId}) => _tick();
 
   @override
   void setLayerProperty(
@@ -88,7 +88,14 @@ class _AsyncBackend implements StyleBackend {
   void setGlobalStateProperty(String name, Object? value) {}
 
   @override
-  void setLight(Map<String, Object?> json) {}
+  void setRootProperty(String name, Map<String, Object?>? json) {}
+
+  @override
+  Future<void> setImageSourceImage(ImageSource source) => _tick();
+
+  @override
+  Future<void> invalidateSourceTiles(String id, SourceTileSelection tiles) =>
+      _tick();
 
   @override
   void setTransition(StyleTransition transition) {}
@@ -186,7 +193,45 @@ PdlMapWaypoint _waypoint(
   priority: 6,
 );
 
+/// Une carte qui note où on la mène.
+class _CameraMap extends Fake implements MapController {
+  final List<CameraUpdate> moves = <CameraUpdate>[];
+
+  @override
+  CameraPosition getCamera() => const CameraPosition(
+    center: Geographic(lon: 0, lat: 45),
+    zoom: 10,
+    bearing: 0,
+    pitch: 0,
+  );
+
+  @override
+  Future<void> moveCamera(CameraUpdate update) async => moves.add(update);
+}
+
 void main() {
+  // La caméra garde son `focus` d'un mouvement à l'autre (ledger MOB-314).
+  test('un cadrage remet au milieu le focus d\'un point montré', () async {
+    final _CameraMap map = _CameraMap();
+    final PdlMapController controller = PdlMapController()..attachMap(map);
+    addTearDown(controller.dispose);
+    const Alignment above = Alignment(0, -0.5);
+
+    await controller.revealPoint(6, 45, focus: above, animate: false);
+    await controller.fitBox(
+      const PdlMapBox(minLon: 6, minLat: 45, maxLon: 7, maxLat: 46),
+      viewSize: const Size(400, 800),
+    );
+
+    expect(
+      <Alignment?>[
+        for (final CameraUpdate u in map.moves)
+          (u as CameraUpdatePosition).focus,
+      ],
+      <Alignment?>[above, Alignment.center],
+    );
+  });
+
   group('PdlMapBox.ofTracks', () {
     test('englobe tous les tracés', () {
       final PdlMapBox? box = PdlMapBox.ofTracks(<PdlMapTrack>[

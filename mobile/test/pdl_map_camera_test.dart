@@ -138,4 +138,30 @@ void main() {
       );
     });
   });
+
+  // `maplibre` 0.5 vise par `focus`, plus par une marge (ledger MOB-314).
+  group('pdlFocusFor', () {
+    const Size view = Size(400, 800);
+
+    test('le milieu de ce que la marge laisse libre', () {
+      const EdgeInsets padding = EdgeInsets.fromLTRB(40, 100, 0, 300);
+      final Rect free = padding.deflateRect(Offset.zero & view);
+      expect(pdlFocusFor(padding, view).alongSize(view), free.center);
+    });
+
+    test('la moitié basse prise : le milieu de la moitié haute', () {
+      expect(
+        pdlFocusFor(const EdgeInsets.only(bottom: 400), view),
+        const Alignment(0, -0.5),
+      );
+    });
+
+    test('marge symétrique ou vue sans taille : le milieu', () {
+      expect(pdlFocusFor(const EdgeInsets.all(50), view), Alignment.center);
+      expect(
+        pdlFocusFor(const EdgeInsets.only(bottom: 400), null),
+        Alignment.center,
+      );
+    });
+  });
 }
