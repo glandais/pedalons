@@ -126,6 +126,9 @@ and on a capture still to take whose file already exists, or that differs betwee
   (`weather.ts`, the ride being a year ahead) and the retouch's proposal (`retouch.ts`, the stack's
   engine having no graph) are put right in `answers.ts`, once for the site and the app. The app
   talks to `help-captures.mjs`, which relays the stack and applies them.
+- **An answer that one picture needs and the page's others must not see** (a ride already gone, a team
+  closed to free joining) is a scene: `sceneAnswers` in `answers.ts`, asked for in the app by
+  `capture.scene('<name>')` and taken back by `capture.scene(null)`. On the site, `page.route`.
 - **What the seed does not make, a scenario makes** (`content.ts`): an ad, a draft post with a
   picture and a file (a draft: nobody is notified, no other page's picture moves), a ride template,
   two custom pages, two reported comments on a route. Found by name, made once, left for the next

@@ -5,7 +5,7 @@ You must be a member of the team, and messaging must be on in that team. Its rid
 1. Open the ride. The discussion is below the map and the groups; on the site, the **Discussion** button, at the top, leads to it. In the app, tap **Open the discussion**, or **Write the first message** if there is none yet.
 2. Write your message, then tap **Send**.
 
-<!-- capture: discuss-ride-team — A ride's discussion, with the input field and the line saying who can read -->
+![A ride's discussion, with the input field and the line saying who can read](discuss-ride-team)
 
 The line above the field always says who can read: the whole team, or a group and the organizers.
 

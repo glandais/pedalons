@@ -32,7 +32,7 @@ Sur le site, sous **Tous**, quand une étape a au moins une montée, **Cols et m
 
 Touchez une montée, dans la carte de son étape ou sa marque sur le profil, pour ouvrir l'étape sur le détail de cette montée. ← **Montées** laisse sur l'étape, et le bouton Retour du navigateur ramène à **Tous**. Un voyage d'une seule étape n'a pas cette section : ses montées sont sur sa page.
 
-![« Tous » d'un voyage : résumé, profil des étapes bout à bout, une carte par étape](join-trip-climbs-all)
+![« Tous » d'un voyage : le résumé des montées, et celles de chaque étape](join-trip-climbs-all)
 
 Sur une étape, **Cols et montées** liste ses montées au bas de sa colonne, et la **Légende** de la carte propose la couche **Cols et montées**. Touchez une montée, dans la liste ou sur la carte, pour ouvrir son détail à la place de la colonne (sur téléphone, une feuille depuis le bas) ; voir [Trouver et lire un parcours](/aide/trouver-et-lire-un-parcours). L'adresse retient la montée ouverte.
 

@@ -40,10 +40,9 @@ afterEach(cleanup)
 
 it('holds both sides of every capture, with their size, and leaves the choice to the device', () => {
   const { container } = open('/aide/participer-a-une-sortie')
-  expect(choices(container)).toEqual(['device', 'device'])
+  expect(choices(container)).toEqual(['device', 'device', 'device', 'device'])
   const pictures = [...container.querySelectorAll('img')]
-  // The two of the climbs (WEB-340) are the site's alone: shown whatever the device
-  const views = ['site', 'app', 'site', 'site', 'site', 'app']
+  const views = ['site', 'app', 'site', 'app', 'site', 'app', 'site', 'app']
   expect(pictures.map((image) => image.dataset.view)).toEqual(views)
   for (const image of pictures) {
     expect(image.alt).not.toBe('')
@@ -52,12 +51,20 @@ it('holds both sides of every capture, with their size, and leaves the choice to
   }
 })
 
+it('shows the site’s picture to everyone when the app has none', () => {
+  const { container } = open('/aide/suivre-l-agenda')
+  // `calendar-feed` is the site's alone: no choice for it, shown whatever the device.
+  expect(choices(container)).toEqual(['device'])
+  const views = [...container.querySelectorAll('img')].map((image) => image.dataset.view)
+  expect(views).toEqual(['site', 'app', 'site'])
+})
+
 it('keeps the side the reader chose on the next page', () => {
   const first = open('/aide/participer-a-une-sortie')
   fireEvent.click(screen.getByRole('radio', { name: 'help.view.app' }))
-  expect(choices(first.container)).toEqual(['app', 'app'])
+  expect(choices(first.container)).toEqual(['app', 'app', 'app', 'app'])
   first.unmount()
-  expect(choices(open('/aide/inviter-des-membres').container)).toEqual(['app', 'app', 'app'])
+  expect(choices(open('/aide/inviter-des-membres').container)).toEqual(['app', 'app', 'app', 'app'])
 })
 
 it('offers no choice on a page without a capture', () => {

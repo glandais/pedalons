@@ -1,6 +1,9 @@
 import 'capture.dart';
 import 'add_route.dart';
 import 'ads.dart';
+import 'ai_assistants.dart';
+import 'discuss_ride.dart';
+import 'external_apps.dart';
 import 'calendar.dart';
 import 'edit_ride.dart';
 import 'handle_report.dart';
@@ -60,4 +63,7 @@ void main() {
   captureHelpPage('organize-trip', organizeTrip);
   captureHelpPage('places-tags-pages', placesTagsPages);
   captureHelpPage('handle-report', handleReport);
+  captureHelpPage('discuss-ride', discussRide);
+  captureHelpPage('external-apps', externalApps);
+  captureHelpPage('ai-assistants', aiAssistants);
 }

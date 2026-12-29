@@ -7,15 +7,19 @@ import type {
   GeneratedRouteDto,
   GpsServiceConnectionDto,
   GpsServiceType,
+  JoinRequestListResponse,
   NotificationListResponse,
   NotificationPreferencesDto,
   OAuthAuthorizationRequestDto,
   PostDto,
   PushReachDto,
   RideDto,
+  RideStoriesResponse,
+  RollCallDto,
   RouteDetailDto,
   RouteGeneratorCatalogResponse,
   RouteGeneratorResponse,
+  TeamDetailDto,
   TeamInviteLinkDto,
   TeamWebhookDto,
   TeamWebhookTestDto,
@@ -257,7 +261,10 @@ export { demoTrack }
 const demoClubs = () =>
   (
     JSON.parse(readFileSync(new URL('../../../.e2e/demo.json', import.meta.url), 'utf8')) as {
-      clubs: Record<string, { team: string; ride: string; groups: string[]; posts: string[] }>
+      clubs: Record<
+        string,
+        { team: string; ride: string; groups: string[]; posts: string[]; openTeam: string }
+      >
     }
   ).clubs
 
@@ -386,6 +393,102 @@ function pushReach(): Answers {
     answers[`GET /api/teams/${team}/members/push-reach`] = { replace }
   }
   return answers
+}
+
+/**
+ * What one picture of a page needs and its others must not see, in the app: a scenario asks for it
+ * by name (`HelpCapture.scene`), `scripts/help-captures.mjs` adds it to the page's answers. On the
+ * site, a scenario puts the same with `page.route`. Null: the page's answers alone.
+ */
+export function sceneAnswers(scene: string | null, language: string): Answers {
+  if (scene === null) return {}
+  const { team, ride, groups, openTeam } = demoClubs()[language]
+  const ridePath = `/api/teams/${team}/rides/${ride}`
+  const group = groups[0]
+  const inFrench = language === 'fr'
+  switch (scene) {
+    // No visible team of the seed is closed to free joining: the open club is read as one.
+    case 'closed-team':
+      return {
+        [`GET /api/teams/${openTeam}`]: change<TeamDetailDto>((real) => ({
+          ...real,
+          joinable: false,
+        })),
+      }
+    // The demo club is private and takes no request.
+    case 'join-request':
+      return {
+        [`GET /api/teams/${team}/join-requests`]: {
+          replace: (): JoinRequestListResponse => ({
+            requests: [
+              {
+                id: '0h4a8xzk8jv80',
+                user: { id: '0h4a8xzk8jv81', displayName: 'Manon Leroy' },
+                message: inFrench
+                  ? 'Je viens d’arriver à Annecy et je cherche un groupe pour le samedi.'
+                  : 'I have just moved to Annecy and I am looking for a Saturday group.',
+                createdAt: new Date(Date.now() - 24 * 3600 * 1000).toISOString(),
+              },
+            ],
+            total: 1,
+            page: 0,
+            size: 50,
+          }),
+        },
+      }
+    // The demo ride is a year ahead: its first group is read as gone, with no text yet.
+    case 'ride-gone':
+      return {
+        [`GET ${ridePath}`]: change<RideDto>((real) => ({
+          ...real,
+          groups: real.groups.map((g) =>
+            g.id === group
+              ? { ...g, startAt: new Date(Date.now() - 24 * 3600 * 1000).toISOString() }
+              : g
+          ),
+        })),
+        [`GET ${ridePath}/stories`]: {
+          replace: (): RideStoriesResponse => ({ groups: [{ groupId: group, canEdit: true }] }),
+        },
+      }
+    // The first group leaves in an hour, its list open.
+    case 'roll-call': {
+      const startAt = Date.now() + 3600 * 1000
+      const closesAt = new Date(startAt + 30 * 24 * 3600 * 1000).toISOString()
+      const people = (
+        inFrench
+          ? ['Camille Martin', 'Dominique Roux', 'Sacha Petit', 'Alix Morel', 'Charlie Fabre']
+          : ['Alex Morgan', 'Jamie Reed', 'Sam Carter', 'Robin Hayes', 'Charlie Lane']
+      ).map((displayName, i) => ({
+        user: { id: `000000000000${i}`, displayName },
+        present: i < 3,
+      }))
+      return {
+        [`GET ${ridePath}`]: change<RideDto>((real) => ({
+          ...real,
+          groups: real.groups.map((g) =>
+            g.id === group
+              ? {
+                  ...g,
+                  startAt: new Date(startAt).toISOString(),
+                  countParticipants: people.length,
+                  leader: people[0].user,
+                  rollCall: {
+                    opensAt: new Date(startAt - 3 * 3600 * 1000).toISOString(),
+                    closesAt,
+                  },
+                }
+              : g
+          ),
+        })),
+        [`GET ${ridePath}/groups/${group}/roll-call`]: {
+          replace: (): RollCallDto => ({ people, presentCount: 3, closesAt }),
+        },
+      }
+    }
+    default:
+      throw new Error(`no scene « ${scene} »`)
+  }
 }
 
 /** The Saturday ride's forecast. */

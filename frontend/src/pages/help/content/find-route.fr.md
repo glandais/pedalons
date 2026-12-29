@@ -46,7 +46,7 @@ Touchez une montée dans la liste ou, si la couche est cochée, sa pastille ou s
 
 Sur le site, l'adresse de la page retient la montée ouverte : copiez-la pour la partager. ← **Montées** (ou la touche Échap) ferme le panneau et rend la carte entière. Un lien partagé ouvre aussi la montée dans l'application.
 
-![Le détail d'une montée à côté de la carte](find-route-climb-detail)
+![Le détail d'une montée : ses chiffres et son profil par tranches](find-route-climb-detail)
 
 Dans l'application, il n'y a pas de bouton **Légende** sur la page du parcours : il apparaît une fois la carte agrandie (bouton **Agrandir**), où le profil se replie dans un tiroir **Profil**. Sur la page, le sélecteur de couleur et la répartition du revêtement suffisent.
 

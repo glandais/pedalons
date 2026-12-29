@@ -79,6 +79,14 @@
     "width": 902,
     "height": 653
   },
+  "ai-assistants-consent.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "ai-assistants-consent.app.fr": {
+    "width": 411,
+    "height": 840
+  },
   "ai-assistants-consent.site.en": {
     "width": 456,
     "height": 1227
@@ -231,6 +239,30 @@
     "width": 776,
     "height": 198
   },
+  "discuss-ride-team.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "discuss-ride-team.app.fr": {
+    "width": 411,
+    "height": 840
+  },
+  "discuss-ride-team.site.en": {
+    "width": 1072,
+    "height": 681
+  },
+  "discuss-ride-team.site.fr": {
+    "width": 1072,
+    "height": 681
+  },
+  "edit-ride-cancel.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "edit-ride-cancel.app.fr": {
+    "width": 411,
+    "height": 840
+  },
   "edit-ride-cancel.site.en": {
     "width": 456,
     "height": 461
@@ -249,11 +281,19 @@
   },
   "edit-ride-menu.site.en": {
     "width": 984,
-    "height": 254
+    "height": 289
   },
   "edit-ride-menu.site.fr": {
     "width": 984,
-    "height": 254
+    "height": 289
+  },
+  "edit-ride-roll-call.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "edit-ride-roll-call.app.fr": {
+    "width": 411,
+    "height": 840
   },
   "edit-ride-roll-call.site.en": {
     "width": 456,
@@ -271,6 +311,14 @@
     "width": 944,
     "height": 244
   },
+  "edit-ride-story.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "edit-ride-story.app.fr": {
+    "width": 411,
+    "height": 840
+  },
   "edit-ride-story.site.en": {
     "width": 456,
     "height": 487
@@ -278,6 +326,14 @@
   "edit-ride-story.site.fr": {
     "width": 456,
     "height": 487
+  },
+  "external-apps-authorized.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "external-apps-authorized.app.fr": {
+    "width": 411,
+    "height": 840
   },
   "external-apps-authorized.site.en": {
     "width": 776,
@@ -287,6 +343,14 @@
     "width": 776,
     "height": 246
   },
+  "external-apps-consent.app.en": {
+    "width": 411,
+    "height": 834
+  },
+  "external-apps-consent.app.fr": {
+    "width": 411,
+    "height": 829
+  },
   "external-apps-consent.site.en": {
     "width": 456,
     "height": 1165
@@ -295,13 +359,29 @@
     "width": 456,
     "height": 1223
   },
+  "find-route-climb-detail.app.en": {
+    "width": 411,
+    "height": 833
+  },
+  "find-route-climb-detail.app.fr": {
+    "width": 411,
+    "height": 833
+  },
   "find-route-climb-detail.site.en": {
     "width": 1071,
-    "height": 720
+    "height": 697
   },
   "find-route-climb-detail.site.fr": {
     "width": 1071,
-    "height": 737
+    "height": 714
+  },
+  "find-route-climbs-layer.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "find-route-climbs-layer.app.fr": {
+    "width": 411,
+    "height": 840
   },
   "find-route-climbs-layer.site.en": {
     "width": 1070,
@@ -511,6 +591,14 @@
     "width": 1072,
     "height": 200
   },
+  "invite-members-requests.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "invite-members-requests.app.fr": {
+    "width": 411,
+    "height": 840
+  },
   "invite-members-requests.site.en": {
     "width": 1088,
     "height": 262
@@ -518,6 +606,14 @@
   "invite-members-requests.site.fr": {
     "width": 1088,
     "height": 262
+  },
+  "join-ride-climb-detail.app.en": {
+    "width": 411,
+    "height": 827
+  },
+  "join-ride-climb-detail.app.fr": {
+    "width": 411,
+    "height": 827
   },
   "join-ride-climb-detail.site.en": {
     "width": 1071,
@@ -527,13 +623,21 @@
     "width": 1071,
     "height": 636
   },
+  "join-ride-climbs-all.app.en": {
+    "width": 411,
+    "height": 469
+  },
+  "join-ride-climbs-all.app.fr": {
+    "width": 411,
+    "height": 489
+  },
   "join-ride-climbs-all.site.en": {
     "width": 1056,
-    "height": 340
+    "height": 393
   },
   "join-ride-climbs-all.site.fr": {
     "width": 1056,
-    "height": 340
+    "height": 393
   },
   "join-ride-groups.app.en": {
     "width": 411,
@@ -599,6 +703,14 @@
     "width": 1120,
     "height": 510
   },
+  "join-team-request.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "join-team-request.app.fr": {
+    "width": 411,
+    "height": 840
+  },
   "join-team-request.site.en": {
     "width": 472,
     "height": 360
@@ -606,6 +718,14 @@
   "join-team-request.site.fr": {
     "width": 472,
     "height": 360
+  },
+  "join-trip-climbs-all.app.en": {
+    "width": 411,
+    "height": 827
+  },
+  "join-trip-climbs-all.app.fr": {
+    "width": 411,
+    "height": 827
   },
   "join-trip-climbs-all.site.en": {
     "width": 1056,
@@ -678,6 +798,14 @@
   "manage-roles-members.site.fr": {
     "width": 1108,
     "height": 464
+  },
+  "manage-roles-push-reach.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "manage-roles-push-reach.app.fr": {
+    "width": 411,
+    "height": 823
   },
   "manage-roles-push-reach.site.en": {
     "width": 1072,
@@ -801,11 +929,11 @@
   },
   "plans-members.app.en": {
     "width": 411,
-    "height": 840
+    "height": 831
   },
   "plans-members.app.fr": {
     "width": 411,
-    "height": 840
+    "height": 831
   },
   "plans-members.site.en": {
     "width": 1108,
@@ -1054,6 +1182,14 @@
   "sign-in-team-site.site.fr": {
     "width": 440,
     "height": 694
+  },
+  "webhook-comments-form.app.en": {
+    "width": 411,
+    "height": 840
+  },
+  "webhook-comments-form.app.fr": {
+    "width": 411,
+    "height": 840
   },
   "webhook-comments-form.site.en": {
     "width": 688,

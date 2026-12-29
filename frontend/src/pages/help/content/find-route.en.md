@@ -46,7 +46,7 @@ Tap a climb in the list or, when the layer is ticked, its badge or its line on t
 
 On the website, the page's address keeps the open climb: copy it to share it. ← **Climbs** (or the Escape key) closes the panel and gives the whole map back. A shared link opens the climb in the app too.
 
-![A climb's detail beside the map](find-route-climb-detail)
+![A climb's detail: its figures and its profile by sections](find-route-climb-detail)
 
 In the app, there is no **Legend** button on the route's page: it appears once the map is enlarged (the **Expand** button), where the profile folds into a **Profile** drawer. On the page, the colour switch and the surface breakdown are enough.
 

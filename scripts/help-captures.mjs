@@ -152,8 +152,9 @@ async function app() {
   }
 
   // Loaded here: the other steps do without the demo tracks it reads.
-  const { answerTo, answersFor } = await import('../frontend/e2e/help/answers.ts')
+  const { answerTo, answersFor, sceneAnswers } = await import('../frontend/e2e/help/answers.ts')
   let answers = {}
+  let started = {}
 
   const server = createServer(async (request, response) => {
     try {
@@ -164,10 +165,17 @@ async function app() {
       let body = ''
       for await (const chunk of request) body += chunk
       if (request.url === '/help-captures/start') {
-        const { page, language } = JSON.parse(body)
-        answers = answersFor(page, language)
+        started = JSON.parse(body)
+        answers = answersFor(started.page, started.language)
         response.setHeader('Content-Type', 'application/json')
         response.end(readFileSync(demoFile))
+        return
+      }
+      if (request.url === '/help-captures/scene') {
+        const { page, language } = started
+        const { scene } = JSON.parse(body)
+        answers = { ...answersFor(page, language), ...sceneAnswers(scene, language) }
+        response.end()
         return
       }
       const { id, language, ...shot } = JSON.parse(body)
