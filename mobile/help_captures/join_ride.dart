@@ -34,4 +34,23 @@ Future<void> joinRide(HelpCapture capture) async {
       find.byKey(keys.ride.groupLeaveButton(intermediate)),
     ],
   );
+
+  // The climbs on « Tous », then the last opened from it, in its group's view (ledger MOB-266).
+  final route = club.routes['forclaz']!;
+  final row = keys.ride.climbsRow(route, await capture.climbsOf(viewer, route));
+  await capture.open(viewer, '${Paths.ride(club.team, club.ride)}?vue=tous');
+  await module.waitUntilShown();
+  await capture.bringToTop(keys.ride.climbsOverview);
+  await capture.shot(
+    'join-ride-climbs-all',
+    region: [find.byKey(keys.ride.climbsOverview)],
+    highlight: [find.byKey(row)],
+  );
+
+  await capture.$(row).tap();
+  await capture.modules.routes.waitUntilClimbDetailIsShown();
+  await capture.shot(
+    'join-ride-climb-detail',
+    highlight: [find.byKey(keys.routeDetail.climbDetailBack)],
+  );
 }

@@ -20,6 +20,12 @@ Future<void> joinTrip(HelpCapture capture) async {
     highlight: [find.byKey(keys.trip.joinButton)],
   );
 
+  // The trip's climbs on « Tous », a card per stage (ledger MOB-266).
+  await capture.bringToTop(keys.trip.climbsOverview);
+  await capture.shot('join-trip-climbs-all');
+  await capture.open(viewer, Paths.trip(club.team, club.trip));
+  await module.waitUntilShown();
+
   await module.join();
   // A stage chosen in the pinned bar of the trip's stages, on the same page (ledger MOB-261), as
   // the site's picture shows it: its pill checked, its name, its « GPS » in the header — the

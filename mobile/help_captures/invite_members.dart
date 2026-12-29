@@ -71,4 +71,22 @@ Future<void> inviteMembers(HelpCapture capture) async {
     highlight: [find.byKey(keys.teamAdminMembers.inviteLinkCopy)],
   );
   await backend.status(admin, 'DELETE', link);
+
+  // The demo club is private and takes no request: one is answered in place of the server.
+  await capture.scene('join-request');
+  const request = '0h4a8xzk8jv80';
+  await capture.open(admin, Paths.teamAdminMembers(team));
+  await module.waitUntilShown();
+  await capture
+      .$(keys.teamAdminMembers.acceptRequest(request))
+      .waitUntilVisible();
+  await capture.bringToStart(keys.teamAdminMembers.acceptRequest(request));
+  await capture.shot(
+    'invite-members-requests',
+    highlight: [
+      find.byKey(keys.teamAdminMembers.acceptRequest(request)),
+      find.byKey(keys.teamAdminMembers.declineRequest(request)),
+    ],
+  );
+  await capture.scene(null);
 }

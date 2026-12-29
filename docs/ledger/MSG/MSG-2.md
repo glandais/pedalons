@@ -51,6 +51,8 @@ verified: 2026-12-27
 
 **Tests** : `MessagingAccessMatrixTest`, `RideMessagingTest`, `ConversationResourceTest`, `MessagingRideCommentResourceTest` (toute la suite des commentaires, rejouée sur une équipe activée), `MessageSignalTest`, `ModerationResourceTest` ; site : `thread.test.ts`, `RideDiscussion.test.tsx`, `MessagesPage.test.tsx`, `changeStream.test.ts`, `flow-messaging.e2e.ts`.
 
+**Aide** (2026-12-29) : l'article « Discuter d'une sortie » (`discuss-ride`) et sa capture `discuss-ride-team`, sur le site et dans l'app. Le scénario active la messagerie du club de démonstration, puis la coupe : les autres pages montrent les commentaires.
+
 ## Reste à faire
 
 - **En production depuis le 2026-12-27** (48d12526), avec une clé par environnement, et activée dans la seule équipe de recette. Gaby y a essayé le site et l'app 1.5.0 (145) le même jour, sans défaut relevé ; le modèle du téléphone n'est pas noté.
@@ -58,5 +60,4 @@ verified: 2026-12-27
 - **Vu le 2026-12-27** dans l'app sur le simulateur (iOS 26.5), en clair et en sombre : la liste des messages, une conversation, écrire clavier ouvert, recevoir une réponse en direct. Le push reste à voir sur un vrai téléphone.
 - **Recette de l'app** sur l'autre système (Android et iPhone sont à voir tous les deux).
 - **Pilote** : N-Peloton quand le propriétaire le décide, avec l'app 1.5.0 (une app plus ancienne reçoit les liens `/messages` sans savoir les ouvrir).
-- **Aide** : l'article « Discuter d'une sortie » (`discuss-ride`) est écrit ; reste sa capture, `discuss-ride-team`, à prendre par `scripts/help-captures.mjs`.
 - **Fin du pilote** : effacer les commentaires d'origine, gardés en clair pour le retour en arrière.

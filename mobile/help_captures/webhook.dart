@@ -30,4 +30,23 @@ Future<void> webhook(HelpCapture capture) async {
     'webhook-test',
     highlight: [find.byKey(keys.teamWebhook.testResult)],
   );
+
+  // The comments' own hook (NOTIF-23), in the same sheet.
+  await capture.open(julien, Paths.teamSettings(capture.club.team));
+  await capture.modules.teamEditor.waitUntilShown();
+  await (await capture.modules.ride.scrolledTo(
+    keys.teamEditor.commentWebhookRow,
+  )).tap();
+  await $(keys.teamWebhook.maskedUrl).waitUntilVisible();
+  await capture.bringClear(
+    keys.teamWebhook.testButton,
+    above: keys.teamWebhook.saveButton,
+  );
+  await capture.shot(
+    'webhook-comments-form',
+    highlight: [
+      find.byKey(keys.teamWebhook.maskedUrl),
+      find.byKey(keys.teamWebhook.saveButton),
+    ],
+  );
 }

@@ -3,10 +3,15 @@ import 'backend_client.dart';
 /// Seeding for the internal messaging (ledger `MSG-2`): only a platform admin turns it on.
 extension MessagingSeed on BackendClient {
   /// Turns messaging on for the team of id [teamId], as its « Offre » page does on the site.
-  Future<void> turnMessagingOn(String teamId) async => patch(
+  Future<void> turnMessagingOn(String teamId) => _setMessaging(teamId, true);
+
+  /// Turns it off: the rides show their comments again.
+  Future<void> turnMessagingOff(String teamId) => _setMessaging(teamId, false);
+
+  Future<void> _setMessaging(String teamId, bool enabled) async => patch(
     await admin(),
     '/api/admin/teams/$teamId/attributes',
-    {'messagingEnabled': true},
+    {'messagingEnabled': enabled},
   );
 
   /// The discussion and the group channels of a ride, as [who] sees them.

@@ -22,11 +22,11 @@ On the website, under **All**, when at least one of the ride's routes has a clim
 
 Tap a climb to open its group on that climb's detail; the browser's Back button returns to **All**. When several groups ride the same route, yours opens if you are in one of them, otherwise the column's first.
 
-![A ride's « All »: the Climbs section, one column per route](join-ride-climbs-all)
+![A ride's « All »: the Climbs section, the climbs of each route](join-ride-climbs-all)
 
 On a group, **Climbs** lists its climbs at the bottom of its column, and the map's **Legend** offers the **Climbs** layer. Tap a climb, in the list or on the map, to open its detail in place of the column (a sheet from the bottom on a phone): its profile by sections, its steep stretches, its figures and its surface; see [Find and read a route](/help/find-and-read-a-route). The address keeps the open climb: copy it to share it. ← **Climbs** gives the group's column back.
 
-![A chosen group, a climb's detail in place of its column](join-ride-climb-detail)
+![A chosen group, with the detail of one of its climbs](join-ride-climb-detail)
 
 In the app, the routes show one under the other under **All**, and tapping a climb also opens its group.
 

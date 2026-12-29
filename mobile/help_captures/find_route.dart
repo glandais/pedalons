@@ -43,4 +43,30 @@ Future<void> findRoute(HelpCapture capture) async {
       ],
     ],
   );
+
+  // The climbs: the layer ticked in the legend of the enlarged map, then the detail of the last.
+  final forclaz = club.routes['forclaz']!;
+  final climbs = await capture.climbsOf(viewer, forclaz);
+  await capture.open(viewer, Paths.route(club.team, forclaz));
+  final routes = capture.modules.routes;
+  await routes.waitUntilRouteIsShown();
+  await capture.bringToTop(keys.routeDetail.routeSection);
+  await capture.$.tester.tap(
+    find.bySemanticsLabel('map.enlarge'.tr()).hitTestable().first,
+  );
+  await capture.$(PdlMapLegend.buttonKey).waitUntilVisible();
+  await routes.toggleLegend();
+  await capture.$(keys.routeDetail.climbLayerToggle).tap();
+  await capture.shot(
+    'find-route-climbs-layer',
+    highlight: [find.byKey(keys.routeDetail.climbLayerToggle)],
+  );
+
+  await capture.open(viewer, Paths.route(club.team, forclaz));
+  await routes.waitUntilRouteIsShown();
+  await routes.tapClimbRow(climbs);
+  await capture.shot(
+    'find-route-climb-detail',
+    highlight: [find.byKey(keys.routeDetail.climbDetailBack)],
+  );
 }

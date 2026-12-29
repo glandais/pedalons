@@ -5,7 +5,7 @@ Il faut être membre de l'équipe, et que la messagerie soit active dans celle-c
 1. Ouvrez la sortie. La discussion est sous la carte et les groupes ; sur le site, le bouton **Discussion**, en haut, y mène. Dans l'application, touchez **Ouvrir la discussion**, ou **Écrire le premier message** s'il n'y en a pas encore.
 2. Écrivez votre message, puis touchez **Envoyer**.
 
-<!-- capture: discuss-ride-team — La discussion d'une sortie, avec le champ de saisie et la mention des personnes qui peuvent lire -->
+![La discussion d'une sortie, avec le champ de saisie et la mention des personnes qui peuvent lire](discuss-ride-team)
 
 La ligne au-dessus du champ dit toujours qui peut lire : toute l'équipe, ou un groupe et l'organisation.
 

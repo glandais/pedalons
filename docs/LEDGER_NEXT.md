@@ -6,7 +6,7 @@ Index des **132 entrées ouvertes** et des 101 entrées écartées. Chaque entr�
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
-77 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
+79 de ces entrées ne se ferment pas par du code (*recette*, *externe*, *decision*) : elles sont
 reprises [en fin de fichier](#ce-qui-ne-se-ferme-pas-par-du-code). Les mêmes entrées encore, par suite
 [e2e](#tests-e2e-à-écrire-ou-à-faire-passer) (11) et par surface de [recette](#recettes-à-faire) (64) : ce qui reste à faire.
 
@@ -26,7 +26,7 @@ Les entrées ouvertes `P0` et `P1`, tous domaines confondus : `P0` puis `P1`, pu
 
 Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
-- [ ] **P2** [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : captures d'aide et constat sur appareil (S)
+- [ ] **P2** [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : constat sur appareil (S) · *recette*
 - [ ] **P2** [`MOB-307`](ledger/MOB/MOB-307.md) Lien d'invitation d'une équipe : l'ouvrir dans l'app (XS) · *externe*
 - [ ] **P2** [`MOB-298`](ledger/MOB/MOB-298.md) App : un rafraîchissement raté garde la fiche d'un voyage, et un bandeau dit l'échec sur les fiches sortie, voyage et équipe (S) · *recette*
 - [ ] **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive (XS) · *recette*
@@ -67,7 +67,7 @@ Contexte du domaine : [`ledger/MOB/README.md`](ledger/MOB/README.md).
 
 ### Évaluation du site par un regard d'organisation de sorties (23 décembre 2026)
 
-- [ ] **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie et pointage au départ : captures d'aide et constat sur appareil (S)
+- [ ] **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie et pointage au départ : constat sur appareil (S) · *recette*
 
 ### Parcours dans l'app : planificateur, générateur, retouche, outils GPX
 
@@ -339,6 +339,8 @@ Les mêmes entrées que plus haut, par ce qu'elles attendent : relire le code ne
 
 ### À constater à la main (`recette`)
 
+- **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie et pointage au départ : constat sur appareil
+- **P2** [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : constat sur appareil
 - **P2** [`MOB-298`](ledger/MOB/MOB-298.md) App : un rafraîchissement raté garde la fiche d'un voyage, et un bandeau dit l'échec sur les fiches sortie, voyage et équipe
 - **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive
 - **P2** [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander
@@ -477,8 +479,8 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 ### Application Android (`android`)
 
 - **P2** [`MOB-312`](ledger/MOB/MOB-312.md) Joignabilité (NOTIF-34) : captures d'aide de l'app et constat en production et sur appareil
-- **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie et pointage au départ : captures d'aide et constat sur appareil
-- **P2** [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : captures d'aide et constat sur appareil
+- **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie et pointage au départ : constat sur appareil
+- **P2** [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : constat sur appareil
 - **P2** [`MOB-298`](ledger/MOB/MOB-298.md) App : un rafraîchissement raté garde la fiche d'un voyage, et un bandeau dit l'échec sur les fiches sortie, voyage et équipe
 - **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive
 - **P2** [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander
@@ -500,8 +502,8 @@ Une surface reste `todo` tant qu'il y reste quelque chose à voir ; ce qui est d
 ### Application iOS (`ios`)
 
 - **P2** [`MOB-312`](ledger/MOB/MOB-312.md) Joignabilité (NOTIF-34) : captures d'aide de l'app et constat en production et sur appareil
-- **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie et pointage au départ : captures d'aide et constat sur appareil
-- **P2** [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : captures d'aide et constat sur appareil
+- **P2** [`MOB-311`](ledger/MOB/MOB-311.md) Après la sortie et pointage au départ : constat sur appareil
+- **P2** [`MOB-310`](ledger/MOB/MOB-310.md) Demandes d'adhésion dans l'app : constat sur appareil
 - **P2** [`MOB-296`](ledger/MOB/MOB-296.md) App : notifications réactivées dans les réglages du téléphone, le bandeau « bloquées » reste et rien n'arrive
 - **P2** [`MOB-294`](ledger/MOB/MOB-294.md) App : un lien ou une notification ouverts pendant une saisie jettent le formulaire sans demander
 - **P2** [`MOB-290`](ledger/MOB/MOB-290.md) Lots livrés jamais vus sur un appareil : flux des parcours, QR d'appairage Karoo et Garmin

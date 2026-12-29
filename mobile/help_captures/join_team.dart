@@ -16,6 +16,22 @@ Future<void> joinTeam(HelpCapture capture) async {
     highlight: [find.descendant(of: card, matching: find.byType(PdlButton))],
   );
 
+  // No visible team of the seed is closed to free joining: the open club is read as one. Nothing is
+  // sent.
+  await capture.scene('closed-team');
+  await capture.open(viewer, Paths.team(team));
+  await $(keys.team.requestJoinButton).tap();
+  await $(keys.joinRequestSheet.message).enterText(
+    capture.language == 'fr'
+        ? 'Je roule le dimanche autour d’Annecy, à allure tranquille.'
+        : 'I ride around Annecy on Sundays, at an easy pace.',
+  );
+  await capture.shot(
+    'join-team-request',
+    highlight: [find.byKey(keys.joinRequestSheet.send)],
+  );
+  await capture.scene(null);
+
   final invitation = await capture.backend.invite(sophie, team, viewer.email);
   try {
     await capture.open(viewer, Paths.teams());

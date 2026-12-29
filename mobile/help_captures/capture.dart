@@ -23,10 +23,12 @@ export 'package:easy_localization/easy_localization.dart'
 export 'package:flutter_test/flutter_test.dart' show find;
 export 'package:pedalons/api/generated/export.dart'
     show GpsServiceType, ReportQueueStatus, ReportReason;
+export 'package:pedalons/core/pdl/map/pdl_map_hero.dart' show PdlMapLegend;
 export 'package:pedalons/core/pdl/pdl_button.dart' show PdlButton;
 export 'package:pedalons/keys.dart';
 
 export '../patrol_test/api/device_seed.dart';
+export '../patrol_test/api/messaging_seed.dart';
 export '../patrol_test/api/teams_content_seed.dart';
 export '../patrol_test/common.dart';
 export '../patrol_test/modules/modules.dart';
@@ -89,6 +91,23 @@ final class HelpCapture {
       openTeam: json['openTeam'] as String,
       openTeamSearch: json['openTeamSearch'] as String,
     );
+  }
+
+  /// Adds to the page's answers those of the scene [name] (`sceneAnswers`, `answers.ts`), for the
+  /// screens opened from here on; null takes them back.
+  Future<void> scene(String? name) =>
+      _api.post<void>('/help-captures/scene', data: {'scene': name});
+
+  /// How many climbs the club's route [slug] has.
+  Future<int> climbsOf(TestUser who, String slug) async {
+    final Json route = await backend.get(
+      who,
+      '/api/teams/${club.team}/routes/$slug',
+    );
+    return (route['tracks'] as List)
+        .cast<Json>()
+        .map((Json track) => (track['climbs'] as List?)?.length ?? 0)
+        .fold<int>(0, (int a, int b) => a + b);
   }
 
   /// A session of [account] (`viewer`, the club's member, or `julien`, its administrator), its
