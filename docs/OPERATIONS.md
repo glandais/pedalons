@@ -1643,7 +1643,7 @@ provider is called.
 | `ascent-budget` | `PT2.5S` | The three `fast` elevation calls of the proposals together; late ones leave the ascent absent |
 | `overlay.enabled` (`ROUTE_GENERATOR_OVERLAY_ENABLED`) | `true` | The nightly deposit |
 | `overlay.cron` (its hour: `ROUTE_GENERATOR_OVERLAY_HOUR`) | `0 10 2 * * ?` | 02:10 UTC, before the 03:00 to 04:50 jobs. **One hour per environment**: they share an engine that takes one deposit at a time. Production keeps 2, staging sets `ROUTE_GENERATOR_OVERLAY_HOUR=1` (ledger `OPS-106`) |
-| `overlay.deposit-timeout` | `PT16M` | One deposit (the engine's hard budget is 900 s; the largest team measured 45 s in November 2026, one took 883 to 891 s in December, ledger `API-351`) |
+| `overlay.deposit-timeout` | `PT16M` | One deposit (the engine's hard budget is 900 s; the largest team measured 45 s in November 2026, one took 883 to 891 s in December, 741 s since engine 1.21.1, ledger `API-351`) |
 | `overlay.refresh-before-expiry` | `P7D` | An overlay expires after 14 days at the engine; it is deposited again when it expires within this |
 | `catalog.enabled` (`ROUTE_GENERATOR_CATALOG_ENABLED`) | `false` | The nightly catalog (ledger `API-207`, lot 7), see below; on in production since 2026-12-22, off on staging |
 | `catalog.cron` | `0 10 5 * * ?` | 05:10 UTC, after the deposit and the 03:00 to 04:50 jobs |
