@@ -157,6 +157,32 @@ groups:
         annotations:
           summary: "{{ $labels.env }}: requests are waiting for a database connection."
 
+  # The nightly deposits of the route generator (docs/LEDGER_*.md OPS-107): a team without its overlay
+  # gets GENERATOR_NETWORK_NOT_READY, and nothing else says so. Both gauges are published by the
+  # backend that ran the pass and lost when it restarts, hence the look back in time.
+  - name: route-generator
+    rules:
+      # Teams whose deposit failed last night and whose overlay is absent or not renewed for two
+      # nights at least (it expires 14 days after its deposit).
+      - alert: RouteGeneratorTeamsAtRisk
+        expr: max by (env) (last_over_time(pedalons_route_generator_overlay_teams_at_risk[26h])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.env }}: {{ $value }} team(s) without a route generator, or about to lose it."
+
+      # No whole pass for 50 h, i.e. two nights in a row cut short or not started. An environment
+      # that stops for good is BackendMissing's; one switched off on purpose resolves after 7 days.
+      - alert: RouteGeneratorDepositsStopped
+        expr: |
+          time() - max by (env) (max_over_time(pedalons_route_generator_overlay_last_success[7d])) > 50 * 3600
+          and on (env) up{job="backend"} == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.env }}: no complete nightly deposit for {{ $value | humanizeDuration }}."
+
   # postgres-exporter, one per environment (docs/LEDGER_*.md OPS-21). TargetDown already covers the
   # exporter itself; these two say the database behind it is unreachable or running out of slots.
   - name: postgres

@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **132 entrées ouvertes** et des 101 entrées écartées. Chaque entrée a son fichier
+Index des **131 entrées ouvertes** et des 101 entrées écartées. Chaque entrée a son fichier
 dans [`ledger/`](ledger/) ; le format, les gestes et la nomenclature sont dans
 [`ledger/README.md`](ledger/README.md). Ce qui est livré : [`LEDGER_DONE.md`](LEDGER_DONE.md).
 
@@ -195,7 +195,6 @@ Contexte du domaine : [`ledger/API/README.md`](ledger/API/README.md).
 
 Contexte du domaine : [`ledger/OPS/README.md`](ledger/OPS/README.md).
 
-- [ ] **P2** [`OPS-107`](ledger/OPS/OPS-107.md) Dépôts nocturnes du générateur : aucune alerte sur une équipe en échec (S)
 - [ ] **P2** [`OPS-99`](ledger/OPS/OPS-99.md) restore.sh remet le site en ligne et annonce « restore complete » même quand pg_restore a échoué (S)
 - [ ] **P2** [`OPS-95`](ledger/OPS/OPS-95.md) Répéter la rotation des secrets sur staging (S) · *externe*
 - [ ] **P2** [`OPS-89`](ledger/OPS/OPS-89.md) Exercice de restauration jamais mené depuis une autre machine (M) · *externe*

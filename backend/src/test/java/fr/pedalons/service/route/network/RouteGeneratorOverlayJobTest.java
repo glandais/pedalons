@@ -19,6 +19,7 @@ import fr.pedalons.service.route.network.RouteGeneratorOverlayJob.Reason;
 import fr.pedalons.service.route.network.RouteGeneratorOverlayJob.Report;
 import fr.pedalons.util.NetworkEdgesSeeder;
 import io.agroal.api.AgroalDataSource;
+import io.micrometer.core.instrument.MeterRegistry;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
@@ -48,6 +49,7 @@ class RouteGeneratorOverlayJobTest extends AbstractResourceTest {
   @Inject NetworkEdgesSeeder seeder;
   @Inject GeneratorSourceRepository repository;
   @Inject AgroalDataSource dataSource;
+  @Inject MeterRegistry registry;
 
   private final List<Duration> slept = new ArrayList<>();
   private String ref1;
@@ -372,6 +374,52 @@ class RouteGeneratorOverlayJobTest extends AbstractResourceTest {
         new Problem(507, "insufficient_storage", null, null, null));
     Report report = pass();
     assertEquals(0, report.counts().deposited());
+  }
+
+  // ---------------------------------------------------------------- what the alert reads
+
+  private double teamsAtRisk() {
+    return registry.get("pedalons.route_generator.overlay.teams_at_risk").gauge().value();
+  }
+
+  private void nextDepositIsRefused() {
+    FakeRouteGeneratorGateway.DEPOSIT_PROBLEMS.add(
+        new Problem(413, "route_too_large", null, null, null));
+  }
+
+  /** docs/LEDGER_*.md OPS-107. */
+  @Test
+  void aFailedTeamWithoutAnyOverlayIsAtRiskUntilItsDepositSucceeds() {
+    nextDepositIsRefused();
+    pass();
+    assertEquals(1, teamsAtRisk());
+    pass();
+    assertEquals(0, teamsAtRisk());
+  }
+
+  @Test
+  void aFailedTeamIsAtRiskOnlyOnceItsOverlayNearsItsExpiry() {
+    pass();
+    var overlay = FakeRouteGeneratorGateway.overlayOf(ref1);
+    overlay.digest = "an old digest";
+    // it still serves for nine days: one bad night says nothing
+    overlay.expiresAt = Instant.now().plus(Duration.ofDays(9));
+    nextDepositIsRefused();
+    assertEquals(1, pass().counts().failed());
+    assertEquals(0, teamsAtRisk());
+
+    overlay.expiresAt = Instant.now().plus(Duration.ofDays(4));
+    nextDepositIsRefused();
+    assertEquals(1, pass().counts().failed());
+    assertEquals(1, teamsAtRisk());
+  }
+
+  @Test
+  void aPassOnOneTeamLeavesTheCountOfTheNight() {
+    nextDepositIsRefused();
+    pass();
+    job.runOnce(Instant.now(), new Options(team2.getId(), false, false));
+    assertEquals(1, teamsAtRisk());
   }
 
   // ---------------------------------------------------------------- when the pass does not start
