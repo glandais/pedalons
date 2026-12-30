@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1216 entrées livrées**, et des 50 entrées encore ouvertes dont une part l'est.
+Index des **1217 entrées livrées**, et des 50 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -1003,6 +1003,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## OPS — Exploitation
 
+- [x] [`OPS-107`](ledger/OPS/OPS-107.md) Dépôts nocturnes du générateur : aucune alerte sur une équipe en échec — 2026-12-30
 - [x] [`OPS-106`](ledger/OPS/OPS-106.md) Dépôt nocturne du générateur : une heure par environnement, et un dépôt coupé n'arrête plus tout le passage — 2026-12-27
 - [x] [`OPS-105`](ledger/OPS/OPS-105.md) Le pool JDBC du backend est fixé à 30 connexions — 2026-12-26
 - [x] [`OPS-104`](ledger/OPS/OPS-104.md) Métriques des appels facturés par Open-Meteo — en partie, le reste est ouvert

@@ -23,6 +23,8 @@ public class RouteGeneratorMetrics {
 
   private final AtomicLong lastSuccess = new AtomicLong();
   private volatile boolean gaugeRegistered;
+  private final AtomicLong teamsAtRisk = new AtomicLong();
+  private volatile boolean atRiskGaugeRegistered;
   private final AtomicLong catalogLastSuccess = new AtomicLong();
   private volatile boolean catalogGaugeRegistered;
 
@@ -93,6 +95,23 @@ public class RouteGeneratorMetrics {
       try {
         registry.gauge(
             "pedalons.route_generator.overlay.last_success", lastSuccess, AtomicLong::get);
+      } catch (RuntimeException e) {
+        // ignored
+      }
+    }
+  }
+
+  /**
+   * Teams whose deposit failed in the last whole pass and whose overlay is absent or close to its
+   * expiry (docs/LEDGER_*.md OPS-107). An alert reads it: 0 is published too.
+   */
+  public void teamsAtRisk(int teams) {
+    teamsAtRisk.set(teams);
+    if (!atRiskGaugeRegistered) {
+      atRiskGaugeRegistered = true;
+      try {
+        registry.gauge(
+            "pedalons.route_generator.overlay.teams_at_risk", teamsAtRisk, AtomicLong::get);
       } catch (RuntimeException e) {
         // ignored
       }

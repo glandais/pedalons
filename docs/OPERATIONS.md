@@ -1829,7 +1829,8 @@ No failure deletes an overlay: the old one serves until it expires, seven nights
   `pedalons_route_generator_overlay_deposits_total{outcome}`, the timers
   `pedalons_route_generator_generate`, `…_overlay_deposit` and `…_overlay_pass`, and the gauge
   `pedalons_route_generator_overlay_last_success` (the epoch second of the last pass that was not cut
-  short: alert when it is older than two days).
+  short) and `…_overlay_teams_at_risk` (teams whose deposit failed and whose overlay is absent or
+  expires within five days), each read by an [alert](#monitoring).
 - **Memory of the shared service**: 4G since 2026-12-08 (ledger `OPS-58`), measures in [the table of the limits](#memory).
 
 **The DEM tiles left on disk.** Since phase E the backend reads none: `mapterhorn`,
@@ -2222,6 +2223,8 @@ through, whose outage would then silence its own alert. Severity only says how s
 | `BackendConnectionPoolExhausted` | requests waiting for a database connection for 5 min | slow queries, a stuck transaction |
 | `PostgresDown` (critical) | an environment's database does not answer its exporter for 2 min | `docker service ps <env>_postgres`, its logs in Loki |
 | `PostgresConnectionsHigh` | over 80 % of `max_connections` in use for 10 min (the backend's pool is 30 per task: a rolling update can hold 60) | `select usename, application_name, state, count(*) from pg_stat_activity group by 1, 2, 3` through `docker exec` |
+| `RouteGeneratorTeamsAtRisk` | the last nightly pass could not deposit a team whose overlay is absent or expires within five days; its members get, or will get, `GENERATOR_NETWORK_NOT_READY` | the backend's `Route generator overlays: team … skipped` lines in Loki say which and why |
+| `RouteGeneratorDepositsStopped` | no whole nightly pass for 50 h (two nights cut short or not started) while the backend runs; switched off on purpose, silence it, it resolves after 7 days | `Route generator overlays: pass ended early` in Loki, then the engine's logs |
 | `BackendErrors` (Loki) | more than 10 `ERROR` lines in 10 min, for 5 min | the lines themselves, in Loki |
 | `TargetDown` | a scrape target unreachable for 5 min | `docker stack ps` of its stack |
 | `BackendMissing` (critical) | an environment scraped in the last day has no backend task for 5 min (`TargetDown` cannot see a target that is gone); resolves a day later — silence it after a deliberate teardown | `docker service ps <env>_backend` |

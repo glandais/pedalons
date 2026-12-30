@@ -219,3 +219,56 @@ tests:
               env: pedalons-prod
             exp_annotations:
               summary: "pedalons-prod: 85% of PostgreSQL's connections are in use."
+
+  # OPS-107: a team at risk in prod, still told after the backend that counted it is replaced, until
+  # a later pass counts none; staging has none.
+  - interval: 10m
+    input_series:
+      - series: 'pedalons_route_generator_overlay_teams_at_risk{job="backend", env="pedalons-prod", instance="10.0.1.27:8080", task="p1"}'
+        values: '0x5 1x5 _x200'
+      - series: 'pedalons_route_generator_overlay_teams_at_risk{job="backend", env="pedalons-prod", instance="10.0.1.28:8080", task="p2"}'
+        values: '_x140 0x70'
+      - series: 'pedalons_route_generator_overlay_teams_at_risk{job="backend", env="pedalons-staging", instance="10.0.1.24:8080", task="s1"}'
+        values: '0x210'
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: RouteGeneratorTeamsAtRisk
+        exp_alerts: []
+      - eval_time: 10h
+        alertname: RouteGeneratorTeamsAtRisk
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              env: pedalons-prod
+            exp_annotations:
+              summary: "pedalons-prod: 1 team(s) without a route generator, or about to lose it."
+      - eval_time: 30h
+        alertname: RouteGeneratorTeamsAtRisk
+        exp_alerts: []
+
+  # OPS-107: prod's last whole pass is at 0 h and its backend was replaced since; one missed night is
+  # silent, two are not. Staging passes every night. A third environment is gone: not this alert.
+  - interval: 1m
+    input_series:
+      - series: 'pedalons_route_generator_overlay_last_success{job="backend", env="pedalons-prod", instance="10.0.1.27:8080", task="p1"}'
+        values: '0x600'
+      - series: 'up{job="backend", env="pedalons-prod", instance="10.0.1.28:8080", task="p2"}'
+        values: '1x4000'
+      - series: 'pedalons_route_generator_overlay_last_success{job="backend", env="pedalons-staging", instance="10.0.1.24:8080", task="s1"}'
+        values: '0x1439 86400x1439 172800x1200'
+      - series: 'up{job="backend", env="pedalons-staging", instance="10.0.1.24:8080", task="s1"}'
+        values: '1x4000'
+      - series: 'pedalons_route_generator_overlay_last_success{job="backend", env="pedalons-old", instance="10.0.1.40:8080", task="o1"}'
+        values: '0x600'
+    alert_rule_test:
+      - eval_time: 48h30m
+        alertname: RouteGeneratorDepositsStopped
+        exp_alerts: []
+      - eval_time: 60h
+        alertname: RouteGeneratorDepositsStopped
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              env: pedalons-prod
+            exp_annotations:
+              summary: "pedalons-prod: no complete nightly deposit for 2d 12h 0m 0s."

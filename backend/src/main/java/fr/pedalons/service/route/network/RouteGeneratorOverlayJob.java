@@ -67,6 +67,12 @@ public class RouteGeneratorOverlayJob {
    */
   static final Duration CUT_RETRY_WITHIN = Duration.ofMinutes(5);
 
+  /**
+   * An overlay still not renewed this long after {@code refresh-before-expiry} began: at least two
+   * nights failed, its team is at risk (docs/LEDGER_*.md OPS-107).
+   */
+  static final Duration RENEWAL_GRACE = Duration.ofDays(2);
+
   @ConfigProperty(name = "pedalons.route-generator.overlay.enabled", defaultValue = "true")
   boolean enabled;
 
@@ -273,6 +279,7 @@ public class RouteGeneratorOverlayJob {
     int deleted = 0;
     int kept = 0;
     int failed = 0;
+    int atRisk = 0;
     boolean cut = false;
     for (TeamRow team : teams) {
       if (!held.getAsBoolean()) {
@@ -293,6 +300,9 @@ public class RouteGeneratorOverlayJob {
         }
       } catch (TeamFailed e) {
         failed++;
+        if (e.atRisk) {
+          atRisk++;
+        }
       } catch (PassEnded e) {
         LOG.warnf("Route generator overlays: pass ended early: %s", e.getMessage());
         cut = true;
@@ -305,6 +315,9 @@ public class RouteGeneratorOverlayJob {
       metrics.passTime(took);
       if (!cut) {
         metrics.passSucceeded(now);
+        if (options.teamId() == null) {
+          metrics.teamsAtRisk(atRisk);
+        }
       }
     }
     LOG.infof(
@@ -323,8 +336,16 @@ public class RouteGeneratorOverlayJob {
 
   /** A team whose deposit failed in a way that concerns it alone. */
   private static final class TeamFailed extends Exception {
+    /** Its members have no route generator, or will soon have none. */
+    final boolean atRisk;
+
     TeamFailed() {
+      this(false);
+    }
+
+    TeamFailed(boolean atRisk) {
       super(null, null, false, false);
+      this.atRisk = atRisk;
     }
   }
 
@@ -353,9 +374,21 @@ public class RouteGeneratorOverlayJob {
       return item(team, Action.KEEP, why, status);
     }
     if (!options.dryRun()) {
-      deposit(team, ref, digest, why, availability);
+      try {
+        deposit(team, ref, digest, why, availability);
+      } catch (TeamFailed e) {
+        throw new TeamFailed(atRisk(status, now));
+      }
     }
     return item(team, Action.DEPOSIT, why, status);
+  }
+
+  /** Whether a team whose deposit failed has no overlay left, or one that nights failed to renew. */
+  private boolean atRisk(OverlayStatus status, Instant now) {
+    Instant expires = status.expiresInstant();
+    return "absent".equals(status.state())
+        || expires == null
+        || expires.isBefore(now.plus(refreshBeforeExpiry).minus(RENEWAL_GRACE));
   }
 
   private Reason reason(OverlayStatus status, String digest, Instant now, boolean force) {
