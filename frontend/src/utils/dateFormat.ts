@@ -12,6 +12,8 @@ import {
   getLocale,
   toDate,
 } from './dateFormatCore'
+import { browserTimezone } from './timezones'
+import { supportedZone } from './zoneLabel'
 
 export { formatDate, formatTime }
 
@@ -26,10 +28,7 @@ export { formatDate, formatTime }
 // unrelated re-render, and every SSR-rendered date read an hour or two off for any visitor without
 // a `timezone` preference.
 const subscribeToNothing = () => () => {}
-const getBrowserTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
-const getServerTimezone = () => SERVER_FALLBACK_TIMEZONE
-const isClientSnapshot = () => true
-const isServerSnapshot = () => false
+const noServerTimezone = () => null
 
 /**
  * The timezone to render dates/times in, and whether it's a guess rather than the visitor's own
@@ -41,22 +40,24 @@ export function useEffectiveTimezone(): {
   timezone: string
   isGuessed: boolean
   /**
-   * The zone is the server's placeholder (`UTC`), not the reader's: an anonymous SSR render or the
-   * hydration render of a reader without a preference. Nothing may be said *about the reader's own
+   * The zone is the server's placeholder (`UTC`), not the reader's: an anonymous SSR render, the
+   * hydration render of a reader without a preference, or a browser that does not know its own zone
+   * (`Etc/Unknown`, docs/LEDGER_*.md WEB-430). Nothing may be said *about the reader's own
    * clock* then — the « heure de Paris (06:00 chez vous) » mention of a rendezvous waits for the
    * post-hydration render (docs/LEDGER_*.md API-60).
    */
   isPlaceholder: boolean
 } {
   const user = useAuthStore(selectUser)
-  const browserTimezone = useSyncExternalStore(
-    subscribeToNothing,
-    getBrowserTimezone,
-    getServerTimezone
-  )
-  const hydrated = useSyncExternalStore(subscribeToNothing, isClientSnapshot, isServerSnapshot)
-  if (user?.timezone) return { timezone: user.timezone, isGuessed: false, isPlaceholder: false }
-  return { timezone: browserTimezone, isGuessed: true, isPlaceholder: !hydrated }
+  const deviceZone = useSyncExternalStore(subscribeToNothing, browserTimezone, noServerTimezone)
+  // A preference this browser's `Intl` does not know (an old tz database) gives way to the device's.
+  const preferred = supportedZone(user?.timezone)
+  if (preferred) return { timezone: preferred, isGuessed: false, isPlaceholder: false }
+  return {
+    timezone: deviceZone ?? SERVER_FALLBACK_TIMEZONE,
+    isGuessed: true,
+    isPlaceholder: deviceZone === null,
+  }
 }
 
 /** The day and the month of each language, and the same with the year (`formatDayMonth`). */
