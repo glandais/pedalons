@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1217 entrées livrées**, et des 50 entrées encore ouvertes dont une part l'est.
+Index des **1218 entrées livrées**, et des 50 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -303,6 +303,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 
 ## WEB — Site web
 
+- [x] [`WEB-430`](ledger/WEB/WEB-430.md) Une page de sortie ne plante plus quand le navigateur ignore son fuseau — 2026-12-30
 - [x] [`WEB-429`](ledger/WEB/WEB-429.md) Liste des membres à gérer, au téléphone : les actions écrasent les noms — 2026-12-27
 - [x] [`WEB-427`](ledger/WEB/WEB-427.md) Une redirection de loader au fil d'une navigation ne fait plus sauter la page quittée au retour — 2026-12-26
 - [x] [`WEB-426`](ledger/WEB/WEB-426.md) Domaines d'équipe : le footer mène au domaine principal — 2026-12-26
