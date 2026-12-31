@@ -182,7 +182,7 @@ services:
   # contour tiles »). Swarm opens it on every interface: scripts/pedalons-firewall.sh, TILES_PORTS,
   # keeps it off the Internet and must be installed first.
   versatiles:
-    image: versatiles/versatiles:v5.18.1-alpine
+    image: versatiles/versatiles:v5.20.0-alpine
     user: "65532:65532"
     read_only: true
     networks:
