@@ -2,7 +2,7 @@
 
 <!-- Généré par `node scripts/ledger.mjs index` à partir de docs/ledger/ : ne pas modifier à la main. -->
 
-Index des **1218 entrées livrées**, et des 50 entrées encore ouvertes dont une part l'est.
+Index des **1219 entrées livrées**, et des 50 entrées encore ouvertes dont une part l'est.
 Chaque entrée a son fichier dans [`ledger/`](ledger/), avec la date, la version d'API, le test qui
 la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`](LEDGER_NEXT.md).
 
@@ -1042,6 +1042,7 @@ la couvre et les décisions à ne pas défaire. Ce qui reste : [`LEDGER_NEXT.md`
 - [x] [`OPS-59`](ledger/OPS/OPS-59.md) osm-surface retiré de la stack partagée — 2026-11-07
 - [x] [`OPS-58`](ledger/OPS/OPS-58.md) osm-route-details dans la pile partagée : tuiles locales, mémoire et cache réglés — 2026-12-08
 - [x] [`OPS-57`](ledger/OPS/OPS-57.md) La surface des traces ne passe plus par Stadia Maps : osm-surface, dans la stack partagée — 2026-10-31
+- [x] [`OPS-56`](ledger/OPS/OPS-56.md) Mémoire du backend de production ramenée à 3 Gio, vérifiée sur une semaine — 2027-01-02
 - [x] [`OPS-55`](ledger/OPS/OPS-55.md) Le heap du backend de prod ne se remplit plus de tuiles d'altitude décodées — 2026-10-31
 - [x] [`OPS-53`](ledger/OPS/OPS-53.md) Chaque environnement basculé sur PostgreSQL 18 — 2026-10-25
 - [x] [`OPS-52`](ledger/OPS/OPS-52.md) Alias `colorful` et `eclipse` retirés du tileserver partagé — 2026-10-20
